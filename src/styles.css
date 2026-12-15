@@ -31,8 +31,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible { 
 .amount-row { display:flex; align-items:baseline; gap:9px; min-height:0; margin-top:clamp(3px,1vh,9px); }
 .amount-input { width:100%; min-width:0; padding:0; border:0; outline:0; color:var(--green-soft); background:transparent; font-size:clamp(28px,8vw,60px); font-weight:700; letter-spacing:-.08em; line-height:1; text-shadow:3px 3px 0 #233d24; -webkit-user-select:text; user-select:text; touch-action:none; }
 .amount-input::selection { color:#fff; background:#2d6dff; text-shadow:none; }
-.calculator-button { flex:0 0 auto; width:50px; height:24px; padding:0 3px; border:1px solid var(--line); border-radius:2px; color:var(--green); background:var(--panel-2); font-size:10px; font-weight:700; letter-spacing:.04em; line-height:20px; white-space:nowrap; }
+.calculator-button { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; width:32px; height:24px; padding:0; border:1px solid var(--line); border-radius:2px; color:var(--green); background:var(--panel-2); }
 .calculator-button:hover,.calculator-button:focus-visible { border-color:var(--green); color:#fff; background:var(--black); }
+.mini-calculator { display:grid; grid-template-rows:5px 1fr; gap:2px; width:15px; height:19px; padding:2px; border:2px solid currentColor; border-radius:1px; background:var(--black); }
+.mini-calculator-screen { display:block; width:100%; height:3px; border:1px solid currentColor; background:var(--green-soft); }
+.mini-calculator-keys { display:grid; grid-template-columns:repeat(2,1fr); gap:1px; align-content:center; justify-content:center; }
+.mini-calculator-keys i { display:block; width:3px; height:3px; background:currentColor; }
 .clear-button { flex:0 0 auto; width:22px; height:22px; padding:0; border:1px solid var(--line); border-radius:2px; color:var(--dim); background:var(--black); font-size:16px; line-height:17px; }
 .clear-button:hover,.clear-button:focus-visible { color:var(--green); border-color:var(--green); }
 .currency-symbol { flex:0 0 auto; color:var(--green); font-size:clamp(13px,3.5vw,20px); font-weight:700; }
