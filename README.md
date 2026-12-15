@@ -18,7 +18,7 @@ npm run preview
 
 ## GitHub Pages
 
-В репозитории включите `Settings → Pages → Source: GitHub Actions`, затем отправьте ветку `main`. Workflow `.github/workflows/deploy-pages.yml` соберёт `dist` и опубликует его автоматически. Относительные пути в Vite уже настроены для URL проекта с именем репозитория.
+Публичная версия опубликована на [labiozzza.github.io/tri-currency](https://labiozzza.github.io/tri-currency/) из ветки `gh-pages`. Для следующих обновлений соберите проект и отправьте содержимое `dist` в эту ветку; относительные пути Vite уже настроены для URL проекта. В `.github/workflows/deploy-pages.yml` также есть готовый вариант автоматического деплоя через GitHub Actions, если для токена включён scope `workflow`.
 
 ## Офлайн-режим
 
