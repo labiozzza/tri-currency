@@ -1,6 +1,6 @@
 /* TriCurrency offline shell */
-const CACHE = 'tri-currency-1797334712528';
-const PRECACHE = ["./","./index.html","./manifest.webmanifest","./cat/run-0.png","./cat/run-1.png","./cat/run-2.png","./cat/run-3.png","./cat/run-4.png","./cat/jump-0.png","./cat/jump-1.png","./cat/jump-2.png","./cat/jump-3.png","./cat/idle-0.png","./cat/idle-1.png","./cat/idle-2.png","./icons/icon.svg","./icons/icon-192.svg","./icons/icon-512.svg","./assets/index-ClEv_60x.css","./assets/index-C4EOQccs.js"];
+const CACHE = 'tri-currency-1797337012585';
+const PRECACHE = ["./","./index.html","./manifest.webmanifest","./cat/run-0.png","./cat/run-1.png","./cat/run-2.png","./cat/run-3.png","./cat/run-4.png","./cat/jump-0.png","./cat/jump-1.png","./cat/jump-2.png","./cat/jump-3.png","./cat/idle-0.png","./cat/idle-1.png","./cat/idle-2.png","./icons/icon.svg","./icons/icon-192.svg","./icons/icon-512.svg","./assets/index-ChPpQ7Ca.css","./assets/index-CYScasdq.js"];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
