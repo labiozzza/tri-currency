@@ -28,18 +28,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible { 
 .slot-index { color:var(--dim); font-size:clamp(10px,2.3vw,13px); font-weight:700; }
 .currency-select { min-width:0; max-width:58%; padding:3px 4px; border:1px solid var(--line); border-radius:0; color:var(--green); background:var(--panel-2); font-size:clamp(10px,2.5vw,14px); font-weight:700; text-overflow:ellipsis; }
 .currency-name { min-width:0; overflow:hidden; color:var(--dim); font-size:clamp(9px,2vw,11px); text-overflow:ellipsis; white-space:nowrap; }
-.amount-row { display:flex; align-items:baseline; gap:9px; min-height:0; margin-top:clamp(3px,1vh,9px); }
-.amount-input { width:100%; min-width:0; padding:0; border:0; outline:0; color:var(--green-soft); background:transparent; font-size:clamp(28px,8vw,60px); font-weight:700; letter-spacing:-.08em; line-height:1; text-shadow:3px 3px 0 #233d24; -webkit-user-select:text; user-select:text; touch-action:none; }
+.amount-row { display:flex; align-items:center; gap:clamp(8px,1.5vw,12px); min-height:0; margin-top:clamp(3px,1vh,9px); }
+.amount-input { flex:1 1 auto; width:auto; min-width:0; padding:0; border:0; outline:0; color:var(--green-soft); background:transparent; font-size:clamp(28px,8vw,60px); font-weight:700; letter-spacing:-.08em; line-height:1; text-shadow:3px 3px 0 #233d24; -webkit-user-select:text; user-select:text; touch-action:none; }
 .amount-input::selection { color:#fff; background:#2d6dff; text-shadow:none; }
-.calculator-button { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; width:32px; height:24px; padding:0; border:1px solid var(--line); border-radius:2px; color:var(--green); background:var(--panel-2); }
+.amount-actions { display:flex; align-items:center; gap:6px; flex:0 0 auto; }
+.calculator-button { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; width:36px; height:30px; padding:0; border:2px solid var(--line); border-radius:2px; color:var(--green); background:var(--panel-2); }
 .calculator-button:hover,.calculator-button:focus-visible { border-color:var(--green); color:#fff; background:var(--black); }
-.mini-calculator { display:grid; grid-template-rows:5px 1fr; gap:2px; width:15px; height:19px; padding:2px; border:2px solid currentColor; border-radius:1px; background:var(--black); }
+.mini-calculator { display:grid; grid-template-rows:6px 1fr; gap:2px; width:18px; height:22px; padding:2px; border:2px solid currentColor; border-radius:1px; background:var(--black); }
 .mini-calculator-screen { display:block; width:100%; height:3px; border:1px solid currentColor; background:var(--green-soft); }
 .mini-calculator-keys { display:grid; grid-template-columns:repeat(2,1fr); gap:1px; align-content:center; justify-content:center; }
-.mini-calculator-keys i { display:block; width:3px; height:3px; background:currentColor; }
-.clear-button { flex:0 0 auto; width:22px; height:22px; padding:0; border:1px solid var(--line); border-radius:2px; color:var(--dim); background:var(--black); font-size:16px; line-height:17px; }
+.mini-calculator-keys i { display:block; width:4px; height:4px; background:currentColor; }
+.clear-button { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; width:30px; height:30px; padding:0 0 2px; border:2px solid var(--line); border-radius:2px; color:var(--dim); background:var(--black); font-size:19px; line-height:1; }
 .clear-button:hover,.clear-button:focus-visible { color:var(--green); border-color:var(--green); }
-.currency-symbol { flex:0 0 auto; color:var(--green); font-size:clamp(13px,3.5vw,20px); font-weight:700; }
+.currency-symbol { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; min-width:24px; color:var(--green); font-size:clamp(13px,3.5vw,20px); font-weight:700; line-height:30px; text-align:center; }
 .card-footer { display:flex; align-items:center; justify-content:flex-end; gap:8px; min-width:0; padding-top:clamp(4px,1vh,8px); border-top:1px dashed #33512d; color:var(--dim); font-size:clamp(8px,1.9vw,11px); font-weight:700; letter-spacing:.02em; text-transform:uppercase; }
 .rate-line { overflow:hidden; text-align:right; text-overflow:ellipsis; white-space:nowrap; }
 .footer { display:flex; align-items:center; justify-content:center; gap:6px; flex:0 0 auto; min-height:27px; padding:4px 8px; border:1px solid var(--green); border-radius:2px; background:rgba(141,255,56,.08); box-shadow:3px 3px 0 var(--black); text-align:center; }
