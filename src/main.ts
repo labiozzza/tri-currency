@@ -646,8 +646,8 @@ function handleCatClick(clickCount = 1): void {
   catClickTimer = window.setTimeout(() => { catClickTimer = 0; }, CAT_CLICK_WINDOW_MS);
 }
 
-document.addEventListener('click', (event) => {
-  if (event.target instanceof HTMLElement && event.target.closest('#cat')) handleCatClick(event instanceof MouseEvent ? event.detail : 1);
+document.addEventListener('pointerdown', (event) => {
+  if (event.target instanceof HTMLElement && event.target.closest('#cat')) handleCatClick(event.detail || 1);
 });
 document.addEventListener('keydown', (event) => {
   if ((event.key === 'Enter' || event.key === ' ') && event.target instanceof HTMLElement && event.target.closest('#cat')) {

@@ -125,6 +125,17 @@ test('makes the cat angry on one click and flee on two clicks', async ({ page })
   await expect.poll(() => cat.getAttribute('data-mode'), { timeout: 1000 }).toMatch(/^walk-/);
 });
 
+test('interrupts a jump immediately when the cat is touched', async ({ page }) => {
+  await useStableRates(page);
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.goto('/');
+  await page.locator('#amount-0').fill('920');
+  await page.waitForTimeout(100);
+  await page.locator('#cat').dispatchEvent('pointerdown', { bubbles: true, detail: 1 });
+  await expect.poll(() => page.locator('#cat').getAttribute('data-mode'), { timeout: 500 }).toBe('angry');
+  await expect(page.locator('#cat-sprite')).toHaveAttribute('src', /angry-2\.png$/);
+});
+
 test('follows a real upward-then-downward arc between stacked cards', async ({ page }) => {
   await useStableRates(page);
   await page.setViewportSize({ width: 375, height: 720 });
