@@ -18,6 +18,7 @@ let isRefreshing = false;
 let catTimer = 0;
 let catPlayTimer = 0;
 let catFrameTimer = 0;
+let catLifeToken = 0;
 let currentCatSlot = 0;
 let currentCatSide: 'left' | 'right' = 'left';
 type CatSheet = 'run' | 'jump' | 'idle';
@@ -172,9 +173,11 @@ function moveCatToAmount(slot: number, position: number, side: 'left' | 'right')
 function catPlay(sourceIndex: number): void {
   window.clearTimeout(catTimer);
   window.clearTimeout(catPlayTimer);
+  const token = ++catLifeToken;
   const targets = state.currencies.map((_, index) => index).filter((index) => index !== sourceIndex);
   let step = 0;
   const playWithCounter = () => {
+    if (token !== catLifeToken) return;
     const target = targets[Math.floor(step / 2) % targets.length];
     const position = step % 2 === 0 ? 0.18 : 0.58;
     const side = step % 2 === 0 ? 'left' : 'right';
@@ -182,8 +185,9 @@ function catPlay(sourceIndex: number): void {
     step += 1;
     if (step < targets.length * 2) catPlayTimer = window.setTimeout(playWithCounter, 650);
     else catPlayTimer = window.setTimeout(() => {
+      if (token !== catLifeToken) return;
       setCatMode('idle-groom');
-      catTimer = window.setTimeout(() => startCatLife(), 800);
+      catTimer = window.setTimeout(() => { if (token === catLifeToken) startCatLife(); }, 800);
     }, 650);
   };
   playWithCounter();
@@ -191,11 +195,12 @@ function catPlay(sourceIndex: number): void {
 function startCatLife(): void {
   window.clearTimeout(catTimer);
   window.clearTimeout(catPlayTimer);
+  const token = ++catLifeToken;
   const path = [0, 1, 2, 1, 0, 1];
   let pathIndex = Math.max(0, path.indexOf(currentCatSlot));
   const schedule = (callback: () => void, delay: number) => {
     window.clearTimeout(catTimer);
-    catTimer = window.setTimeout(callback, delay);
+    catTimer = window.setTimeout(() => { if (token === catLifeToken) callback(); }, delay);
   };
   const jumpToCard = (target: number, travelSide: 'left' | 'right', landingEdge: 'left' | 'right') => {
     const mode: CatMode = travelSide === 'right' ? 'jump-down' : 'jump-up';
