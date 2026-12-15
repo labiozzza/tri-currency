@@ -30,3 +30,11 @@ test('switches currencies, changes locale and saves a manual rate', async ({ pag
   await page.getByRole('button', { name: 'SAVE' }).click();
   await expect(page.getByText('RATE SAVED')).toBeVisible();
 });
+
+test('clears a focused amount with the inline button', async ({ page }) => {
+  await useStableRates(page);
+  await page.goto('/');
+  await page.locator('[data-clear-index="0"]').click();
+  await expect(page.locator('#amount-0')).toHaveValue('');
+  await expect(page.locator('#amount-1')).toHaveValue('0');
+});
