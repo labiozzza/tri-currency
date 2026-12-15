@@ -38,3 +38,23 @@ test('clears a focused amount with the inline button', async ({ page }) => {
   await expect(page.locator('#amount-0')).toHaveValue('');
   await expect(page.locator('#amount-1')).toHaveValue('0');
 });
+
+test('opens the calculator with the current amount and applies the result', async ({ page }) => {
+  await useStableRates(page);
+  await page.goto('/');
+  await expect(page.locator('#amount-0')).toHaveValue('1000');
+  const amount = page.locator('#amount-0');
+  await amount.fill('1200');
+  await page.locator('[data-calculator-index="0"]').click();
+  await expect(page.locator('#calculator-dialog')).toBeVisible();
+  await expect(page.locator('#calculator-display')).toHaveValue(await amount.inputValue());
+  await page.locator('[data-calc-key="AC"]').click();
+  await page.locator('[data-calc-key="2"]').click();
+  await page.locator('[data-calc-key="+"]').click();
+  await page.locator('[data-calc-key="3"]').click();
+  await page.locator('[data-calc-key="="]').click();
+  await expect(page.locator('#calculator-display')).toHaveValue('5');
+  await page.locator('#calculator-apply').click();
+  await expect(page.locator('#calculator-dialog')).not.toBeVisible();
+  await expect(page.locator('#amount-0')).toHaveValue('5');
+});

@@ -5,8 +5,8 @@ import { defaultState, loadState, sanitizeAmounts, sanitizeCurrencies, sanitizeL
 import type { CurrencyCode, Locale, RatesSnapshot, SavedState } from './types';
 
 const COPY: Record<Locale, Record<string, string>> = {
-  ru: { manual: 'КУРС', manualTitle: 'РУЧНОЙ КУРС', manualCopy: 'Укажите курс каждой выбранной валюты к доллару США.', save: 'СОХРАНИТЬ', cancel: 'ОТМЕНА', refresh: 'ОБНОВИТЬ КУРС', select: 'Выберите валюту', clear: 'ОЧИСТИТЬ', calculated: 'ПЕРЕСЧИТАНО', base: 'БАЗОВАЯ', telegram: 'Мой телеграм канал — рассказываю, как иду к финансовой свободе — подписывайся', invalid: 'Введите положительные курсы', saved: 'КУРС СОХРАНЁН' },
-  en: { manual: 'RATE', manualTitle: 'MANUAL RATE', manualCopy: 'Set the rate of each selected currency against the US dollar.', save: 'SAVE', cancel: 'CANCEL', refresh: 'REFRESH RATES', select: 'Choose a currency', clear: 'CLEAR', calculated: 'CALCULATED', base: 'BASE', telegram: 'My Telegram channel — sharing my journey to financial freedom — subscribe', invalid: 'Enter positive rates', saved: 'RATE SAVED' },
+  ru: { manual: 'КУРС', manualTitle: 'РУЧНОЙ КУРС', manualCopy: 'Укажите курс каждой выбранной валюты к доллару США.', save: 'СОХРАНИТЬ', cancel: 'ОТМЕНА', refresh: 'ОБНОВИТЬ КУРС', select: 'Выберите валюту', clear: 'ОЧИСТИТЬ', calculator: 'КАЛЬК', calculatorTitle: 'КАЛЬКУЛЯТОР', calculatorApply: 'ПРИМЕНИТЬ', calculatorCancel: 'ЗАКРЫТЬ', invalidCalc: 'ПРОВЕРЬТЕ ВЫРАЖЕНИЕ', calculated: 'ПЕРЕСЧИТАНО', base: 'БАЗОВАЯ', telegram: 'Мой телеграм канал — рассказываю, как иду к финансовой свободе — подписывайся', invalid: 'Введите положительные курсы', saved: 'КУРС СОХРАНЁН' },
+  en: { manual: 'RATE', manualTitle: 'MANUAL RATE', manualCopy: 'Set the rate of each selected currency against the US dollar.', save: 'SAVE', cancel: 'CANCEL', refresh: 'REFRESH RATES', select: 'Choose a currency', clear: 'CLEAR', calculator: 'CALC', calculatorTitle: 'CALCULATOR', calculatorApply: 'APPLY', calculatorCancel: 'CLOSE', invalidCalc: 'CHECK THE EXPRESSION', calculated: 'CALCULATED', base: 'BASE', telegram: 'My Telegram channel — sharing my journey to financial freedom — subscribe', invalid: 'Enter positive rates', saved: 'RATE SAVED' },
 };
 
 const FLAGS: Record<string, string> = { RUB: '🇷🇺', VND: '🇻🇳', USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵', CNY: '🇨🇳', KRW: '🇰🇷', THB: '🇹🇭', INR: '🇮🇳', CAD: '🇨🇦', AUD: '🇦🇺', CHF: '🇨🇭', SGD: '🇸🇬', HKD: '🇭🇰', TRY: '🇹🇷', AED: '🇦🇪', KZT: '🇰🇿', PLN: '🇵🇱', ZAR: '🇿🇦', BRL: '🇧🇷', MXN: '🇲🇽' };
@@ -22,6 +22,9 @@ let catLifeToken = 0;
 let catPlaying = false;
 let currentCatSlot = 0;
 let currentCatSide: 'left' | 'right' = 'left';
+let calculatorIndex: number | null = null;
+let calculatorExpression = '';
+let calculatorHasEdited = false;
 type CatSheet = 'run' | 'jump' | 'idle';
 type CatMode = 'walk-right' | 'walk-left' | 'jump-down' | 'jump-up' | 'play' | 'idle-sit' | 'idle-groom' | 'idle-lie';
 const CAT_FRAMES: Record<CatSheet, string[]> = {
@@ -46,13 +49,13 @@ function getInput(index: number): HTMLInputElement { return document.querySelect
 function getCard(index: number): HTMLElement { return document.querySelector<HTMLElement>(`[data-slot="${index}"]`)!; }
 
 function renderShell(): void {
-  app.innerHTML = `<main class="app-shell"><header class="topbar"><div class="top-controls"><button class="control-button" id="manual-button" type="button"><span data-i18n="manual">${t('manual')}</span></button><button class="refresh-button" id="refresh-button" type="button" aria-label="${t('refresh')}" title="${t('refresh')}"><span class="online-led" id="online-led"></span><span class="refresh-glyph">↻</span></button></div><label class="locale-picker" aria-label="Language"><span>◎</span><select id="locale-select"><option value="ru" ${state.locale === 'ru' ? 'selected' : ''}>RU</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>EN</option></select></label></header><section class="currency-list" id="currency-list" aria-label="Currency converter"></section><footer class="footer"><span class="telegram-mark" aria-hidden="true">✈</span><a href="https://t.me/+Qa71W34me6xlYmFi" target="_blank" rel="noreferrer" data-i18n="telegram">${t('telegram')}</a></footer><div class="cat" id="cat" data-mode="walk-right" data-side="right" aria-hidden="true"><img class="cat-sprite" id="cat-sprite" alt="" draggable="false" /></div></main><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog id="manual-dialog"><form method="dialog" id="manual-form"><div class="dialog-heading"><h2 data-i18n="manualTitle">${t('manualTitle')}</h2><button class="dialog-close" value="cancel" aria-label="${t('cancel')}">×</button></div><p class="dialog-copy" data-i18n="manualCopy">${t('manualCopy')}</p><div id="manual-fields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel" data-i18n="cancel">${t('cancel')}</button><button class="primary-button" id="manual-save" value="default" data-i18n="save">${t('save')}</button></div></form></dialog>`;
+  app.innerHTML = `<main class="app-shell"><header class="topbar"><div class="top-controls"><button class="control-button" id="manual-button" type="button"><span data-i18n="manual">${t('manual')}</span></button><button class="refresh-button" id="refresh-button" type="button" aria-label="${t('refresh')}" title="${t('refresh')}"><span class="online-led" id="online-led"></span><span class="refresh-glyph">↻</span></button></div><label class="locale-picker" aria-label="Language"><span>◎</span><select id="locale-select"><option value="ru" ${state.locale === 'ru' ? 'selected' : ''}>RU</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>EN</option></select></label></header><section class="currency-list" id="currency-list" aria-label="Currency converter"></section><footer class="footer"><span class="telegram-mark" aria-hidden="true">✈</span><a href="https://t.me/+Qa71W34me6xlYmFi" target="_blank" rel="noreferrer" data-i18n="telegram">${t('telegram')}</a></footer><div class="cat" id="cat" data-mode="walk-right" data-side="right" aria-hidden="true"><img class="cat-sprite" id="cat-sprite" alt="" draggable="false" /></div></main><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog id="manual-dialog"><form method="dialog" id="manual-form"><div class="dialog-heading"><h2 data-i18n="manualTitle">${t('manualTitle')}</h2><button class="dialog-close" value="cancel" aria-label="${t('cancel')}">×</button></div><p class="dialog-copy" data-i18n="manualCopy">${t('manualCopy')}</p><div id="manual-fields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel" data-i18n="cancel">${t('cancel')}</button><button class="primary-button" id="manual-save" value="default" data-i18n="save">${t('save')}</button></div></form></dialog><dialog id="calculator-dialog"><form method="dialog" id="calculator-form"><div class="dialog-heading"><h2 data-i18n="calculatorTitle">${t('calculatorTitle')}</h2><button class="dialog-close" id="calculator-close" type="button" aria-label="${t('calculatorCancel')}">×</button></div><input id="calculator-display" class="calculator-display" type="text" readonly aria-label="${t('calculatorTitle')}" /><div class="calculator-keypad" aria-label="${t('calculatorTitle')}"><button class="calculator-key calculator-key-command" type="button" data-calc-key="AC">AC</button><button class="calculator-key calculator-key-command" type="button" data-calc-key="backspace">⌫</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="(">(</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key=")">)</button><button class="calculator-key" type="button" data-calc-key="7">7</button><button class="calculator-key" type="button" data-calc-key="8">8</button><button class="calculator-key" type="button" data-calc-key="9">9</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="/">÷</button><button class="calculator-key" type="button" data-calc-key="4">4</button><button class="calculator-key" type="button" data-calc-key="5">5</button><button class="calculator-key" type="button" data-calc-key="6">6</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="*">×</button><button class="calculator-key" type="button" data-calc-key="1">1</button><button class="calculator-key" type="button" data-calc-key="2">2</button><button class="calculator-key" type="button" data-calc-key="3">3</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="-">−</button><button class="calculator-key calculator-key-zero" type="button" data-calc-key="0">0</button><button class="calculator-key" type="button" data-calc-key=".">,</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="+">+</button><button class="calculator-key calculator-key-equals" type="button" data-calc-key="=">=</button></div><div class="dialog-actions"><button class="secondary-button" id="calculator-cancel" type="button" data-i18n="calculatorCancel">${t('calculatorCancel')}</button><button class="primary-button" id="calculator-apply" type="button" data-i18n="calculatorApply">${t('calculatorApply')}</button></div></form></dialog>`;
 }
 
 function renderCards(): void {
   const codes = availableCodes();
   const list = document.querySelector<HTMLDivElement>('#currency-list')!;
-  list.innerHTML = state.currencies.map((code, index) => `<article class="currency-card" data-slot="${index}"><div class="card-head"><span class="slot-index">0${index + 1}</span><select class="currency-select" data-currency-index="${index}" aria-label="${t('select')} ${index + 1}">${codes.map((option) => `<option value="${option}" ${option === code ? 'selected' : ''}>${flagFor(option)} ${option} · ${currencyName(option)}</option>`).join('')}</select><span class="currency-name">${currencyName(code)}</span></div><div class="amount-row"><input id="amount-${index}" class="amount-input" data-input-index="${index}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${currencyName(code)} amount" value="${currentAmounts[index] ?? '0'}" /><button class="clear-button" type="button" data-clear-index="${index}" aria-label="${t('clear')} ${index + 1}">×</button><span class="currency-symbol">${currencySymbol(code)}</span></div><div class="card-footer"><span class="rate-line">1 USD = ${formatAmount(code === 'USD' ? 1 : state.rates.rates[code] ?? 1, code, state.locale)} ${code}</span></div></article>`).join('');
+  list.innerHTML = state.currencies.map((code, index) => `<article class="currency-card" data-slot="${index}"><div class="card-head"><span class="slot-index">0${index + 1}</span><select class="currency-select" data-currency-index="${index}" aria-label="${t('select')} ${index + 1}">${codes.map((option) => `<option value="${option}" ${option === code ? 'selected' : ''}>${flagFor(option)} ${option} · ${currencyName(option)}</option>`).join('')}</select><span class="currency-name">${currencyName(code)}</span></div><div class="amount-row"><input id="amount-${index}" class="amount-input" data-input-index="${index}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${currencyName(code)} amount" value="${currentAmounts[index] ?? '0'}" /><button class="calculator-button" type="button" data-calculator-index="${index}" aria-label="${t('calculator')} ${index + 1}" title="${t('calculator')}">∑</button><button class="clear-button" type="button" data-clear-index="${index}" aria-label="${t('clear')} ${index + 1}">×</button><span class="currency-symbol">${currencySymbol(code)}</span></div><div class="card-footer"><span class="rate-line">1 USD = ${formatAmount(code === 'USD' ? 1 : state.rates.rates[code] ?? 1, code, state.locale)} ${code}</span></div></article>`).join('');
   state.currencies.forEach((_, index) => {
     const input = getInput(index);
     input.addEventListener('input', () => handleInput(index));
@@ -61,6 +64,7 @@ function renderCards(): void {
     attachLongPress(input, index);
   });
   document.querySelectorAll<HTMLSelectElement>('[data-currency-index]').forEach((select) => select.addEventListener('change', () => handleCurrencyChange(Number(select.dataset.currencyIndex), select.value)));
+  document.querySelectorAll<HTMLButtonElement>('[data-calculator-index]').forEach((button) => button.addEventListener('click', () => openCalculator(Number(button.dataset.calculatorIndex))));
   document.querySelectorAll<HTMLButtonElement>('[data-clear-index]').forEach((button) => button.addEventListener('click', () => clearAmount(Number(button.dataset.clearIndex))));
 }
 
@@ -90,6 +94,141 @@ function animateCounters(sourceIndex: number, values: number[]): void {
 }
 function handleInput(sourceIndex: number): void { const input = getInput(sourceIndex); const raw = formatInputValue(input.value); input.value = raw; const values = calculateAmounts(state.currencies, sourceIndex, raw, state.rates); currentAmounts = values.map((value, index) => index === sourceIndex ? raw : formatAmount(value, state.currencies[index], state.locale)) as [string, string, string]; state.sourceIndex = sourceIndex; void saveCurrent(); animateCounters(sourceIndex, values); animateDerived(sourceIndex); catPlay(sourceIndex); }
 function clearAmount(index: number): void { const input = getInput(index); input.focus(); input.value = ''; handleInput(index); }
+function evaluateCalculatorExpression(expression: string): number | undefined {
+  const normalized = expression.replace(/\s/g, '').replace(/,/g, '.').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+  if (!normalized) return undefined;
+  const tokens = normalized.match(/(?:\d+(?:\.\d*)?|\.\d+|[()+\-*/])/g);
+  if (!tokens || tokens.join('') !== normalized) return undefined;
+  let cursor = 0;
+  const parseFactor = (): number => {
+    const token = tokens[cursor];
+    if (token === '+' || token === '-') {
+      cursor += 1;
+      const value = parseFactor();
+      return token === '-' ? -value : value;
+    }
+    if (token === '(') {
+      cursor += 1;
+      const value = parseExpression();
+      if (tokens[cursor] !== ')') throw new Error('parenthesis');
+      cursor += 1;
+      return value;
+    }
+    if (!token || !/^\d+(?:\.\d*)?$|^\.\d+$/.test(token)) throw new Error('number');
+    cursor += 1;
+    return Number(token);
+  };
+  const parseTerm = (): number => {
+    let value = parseFactor();
+    while (tokens[cursor] === '*' || tokens[cursor] === '/') {
+      const operator = tokens[cursor++];
+      const right = parseFactor();
+      value = operator === '*' ? value * right : value / right;
+    }
+    return value;
+  };
+  const parseExpression = (): number => {
+    let value = parseTerm();
+    while (tokens[cursor] === '+' || tokens[cursor] === '-') {
+      const operator = tokens[cursor++];
+      const right = parseTerm();
+      value = operator === '+' ? value + right : value - right;
+    }
+    return value;
+  };
+  try {
+    const result = parseExpression();
+    return cursor === tokens.length && Number.isFinite(result) ? result : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function updateCalculatorDisplay(): void {
+  const display = document.querySelector<HTMLInputElement>('#calculator-display');
+  if (display) display.value = calculatorExpression;
+}
+function openCalculator(index: number): void {
+  const dialog = document.querySelector<HTMLDialogElement>('#calculator-dialog');
+  if (!dialog) return;
+  calculatorIndex = index;
+  calculatorExpression = getInput(index).value;
+  calculatorHasEdited = false;
+  updateCalculatorDisplay();
+  if (!dialog.open) dialog.showModal();
+}
+function closeCalculator(): void {
+  const dialog = document.querySelector<HTMLDialogElement>('#calculator-dialog');
+  if (dialog?.open) dialog.close();
+  calculatorIndex = null;
+  calculatorExpression = '';
+  calculatorHasEdited = false;
+}
+function handleCalculatorKey(key: string): void {
+  if (calculatorIndex === null) return;
+  if (key === 'AC') {
+    calculatorExpression = '0';
+    calculatorHasEdited = true;
+  } else if (key === 'backspace') {
+    calculatorHasEdited = true;
+    calculatorExpression = calculatorExpression.slice(0, -1) || '0';
+  } else if (key === '=') {
+    const result = evaluateCalculatorExpression(calculatorExpression);
+    if (result === undefined) {
+      showToast(t('invalidCalc'));
+      return;
+    }
+    calculatorExpression = formatAmount(result, state.currencies[calculatorIndex], state.locale);
+    calculatorHasEdited = true;
+  } else if (/^\d$/.test(key) || key === '.') {
+    if (!calculatorHasEdited) {
+      calculatorExpression = '';
+      calculatorHasEdited = true;
+    }
+    if (key === '.') {
+      const currentToken = calculatorExpression.split(/[+\-×÷()]/).pop() ?? '';
+      if (currentToken.includes('.')) return;
+      if (!currentToken || calculatorExpression.endsWith('(')) calculatorExpression += '0';
+    }
+    calculatorExpression += key;
+  } else if (['+', '-', '*', '/'].includes(key)) {
+    if (!calculatorHasEdited) calculatorHasEdited = true;
+    const operator = key === '*' ? '×' : key === '/' ? '÷' : key === '-' ? '−' : '+';
+    calculatorExpression = calculatorExpression.replace(/[+\-×÷]$/, '') || '0';
+    calculatorExpression += operator;
+  } else if (key === '(' || key === ')') {
+    if (!calculatorHasEdited) {
+      calculatorExpression = '';
+      calculatorHasEdited = true;
+    }
+    calculatorExpression += key;
+  }
+  updateCalculatorDisplay();
+}
+function applyCalculator(): void {
+  if (calculatorIndex === null) return;
+  const result = evaluateCalculatorExpression(calculatorExpression);
+  if (result === undefined) {
+    showToast(t('invalidCalc'));
+    return;
+  }
+  const index = calculatorIndex;
+  getInput(index).value = formatAmount(result, state.currencies[index], state.locale);
+  handleInput(index);
+  closeCalculator();
+}
+document.addEventListener('click', (event) => {
+  if (!(event.target instanceof HTMLElement)) return;
+  const keyButton = event.target.closest<HTMLButtonElement>('[data-calc-key]');
+  if (keyButton) {
+    handleCalculatorKey(keyButton.dataset.calcKey ?? '');
+    return;
+  }
+  if (event.target.closest('#calculator-close, #calculator-cancel')) {
+    closeCalculator();
+    return;
+  }
+  if (event.target.closest('#calculator-apply')) applyCalculator();
+});
 function handleCurrencyChange(index: number, code: string): void { const usd = toUsd(state.currencies[index], parseAmount(currentAmounts[index]), state.rates); state.currencies[index] = code; state.sourceIndex = index; currentAmounts = state.currencies.map((currency) => formatAmount(fromUsd(currency, usd, state.rates), currency, state.locale)) as [string, string, string]; void saveCurrent(); renderCards(); renderAmounts(); animateDerived(index); catPlay(index); }
 async function saveCurrent(): Promise<void> { state = { ...state, amounts: [...currentAmounts] as [string, string, string], savedAt: new Date().toISOString() }; await saveState(state); }
 function attachLongPress(input: HTMLInputElement, index: number): void { let timer: number | undefined; const clear = () => { if (timer) window.clearTimeout(timer); timer = undefined; }; input.addEventListener('pointerdown', () => { clear(); timer = window.setTimeout(() => { timer = undefined; void copyAmount(index); }, 650); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach((eventName) => input.addEventListener(eventName, clear)); }

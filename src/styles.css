@@ -31,6 +31,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible { 
 .amount-row { display:flex; align-items:baseline; gap:9px; min-height:0; margin-top:clamp(3px,1vh,9px); }
 .amount-input { width:100%; min-width:0; padding:0; border:0; outline:0; color:var(--green-soft); background:transparent; font-size:clamp(28px,8vw,60px); font-weight:700; letter-spacing:-.08em; line-height:1; text-shadow:3px 3px 0 #233d24; -webkit-user-select:text; user-select:text; touch-action:none; }
 .amount-input::selection { color:#fff; background:#2d6dff; text-shadow:none; }
+.calculator-button { flex:0 0 auto; width:28px; height:24px; padding:0; border:1px solid var(--line); border-radius:2px; color:var(--green); background:var(--panel-2); font-size:15px; font-weight:700; line-height:20px; }
+.calculator-button:hover,.calculator-button:focus-visible { border-color:var(--green); color:#fff; background:var(--black); }
 .clear-button { flex:0 0 auto; width:22px; height:22px; padding:0; border:1px solid var(--line); border-radius:2px; color:var(--dim); background:var(--black); font-size:16px; line-height:17px; }
 .clear-button:hover,.clear-button:focus-visible { color:var(--green); border-color:var(--green); }
 .currency-symbol { flex:0 0 auto; color:var(--green); font-size:clamp(13px,3.5vw,20px); font-weight:700; }
@@ -55,6 +57,14 @@ dialog form { padding:18px; }
 .dialog-heading h2 { margin:0; font-size:15px; letter-spacing:.04em; }
 .dialog-close { border:0; color:var(--green); background:transparent; font-size:22px; }
 .dialog-copy { margin:13px 0; color:var(--dim); font-size:11px; line-height:1.4; }
+.calculator-display { width:100%; margin-top:14px; padding:9px 10px; border:2px solid var(--line); border-radius:0; color:var(--green-soft); background:var(--black); font-size:clamp(23px,7vw,38px); font-weight:700; letter-spacing:-.06em; line-height:1.05; text-align:right; }
+.calculator-keypad { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:10px; }
+.calculator-key { min-height:37px; padding:5px; border:2px solid var(--line); border-radius:2px; color:var(--green-soft); background:var(--panel-2); font-size:16px; font-weight:700; }
+.calculator-key:hover,.calculator-key:focus-visible { border-color:var(--green); color:#fff; background:var(--black); }
+.calculator-key-command { color:var(--dim); }
+.calculator-key-operator { color:var(--green); }
+.calculator-key-equals { color:var(--black); background:var(--green); border-color:var(--green); }
+.calculator-key-equals:hover,.calculator-key-equals:focus-visible { color:var(--black); background:var(--green-soft); }
 .manual-field { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; color:var(--green-soft); font-size:12px; }
 .manual-field input { width:52%; padding:6px 8px; border:1px solid var(--line); border-radius:0; color:var(--green); background:var(--black); font-size:13px; }
 .dialog-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
