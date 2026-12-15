@@ -66,6 +66,9 @@ function animateCounters(sourceIndex: number, values: number[]): void {
     if (index === sourceIndex) return;
     if (counterAnimations[index]) window.cancelAnimationFrame(counterAnimations[index]!);
     const input = getInput(index);
+    const card = getCard(index);
+    card.classList.add('is-counter-running');
+    window.setTimeout(() => card.classList.remove('is-counter-running'), 700);
     const from = parseAmount(input.value);
     const to = values[index] ?? 0;
     const started = performance.now();
@@ -132,9 +135,8 @@ function setCatMode(mode: CatMode): void {
   };
   update();
   if (mode === 'walk-right' || mode === 'walk-left' || mode === 'play' || mode.startsWith('jump')) catFrameTimer = window.setInterval(update, mode.startsWith('jump') ? 130 : 150);
-  if (mode.startsWith('jump')) catPlayTimer = window.setTimeout(() => setCatMode(currentCatSide === 'right' ? 'walk-left' : 'walk-right'), 650);
 }
-function moveCatToCard(slot: number, mode: CatMode = 'walk-right', side: 'left' | 'right' = currentCatSide): void {
+function moveCatToCard(slot: number, mode: CatMode = 'walk-right', side: 'left' | 'right' = currentCatSide, edge: 'left' | 'right' = side, yOffset = 0): void {
   const cat = document.querySelector<HTMLDivElement>('#cat');
   const card = getCard(slot);
   if (!cat || !card) return;
@@ -142,25 +144,49 @@ function moveCatToCard(slot: number, mode: CatMode = 'walk-right', side: 'left' 
   const shell = app.querySelector<HTMLElement>('.app-shell')!.getBoundingClientRect();
   const cardRect = card.getBoundingClientRect();
   const amountRect = card.querySelector('.amount-row')?.getBoundingClientRect();
-  const rightSide = side === 'right';
+  const rightSide = edge === 'right';
   const x = Math.max(0, Math.min(shell.width - CAT_WIDTH, cardRect.left - shell.left + (rightSide ? cardRect.width - CAT_WIDTH - 7 : 7)));
   const yBase = mode === 'play' && amountRect ? amountRect.top - shell.top + amountRect.height / 2 - CAT_HEIGHT / 2 : cardRect.top - shell.top + cardRect.height - CAT_HEIGHT - 7;
-  const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, yBase));
+  const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, yBase + yOffset));
   cat.style.setProperty('--cat-x', `${x}px`);
   cat.style.setProperty('--cat-y', `${y}px`);
   currentCatSlot = slot;
   setCatMode(mode);
 }
+function moveCatToAmount(slot: number, position: number, side: 'left' | 'right'): void {
+  const cat = document.querySelector<HTMLDivElement>('#cat');
+  const card = getCard(slot);
+  const input = card?.querySelector<HTMLInputElement>('.amount-input');
+  if (!cat || !card || !input) return;
+  const shell = app.querySelector<HTMLElement>('.app-shell')!.getBoundingClientRect();
+  const inputRect = input.getBoundingClientRect();
+  const usableWidth = Math.max(0, inputRect.width - CAT_WIDTH);
+  const x = Math.max(0, Math.min(shell.width - CAT_WIDTH, inputRect.left - shell.left + usableWidth * Math.max(0, Math.min(1, position))));
+  const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, inputRect.top - shell.top + inputRect.height / 2 - CAT_HEIGHT / 2));
+  currentCatSide = side;
+  cat.style.setProperty('--cat-x', `${x}px`);
+  cat.style.setProperty('--cat-y', `${y}px`);
+  currentCatSlot = slot;
+  setCatMode('play');
+}
 function catPlay(sourceIndex: number): void {
-  const targetIndex = (sourceIndex + 1) % 3;
   window.clearTimeout(catTimer);
   window.clearTimeout(catPlayTimer);
-  const side = targetIndex > sourceIndex ? 'right' : 'left';
-  moveCatToCard(targetIndex, 'play', side);
-  catPlayTimer = window.setTimeout(() => {
-    setCatMode('idle-groom');
-    catTimer = window.setTimeout(() => startCatLife(), 1250);
-  }, 1700);
+  const targets = state.currencies.map((_, index) => index).filter((index) => index !== sourceIndex);
+  let step = 0;
+  const playWithCounter = () => {
+    const target = targets[Math.floor(step / 2) % targets.length];
+    const position = step % 2 === 0 ? 0.18 : 0.58;
+    const side = step % 2 === 0 ? 'left' : 'right';
+    moveCatToAmount(target, position, side);
+    step += 1;
+    if (step < targets.length * 2) catPlayTimer = window.setTimeout(playWithCounter, 650);
+    else catPlayTimer = window.setTimeout(() => {
+      setCatMode('idle-groom');
+      catTimer = window.setTimeout(() => startCatLife(), 800);
+    }, 650);
+  };
+  playWithCounter();
 }
 function startCatLife(): void {
   window.clearTimeout(catTimer);
@@ -171,15 +197,27 @@ function startCatLife(): void {
     window.clearTimeout(catTimer);
     catTimer = window.setTimeout(callback, delay);
   };
+  const jumpToCard = (target: number, travelSide: 'left' | 'right', landingEdge: 'left' | 'right') => {
+    const mode: CatMode = travelSide === 'right' ? 'jump-down' : 'jump-up';
+    moveCatToCard(target, mode, travelSide, landingEdge, -38);
+    schedule(() => {
+      moveCatToCard(target, travelSide === 'right' ? 'walk-right' : 'walk-left', travelSide, landingEdge);
+      schedule(() => idleAtCard(target), 700);
+    }, 760);
+  };
   const moveToNextCard = (slot: number) => {
     if (currentCatSlot !== slot) return;
     const nextIndex = (pathIndex + 1) % path.length;
     const target = path[nextIndex];
     pathIndex = nextIndex;
-    const side = target > slot ? 'right' : target < slot ? 'left' : currentCatSide === 'right' ? 'left' : 'right';
-    const mode: CatMode = target > slot ? 'jump-down' : target < slot ? 'jump-up' : side === 'right' ? 'walk-right' : 'walk-left';
-    moveCatToCard(target, mode, side);
-    schedule(() => idleAtCard(target), 1100);
+    const travelSide = target > slot ? 'right' : target < slot ? 'left' : currentCatSide === 'right' ? 'left' : 'right';
+    const runMode: CatMode = travelSide === 'right' ? 'walk-right' : 'walk-left';
+    const startJump = () => jumpToCard(target, travelSide, travelSide === 'right' ? 'left' : 'right');
+    if (currentCatSide === travelSide) startJump();
+    else {
+      moveCatToCard(slot, runMode, travelSide, travelSide);
+      schedule(startJump, 1120);
+    }
   };
   const roamOnCard = (slot: number, side: 'left' | 'right') => {
     if (currentCatSlot !== slot) return;
