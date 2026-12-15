@@ -97,6 +97,15 @@ test('makes the cat angry on one click and flee on two clicks', async ({ page })
   await expect(cat).toBeVisible();
   await cat.click();
   await expect.poll(() => cat.getAttribute('data-mode'), { timeout: 1000 }).toBe('angry');
+  await expect.poll(() => page.locator('#cat-sprite').evaluate((sprite) => getComputedStyle(sprite).animationName), { timeout: 1000 }).toBe('cat-angry');
   await cat.click({ clickCount: 2, delay: 80 });
   await expect.poll(() => cat.getAttribute('data-mode'), { timeout: 1000 }).toMatch(/^walk-/);
+});
+
+test('uses a downward jump when the target card is below', async ({ page }) => {
+  await useStableRates(page);
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.goto('/');
+  await page.locator('#amount-0').fill('920');
+  await expect.poll(() => page.locator('#cat').getAttribute('data-mode'), { timeout: 1000 }).toBe('jump-down');
 });

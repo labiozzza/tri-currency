@@ -47,7 +47,7 @@ const CAT_JUMP_SETTLE_MS = 180;
 const CAT_PLAY_HOLD_MS = 2800;
 const CAT_PLAY_FRAME_MS = 180;
 const CAT_ANGRY_FRAME_MS = 220;
-const CAT_ANGRY_HOLD_MS = 1900;
+const CAT_ANGRY_HOLD_MS = 2600;
 const CAT_CLICK_WINDOW_MS = 340;
 const CAT_FLEE_RUN_MS = 1200;
 const CAT_SAFE_GAP = 4;
@@ -359,6 +359,33 @@ function cardCatPoint(slot: number, mode: CatMode, edge: 'left' | 'right', yOffs
   const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, yBase + yOffset));
   return safeCatPoint(slot, { x, y }, shell);
 }
+
+function jumpModeBetween(fromSlot: number, toSlot: number): 'jump-up' | 'jump-down' {
+  const from = getCard(fromSlot)?.getBoundingClientRect();
+  const to = getCard(toSlot)?.getBoundingClientRect();
+  if (!from || !to) return 'jump-up';
+  const verticalDelta = to.top - from.top;
+  if (Math.abs(verticalDelta) > 8) return verticalDelta > 0 ? 'jump-down' : 'jump-up';
+  return 'jump-up';
+}
+
+function facingSideBetween(startX: number, targetX: number, fallback: 'left' | 'right'): 'left' | 'right' {
+  if (Math.abs(targetX - startX) < 2) return fallback;
+  return targetX > startX ? 'right' : 'left';
+}
+
+function edgeForCatPoint(slot: number, point: { x: number; y: number }): 'left' | 'right' {
+  const card = getCard(slot);
+  const shell = app.querySelector<HTMLElement>('.app-shell')?.getBoundingClientRect();
+  if (!card || !shell) return currentCatEdge;
+  const rect = card.getBoundingClientRect();
+  const center = rect.left - shell.left + rect.width / 2;
+  return point.x + CAT_WIDTH / 2 < center ? 'left' : 'right';
+}
+
+function facingSideAtEdge(edge: 'left' | 'right'): 'left' | 'right' {
+  return edge === 'left' ? 'right' : 'left';
+}
 function setCatPoint(point: { x: number; y: number }, mode: CatMode, side: 'left' | 'right', slot = currentCatSlot, edge = currentCatEdge): void {
   const cat = document.querySelector<HTMLDivElement>('#cat');
   const interactionMode = mode === 'play' || mode === 'angry' || mode.startsWith('jump') || mode.startsWith('walk');
@@ -405,14 +432,16 @@ function catPlay(sourceIndex: number): void {
   const token = ++catLifeToken;
   const targets = state.currencies.map((_, index) => index).filter((index) => index !== sourceIndex);
   const target = targets[Math.floor(Math.random() * targets.length)];
-  const landing = target === undefined ? undefined : amountCatPoint(target);
   const cat = document.querySelector<HTMLDivElement>('#cat');
-  if (!landing || !cat || target === undefined) return;
-  catPlaying = true;
-  const travelSide: 'left' | 'right' = target > currentCatSlot ? 'right' : target < currentCatSlot ? 'left' : Math.random() < 0.5 ? 'left' : 'right';
-  const jumpMode: CatMode = travelSide === 'right' ? 'jump-down' : 'jump-up';
+  if (!cat || target === undefined) return;
   const startX = Number.parseFloat(cat.style.getPropertyValue('--cat-x')) || 0;
   const startY = Number.parseFloat(cat.style.getPropertyValue('--cat-y')) || 0;
+  const jumpMode = jumpModeBetween(currentCatSlot, target);
+  const landing = amountCatPoint(target) ?? cardCatPoint(target, jumpMode, currentCatEdge);
+  if (!landing) return;
+  catPlaying = true;
+  const jumpSide = facingSideBetween(startX, landing.x, currentCatSide);
+  const landingEdge = edgeForCatPoint(target, landing);
   const apex = { x: (startX + landing.x) / 2, y: Math.max(0, Math.min(startY, landing.y) - 52) };
   const schedulePlay = (callback: () => void, delay: number): void => {
     window.clearTimeout(catPlayTimer);
@@ -421,22 +450,22 @@ function catPlay(sourceIndex: number): void {
       callback();
     }, delay);
   };
-  setCatPoint({ x: startX, y: startY }, jumpMode, travelSide, currentCatSlot, currentCatEdge);
+  setCatPoint({ x: startX, y: startY }, jumpMode, jumpSide, currentCatSlot, currentCatEdge);
   setCatFrame('jump', 0);
   schedulePlay(() => {
-    setCatPoint(apex, jumpMode, travelSide, currentCatSlot, currentCatEdge);
+    setCatPoint(apex, jumpMode, jumpSide, currentCatSlot, currentCatEdge);
     setCatFrame('jump', 1);
     schedulePlay(() => {
-      setCatPoint(landing, jumpMode, travelSide, target, 'right');
+      setCatPoint(landing, jumpMode, jumpSide, target, landingEdge);
       setCatFrame('jump', 2);
       schedulePlay(() => {
         setCatFrame('jump', 3);
         schedulePlay(() => {
-          setCatPoint(landing, 'play', 'left', target, 'right');
+          setCatPoint(landing, 'play', facingSideAtEdge(landingEdge), target, landingEdge);
           schedulePlay(() => {
             if (token !== catLifeToken) return;
             catPlaying = false;
-            setCatPoint(landing, 'idle-sit', 'left', target, 'right');
+            setCatPoint(landing, 'idle-sit', facingSideAtEdge(landingEdge), target, landingEdge);
             catTimer = window.setTimeout(() => { if (token === catLifeToken) startCatLife(); }, CAT_SIT_MS);
           }, CAT_PLAY_HOLD_MS);
         }, CAT_JUMP_SETTLE_MS);
@@ -480,11 +509,11 @@ function fleeCat(): void {
   const escapeEdge: 'left' | 'right' = currentCatEdge === 'left' ? 'right' : 'left';
   const runMode: CatMode = escapeEdge === 'right' ? 'walk-right' : 'walk-left';
   const runPoint = cardCatPoint(currentCatSlot, runMode, escapeEdge);
-  const travelSide: 'left' | 'right' = target > currentCatSlot ? 'right' : 'left';
-  const jumpMode: CatMode = travelSide === 'right' ? 'jump-down' : 'jump-up';
   const landingEdge: 'left' | 'right' = Math.random() < 0.5 ? 'left' : 'right';
+  const jumpMode = jumpModeBetween(currentCatSlot, target);
   const landing = cardCatPoint(target, jumpMode, landingEdge);
   if (!runPoint || !landing) return;
+  const jumpSide = facingSideBetween(runPoint.x, landing.x, escapeEdge);
   catPlaying = true;
   cat.classList.add('is-fleeing');
   const schedule = (callback: () => void, delay: number): void => {
@@ -497,20 +526,20 @@ function fleeCat(): void {
   setCatPoint(runPoint, runMode, escapeEdge, currentCatSlot, escapeEdge);
   schedule(() => {
     const apex = { x: (runPoint.x + landing.x) / 2, y: Math.max(0, Math.min(runPoint.y, landing.y) - 52) };
-    setCatPoint(runPoint, jumpMode, travelSide, currentCatSlot, escapeEdge);
+    setCatPoint(runPoint, jumpMode, jumpSide, currentCatSlot, escapeEdge);
     setCatFrame('jump', 0);
     schedule(() => {
-      setCatPoint(apex, jumpMode, travelSide, currentCatSlot, escapeEdge);
+      setCatPoint(apex, jumpMode, jumpSide, currentCatSlot, escapeEdge);
       setCatFrame('jump', 1);
       schedule(() => {
-        setCatPoint(landing, jumpMode, travelSide, target, landingEdge);
+        setCatPoint(landing, jumpMode, jumpSide, target, landingEdge);
         setCatFrame('jump', 2);
         schedule(() => {
           setCatFrame('jump', 3);
           schedule(() => {
             catPlaying = false;
             cat.classList.remove('is-fleeing');
-            setCatPoint(landing, 'idle-sit', travelSide, target, landingEdge);
+            setCatPoint(landing, 'idle-sit', facingSideAtEdge(landingEdge), target, landingEdge);
             catTimer = window.setTimeout(() => { if (token === catLifeToken) startCatLife(); }, CAT_SIT_MS);
           }, CAT_JUMP_SETTLE_MS);
         }, CAT_JUMP_LAND_MS);
@@ -578,25 +607,26 @@ function startCatLife(): void {
   };
   const jumpToCard = (target: number, travelSide: 'left' | 'right', landingEdge: 'left' | 'right') => {
     const cat = document.querySelector<HTMLDivElement>('#cat');
-    const landingMode: CatMode = travelSide === 'right' ? 'jump-down' : 'jump-up';
+    const landingMode = jumpModeBetween(currentCatSlot, target);
     const landing = cardCatPoint(target, landingMode, landingEdge);
     if (!cat || !landing) return;
     const startX = Number.parseFloat(cat.style.getPropertyValue('--cat-x')) || 0;
     const startY = Number.parseFloat(cat.style.getPropertyValue('--cat-y')) || 0;
-    const mode: CatMode = travelSide === 'right' ? 'jump-down' : 'jump-up';
+    const jumpSide = facingSideBetween(startX, landing.x, travelSide);
+    const mode = landingMode;
     const apex = { x: (startX + landing.x) / 2, y: Math.max(0, Math.min(startY, landing.y) - 52) };
-    setCatPoint({ x: startX, y: startY }, mode, travelSide, currentCatSlot, currentCatEdge);
+    setCatPoint({ x: startX, y: startY }, mode, jumpSide, currentCatSlot, currentCatEdge);
     setCatFrame('jump', 0);
     schedule(() => {
-      setCatPoint(apex, mode, travelSide, currentCatSlot, currentCatEdge);
+      setCatPoint(apex, mode, jumpSide, currentCatSlot, currentCatEdge);
       setCatFrame('jump', 1);
       schedule(() => {
-        setCatPoint(landing, mode, travelSide, target, landingEdge);
+        setCatPoint(landing, mode, jumpSide, target, landingEdge);
         setCatFrame('jump', 2);
         schedule(() => {
           setCatFrame('jump', 3);
           schedule(() => {
-            setCatPoint(landing, 'idle-sit', travelSide, target, landingEdge);
+            setCatPoint(landing, 'idle-sit', facingSideAtEdge(landingEdge), target, landingEdge);
             schedule(() => idleAtCard(target), CAT_SETTLE_MS);
           }, CAT_JUMP_SETTLE_MS);
         }, CAT_JUMP_LAND_MS);
