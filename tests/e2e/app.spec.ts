@@ -59,3 +59,14 @@ test('opens the calculator with the current amount and applies the result', asyn
   await expect(page.locator('#calculator-dialog')).not.toBeVisible();
   await expect(page.locator('#amount-0')).toHaveValue('5');
 });
+
+test('makes the cat angry on one click and flee on two clicks', async ({ page }) => {
+  await useStableRates(page);
+  await page.goto('/');
+  const cat = page.locator('#cat');
+  await expect(cat).toBeVisible();
+  await cat.click();
+  await expect.poll(() => cat.getAttribute('data-mode'), { timeout: 1000 }).toBe('angry');
+  await cat.click({ clickCount: 2, delay: 80 });
+  await expect.poll(() => cat.getAttribute('data-mode'), { timeout: 1000 }).toMatch(/^walk-/);
+});
