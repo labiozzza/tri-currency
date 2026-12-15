@@ -39,14 +39,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible { 
 .telegram-mark { color:var(--green); font-size:13px; line-height:1; }
 .footer a { display:inline-block; max-width:100%; overflow:hidden; color:var(--green); font-size:clamp(8px,1.85vw,11px); font-weight:700; line-height:1.2; text-overflow:ellipsis; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px; white-space:nowrap; }
 .footer a:hover { color:#fff; }
-.cat { position:absolute; z-index:4; left:0; top:0; width:46px; height:32px; pointer-events:none; transform:translate(var(--cat-x,0),var(--cat-y,0)); transition:transform .7s cubic-bezier(.16,1.2,.3,1); }
+.cat { position:absolute; z-index:4; left:0; top:0; width:46px; height:32px; pointer-events:none; transform:translate(var(--cat-x,0),var(--cat-y,0)); transition:transform 1.05s cubic-bezier(.16,1,.3,1); will-change:transform; }
 .cat-sprite { display:block; width:46px; height:32px; object-fit:contain; object-position:center bottom; image-rendering:pixelated; filter:drop-shadow(3px 3px 0 #0a0d0a); }
 .cat[data-side="left"] .cat-sprite { scale:-1 1; }
-.cat.is-walking .cat-sprite { animation:cat-walk .3s steps(2) infinite; }
-.cat.is-jumping .cat-sprite { animation:cat-jump .58s steps(3); }
-.cat.is-playing .cat-sprite { animation:cat-play .22s steps(2) infinite; filter:drop-shadow(0 0 7px #fff); }
-.cat.is-idle-groom .cat-sprite { animation:cat-groom .52s steps(2) infinite; }
-.cat.is-idle-lie .cat-sprite { animation:cat-lie 1.3s steps(2) infinite; }
+.cat.is-playing .cat-sprite { filter:drop-shadow(0 0 7px #fff); }
 .toast { position:fixed; z-index:20; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); padding:8px 12px; border:2px solid var(--green); border-radius:2px; color:var(--green); background:var(--black); box-shadow:3px 3px 0 var(--line); font-size:12px; font-weight:700; opacity:0; pointer-events:none; transform:translate(-50%,8px); transition:opacity .14s steps(2),transform .14s steps(2); }
 .toast.is-visible { opacity:1; transform:translate(-50%,0); }
 dialog { width:min(calc(100% - 22px),460px); padding:0; border:2px solid var(--green); border-radius:2px; color:var(--green-soft); background:var(--panel); box-shadow:8px 8px 0 var(--black); }

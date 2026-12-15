@@ -41,7 +41,7 @@ function getInput(index: number): HTMLInputElement { return document.querySelect
 function getCard(index: number): HTMLElement { return document.querySelector<HTMLElement>(`[data-slot="${index}"]`)!; }
 
 function renderShell(): void {
-  app.innerHTML = `<main class="app-shell"><header class="topbar"><div class="top-controls"><button class="control-button" id="manual-button" type="button"><span data-i18n="manual">${t('manual')}</span></button><button class="refresh-button" id="refresh-button" type="button" aria-label="${t('refresh')}" title="${t('refresh')}"><span class="online-led" id="online-led"></span><span class="refresh-glyph">↻</span></button></div><label class="locale-picker" aria-label="Language"><span>◎</span><select id="locale-select"><option value="ru" ${state.locale === 'ru' ? 'selected' : ''}>RU</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>EN</option></select></label></header><section class="currency-list" id="currency-list" aria-label="Currency converter"></section><footer class="footer"><span class="telegram-mark" aria-hidden="true">✈</span><a href="https://t.me/+Qa71W34me6xlYmFi" target="_blank" rel="noreferrer" data-i18n="telegram">${t('telegram')}</a></footer></main><div class="cat" id="cat" data-mode="walk-right" data-side="right" aria-hidden="true"><img class="cat-sprite" id="cat-sprite" alt="" draggable="false" /></div><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog id="manual-dialog"><form method="dialog" id="manual-form"><div class="dialog-heading"><h2 data-i18n="manualTitle">${t('manualTitle')}</h2><button class="dialog-close" value="cancel" aria-label="${t('cancel')}">×</button></div><p class="dialog-copy" data-i18n="manualCopy">${t('manualCopy')}</p><div id="manual-fields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel" data-i18n="cancel">${t('cancel')}</button><button class="primary-button" id="manual-save" value="default" data-i18n="save">${t('save')}</button></div></form></dialog>`;
+  app.innerHTML = `<main class="app-shell"><header class="topbar"><div class="top-controls"><button class="control-button" id="manual-button" type="button"><span data-i18n="manual">${t('manual')}</span></button><button class="refresh-button" id="refresh-button" type="button" aria-label="${t('refresh')}" title="${t('refresh')}"><span class="online-led" id="online-led"></span><span class="refresh-glyph">↻</span></button></div><label class="locale-picker" aria-label="Language"><span>◎</span><select id="locale-select"><option value="ru" ${state.locale === 'ru' ? 'selected' : ''}>RU</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>EN</option></select></label></header><section class="currency-list" id="currency-list" aria-label="Currency converter"></section><footer class="footer"><span class="telegram-mark" aria-hidden="true">✈</span><a href="https://t.me/+Qa71W34me6xlYmFi" target="_blank" rel="noreferrer" data-i18n="telegram">${t('telegram')}</a></footer><div class="cat" id="cat" data-mode="walk-right" data-side="right" aria-hidden="true"><img class="cat-sprite" id="cat-sprite" alt="" draggable="false" /></div></main><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog id="manual-dialog"><form method="dialog" id="manual-form"><div class="dialog-heading"><h2 data-i18n="manualTitle">${t('manualTitle')}</h2><button class="dialog-close" value="cancel" aria-label="${t('cancel')}">×</button></div><p class="dialog-copy" data-i18n="manualCopy">${t('manualCopy')}</p><div id="manual-fields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel" data-i18n="cancel">${t('cancel')}</button><button class="primary-button" id="manual-save" value="default" data-i18n="save">${t('save')}</button></div></form></dialog>`;
 }
 
 function renderCards(): void {
@@ -134,28 +134,29 @@ function setCatMode(mode: CatMode): void {
   if (mode === 'walk-right' || mode === 'walk-left' || mode === 'play' || mode.startsWith('jump')) catFrameTimer = window.setInterval(update, mode.startsWith('jump') ? 130 : 150);
   if (mode.startsWith('jump')) catPlayTimer = window.setTimeout(() => setCatMode(currentCatSide === 'right' ? 'walk-left' : 'walk-right'), 650);
 }
-function moveCatToCard(slot: number, mode: CatMode = 'walk-right'): void {
+function moveCatToCard(slot: number, mode: CatMode = 'walk-right', side: 'left' | 'right' = currentCatSide): void {
   const cat = document.querySelector<HTMLDivElement>('#cat');
   const card = getCard(slot);
   if (!cat || !card) return;
+  currentCatSide = side;
   const shell = app.querySelector<HTMLElement>('.app-shell')!.getBoundingClientRect();
   const cardRect = card.getBoundingClientRect();
   const amountRect = card.querySelector('.amount-row')?.getBoundingClientRect();
-  const rightSide = currentCatSide === 'right';
-  const x = Math.max(0, Math.min(shell.width - CAT_WIDTH, cardRect.left - shell.left + (rightSide ? cardRect.width - CAT_WIDTH - 3 : 8)));
+  const rightSide = side === 'right';
+  const x = Math.max(0, Math.min(shell.width - CAT_WIDTH, cardRect.left - shell.left + (rightSide ? cardRect.width - CAT_WIDTH - 7 : 7)));
   const yBase = mode === 'play' && amountRect ? amountRect.top - shell.top + amountRect.height / 2 - CAT_HEIGHT / 2 : cardRect.top - shell.top + cardRect.height - CAT_HEIGHT - 7;
   const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, yBase));
   cat.style.setProperty('--cat-x', `${x}px`);
   cat.style.setProperty('--cat-y', `${y}px`);
-  setCatMode(mode);
   currentCatSlot = slot;
+  setCatMode(mode);
 }
 function catPlay(sourceIndex: number): void {
   const targetIndex = (sourceIndex + 1) % 3;
   window.clearTimeout(catTimer);
   window.clearTimeout(catPlayTimer);
-  currentCatSide = targetIndex > sourceIndex ? 'right' : 'left';
-  moveCatToCard(targetIndex, 'play');
+  const side = targetIndex > sourceIndex ? 'right' : 'left';
+  moveCatToCard(targetIndex, 'play', side);
   catPlayTimer = window.setTimeout(() => {
     setCatMode('idle-groom');
     catTimer = window.setTimeout(() => startCatLife(), 1250);
@@ -166,28 +167,46 @@ function startCatLife(): void {
   window.clearTimeout(catPlayTimer);
   const path = [0, 1, 2, 1, 0, 1];
   let pathIndex = Math.max(0, path.indexOf(currentCatSlot));
+  const schedule = (callback: () => void, delay: number) => {
+    window.clearTimeout(catTimer);
+    catTimer = window.setTimeout(callback, delay);
+  };
+  const moveToNextCard = (slot: number) => {
+    if (currentCatSlot !== slot) return;
+    const nextIndex = (pathIndex + 1) % path.length;
+    const target = path[nextIndex];
+    pathIndex = nextIndex;
+    const side = target > slot ? 'right' : target < slot ? 'left' : currentCatSide === 'right' ? 'left' : 'right';
+    const mode: CatMode = target > slot ? 'jump-down' : target < slot ? 'jump-up' : side === 'right' ? 'walk-right' : 'walk-left';
+    moveCatToCard(target, mode, side);
+    schedule(() => idleAtCard(target), 1100);
+  };
+  const roamOnCard = (slot: number, side: 'left' | 'right') => {
+    if (currentCatSlot !== slot) return;
+    moveCatToCard(slot, side === 'right' ? 'walk-right' : 'walk-left', side);
+    schedule(() => {
+      if (currentCatSlot !== slot) return;
+      if (side === 'right') roamOnCard(slot, 'left');
+      else moveToNextCard(slot);
+    }, 1100);
+  };
   const idleAtCard = (slot: number) => {
     if (currentCatSlot !== slot) return;
     setCatMode('idle-sit');
-    catTimer = window.setTimeout(() => {
+    schedule(() => {
       if (currentCatSlot !== slot) return;
       setCatMode('idle-groom');
-      catTimer = window.setTimeout(() => {
+      schedule(() => {
         if (currentCatSlot !== slot) return;
         setCatMode('idle-lie');
-        catTimer = window.setTimeout(() => {
+        schedule(() => {
           if (currentCatSlot !== slot) return;
-          const nextIndex = (pathIndex + 1) % path.length;
-          const target = path[nextIndex];
-          pathIndex = nextIndex;
-          const mode = target > currentCatSlot ? 'jump-down' : target < currentCatSlot ? 'jump-up' : currentCatSide === 'right' ? 'walk-right' : 'walk-left';
-          if (target !== currentCatSlot) currentCatSide = currentCatSide === 'right' ? 'left' : 'right';
-          moveCatToCard(target, mode);
-          catTimer = window.setTimeout(() => idleAtCard(target), 820);
+          roamOnCard(slot, 'right');
         }, 900);
       }, 900);
     }, 900);
   };
+  moveCatToCard(currentCatSlot, currentCatSide === 'right' ? 'walk-right' : 'walk-left', currentCatSide);
   idleAtCard(currentCatSlot);
 }
 
