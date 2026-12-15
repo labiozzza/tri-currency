@@ -25,18 +25,23 @@ let currentCatSide: 'left' | 'right' = 'left';
 let calculatorIndex: number | null = null;
 let calculatorExpression = '';
 let calculatorHasEdited = false;
-type CatSheet = 'run' | 'jump' | 'idle';
+type CatSheet = 'run' | 'jump' | 'idle' | 'play';
 type CatMode = 'walk-right' | 'walk-left' | 'jump-down' | 'jump-up' | 'play' | 'idle-sit' | 'idle-groom' | 'idle-lie';
 const CAT_FRAMES: Record<CatSheet, string[]> = {
   run: [0, 1, 2, 3, 4].map((frame) => `./cat/run-${frame}.png`),
   jump: [0, 1, 2, 3].map((frame) => `./cat/jump-${frame}.png`),
   idle: [0, 1, 2].map((frame) => `./cat/idle-${frame}.png`),
+  play: [0, 1, 2, 3].map((frame) => `./cat/play-${frame}.png`),
 };
 const CAT_WIDTH = 46;
 const CAT_HEIGHT = 32;
-const CAT_RUN_MS = 1800;
+const CAT_RUN_MS = 3000;
 const CAT_JUMP_MS = 1000;
-const CAT_PLAY_MS = 800;
+const CAT_PLAY_MS = 1100;
+const CAT_PLAY_FRAME_MS = 180;
+const CAT_SIT_MS = 2400;
+const CAT_GROOM_MS = 1200;
+const CAT_LIE_MS = 1400;
 const counterAnimations: Array<number | undefined> = [undefined, undefined, undefined];
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const t = (key: string): string => COPY[state.locale][key] ?? key;
@@ -275,10 +280,11 @@ function setCatMode(mode: CatMode): void {
     if (mode === 'idle-sit') setCatFrame('idle', 0);
     else if (mode === 'idle-groom') setCatFrame('idle', 1);
     else if (mode === 'idle-lie') setCatFrame('idle', 2);
+    else if (mode === 'play') setCatFrame('play', frame++);
     else setCatFrame(mode.startsWith('jump') ? 'jump' : 'run', frame++);
   };
   update();
-  if (mode === 'walk-right' || mode === 'walk-left' || mode === 'play' || mode.startsWith('jump')) catFrameTimer = window.setInterval(update, mode.startsWith('jump') ? 130 : 150);
+  if (mode === 'walk-right' || mode === 'walk-left' || mode === 'play' || mode.startsWith('jump')) catFrameTimer = window.setInterval(update, mode.startsWith('jump') ? 130 : mode === 'play' ? CAT_PLAY_FRAME_MS : 150);
 }
 function cardCatPoint(slot: number, mode: CatMode, edge: 'left' | 'right', yOffset = 0): { x: number; y: number } | undefined {
   const card = getCard(slot);
@@ -306,16 +312,26 @@ function moveCatToCard(slot: number, mode: CatMode = 'walk-right', side: 'left' 
   if (!point) return;
   setCatPoint(point, mode, side, slot);
 }
-function moveCatToAmount(slot: number, position: number, side: 'left' | 'right'): void {
+function amountTextWidth(input: HTMLInputElement): number {
+  const styles = getComputedStyle(input);
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  if (!context) return input.value.length * Number.parseFloat(styles.fontSize || '32');
+  context.font = styles.font;
+  const letterSpacing = Number.parseFloat(styles.letterSpacing) || 0;
+  return Math.max(0, context.measureText(input.value).width + Math.max(0, input.value.length - 1) * letterSpacing);
+}
+function moveCatToAmount(slot: number, side: 'left' | 'right'): void {
   const cat = document.querySelector<HTMLDivElement>('#cat');
   const card = getCard(slot);
   const input = card?.querySelector<HTMLInputElement>('.amount-input');
   if (!cat || !card || !input) return;
   const shell = app.querySelector<HTMLElement>('.app-shell')!.getBoundingClientRect();
   const inputRect = input.getBoundingClientRect();
-  const usableWidth = Math.max(0, inputRect.width - CAT_WIDTH);
-  const x = Math.max(0, Math.min(shell.width - CAT_WIDTH, inputRect.left - shell.left + usableWidth * Math.max(0, Math.min(1, position))));
-  const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, inputRect.top - shell.top + inputRect.height / 2 - CAT_HEIGHT / 2));
+  const maxXInInput = Math.max(0, inputRect.width - CAT_WIDTH);
+  const textEnd = Math.min(maxXInInput, amountTextWidth(input) + 7);
+  const x = Math.max(0, Math.min(shell.width - CAT_WIDTH, inputRect.left - shell.left + textEnd));
+  const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, inputRect.bottom - shell.top - CAT_HEIGHT - 3));
   setCatPoint({ x, y }, 'play', side, slot);
 }
 function catPlay(sourceIndex: number): void {
@@ -328,16 +344,14 @@ function catPlay(sourceIndex: number): void {
   const playWithCounter = () => {
     if (token !== catLifeToken) return;
     const target = targets[Math.floor(step / 2) % targets.length];
-    const position = step % 2 === 0 ? 0.18 : 0.58;
-    const side = step % 2 === 0 ? 'left' : 'right';
-    moveCatToAmount(target, position, side);
+    moveCatToAmount(target, 'left');
     step += 1;
     if (step < targets.length * 2) catPlayTimer = window.setTimeout(playWithCounter, CAT_PLAY_MS);
     else catPlayTimer = window.setTimeout(() => {
       if (token !== catLifeToken) return;
       catPlaying = false;
-      setCatMode('idle-groom');
-      catTimer = window.setTimeout(() => { if (token === catLifeToken) startCatLife(); }, CAT_PLAY_MS);
+      setCatMode('idle-sit');
+      catTimer = window.setTimeout(() => { if (token === catLifeToken) startCatLife(); }, CAT_SIT_MS);
     }, CAT_PLAY_MS);
   };
   playWithCounter();
@@ -406,9 +420,9 @@ function startCatLife(): void {
         schedule(() => {
           if (currentCatSlot !== slot) return;
           roamOnCard(slot, 'right');
-        }, 900);
-      }, 900);
-    }, 900);
+        }, CAT_LIE_MS);
+      }, CAT_GROOM_MS);
+    }, CAT_SIT_MS);
   };
   moveCatToCard(currentCatSlot, currentCatSide === 'right' ? 'walk-right' : 'walk-left', currentCatSide);
   idleAtCard(currentCatSlot);
