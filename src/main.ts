@@ -22,6 +22,7 @@ let catLifeToken = 0;
 let catPlaying = false;
 let currentCatSlot = 0;
 let currentCatSide: 'left' | 'right' = 'left';
+let currentCatEdge: 'left' | 'right' = 'left';
 let calculatorIndex: number | null = null;
 let calculatorExpression = '';
 let calculatorHasEdited = false;
@@ -39,9 +40,12 @@ const CAT_RUN_MS = 3000;
 const CAT_JUMP_MS = 1000;
 const CAT_PLAY_MS = 1100;
 const CAT_PLAY_FRAME_MS = 180;
-const CAT_SIT_MS = 2400;
-const CAT_GROOM_MS = 1200;
-const CAT_LIE_MS = 1400;
+const CAT_SIT_MS = 3200;
+const CAT_GROOM_MS = 1100;
+const CAT_LIE_MS = 1500;
+const CAT_IDLE_PAUSE_MIN_MS = 2000;
+const CAT_IDLE_PAUSE_MAX_MS = 4500;
+const CAT_SETTLE_MS = 350;
 const counterAnimations: Array<number | undefined> = [undefined, undefined, undefined];
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const t = (key: string): string => COPY[state.locale][key] ?? key;
@@ -298,10 +302,11 @@ function cardCatPoint(slot: number, mode: CatMode, edge: 'left' | 'right', yOffs
   const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, yBase + yOffset));
   return { x, y };
 }
-function setCatPoint(point: { x: number; y: number }, mode: CatMode, side: 'left' | 'right', slot = currentCatSlot): void {
+function setCatPoint(point: { x: number; y: number }, mode: CatMode, side: 'left' | 'right', slot = currentCatSlot, edge = currentCatEdge): void {
   const cat = document.querySelector<HTMLDivElement>('#cat');
   if (!cat || (catPlaying && mode !== 'play')) return;
   currentCatSide = side;
+  currentCatEdge = edge;
   cat.style.setProperty('--cat-x', `${point.x}px`);
   cat.style.setProperty('--cat-y', `${point.y}px`);
   currentCatSlot = slot;
@@ -310,7 +315,7 @@ function setCatPoint(point: { x: number; y: number }, mode: CatMode, side: 'left
 function moveCatToCard(slot: number, mode: CatMode = 'walk-right', side: 'left' | 'right' = currentCatSide, edge: 'left' | 'right' = side, yOffset = 0): void {
   const point = cardCatPoint(slot, mode, edge, yOffset);
   if (!point) return;
-  setCatPoint(point, mode, side, slot);
+  setCatPoint(point, mode, side, slot, edge);
 }
 function amountTextWidth(input: HTMLInputElement): number {
   const styles = getComputedStyle(input);
@@ -332,7 +337,7 @@ function moveCatToAmount(slot: number, side: 'left' | 'right'): void {
   const textEnd = Math.min(maxXInInput, amountTextWidth(input) + 7);
   const x = Math.max(0, Math.min(shell.width - CAT_WIDTH, inputRect.left - shell.left + textEnd));
   const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, inputRect.bottom - shell.top - CAT_HEIGHT - 3));
-  setCatPoint({ x, y }, 'play', side, slot);
+  setCatPoint({ x, y }, 'play', side, slot, 'right');
 }
 function catPlay(sourceIndex: number): void {
   window.clearTimeout(catTimer);
@@ -361,52 +366,15 @@ function startCatLife(): void {
   window.clearTimeout(catPlayTimer);
   catPlaying = false;
   const token = ++catLifeToken;
-  const path = [0, 1, 2, 1, 0, 1];
-  let pathIndex = Math.max(0, path.indexOf(currentCatSlot));
+  const randomSide = (): 'left' | 'right' => Math.random() < 0.5 ? 'left' : 'right';
+  const randomOtherCard = (slot: number): number => {
+    const candidates = [0, 1, 2].filter((candidate) => candidate !== slot);
+    return candidates[Math.floor(Math.random() * candidates.length)] ?? slot;
+  };
+  const randomIdlePause = (): number => CAT_IDLE_PAUSE_MIN_MS + Math.random() * (CAT_IDLE_PAUSE_MAX_MS - CAT_IDLE_PAUSE_MIN_MS);
   const schedule = (callback: () => void, delay: number) => {
     window.clearTimeout(catTimer);
     catTimer = window.setTimeout(() => { if (token === catLifeToken) callback(); }, delay);
-  };
-  const jumpToCard = (target: number, travelSide: 'left' | 'right', landingEdge: 'left' | 'right') => {
-    const cat = document.querySelector<HTMLDivElement>('#cat');
-    const landingMode: CatMode = travelSide === 'right' ? 'jump-down' : 'jump-up';
-    const landing = cardCatPoint(target, landingMode, landingEdge);
-    if (!cat || !landing) return;
-    const startX = Number.parseFloat(cat.style.getPropertyValue('--cat-x')) || 0;
-    const startY = Number.parseFloat(cat.style.getPropertyValue('--cat-y')) || 0;
-    const mode: CatMode = travelSide === 'right' ? 'jump-down' : 'jump-up';
-    const apex = { x: (startX + landing.x) / 2, y: Math.max(0, Math.min(startY, landing.y) - 52) };
-    setCatPoint(apex, mode, travelSide, currentCatSlot);
-    schedule(() => {
-      setCatPoint(landing, mode, travelSide, target);
-      schedule(() => {
-        moveCatToCard(target, travelSide === 'right' ? 'walk-right' : 'walk-left', travelSide, landingEdge);
-        schedule(() => idleAtCard(target), 650);
-      }, CAT_JUMP_MS);
-    }, CAT_JUMP_MS);
-  };
-  const moveToNextCard = (slot: number) => {
-    if (currentCatSlot !== slot) return;
-    const nextIndex = (pathIndex + 1) % path.length;
-    const target = path[nextIndex];
-    pathIndex = nextIndex;
-    const travelSide = target > slot ? 'right' : target < slot ? 'left' : currentCatSide === 'right' ? 'left' : 'right';
-    const runMode: CatMode = travelSide === 'right' ? 'walk-right' : 'walk-left';
-    const startJump = () => jumpToCard(target, travelSide, travelSide === 'right' ? 'left' : 'right');
-    if (currentCatSide === travelSide) startJump();
-    else {
-      moveCatToCard(slot, runMode, travelSide, travelSide);
-      schedule(startJump, CAT_RUN_MS + 50);
-    }
-  };
-  const roamOnCard = (slot: number, side: 'left' | 'right') => {
-    if (currentCatSlot !== slot) return;
-    moveCatToCard(slot, side === 'right' ? 'walk-right' : 'walk-left', side);
-    schedule(() => {
-      if (currentCatSlot !== slot) return;
-      if (side === 'right') roamOnCard(slot, 'left');
-      else moveToNextCard(slot);
-    }, CAT_RUN_MS + 50);
   };
   const idleAtCard = (slot: number) => {
     if (currentCatSlot !== slot) return;
@@ -417,14 +385,43 @@ function startCatLife(): void {
       schedule(() => {
         if (currentCatSlot !== slot) return;
         setCatMode('idle-lie');
-        schedule(() => {
-          if (currentCatSlot !== slot) return;
-          roamOnCard(slot, 'right');
-        }, CAT_LIE_MS);
+        schedule(() => moveToRandomPosition(slot), CAT_LIE_MS + randomIdlePause());
       }, CAT_GROOM_MS);
     }, CAT_SIT_MS);
   };
-  moveCatToCard(currentCatSlot, currentCatSide === 'right' ? 'walk-right' : 'walk-left', currentCatSide);
+  const jumpToCard = (target: number, travelSide: 'left' | 'right', landingEdge: 'left' | 'right') => {
+    const cat = document.querySelector<HTMLDivElement>('#cat');
+    const landingMode: CatMode = travelSide === 'right' ? 'jump-down' : 'jump-up';
+    const landing = cardCatPoint(target, landingMode, landingEdge);
+    if (!cat || !landing) return;
+    const startX = Number.parseFloat(cat.style.getPropertyValue('--cat-x')) || 0;
+    const startY = Number.parseFloat(cat.style.getPropertyValue('--cat-y')) || 0;
+    const mode: CatMode = travelSide === 'right' ? 'jump-down' : 'jump-up';
+    const apex = { x: (startX + landing.x) / 2, y: Math.max(0, Math.min(startY, landing.y) - 52) };
+    setCatPoint(apex, mode, travelSide, currentCatSlot, currentCatEdge);
+    schedule(() => {
+      setCatPoint(landing, mode, travelSide, target, landingEdge);
+      schedule(() => {
+        setCatPoint(landing, 'idle-sit', travelSide, target, landingEdge);
+        schedule(() => idleAtCard(target), CAT_SETTLE_MS);
+      }, CAT_JUMP_MS);
+    }, CAT_JUMP_MS);
+  };
+  const moveToRandomPosition = (slot: number) => {
+    if (currentCatSlot !== slot) return;
+    if (Math.random() < 0.45) {
+      const oppositeEdge = currentCatEdge === 'left' ? 'right' : 'left';
+      const edge = Math.random() < 0.75 ? oppositeEdge : randomSide();
+      const mode: CatMode = edge === 'right' ? 'walk-right' : 'walk-left';
+      moveCatToCard(slot, mode, edge, edge);
+      schedule(() => idleAtCard(slot), CAT_RUN_MS + 50);
+      return;
+    }
+    const target = randomOtherCard(slot);
+    const travelSide = target > slot ? 'right' : 'left';
+    jumpToCard(target, travelSide, randomSide());
+  };
+  moveCatToCard(currentCatSlot, 'idle-sit', currentCatSide, currentCatEdge);
   idleAtCard(currentCatSlot);
 }
 
