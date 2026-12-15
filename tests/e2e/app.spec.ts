@@ -6,6 +6,20 @@ async function useStableRates(page: Page) {
   });
 }
 
+async function catCollisions(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const cat = document.querySelector<HTMLElement>('#cat');
+    if (!cat) return ['missing-cat'];
+    const catRect = cat.getBoundingClientRect();
+    return [...document.querySelectorAll<HTMLElement>('.currency-card select, .currency-card input, .currency-card button, .top-controls button, .locale-picker select, .footer a')]
+      .filter((element) => {
+        const rect = element.getBoundingClientRect();
+        return catRect.right > rect.left - 4 && catRect.left < rect.right + 4 && catRect.bottom > rect.top - 4 && catRect.top < rect.bottom + 4;
+      })
+      .map((element) => `${element.className || element.tagName}#${element.id}`);
+  });
+}
+
 test('converts and keeps the compact three-card layout', async ({ page }) => {
   await useStableRates(page);
   await page.goto('/');
@@ -38,6 +52,22 @@ test('clears a focused amount with the inline button', async ({ page }) => {
   await page.locator('[data-clear-index="0"]').click();
   await expect(page.locator('#amount-0')).toHaveValue('');
   await expect(page.locator('#amount-1')).toHaveValue('0');
+});
+
+test('keeps the cat sprite clear of interactive elements', async ({ page }) => {
+  await useStableRates(page);
+  await page.goto('/');
+  await page.waitForTimeout(500);
+  for (let sample = 0; sample < 8; sample += 1) {
+    await expect(await catCollisions(page)).toEqual([]);
+    await page.waitForTimeout(180);
+  }
+  await page.locator('#amount-0').fill('920');
+  await page.waitForTimeout(3200);
+  for (let sample = 0; sample < 4; sample += 1) {
+    await expect(await catCollisions(page)).toEqual([]);
+    await page.waitForTimeout(180);
+  }
 });
 
 test('opens the calculator with the current amount and applies the result', async ({ page }) => {

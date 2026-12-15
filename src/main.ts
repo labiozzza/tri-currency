@@ -50,6 +50,7 @@ const CAT_ANGRY_FRAME_MS = 220;
 const CAT_ANGRY_HOLD_MS = 1900;
 const CAT_CLICK_WINDOW_MS = 340;
 const CAT_FLEE_RUN_MS = 1200;
+const CAT_SAFE_GAP = 4;
 const CAT_SIT_MS = 3200;
 const CAT_GROOM_MS = 1100;
 const CAT_LIE_MS = 1500;
@@ -68,7 +69,7 @@ function getInput(index: number): HTMLInputElement { return document.querySelect
 function getCard(index: number): HTMLElement { return document.querySelector<HTMLElement>(`[data-slot="${index}"]`)!; }
 
 function renderShell(): void {
-  app.innerHTML = `<main class="app-shell"><header class="topbar"><div class="top-controls"><button class="control-button" id="manual-button" type="button"><span data-i18n="manual">${t('manual')}</span></button><button class="refresh-button" id="refresh-button" type="button" aria-label="${t('refresh')}" title="${t('refresh')}"><span class="online-led" id="online-led"></span><span class="refresh-glyph">↻</span></button></div><label class="locale-picker" aria-label="Language"><span>◎</span><select id="locale-select"><option value="ru" ${state.locale === 'ru' ? 'selected' : ''}>RU</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>EN</option></select></label></header><section class="currency-list" id="currency-list" aria-label="Currency converter"></section><footer class="footer"><span class="telegram-mark" aria-hidden="true">✈</span><a href="https://t.me/+Qa71W34me6xlYmFi" target="_blank" rel="noreferrer" data-i18n="telegram">${t('telegram')}</a></footer><div class="cat" id="cat" data-mode="walk-right" data-side="right" role="button" tabindex="0" aria-label="Котик"><img class="cat-sprite" id="cat-sprite" alt="" draggable="false" /></div></main><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog id="manual-dialog"><form method="dialog" id="manual-form"><div class="dialog-heading"><h2 data-i18n="manualTitle">${t('manualTitle')}</h2><button class="dialog-close" value="cancel" aria-label="${t('cancel')}">×</button></div><p class="dialog-copy" data-i18n="manualCopy">${t('manualCopy')}</p><div id="manual-fields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel" data-i18n="cancel">${t('cancel')}</button><button class="primary-button" id="manual-save" value="default" data-i18n="save">${t('save')}</button></div></form></dialog><dialog id="calculator-dialog"><form method="dialog" id="calculator-form"><div class="dialog-heading"><h2 data-i18n="calculatorTitle">${t('calculatorTitle')}</h2><button class="dialog-close" id="calculator-close" type="button" aria-label="${t('calculatorCancel')}">×</button></div><input id="calculator-display" class="calculator-display" type="text" readonly aria-label="${t('calculatorTitle')}" /><div class="calculator-keypad" aria-label="${t('calculatorTitle')}"><button class="calculator-key calculator-key-command" type="button" data-calc-key="AC">AC</button><button class="calculator-key calculator-key-command" type="button" data-calc-key="backspace">⌫</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="(">(</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key=")">)</button><button class="calculator-key" type="button" data-calc-key="7">7</button><button class="calculator-key" type="button" data-calc-key="8">8</button><button class="calculator-key" type="button" data-calc-key="9">9</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="/">÷</button><button class="calculator-key" type="button" data-calc-key="4">4</button><button class="calculator-key" type="button" data-calc-key="5">5</button><button class="calculator-key" type="button" data-calc-key="6">6</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="*">×</button><button class="calculator-key" type="button" data-calc-key="1">1</button><button class="calculator-key" type="button" data-calc-key="2">2</button><button class="calculator-key" type="button" data-calc-key="3">3</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="-">−</button><button class="calculator-key calculator-key-zero" type="button" data-calc-key="0">0</button><button class="calculator-key" type="button" data-calc-key=".">,</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="+">+</button><button class="calculator-key calculator-key-equals" type="button" data-calc-key="=">=</button></div><div class="dialog-actions"><button class="secondary-button" id="calculator-cancel" type="button" data-i18n="calculatorCancel">${t('calculatorCancel')}</button><button class="primary-button" id="calculator-apply" type="button" data-i18n="calculatorApply">${t('calculatorApply')}</button></div></form></dialog>`;
+  app.innerHTML = `<main class="app-shell"><header class="topbar"><div class="top-controls"><button class="control-button" id="manual-button" type="button"><span data-i18n="manual">${t('manual')}</span></button><button class="refresh-button" id="refresh-button" type="button" aria-label="${t('refresh')}" title="${t('refresh')}"><span class="online-led" id="online-led"></span><span class="refresh-glyph">↻</span></button></div><label class="locale-picker" aria-label="Language"><span>◎</span><select id="locale-select"><option value="ru" ${state.locale === 'ru' ? 'selected' : ''}>RU</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>EN</option></select></label></header><section class="currency-list" id="currency-list" aria-label="Currency converter"></section><footer class="footer"><span class="telegram-mark" aria-hidden="true">✈</span><a href="https://t.me/+Qa71W34me6xlYmFi" target="_blank" rel="noreferrer" data-i18n="telegram">${t('telegram')}</a></footer><div class="cat is-initializing" id="cat" data-mode="walk-right" data-side="right" role="button" tabindex="0" aria-label="Котик"><img class="cat-sprite" id="cat-sprite" alt="" draggable="false" /></div></main><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog id="manual-dialog"><form method="dialog" id="manual-form"><div class="dialog-heading"><h2 data-i18n="manualTitle">${t('manualTitle')}</h2><button class="dialog-close" value="cancel" aria-label="${t('cancel')}">×</button></div><p class="dialog-copy" data-i18n="manualCopy">${t('manualCopy')}</p><div id="manual-fields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel" data-i18n="cancel">${t('cancel')}</button><button class="primary-button" id="manual-save" value="default" data-i18n="save">${t('save')}</button></div></form></dialog><dialog id="calculator-dialog"><form method="dialog" id="calculator-form"><div class="dialog-heading"><h2 data-i18n="calculatorTitle">${t('calculatorTitle')}</h2><button class="dialog-close" id="calculator-close" type="button" aria-label="${t('calculatorCancel')}">×</button></div><input id="calculator-display" class="calculator-display" type="text" readonly aria-label="${t('calculatorTitle')}" /><div class="calculator-keypad" aria-label="${t('calculatorTitle')}"><button class="calculator-key calculator-key-command" type="button" data-calc-key="AC">AC</button><button class="calculator-key calculator-key-command" type="button" data-calc-key="backspace">⌫</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="(">(</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key=")">)</button><button class="calculator-key" type="button" data-calc-key="7">7</button><button class="calculator-key" type="button" data-calc-key="8">8</button><button class="calculator-key" type="button" data-calc-key="9">9</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="/">÷</button><button class="calculator-key" type="button" data-calc-key="4">4</button><button class="calculator-key" type="button" data-calc-key="5">5</button><button class="calculator-key" type="button" data-calc-key="6">6</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="*">×</button><button class="calculator-key" type="button" data-calc-key="1">1</button><button class="calculator-key" type="button" data-calc-key="2">2</button><button class="calculator-key" type="button" data-calc-key="3">3</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="-">−</button><button class="calculator-key calculator-key-zero" type="button" data-calc-key="0">0</button><button class="calculator-key" type="button" data-calc-key=".">,</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="+">+</button><button class="calculator-key calculator-key-equals" type="button" data-calc-key="=">=</button></div><div class="dialog-actions"><button class="secondary-button" id="calculator-cancel" type="button" data-i18n="calculatorCancel">${t('calculatorCancel')}</button><button class="primary-button" id="calculator-apply" type="button" data-i18n="calculatorApply">${t('calculatorApply')}</button></div></form></dialog>`;
 }
 
 function renderCards(): void {
@@ -303,6 +304,49 @@ function setCatMode(mode: CatMode): void {
   update();
   if (mode === 'walk-right' || mode === 'walk-left' || mode === 'play' || mode === 'angry' || mode.startsWith('jump')) catFrameTimer = window.setInterval(update, mode.startsWith('jump') ? 130 : mode === 'play' ? CAT_PLAY_FRAME_MS : mode === 'angry' ? CAT_ANGRY_FRAME_MS : 150);
 }
+const CAT_INTERACTIVE_SELECTOR = '.currency-card select, .currency-card input, .currency-card button, .top-controls button, .locale-picker select, .footer a';
+
+function clampCatPoint(point: { x: number; y: number }, shell: DOMRect): { x: number; y: number } {
+  return {
+    x: Math.max(0, Math.min(shell.width - CAT_WIDTH, point.x)),
+    y: Math.max(0, Math.min(shell.height - CAT_HEIGHT, point.y)),
+  };
+}
+
+function catPointIsClear(point: { x: number; y: number }, shell: DOMRect): boolean {
+  const sprite = { left: shell.left + point.x, top: shell.top + point.y, right: shell.left + point.x + CAT_WIDTH, bottom: shell.top + point.y + CAT_HEIGHT };
+  return [...document.querySelectorAll<HTMLElement>(CAT_INTERACTIVE_SELECTOR)].every((element) => {
+    const rect = element.getBoundingClientRect();
+    return sprite.right <= rect.left - CAT_SAFE_GAP || sprite.left >= rect.right + CAT_SAFE_GAP || sprite.bottom <= rect.top - CAT_SAFE_GAP || sprite.top >= rect.bottom + CAT_SAFE_GAP;
+  });
+}
+
+function safeCatPoint(slot: number, preferred: { x: number; y: number }, shell: DOMRect): { x: number; y: number } | undefined {
+  const card = getCard(slot);
+  if (!card) return undefined;
+  const cardRect = card.getBoundingClientRect();
+  const bottomY = cardRect.bottom - shell.top - CAT_HEIGHT - 7;
+  const leftX = cardRect.left - shell.left + 7;
+  const rightX = cardRect.left - shell.left + cardRect.width - CAT_WIDTH - 7;
+  const candidates = [
+    preferred,
+    { x: preferred.x, y: bottomY },
+    { x: leftX, y: bottomY },
+    { x: rightX, y: bottomY },
+    { x: leftX, y: bottomY - CAT_HEIGHT - CAT_SAFE_GAP },
+    { x: rightX, y: bottomY - CAT_HEIGHT - CAT_SAFE_GAP },
+  ];
+  const seen = new Set<string>();
+  for (const candidate of candidates) {
+    const point = clampCatPoint(candidate, shell);
+    const key = `${point.x}:${point.y}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (catPointIsClear(point, shell)) return point;
+  }
+  return undefined;
+}
+
 function cardCatPoint(slot: number, mode: CatMode, edge: 'left' | 'right', yOffset = 0): { x: number; y: number } | undefined {
   const card = getCard(slot);
   if (!card) return undefined;
@@ -313,7 +357,7 @@ function cardCatPoint(slot: number, mode: CatMode, edge: 'left' | 'right', yOffs
   const x = Math.max(0, Math.min(shell.width - CAT_WIDTH, cardRect.left - shell.left + (rightSide ? cardRect.width - CAT_WIDTH - 7 : 7)));
   const yBase = mode === 'play' && amountRect ? amountRect.top - shell.top + amountRect.height / 2 - CAT_HEIGHT / 2 : cardRect.top - shell.top + cardRect.height - CAT_HEIGHT - 7;
   const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, yBase + yOffset));
-  return { x, y };
+  return safeCatPoint(slot, { x, y }, shell);
 }
 function setCatPoint(point: { x: number; y: number }, mode: CatMode, side: 'left' | 'right', slot = currentCatSlot, edge = currentCatEdge): void {
   const cat = document.querySelector<HTMLDivElement>('#cat');
@@ -348,9 +392,11 @@ function amountCatPoint(slot: number): { x: number; y: number } | undefined {
   const inputRect = input.getBoundingClientRect();
   const maxXInInput = Math.max(0, inputRect.width - CAT_WIDTH);
   const textEnd = Math.min(maxXInInput, amountTextWidth(input) + 7);
-  const x = Math.max(0, Math.min(shell.width - CAT_WIDTH, inputRect.left - shell.left + textEnd));
-  const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, inputRect.bottom - shell.top - CAT_HEIGHT - 3));
-  return { x, y };
+  const actions = card.querySelector<HTMLElement>('.amount-actions')?.getBoundingClientRect();
+  const maxBeforeActions = actions ? actions.left - shell.left - CAT_WIDTH - CAT_SAFE_GAP : shell.width - CAT_WIDTH;
+  const x = Math.max(0, Math.min(shell.width - CAT_WIDTH, Math.min(inputRect.left - shell.left + textEnd, maxBeforeActions)));
+  const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, inputRect.bottom - shell.top + CAT_SAFE_GAP));
+  return safeCatPoint(slot, { x, y }, shell);
 }
 function catPlay(sourceIndex: number): void {
   window.clearTimeout(catTimer);
@@ -565,7 +611,10 @@ function startCatLife(): void {
     const travelSide = target > slot ? 'right' : 'left';
     jumpToCard(target, travelSide, randomSide());
   };
+  const cat = document.querySelector<HTMLDivElement>('#cat');
+  cat?.classList.add('is-initializing');
   moveCatToCard(currentCatSlot, 'idle-sit', currentCatSide, currentCatEdge);
+  window.requestAnimationFrame(() => cat?.classList.remove('is-initializing'));
   idleAtCard(currentCatSlot);
 }
 
