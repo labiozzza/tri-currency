@@ -19,6 +19,7 @@ let catTimer = 0;
 let catPlayTimer = 0;
 let catFrameTimer = 0;
 let catLifeToken = 0;
+let catPlaying = false;
 let currentCatSlot = 0;
 let currentCatSide: 'left' | 'right' = 'left';
 type CatSheet = 'run' | 'jump' | 'idle';
@@ -113,7 +114,7 @@ function setCatFrame(sheet: CatSheet, frame: number): void {
 }
 function setCatMode(mode: CatMode): void {
   const cat = document.querySelector<HTMLDivElement>('#cat');
-  if (!cat) return;
+  if (!cat || (catPlaying && mode !== 'play')) return;
   cat.dataset.mode = mode;
   cat.dataset.side = currentCatSide;
   cat.classList.remove('is-walking', 'is-jumping', 'is-playing', 'is-idle-sit', 'is-idle-groom', 'is-idle-lie');
@@ -140,7 +141,7 @@ function setCatMode(mode: CatMode): void {
 function moveCatToCard(slot: number, mode: CatMode = 'walk-right', side: 'left' | 'right' = currentCatSide, edge: 'left' | 'right' = side, yOffset = 0): void {
   const cat = document.querySelector<HTMLDivElement>('#cat');
   const card = getCard(slot);
-  if (!cat || !card) return;
+  if (!cat || !card || (catPlaying && mode !== 'play')) return;
   currentCatSide = side;
   const shell = app.querySelector<HTMLElement>('.app-shell')!.getBoundingClientRect();
   const cardRect = card.getBoundingClientRect();
@@ -174,6 +175,7 @@ function catPlay(sourceIndex: number): void {
   window.clearTimeout(catTimer);
   window.clearTimeout(catPlayTimer);
   const token = ++catLifeToken;
+  catPlaying = true;
   const targets = state.currencies.map((_, index) => index).filter((index) => index !== sourceIndex);
   let step = 0;
   const playWithCounter = () => {
@@ -186,6 +188,7 @@ function catPlay(sourceIndex: number): void {
     if (step < targets.length * 2) catPlayTimer = window.setTimeout(playWithCounter, 650);
     else catPlayTimer = window.setTimeout(() => {
       if (token !== catLifeToken) return;
+      catPlaying = false;
       setCatMode('idle-groom');
       catTimer = window.setTimeout(() => { if (token === catLifeToken) startCatLife(); }, 800);
     }, 650);
@@ -195,6 +198,7 @@ function catPlay(sourceIndex: number): void {
 function startCatLife(): void {
   window.clearTimeout(catTimer);
   window.clearTimeout(catPlayTimer);
+  catPlaying = false;
   const token = ++catLifeToken;
   const path = [0, 1, 2, 1, 0, 1];
   let pathIndex = Math.max(0, path.indexOf(currentCatSlot));
