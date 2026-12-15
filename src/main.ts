@@ -37,8 +37,11 @@ const CAT_FRAMES: Record<CatSheet, string[]> = {
 const CAT_WIDTH = 46;
 const CAT_HEIGHT = 32;
 const CAT_RUN_MS = 3000;
-const CAT_JUMP_MS = 1000;
-const CAT_PLAY_MS = 1100;
+const CAT_JUMP_LAUNCH_MS = 240;
+const CAT_JUMP_TRAVEL_MS = 900;
+const CAT_JUMP_LAND_MS = 260;
+const CAT_JUMP_SETTLE_MS = 180;
+const CAT_PLAY_HOLD_MS = 2800;
 const CAT_PLAY_FRAME_MS = 180;
 const CAT_SIT_MS = 3200;
 const CAT_GROOM_MS = 1100;
@@ -64,7 +67,7 @@ function renderShell(): void {
 function renderCards(): void {
   const codes = availableCodes();
   const list = document.querySelector<HTMLDivElement>('#currency-list')!;
-  list.innerHTML = state.currencies.map((code, index) => `<article class="currency-card" data-slot="${index}"><div class="card-head"><span class="slot-index">0${index + 1}</span><select class="currency-select" data-currency-index="${index}" aria-label="${t('select')} ${index + 1}">${codes.map((option) => `<option value="${option}" ${option === code ? 'selected' : ''}>${flagFor(option)} ${option} · ${currencyName(option)}</option>`).join('')}</select><span class="currency-name">${currencyName(code)}</span></div><div class="amount-row"><input id="amount-${index}" class="amount-input" data-input-index="${index}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${currencyName(code)} amount" value="${currentAmounts[index] ?? '0'}" /><button class="calculator-button" type="button" data-calculator-index="${index}" aria-label="${t('calculator')} ${index + 1}" title="${t('calculator')}">∑</button><button class="clear-button" type="button" data-clear-index="${index}" aria-label="${t('clear')} ${index + 1}">×</button><span class="currency-symbol">${currencySymbol(code)}</span></div><div class="card-footer"><span class="rate-line">1 USD = ${formatAmount(code === 'USD' ? 1 : state.rates.rates[code] ?? 1, code, state.locale)} ${code}</span></div></article>`).join('');
+  list.innerHTML = state.currencies.map((code, index) => `<article class="currency-card" data-slot="${index}"><div class="card-head"><span class="slot-index">0${index + 1}</span><select class="currency-select" data-currency-index="${index}" aria-label="${t('select')} ${index + 1}">${codes.map((option) => `<option value="${option}" ${option === code ? 'selected' : ''}>${flagFor(option)} ${option} · ${currencyName(option)}</option>`).join('')}</select><span class="currency-name">${currencyName(code)}</span></div><div class="amount-row"><input id="amount-${index}" class="amount-input" data-input-index="${index}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${currencyName(code)} amount" value="${currentAmounts[index] ?? '0'}" /><button class="calculator-button" type="button" data-calculator-index="${index}" aria-label="${t('calculator')} ${index + 1}" title="${t('calculator')}">${t('calculator')}</button><button class="clear-button" type="button" data-clear-index="${index}" aria-label="${t('clear')} ${index + 1}">×</button><span class="currency-symbol">${currencySymbol(code)}</span></div><div class="card-footer"><span class="rate-line">1 USD = ${formatAmount(code === 'USD' ? 1 : state.rates.rates[code] ?? 1, code, state.locale)} ${code}</span></div></article>`).join('');
   state.currencies.forEach((_, index) => {
     const input = getInput(index);
     input.addEventListener('input', () => handleInput(index));
@@ -265,7 +268,7 @@ function setCatFrame(sheet: CatSheet, frame: number): void {
 }
 function setCatMode(mode: CatMode): void {
   const cat = document.querySelector<HTMLDivElement>('#cat');
-  if (!cat || (catPlaying && mode !== 'play')) return;
+  if (!cat || (catPlaying && mode !== 'play' && !mode.startsWith('jump'))) return;
   cat.dataset.mode = mode;
   cat.dataset.side = currentCatSide;
   cat.classList.remove('is-walking', 'is-jumping', 'is-playing', 'is-idle-sit', 'is-idle-groom', 'is-idle-lie');
@@ -304,7 +307,7 @@ function cardCatPoint(slot: number, mode: CatMode, edge: 'left' | 'right', yOffs
 }
 function setCatPoint(point: { x: number; y: number }, mode: CatMode, side: 'left' | 'right', slot = currentCatSlot, edge = currentCatEdge): void {
   const cat = document.querySelector<HTMLDivElement>('#cat');
-  if (!cat || (catPlaying && mode !== 'play')) return;
+  if (!cat || (catPlaying && mode !== 'play' && !mode.startsWith('jump'))) return;
   currentCatSide = side;
   currentCatEdge = edge;
   cat.style.setProperty('--cat-x', `${point.x}px`);
@@ -326,40 +329,63 @@ function amountTextWidth(input: HTMLInputElement): number {
   const letterSpacing = Number.parseFloat(styles.letterSpacing) || 0;
   return Math.max(0, context.measureText(input.value).width + Math.max(0, input.value.length - 1) * letterSpacing);
 }
-function moveCatToAmount(slot: number, side: 'left' | 'right'): void {
-  const cat = document.querySelector<HTMLDivElement>('#cat');
+function amountCatPoint(slot: number): { x: number; y: number } | undefined {
   const card = getCard(slot);
   const input = card?.querySelector<HTMLInputElement>('.amount-input');
-  if (!cat || !card || !input) return;
+  if (!card || !input) return undefined;
   const shell = app.querySelector<HTMLElement>('.app-shell')!.getBoundingClientRect();
   const inputRect = input.getBoundingClientRect();
   const maxXInInput = Math.max(0, inputRect.width - CAT_WIDTH);
   const textEnd = Math.min(maxXInInput, amountTextWidth(input) + 7);
   const x = Math.max(0, Math.min(shell.width - CAT_WIDTH, inputRect.left - shell.left + textEnd));
   const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, inputRect.bottom - shell.top - CAT_HEIGHT - 3));
-  setCatPoint({ x, y }, 'play', side, slot, 'right');
+  return { x, y };
 }
 function catPlay(sourceIndex: number): void {
   window.clearTimeout(catTimer);
   window.clearTimeout(catPlayTimer);
+  catPlaying = false;
   const token = ++catLifeToken;
-  catPlaying = true;
   const targets = state.currencies.map((_, index) => index).filter((index) => index !== sourceIndex);
-  let step = 0;
-  const playWithCounter = () => {
-    if (token !== catLifeToken) return;
-    const target = targets[Math.floor(step / 2) % targets.length];
-    moveCatToAmount(target, 'left');
-    step += 1;
-    if (step < targets.length * 2) catPlayTimer = window.setTimeout(playWithCounter, CAT_PLAY_MS);
-    else catPlayTimer = window.setTimeout(() => {
+  const target = targets[Math.floor(Math.random() * targets.length)];
+  const landing = target === undefined ? undefined : amountCatPoint(target);
+  const cat = document.querySelector<HTMLDivElement>('#cat');
+  if (!landing || !cat || target === undefined) return;
+  catPlaying = true;
+  const travelSide: 'left' | 'right' = target > currentCatSlot ? 'right' : target < currentCatSlot ? 'left' : Math.random() < 0.5 ? 'left' : 'right';
+  const jumpMode: CatMode = travelSide === 'right' ? 'jump-down' : 'jump-up';
+  const startX = Number.parseFloat(cat.style.getPropertyValue('--cat-x')) || 0;
+  const startY = Number.parseFloat(cat.style.getPropertyValue('--cat-y')) || 0;
+  const apex = { x: (startX + landing.x) / 2, y: Math.max(0, Math.min(startY, landing.y) - 52) };
+  const schedulePlay = (callback: () => void, delay: number): void => {
+    window.clearTimeout(catPlayTimer);
+    catPlayTimer = window.setTimeout(() => {
       if (token !== catLifeToken) return;
-      catPlaying = false;
-      setCatMode('idle-sit');
-      catTimer = window.setTimeout(() => { if (token === catLifeToken) startCatLife(); }, CAT_SIT_MS);
-    }, CAT_PLAY_MS);
+      callback();
+    }, delay);
   };
-  playWithCounter();
+  setCatPoint({ x: startX, y: startY }, jumpMode, travelSide, currentCatSlot, currentCatEdge);
+  setCatFrame('jump', 0);
+  schedulePlay(() => {
+    setCatPoint(apex, jumpMode, travelSide, currentCatSlot, currentCatEdge);
+    setCatFrame('jump', 1);
+    schedulePlay(() => {
+      setCatPoint(landing, jumpMode, travelSide, target, 'right');
+      setCatFrame('jump', 2);
+      schedulePlay(() => {
+        setCatFrame('jump', 3);
+        schedulePlay(() => {
+          setCatPoint(landing, 'play', 'left', target, 'right');
+          schedulePlay(() => {
+            if (token !== catLifeToken) return;
+            catPlaying = false;
+            setCatPoint(landing, 'idle-sit', 'left', target, 'right');
+            catTimer = window.setTimeout(() => { if (token === catLifeToken) startCatLife(); }, CAT_SIT_MS);
+          }, CAT_PLAY_HOLD_MS);
+        }, CAT_JUMP_SETTLE_MS);
+      }, CAT_JUMP_LAND_MS);
+    }, CAT_JUMP_TRAVEL_MS);
+  }, CAT_JUMP_LAUNCH_MS);
 }
 function startCatLife(): void {
   window.clearTimeout(catTimer);
@@ -398,14 +424,23 @@ function startCatLife(): void {
     const startY = Number.parseFloat(cat.style.getPropertyValue('--cat-y')) || 0;
     const mode: CatMode = travelSide === 'right' ? 'jump-down' : 'jump-up';
     const apex = { x: (startX + landing.x) / 2, y: Math.max(0, Math.min(startY, landing.y) - 52) };
-    setCatPoint(apex, mode, travelSide, currentCatSlot, currentCatEdge);
+    setCatPoint({ x: startX, y: startY }, mode, travelSide, currentCatSlot, currentCatEdge);
+    setCatFrame('jump', 0);
     schedule(() => {
-      setCatPoint(landing, mode, travelSide, target, landingEdge);
+      setCatPoint(apex, mode, travelSide, currentCatSlot, currentCatEdge);
+      setCatFrame('jump', 1);
       schedule(() => {
-        setCatPoint(landing, 'idle-sit', travelSide, target, landingEdge);
-        schedule(() => idleAtCard(target), CAT_SETTLE_MS);
-      }, CAT_JUMP_MS);
-    }, CAT_JUMP_MS);
+        setCatPoint(landing, mode, travelSide, target, landingEdge);
+        setCatFrame('jump', 2);
+        schedule(() => {
+          setCatFrame('jump', 3);
+          schedule(() => {
+            setCatPoint(landing, 'idle-sit', travelSide, target, landingEdge);
+            schedule(() => idleAtCard(target), CAT_SETTLE_MS);
+          }, CAT_JUMP_SETTLE_MS);
+        }, CAT_JUMP_LAND_MS);
+      }, CAT_JUMP_TRAVEL_MS);
+    }, CAT_JUMP_LAUNCH_MS);
   };
   const moveToRandomPosition = (slot: number) => {
     if (currentCatSlot !== slot) return;

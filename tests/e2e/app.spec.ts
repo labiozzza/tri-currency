@@ -11,6 +11,7 @@ test('converts and keeps the compact three-card layout', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[data-slot="0"]')).toBeVisible();
   await expect(page.locator('[data-slot="1"]')).toBeVisible();
+  await expect(page.locator('[data-calculator-index="0"]')).toHaveText('КАЛЬК');
   await page.locator('#amount-0').fill('920');
   await expect(page.locator('#amount-2')).toHaveValue('10');
   await expect(page.locator('#amount-1')).toHaveValue('254\u00a0000');
