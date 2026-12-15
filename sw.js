@@ -1,6 +1,6 @@
 /* TriCurrency offline shell */
-const CACHE = 'tri-currency-1797317215671';
-const PRECACHE = ["./","./index.html","./manifest.webmanifest","./cat-sprite.svg","./icons/icon.svg","./icons/icon-192.svg","./icons/icon-512.svg","./assets/index-y8eQUvQS.css","./assets/index-BF0t_XiF.js"];
+const CACHE = 'tri-currency-1797317927176';
+const PRECACHE = ["./","./index.html","./manifest.webmanifest","./cat-run-sprite.png","./cat-jump-sprite.png","./icons/icon.svg","./icons/icon-192.svg","./icons/icon-512.svg","./assets/index-C5LiV4AQ.css","./assets/index-WDMmIjLA.js"];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
