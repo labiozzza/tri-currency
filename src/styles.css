@@ -67,4 +67,4 @@ dialog form { padding:18px; }
 @keyframes cat-lie { 0%,100% { transform:translateY(0) scaleY(1); } 50% { transform:translateY(1px) scaleY(.97); } }
 @media (min-width:700px) { .currency-list { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:1fr; } .currency-card { padding-inline:14px; } .currency-select { max-width:100%; } .currency-name { display:none; } }
 @media (max-height:650px) { .app-shell { padding-top:6px; } .topbar { min-height:29px; padding-bottom:5px; } .currency-list { gap:5px; padding-block:6px; } .currency-card { padding-block:7px 6px; } .amount-input { font-size:clamp(24px,7vw,44px); } .card-footer { padding-top:3px; } }
-@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } .cat { transition-duration:1.05s!important; } }
