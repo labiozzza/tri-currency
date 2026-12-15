@@ -519,7 +519,13 @@ function fleeCat(): void {
   }, CAT_FLEE_RUN_MS);
 }
 
-function handleCatClick(): void {
+function handleCatClick(clickCount = 1): void {
+  if (clickCount >= 2) {
+    window.clearTimeout(catClickTimer);
+    catClickTimer = 0;
+    fleeCat();
+    return;
+  }
   if (catClickTimer) {
     window.clearTimeout(catClickTimer);
     catClickTimer = 0;
@@ -533,7 +539,7 @@ function handleCatClick(): void {
 }
 
 document.addEventListener('click', (event) => {
-  if (event.target instanceof HTMLElement && event.target.closest('#cat')) handleCatClick();
+  if (event.target instanceof HTMLElement && event.target.closest('#cat')) handleCatClick(event instanceof MouseEvent ? event.detail : 1);
 });
 document.addEventListener('keydown', (event) => {
   if ((event.key === 'Enter' || event.key === ' ') && event.target instanceof HTMLElement && event.target.closest('#cat')) {
