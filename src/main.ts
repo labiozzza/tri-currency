@@ -38,6 +38,7 @@ function renderCards(): void {
   state.currencies.forEach((_, index) => {
     const input = getInput(index);
     input.addEventListener('input', () => handleInput(index));
+    input.addEventListener('select', () => catPlay(index));
     input.addEventListener('blur', () => { currentAmounts[index] = formatAmount(parseAmount(input.value), state.currencies[index], state.locale); input.value = currentAmounts[index]; void saveCurrent(); });
     attachLongPress(input, index);
   });
