@@ -46,6 +46,26 @@ test('switches currencies, changes locale and saves a manual rate', async ({ pag
   await expect(page.getByText('RATE SAVED')).toBeVisible();
 });
 
+test('remembers selected currencies after reload', async ({ page }) => {
+  await useStableRates(page);
+  await page.goto('/');
+  await page.locator('[data-currency-index="0"]').selectOption('EUR');
+  await page.reload();
+  await expect(page.locator('[data-currency-index="0"]')).toHaveValue('EUR');
+});
+
+test('opens install instructions and switches platform tabs', async ({ page }) => {
+  await useStableRates(page);
+  await page.goto('/');
+  await page.locator('#help-button').click();
+  await expect(page.locator('#help-dialog')).toBeVisible();
+  await expect(page.locator('#help-panel-iphone')).toBeVisible();
+  await page.locator('[data-help-tab="android"]').click();
+  await expect(page.locator('#help-panel-android')).toBeVisible();
+  await expect(page.locator('#help-panel-iphone')).toBeHidden();
+  await expect(page.locator('#help-panel-android')).toContainText('Chrome');
+});
+
 test('clears a focused amount with the inline button', async ({ page }) => {
   await useStableRates(page);
   await page.goto('/');

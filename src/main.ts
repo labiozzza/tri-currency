@@ -5,8 +5,8 @@ import { defaultState, loadState, sanitizeAmounts, sanitizeCurrencies, sanitizeL
 import type { CurrencyCode, Locale, RatesSnapshot, SavedState } from './types';
 
 const COPY: Record<Locale, Record<string, string>> = {
-  ru: { manual: 'КУРС', manualTitle: 'РУЧНОЙ КУРС', manualCopy: 'Укажите курс каждой выбранной валюты к доллару США.', save: 'СОХРАНИТЬ', cancel: 'ОТМЕНА', refresh: 'ОБНОВИТЬ КУРС', select: 'Выберите валюту', clear: 'ОЧИСТИТЬ', calculator: 'КАЛЬК', calculatorTitle: 'КАЛЬКУЛЯТОР', calculatorApply: 'ПРИМЕНИТЬ', calculatorCancel: 'ЗАКРЫТЬ', invalidCalc: 'ПРОВЕРЬТЕ ВЫРАЖЕНИЕ', calculated: 'ПЕРЕСЧИТАНО', base: 'БАЗОВАЯ', telegram: 'Мой телеграм канал — рассказываю, как иду к финансовой свободе — подписывайся', invalid: 'Введите положительные курсы', saved: 'КУРС СОХРАНЁН' },
-  en: { manual: 'RATE', manualTitle: 'MANUAL RATE', manualCopy: 'Set the rate of each selected currency against the US dollar.', save: 'SAVE', cancel: 'CANCEL', refresh: 'REFRESH RATES', select: 'Choose a currency', clear: 'CLEAR', calculator: 'CALC', calculatorTitle: 'CALCULATOR', calculatorApply: 'APPLY', calculatorCancel: 'CLOSE', invalidCalc: 'CHECK THE EXPRESSION', calculated: 'CALCULATED', base: 'BASE', telegram: 'My Telegram channel — sharing my journey to financial freedom — subscribe', invalid: 'Enter positive rates', saved: 'RATE SAVED' },
+  ru: { manual: 'КУРС', manualTitle: 'РУЧНОЙ КУРС', manualCopy: 'Укажите курс каждой выбранной валюты к доллару США.', save: 'СОХРАНИТЬ', cancel: 'ОТМЕНА', refresh: 'ОБНОВИТЬ КУРС', select: 'Выберите валюту', clear: 'ОЧИСТИТЬ', calculator: 'КАЛЬК', calculatorTitle: 'КАЛЬКУЛЯТОР', calculatorApply: 'ПРИМЕНИТЬ', calculatorCancel: 'ЗАКРЫТЬ', invalidCalc: 'ПРОВЕРЬТЕ ВЫРАЖЕНИЕ', calculated: 'ПЕРЕСЧИТАНО', base: 'БАЗОВАЯ', telegram: 'Мой телеграм канал — рассказываю, как иду к финансовой свободе — подписывайся', invalid: 'Введите положительные курсы', saved: 'КУРС СОХРАНЁН', help: 'ПОМОЩЬ', helpTitle: 'КАК ДОБАВИТЬ PWA', iphone: 'IPHONE', android: 'ANDROID', installStep1: 'Открой сайт в Safari.', installStep2: 'Нажми «Поделиться».', installStep3: 'Выбери «На экран Домой» и подтверди.', installStep4: 'Запускай конвертер с иконки как приложение.', androidStep1: 'Открой сайт в Chrome.', androidStep2: 'Нажми ⋮ в правом верхнем углу.', androidStep3: 'Выбери «Установить приложение» или «Добавить на главный экран».', androidStep4: 'Подтверди установку и запускай с иконки.' },
+  en: { manual: 'RATE', manualTitle: 'MANUAL RATE', manualCopy: 'Set the rate of each selected currency against the US dollar.', save: 'SAVE', cancel: 'CANCEL', refresh: 'REFRESH RATES', select: 'Choose a currency', clear: 'CLEAR', calculator: 'CALC', calculatorTitle: 'CALCULATOR', calculatorApply: 'APPLY', calculatorCancel: 'CLOSE', invalidCalc: 'CHECK THE EXPRESSION', calculated: 'CALCULATED', base: 'BASE', telegram: 'My Telegram channel — sharing my journey to financial freedom — subscribe', invalid: 'Enter positive rates', saved: 'RATE SAVED', help: 'HELP', helpTitle: 'HOW TO ADD THE PWA', iphone: 'IPHONE', android: 'ANDROID', installStep1: 'Open the site in Safari.', installStep2: 'Tap Share.', installStep3: 'Choose “Add to Home Screen” and confirm.', installStep4: 'Launch the converter from its icon like an app.', androidStep1: 'Open the site in Chrome.', androidStep2: 'Tap ⋮ in the top right.', androidStep3: 'Choose “Install app” or “Add to Home screen”.', androidStep4: 'Confirm and launch it from the icon.' },
 };
 
 const FLAGS: Record<string, string> = { RUB: '🇷🇺', VND: '🇻🇳', USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵', CNY: '🇨🇳', KRW: '🇰🇷', THB: '🇹🇭', INR: '🇮🇳', CAD: '🇨🇦', AUD: '🇦🇺', CHF: '🇨🇭', SGD: '🇸🇬', HKD: '🇭🇰', TRY: '🇹🇷', AED: '🇦🇪', KZT: '🇰🇿', PLN: '🇵🇱', ZAR: '🇿🇦', BRL: '🇧🇷', MXN: '🇲🇽' };
@@ -70,6 +70,8 @@ function getCard(index: number): HTMLElement { return document.querySelector<HTM
 
 function renderShell(): void {
   app.innerHTML = `<main class="app-shell"><header class="topbar"><div class="top-controls"><button class="control-button" id="manual-button" type="button"><span data-i18n="manual">${t('manual')}</span></button><button class="refresh-button" id="refresh-button" type="button" aria-label="${t('refresh')}" title="${t('refresh')}"><span class="online-led" id="online-led"></span><span class="refresh-glyph">↻</span></button></div><label class="locale-picker" aria-label="Language"><span>◎</span><select id="locale-select"><option value="ru" ${state.locale === 'ru' ? 'selected' : ''}>RU</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>EN</option></select></label></header><section class="currency-list" id="currency-list" aria-label="Currency converter"></section><footer class="footer"><span class="telegram-mark" aria-hidden="true">✈</span><a href="https://t.me/+Qa71W34me6xlYmFi" target="_blank" rel="noreferrer" data-i18n="telegram">${t('telegram')}</a></footer><div class="cat is-initializing" id="cat" data-mode="walk-right" data-side="right" role="button" tabindex="0" aria-label="Котик"><img class="cat-sprite" id="cat-sprite" alt="" draggable="false" /></div></main><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog id="manual-dialog"><form method="dialog" id="manual-form"><div class="dialog-heading"><h2 data-i18n="manualTitle">${t('manualTitle')}</h2><button class="dialog-close" value="cancel" aria-label="${t('cancel')}">×</button></div><p class="dialog-copy" data-i18n="manualCopy">${t('manualCopy')}</p><div id="manual-fields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel" data-i18n="cancel">${t('cancel')}</button><button class="primary-button" id="manual-save" value="default" data-i18n="save">${t('save')}</button></div></form></dialog><dialog id="calculator-dialog"><form method="dialog" id="calculator-form"><div class="dialog-heading"><h2 data-i18n="calculatorTitle">${t('calculatorTitle')}</h2><button class="dialog-close" id="calculator-close" type="button" aria-label="${t('calculatorCancel')}">×</button></div><input id="calculator-display" class="calculator-display" type="text" readonly aria-label="${t('calculatorTitle')}" /><div class="calculator-keypad" aria-label="${t('calculatorTitle')}"><button class="calculator-key calculator-key-command" type="button" data-calc-key="AC">AC</button><button class="calculator-key calculator-key-command" type="button" data-calc-key="backspace">⌫</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="(">(</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key=")">)</button><button class="calculator-key" type="button" data-calc-key="7">7</button><button class="calculator-key" type="button" data-calc-key="8">8</button><button class="calculator-key" type="button" data-calc-key="9">9</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="/">÷</button><button class="calculator-key" type="button" data-calc-key="4">4</button><button class="calculator-key" type="button" data-calc-key="5">5</button><button class="calculator-key" type="button" data-calc-key="6">6</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="*">×</button><button class="calculator-key" type="button" data-calc-key="1">1</button><button class="calculator-key" type="button" data-calc-key="2">2</button><button class="calculator-key" type="button" data-calc-key="3">3</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="-">−</button><button class="calculator-key calculator-key-zero" type="button" data-calc-key="0">0</button><button class="calculator-key" type="button" data-calc-key=".">,</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="+">+</button><button class="calculator-key calculator-key-equals" type="button" data-calc-key="=">=</button></div><div class="dialog-actions"><button class="secondary-button" id="calculator-cancel" type="button" data-i18n="calculatorCancel">${t('calculatorCancel')}</button><button class="primary-button" id="calculator-apply" type="button" data-i18n="calculatorApply">${t('calculatorApply')}</button></div></form></dialog>`;
+  document.querySelector<HTMLElement>('.top-controls')?.insertAdjacentHTML('beforeend', `<button class="help-button" id="help-button" type="button" aria-label="${t('help')}" title="${t('help')}">?</button>`);
+  app.insertAdjacentHTML('beforeend', `<dialog id="help-dialog"><form method="dialog" class="help-dialog-form"><div class="dialog-heading"><h2 data-i18n="helpTitle">${t('helpTitle')}</h2><button class="dialog-close" id="help-close" type="button" aria-label="${t('cancel')}">×</button></div><div class="help-tabs" role="tablist"><button class="help-tab is-active" id="help-tab-iphone" type="button" data-help-tab="iphone" role="tab" aria-selected="true" aria-controls="help-panel-iphone" data-i18n="iphone">${t('iphone')}</button><button class="help-tab" id="help-tab-android" type="button" data-help-tab="android" role="tab" aria-selected="false" aria-controls="help-panel-android" data-i18n="android">${t('android')}</button></div><section class="help-panel" id="help-panel-iphone" role="tabpanel" aria-labelledby="help-tab-iphone"><ol><li data-i18n="installStep1">${t('installStep1')}</li><li data-i18n="installStep2">${t('installStep2')}</li><li data-i18n="installStep3">${t('installStep3')}</li><li data-i18n="installStep4">${t('installStep4')}</li></ol></section><section class="help-panel" id="help-panel-android" role="tabpanel" aria-labelledby="help-tab-android" hidden><ol><li data-i18n="androidStep1">${t('androidStep1')}</li><li data-i18n="androidStep2">${t('androidStep2')}</li><li data-i18n="androidStep3">${t('androidStep3')}</li><li data-i18n="androidStep4">${t('androidStep4')}</li></ol></section><div class="dialog-actions"><button class="secondary-button" id="help-done" type="button" data-i18n="cancel">${t('cancel')}</button></div></form></dialog>`);
 }
 
 function renderCards(): void {
@@ -236,6 +238,22 @@ function applyCalculator(): void {
   handleInput(index);
   closeCalculator();
 }
+function setHelpTab(tab: 'iphone' | 'android'): void {
+  document.querySelectorAll<HTMLButtonElement>('[data-help-tab]').forEach((button) => {
+    const active = button.dataset.helpTab === tab;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-selected', String(active));
+  });
+  document.querySelector<HTMLElement>('#help-panel-iphone')?.toggleAttribute('hidden', tab !== 'iphone');
+  document.querySelector<HTMLElement>('#help-panel-android')?.toggleAttribute('hidden', tab !== 'android');
+}
+function openHelpDialog(): void {
+  const dialog = document.querySelector<HTMLDialogElement>('#help-dialog');
+  if (!dialog) return;
+  setHelpTab('iphone');
+  if (!dialog.open) dialog.showModal();
+}
+function closeHelpDialog(): void { document.querySelector<HTMLDialogElement>('#help-dialog')?.close(); }
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof HTMLElement)) return;
   const keyButton = event.target.closest<HTMLButtonElement>('[data-calc-key]');
@@ -247,7 +265,20 @@ document.addEventListener('click', (event) => {
     closeCalculator();
     return;
   }
-  if (event.target.closest('#calculator-apply')) applyCalculator();
+  if (event.target.closest('#calculator-apply')) {
+    applyCalculator();
+    return;
+  }
+  if (event.target.closest('#help-button')) {
+    openHelpDialog();
+    return;
+  }
+  if (event.target.closest('#help-close, #help-done')) {
+    closeHelpDialog();
+    return;
+  }
+  const helpTab = event.target.closest<HTMLButtonElement>('[data-help-tab]')?.dataset.helpTab;
+  if (helpTab === 'iphone' || helpTab === 'android') setHelpTab(helpTab);
 });
 function handleCurrencyChange(index: number, code: string): void { const usd = toUsd(state.currencies[index], parseAmount(currentAmounts[index]), state.rates); state.currencies[index] = code; state.sourceIndex = index; currentAmounts = state.currencies.map((currency) => formatAmount(fromUsd(currency, usd, state.rates), currency, state.locale)) as [string, string, string]; void saveCurrent(); renderCards(); renderAmounts(); animateDerived(index); catPlay(index); }
 async function saveCurrent(): Promise<void> { state = { ...state, amounts: [...currentAmounts] as [string, string, string], savedAt: new Date().toISOString() }; await saveState(state); }

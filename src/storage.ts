@@ -18,7 +18,19 @@ function normalizeState(value: unknown): SavedState | null {
   return null;
 }
 function readBackup(): SavedState | null { try { const value = localStorage.getItem(BACKUP_KEY); return value ? normalizeState(JSON.parse(value)) : null; } catch { return null; } }
-export async function loadState(): Promise<SavedState | null> { if (canUseIndexedDb()) { try { const db = await openDb(); const state = await new Promise<SavedState | undefined>((resolve, reject) => { const request = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(STATE_KEY); request.onsuccess = () => resolve(request.result as SavedState | undefined); request.onerror = () => reject(request.error); }); db.close(); const normalized = normalizeState(state); if (normalized) return normalized; } catch { /* use backup */ } } return readBackup(); }
+export async function loadState(): Promise<SavedState | null> {
+  const backup = readBackup();
+  if (canUseIndexedDb()) {
+    try {
+      const db = await openDb();
+      const state = await new Promise<SavedState | undefined>((resolve, reject) => { const request = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(STATE_KEY); request.onsuccess = () => resolve(request.result as SavedState | undefined); request.onerror = () => reject(request.error); });
+      db.close();
+      const normalized = normalizeState(state);
+      if (normalized && (!backup || normalized.savedAt >= backup.savedAt)) return normalized;
+    } catch { /* use backup */ }
+  }
+  return backup;
+}
 export async function saveState(state: SavedState): Promise<void> { try { localStorage.setItem(BACKUP_KEY, JSON.stringify(state)); } catch { /* memory state remains usable */ } if (!canUseIndexedDb()) return; try { const db = await openDb(); await new Promise<void>((resolve, reject) => { const transaction = db.transaction(STORE_NAME, 'readwrite'); transaction.objectStore(STORE_NAME).put(state, STATE_KEY); transaction.oncomplete = () => resolve(); transaction.onerror = () => reject(transaction.error); transaction.onabort = () => reject(transaction.error ?? new Error('Transaction aborted')); }); db.close(); } catch { /* backup already exists */ } }
 export function sanitizeAmounts(amounts: string[]): [string, string, string] { return [amounts[0] || '0', amounts[1] || '0', amounts[2] || '0']; }
 export function sanitizeLocale(locale: unknown): Locale { return locale === 'en' ? 'en' : 'ru'; }
