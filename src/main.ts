@@ -20,6 +20,15 @@ let catPlayTimer = 0;
 let catFrameTimer = 0;
 let currentCatSlot = 0;
 let currentCatSide: 'left' | 'right' = 'left';
+type CatSheet = 'run' | 'jump' | 'idle';
+type CatMode = 'walk-right' | 'walk-left' | 'jump-down' | 'jump-up' | 'play' | 'idle-sit' | 'idle-groom' | 'idle-lie';
+const CAT_FRAMES: Record<CatSheet, string[]> = {
+  run: [0, 1, 2, 3, 4].map((frame) => `./cat/run-${frame}.png`),
+  jump: [0, 1, 2, 3].map((frame) => `./cat/jump-${frame}.png`),
+  idle: [0, 1, 2].map((frame) => `./cat/idle-${frame}.png`),
+};
+const CAT_WIDTH = 46;
+const CAT_HEIGHT = 32;
 const counterAnimations: Array<number | undefined> = [undefined, undefined, undefined];
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const t = (key: string): string => COPY[state.locale][key] ?? key;
@@ -32,7 +41,7 @@ function getInput(index: number): HTMLInputElement { return document.querySelect
 function getCard(index: number): HTMLElement { return document.querySelector<HTMLElement>(`[data-slot="${index}"]`)!; }
 
 function renderShell(): void {
-  app.innerHTML = `<main class="app-shell"><header class="topbar"><div class="top-controls"><button class="control-button" id="manual-button" type="button"><span data-i18n="manual">${t('manual')}</span></button><button class="refresh-button" id="refresh-button" type="button" aria-label="${t('refresh')}" title="${t('refresh')}"><span class="online-led" id="online-led"></span><span class="refresh-glyph">↻</span></button></div><label class="locale-picker" aria-label="Language"><span>◎</span><select id="locale-select"><option value="ru" ${state.locale === 'ru' ? 'selected' : ''}>RU</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>EN</option></select></label></header><section class="currency-list" id="currency-list" aria-label="Currency converter"></section><footer class="footer"><span class="telegram-mark" aria-hidden="true">✈</span><a href="https://t.me/+Qa71W34me6xlYmFi" target="_blank" rel="noreferrer" data-i18n="telegram">${t('telegram')}</a></footer></main><div class="cat" id="cat" data-mode="walk-right" aria-hidden="true"><div class="cat-sprite" id="cat-sprite" role="presentation"></div></div><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog id="manual-dialog"><form method="dialog" id="manual-form"><div class="dialog-heading"><h2 data-i18n="manualTitle">${t('manualTitle')}</h2><button class="dialog-close" value="cancel" aria-label="${t('cancel')}">×</button></div><p class="dialog-copy" data-i18n="manualCopy">${t('manualCopy')}</p><div id="manual-fields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel" data-i18n="cancel">${t('cancel')}</button><button class="primary-button" id="manual-save" value="default" data-i18n="save">${t('save')}</button></div></form></dialog>`;
+  app.innerHTML = `<main class="app-shell"><header class="topbar"><div class="top-controls"><button class="control-button" id="manual-button" type="button"><span data-i18n="manual">${t('manual')}</span></button><button class="refresh-button" id="refresh-button" type="button" aria-label="${t('refresh')}" title="${t('refresh')}"><span class="online-led" id="online-led"></span><span class="refresh-glyph">↻</span></button></div><label class="locale-picker" aria-label="Language"><span>◎</span><select id="locale-select"><option value="ru" ${state.locale === 'ru' ? 'selected' : ''}>RU</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>EN</option></select></label></header><section class="currency-list" id="currency-list" aria-label="Currency converter"></section><footer class="footer"><span class="telegram-mark" aria-hidden="true">✈</span><a href="https://t.me/+Qa71W34me6xlYmFi" target="_blank" rel="noreferrer" data-i18n="telegram">${t('telegram')}</a></footer></main><div class="cat" id="cat" data-mode="walk-right" data-side="right" aria-hidden="true"><img class="cat-sprite" id="cat-sprite" alt="" draggable="false" /></div><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog id="manual-dialog"><form method="dialog" id="manual-form"><div class="dialog-heading"><h2 data-i18n="manualTitle">${t('manualTitle')}</h2><button class="dialog-close" value="cancel" aria-label="${t('cancel')}">×</button></div><p class="dialog-copy" data-i18n="manualCopy">${t('manualCopy')}</p><div id="manual-fields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel" data-i18n="cancel">${t('cancel')}</button><button class="primary-button" id="manual-save" value="default" data-i18n="save">${t('save')}</button></div></form></dialog>`;
 }
 
 function renderCards(): void {
@@ -87,23 +96,45 @@ async function saveManualRate(event: SubmitEvent): Promise<void> { event.prevent
 
 function applyLocale(locale: Locale): void { state.locale = locale; document.documentElement.lang = locale; document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((element) => { const key = element.dataset.i18n; if (key) element.textContent = t(key); }); renderCards(); renderAmounts(); void saveCurrent(); }
 
-function setCatFrame(sheet: 'run' | 'jump', frame: number): void { const sprite = document.querySelector<HTMLDivElement>('#cat-sprite'); if (!sprite) return; const frames = sheet === 'run' ? 5 : 4; sprite.style.backgroundImage = `url('./cat-${sheet}-sprite.png')`; sprite.style.backgroundSize = `${frames * 100}% 100%`; sprite.style.backgroundPosition = `${(frame / (frames - 1)) * 100}% 50%`; }
-function setCatMode(mode: 'walk-right' | 'walk-left' | 'jump-down' | 'jump-up' | 'play'): void {
+function setCatFrame(sheet: CatSheet, frame: number): void {
+  const sprite = document.querySelector<HTMLImageElement>('#cat-sprite');
+  if (!sprite) return;
+  const frames = CAT_FRAMES[sheet];
+  const frameIndex = ((frame % frames.length) + frames.length) % frames.length;
+  const source = frames[frameIndex];
+  const key = `${sheet}:${frameIndex}`;
+  if (sprite.dataset.frame === key) return;
+  sprite.src = source;
+  sprite.dataset.frame = key;
+}
+function setCatMode(mode: CatMode): void {
   const cat = document.querySelector<HTMLDivElement>('#cat');
   if (!cat) return;
   cat.dataset.mode = mode;
-  cat.classList.remove('is-walking', 'is-jumping', 'is-playing');
+  cat.dataset.side = currentCatSide;
+  cat.classList.remove('is-walking', 'is-jumping', 'is-playing', 'is-idle-sit', 'is-idle-groom', 'is-idle-lie');
   if (mode.startsWith('walk')) cat.classList.add('is-walking');
   if (mode.startsWith('jump')) cat.classList.add('is-jumping');
   if (mode === 'play') cat.classList.add('is-playing');
+  if (mode === 'idle-sit') cat.classList.add('is-idle-sit');
+  if (mode === 'idle-groom') cat.classList.add('is-idle-groom');
+  if (mode === 'idle-lie') cat.classList.add('is-idle-lie');
   window.clearInterval(catFrameTimer);
+  window.clearTimeout(catPlayTimer);
+  catFrameTimer = 0;
+  catPlayTimer = 0;
   let frame = 0;
-  const update = () => { const active = cat.dataset.mode || mode; const sheet = active.startsWith('jump') ? 'jump' : 'run'; const maxFrame = sheet === 'jump' ? 4 : 5; setCatFrame(sheet, frame % maxFrame); frame += 1; };
+  const update = () => {
+    if (mode === 'idle-sit') setCatFrame('idle', 0);
+    else if (mode === 'idle-groom') setCatFrame('idle', 1);
+    else if (mode === 'idle-lie') setCatFrame('idle', 2);
+    else setCatFrame(mode.startsWith('jump') ? 'jump' : 'run', frame++);
+  };
   update();
   if (mode === 'walk-right' || mode === 'walk-left' || mode === 'play' || mode.startsWith('jump')) catFrameTimer = window.setInterval(update, mode.startsWith('jump') ? 130 : 150);
-  if (mode.startsWith('jump')) { window.clearTimeout(catPlayTimer); catPlayTimer = window.setTimeout(() => setCatMode(currentCatSide === 'right' ? 'walk-left' : 'walk-right'), 650); }
+  if (mode.startsWith('jump')) catPlayTimer = window.setTimeout(() => setCatMode(currentCatSide === 'right' ? 'walk-left' : 'walk-right'), 650);
 }
-function moveCatToCard(slot: number, mode: 'walk-right' | 'walk-left' | 'jump-down' | 'jump-up' | 'play' = 'walk-right'): void {
+function moveCatToCard(slot: number, mode: CatMode = 'walk-right'): void {
   const cat = document.querySelector<HTMLDivElement>('#cat');
   const card = getCard(slot);
   if (!cat || !card) return;
@@ -111,28 +142,53 @@ function moveCatToCard(slot: number, mode: 'walk-right' | 'walk-left' | 'jump-do
   const cardRect = card.getBoundingClientRect();
   const amountRect = card.querySelector('.amount-row')?.getBoundingClientRect();
   const rightSide = currentCatSide === 'right';
-  const x = Math.max(0, Math.min(shell.width - 42, cardRect.left - shell.left + (rightSide ? cardRect.width - 50 : 8)));
-  const yBase = mode === 'play' && amountRect ? amountRect.top - shell.top + amountRect.height / 2 - 14 : cardRect.top - shell.top + cardRect.height - 35;
-  const y = Math.max(0, Math.min(shell.height - 28, yBase));
+  const x = Math.max(0, Math.min(shell.width - CAT_WIDTH, cardRect.left - shell.left + (rightSide ? cardRect.width - CAT_WIDTH - 3 : 8)));
+  const yBase = mode === 'play' && amountRect ? amountRect.top - shell.top + amountRect.height / 2 - CAT_HEIGHT / 2 : cardRect.top - shell.top + cardRect.height - CAT_HEIGHT - 7;
+  const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, yBase));
   cat.style.setProperty('--cat-x', `${x}px`);
   cat.style.setProperty('--cat-y', `${y}px`);
   setCatMode(mode);
   currentCatSlot = slot;
-  if (mode === 'play') { window.clearTimeout(catPlayTimer); catPlayTimer = window.setTimeout(() => setCatMode(currentCatSide === 'right' ? 'walk-left' : 'walk-right'), 1700); }
 }
-function catPlay(sourceIndex: number): void { const targetIndex = (sourceIndex + 1) % 3; currentCatSide = targetIndex > sourceIndex ? 'right' : 'left'; moveCatToCard(targetIndex, 'play'); }
+function catPlay(sourceIndex: number): void {
+  const targetIndex = (sourceIndex + 1) % 3;
+  window.clearTimeout(catTimer);
+  window.clearTimeout(catPlayTimer);
+  currentCatSide = targetIndex > sourceIndex ? 'right' : 'left';
+  moveCatToCard(targetIndex, 'play');
+  catPlayTimer = window.setTimeout(() => {
+    setCatMode('idle-groom');
+    catTimer = window.setTimeout(() => startCatLife(), 1250);
+  }, 1700);
+}
 function startCatLife(): void {
+  window.clearTimeout(catTimer);
+  window.clearTimeout(catPlayTimer);
   const path = [0, 1, 2, 1, 0, 1];
-  let pathIndex = 0;
-  const step = () => {
-    const target = path[pathIndex % path.length];
-    const mode = target > currentCatSlot ? 'jump-down' : target < currentCatSlot ? 'jump-up' : currentCatSide === 'right' ? 'walk-right' : 'walk-left';
-    if (target !== currentCatSlot) currentCatSide = currentCatSide === 'right' ? 'left' : 'right';
-    moveCatToCard(target, mode);
-    pathIndex += 1;
+  let pathIndex = Math.max(0, path.indexOf(currentCatSlot));
+  const idleAtCard = (slot: number) => {
+    if (currentCatSlot !== slot) return;
+    setCatMode('idle-sit');
+    catTimer = window.setTimeout(() => {
+      if (currentCatSlot !== slot) return;
+      setCatMode('idle-groom');
+      catTimer = window.setTimeout(() => {
+        if (currentCatSlot !== slot) return;
+        setCatMode('idle-lie');
+        catTimer = window.setTimeout(() => {
+          if (currentCatSlot !== slot) return;
+          const nextIndex = (pathIndex + 1) % path.length;
+          const target = path[nextIndex];
+          pathIndex = nextIndex;
+          const mode = target > currentCatSlot ? 'jump-down' : target < currentCatSlot ? 'jump-up' : currentCatSide === 'right' ? 'walk-right' : 'walk-left';
+          if (target !== currentCatSlot) currentCatSide = currentCatSide === 'right' ? 'left' : 'right';
+          moveCatToCard(target, mode);
+          catTimer = window.setTimeout(() => idleAtCard(target), 820);
+        }, 900);
+      }, 900);
+    }, 900);
   };
-  step();
-  catTimer = window.setInterval(step, 3000);
+  idleAtCard(currentCatSlot);
 }
 
 async function init(): Promise<void> { const stored = await loadState(); if (stored) state = { ...stored, locale: sanitizeLocale(stored.locale), currencies: sanitizeCurrencies(stored.currencies, stored.rates), amounts: sanitizeAmounts(stored.amounts), sourceIndex: Math.max(0, Math.min(2, stored.sourceIndex)) }; currentAmounts = [...state.amounts] as [string, string, string]; renderShell(); renderCards(); renderConnection(); document.querySelector<HTMLButtonElement>('#refresh-button')!.addEventListener('click', () => { if (!navigator.onLine) { showToast('connection lost'); return; } void updateRates(true); }); document.querySelector<HTMLButtonElement>('#manual-button')!.addEventListener('click', openManualDialog); document.querySelector<HTMLSelectElement>('#locale-select')!.addEventListener('change', (event) => applyLocale((event.target as HTMLSelectElement).value as Locale)); document.querySelector<HTMLFormElement>('#manual-form')!.addEventListener('submit', (event) => void saveManualRate(event)); window.addEventListener('online', () => { renderConnection(); void updateRates(); }); window.addEventListener('offline', renderConnection); window.addEventListener('pageshow', () => { if (shouldRefresh(state.rates)) void updateRates(); }); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && shouldRefresh(state.rates)) void updateRates(); }); window.setInterval(() => { if (shouldRefresh(state.rates)) void updateRates(); }, 15 * 60 * 1000); if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => undefined); startCatLife(); if (navigator.onLine && (shouldRefresh(state.rates) || state.rates.source === 'fallback')) void updateRates(); }

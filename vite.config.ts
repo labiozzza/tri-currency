@@ -5,7 +5,12 @@ function serviceWorkerPlugin(): Plugin {
     name: 'tri-currency-service-worker',
     generateBundle(_, bundle) {
       const builtAssets = Object.keys(bundle).filter((name) => /\.(?:js|css|html|svg|webmanifest|woff2?)$/i.test(name));
-      const precache = ['./', './index.html', './manifest.webmanifest', './cat-run-sprite.png', './cat-jump-sprite.png', './icons/icon.svg', './icons/icon-192.svg', './icons/icon-512.svg', ...builtAssets.map((name) => `./${name}`)];
+      const catFrames = [
+        ...[0, 1, 2, 3, 4].map((frame) => `./cat/run-${frame}.png`),
+        ...[0, 1, 2, 3].map((frame) => `./cat/jump-${frame}.png`),
+        ...[0, 1, 2].map((frame) => `./cat/idle-${frame}.png`),
+      ];
+      const precache = ['./', './index.html', './manifest.webmanifest', ...catFrames, './icons/icon.svg', './icons/icon-192.svg', './icons/icon-512.svg', ...builtAssets.map((name) => `./${name}`)];
       const source = `/* TriCurrency offline shell */
 const CACHE = 'tri-currency-${Date.now()}';
 const PRECACHE = ${JSON.stringify([...new Set(precache)])};
