@@ -17,6 +17,10 @@ let currentAmounts: [string, string, string] = [...state.amounts] as [string, st
 let isRefreshing = false;
 let catTimer = 0;
 let catPlayTimer = 0;
+let catFrameTimer = 0;
+let currentCatSlot = 0;
+let currentCatSide: 'left' | 'right' = 'left';
+const counterAnimations: Array<number | undefined> = [undefined, undefined, undefined];
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const t = (key: string): string => COPY[state.locale][key] ?? key;
 
@@ -28,13 +32,13 @@ function getInput(index: number): HTMLInputElement { return document.querySelect
 function getCard(index: number): HTMLElement { return document.querySelector<HTMLElement>(`[data-slot="${index}"]`)!; }
 
 function renderShell(): void {
-  app.innerHTML = `<main class="app-shell"><header class="topbar"><div class="top-controls"><button class="control-button" id="manual-button" type="button"><span data-i18n="manual">${t('manual')}</span></button><button class="refresh-button" id="refresh-button" type="button" aria-label="${t('refresh')}" title="${t('refresh')}"><span class="online-led" id="online-led"></span><span class="refresh-glyph">↻</span></button></div><label class="locale-picker" aria-label="Language"><span>◎</span><select id="locale-select"><option value="ru" ${state.locale === 'ru' ? 'selected' : ''}>RU</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>EN</option></select></label></header><section class="currency-list" id="currency-list" aria-label="Currency converter"></section><footer class="footer"><a href="https://t.me/+Qa71W34me6xlYmFi" target="_blank" rel="noreferrer" data-i18n="telegram">${t('telegram')}</a></footer></main><div class="cat" id="cat" aria-hidden="true"><svg class="cat-sprite" viewBox="0 0 32 24" role="presentation"><rect x="5" y="8" width="21" height="12" fill="#8dff38"/><rect x="8" y="4" width="5" height="5" fill="#8dff38"/><rect x="19" y="4" width="5" height="5" fill="#8dff38"/><rect x="11" y="12" width="3" height="3" fill="#172018"/><rect x="20" y="12" width="3" height="3" fill="#172018"/><rect x="13" y="17" width="6" height="2" fill="#172018"/><rect x="25" y="10" width="5" height="3" fill="#8dff38"/><rect x="28" y="7" width="3" height="5" fill="#8dff38"/></svg></div><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog id="manual-dialog"><form method="dialog" id="manual-form"><div class="dialog-heading"><h2 data-i18n="manualTitle">${t('manualTitle')}</h2><button class="dialog-close" value="cancel" aria-label="${t('cancel')}">×</button></div><p class="dialog-copy" data-i18n="manualCopy">${t('manualCopy')}</p><div id="manual-fields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel" data-i18n="cancel">${t('cancel')}</button><button class="primary-button" id="manual-save" value="default" data-i18n="save">${t('save')}</button></div></form></dialog>`;
+  app.innerHTML = `<main class="app-shell"><header class="topbar"><div class="top-controls"><button class="control-button" id="manual-button" type="button"><span data-i18n="manual">${t('manual')}</span></button><button class="refresh-button" id="refresh-button" type="button" aria-label="${t('refresh')}" title="${t('refresh')}"><span class="online-led" id="online-led"></span><span class="refresh-glyph">↻</span></button></div><label class="locale-picker" aria-label="Language"><span>◎</span><select id="locale-select"><option value="ru" ${state.locale === 'ru' ? 'selected' : ''}>RU</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>EN</option></select></label></header><section class="currency-list" id="currency-list" aria-label="Currency converter"></section><footer class="footer"><a href="https://t.me/+Qa71W34me6xlYmFi" target="_blank" rel="noreferrer" data-i18n="telegram">${t('telegram')}</a></footer></main><div class="cat" id="cat" data-mode="walk-right" aria-hidden="true"><svg class="cat-sprite" viewBox="0 0 96 64" role="presentation"><use id="cat-use" href="./cat-sprite.svg#walk-right-1"></use></svg></div><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog id="manual-dialog"><form method="dialog" id="manual-form"><div class="dialog-heading"><h2 data-i18n="manualTitle">${t('manualTitle')}</h2><button class="dialog-close" value="cancel" aria-label="${t('cancel')}">×</button></div><p class="dialog-copy" data-i18n="manualCopy">${t('manualCopy')}</p><div id="manual-fields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel" data-i18n="cancel">${t('cancel')}</button><button class="primary-button" id="manual-save" value="default" data-i18n="save">${t('save')}</button></div></form></dialog>`;
 }
 
 function renderCards(): void {
   const codes = availableCodes();
   const list = document.querySelector<HTMLDivElement>('#currency-list')!;
-  list.innerHTML = state.currencies.map((code, index) => `<article class="currency-card" data-slot="${index}"><div class="card-head"><span class="slot-index">0${index + 1}</span><select class="currency-select" data-currency-index="${index}" aria-label="${t('select')} ${index + 1}">${codes.map((option) => `<option value="${option}" ${option === code ? 'selected' : ''}>${flagFor(option)} ${option} · ${currencyName(option)}</option>`).join('')}</select><span class="currency-name">${currencyName(code)}</span></div><div class="amount-row"><input id="amount-${index}" class="amount-input" data-input-index="${index}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${currencyName(code)} amount" value="${currentAmounts[index] ?? '0'}" /><span class="currency-symbol">${currencySymbol(code)}</span></div><div class="card-footer"><span>${index === state.sourceIndex ? t('base') : t('calculated')}</span><span class="rate-line">1 USD = ${formatAmount(code === 'USD' ? 1 : state.rates.rates[code] ?? 1, code, state.locale)} ${code}</span></div></article>`).join('');
+  list.innerHTML = state.currencies.map((code, index) => `<article class="currency-card" data-slot="${index}"><div class="card-head"><span class="slot-index">0${index + 1}</span><select class="currency-select" data-currency-index="${index}" aria-label="${t('select')} ${index + 1}">${codes.map((option) => `<option value="${option}" ${option === code ? 'selected' : ''}>${flagFor(option)} ${option} · ${currencyName(option)}</option>`).join('')}</select><span class="currency-name">${currencyName(code)}</span></div><div class="amount-row"><input id="amount-${index}" class="amount-input" data-input-index="${index}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${currencyName(code)} amount" value="${currentAmounts[index] ?? '0'}" /><span class="currency-symbol">${currencySymbol(code)}</span></div><div class="card-footer"><span class="rate-line">1 USD = ${formatAmount(code === 'USD' ? 1 : state.rates.rates[code] ?? 1, code, state.locale)} ${code}</span></div></article>`).join('');
   state.currencies.forEach((_, index) => {
     const input = getInput(index);
     input.addEventListener('input', () => handleInput(index));
@@ -47,7 +51,26 @@ function renderCards(): void {
 
 function renderAmounts(): void { state.currencies.forEach((_, index) => { const input = getInput(index); if (document.activeElement !== input) input.value = currentAmounts[index]; }); }
 function animateDerived(sourceIndex: number): void { state.currencies.forEach((_, index) => { if (index === sourceIndex) return; const card = getCard(index); card.classList.remove('is-changing'); void card.offsetWidth; card.classList.add('is-changing'); window.setTimeout(() => card.classList.remove('is-changing'), 700); }); }
-function handleInput(sourceIndex: number): void { const input = getInput(sourceIndex); const raw = formatInputValue(input.value); input.value = raw; const values = calculateAmounts(state.currencies, sourceIndex, raw, state.rates); currentAmounts = values.map((value, index) => index === sourceIndex ? raw : formatAmount(value, state.currencies[index], state.locale)) as [string, string, string]; state.sourceIndex = sourceIndex; void saveCurrent(); renderAmounts(); animateDerived(sourceIndex); catPlay(sourceIndex); }
+function animateCounters(sourceIndex: number, values: number[]): void {
+  state.currencies.forEach((currency, index) => {
+    if (index === sourceIndex) return;
+    if (counterAnimations[index]) window.cancelAnimationFrame(counterAnimations[index]!);
+    const input = getInput(index);
+    const from = parseAmount(input.value);
+    const to = values[index] ?? 0;
+    const started = performance.now();
+    const duration = 520;
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - started) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      input.value = formatAmount(from + (to - from) * eased, currency, state.locale);
+      if (progress < 1) counterAnimations[index] = window.requestAnimationFrame(tick);
+      else { input.value = currentAmounts[index]; counterAnimations[index] = undefined; }
+    };
+    counterAnimations[index] = window.requestAnimationFrame(tick);
+  });
+}
+function handleInput(sourceIndex: number): void { const input = getInput(sourceIndex); const raw = formatInputValue(input.value); input.value = raw; const values = calculateAmounts(state.currencies, sourceIndex, raw, state.rates); currentAmounts = values.map((value, index) => index === sourceIndex ? raw : formatAmount(value, state.currencies[index], state.locale)) as [string, string, string]; state.sourceIndex = sourceIndex; void saveCurrent(); animateCounters(sourceIndex, values); animateDerived(sourceIndex); catPlay(sourceIndex); }
 function handleCurrencyChange(index: number, code: string): void { const usd = toUsd(state.currencies[index], parseAmount(currentAmounts[index]), state.rates); state.currencies[index] = code; state.sourceIndex = index; currentAmounts = state.currencies.map((currency) => formatAmount(fromUsd(currency, usd, state.rates), currency, state.locale)) as [string, string, string]; void saveCurrent(); renderCards(); renderAmounts(); animateDerived(index); catPlay(index); }
 async function saveCurrent(): Promise<void> { state = { ...state, amounts: [...currentAmounts] as [string, string, string], savedAt: new Date().toISOString() }; await saveState(state); }
 function attachLongPress(input: HTMLInputElement, index: number): void { let timer: number | undefined; const clear = () => { if (timer) window.clearTimeout(timer); timer = undefined; }; input.addEventListener('pointerdown', () => { clear(); timer = window.setTimeout(() => { timer = undefined; void copyAmount(index); }, 650); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach((eventName) => input.addEventListener(eventName, clear)); }
@@ -62,9 +85,52 @@ async function saveManualRate(event: SubmitEvent): Promise<void> { event.prevent
 
 function applyLocale(locale: Locale): void { state.locale = locale; document.documentElement.lang = locale; document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((element) => { const key = element.dataset.i18n; if (key) element.textContent = t(key); }); renderCards(); renderAmounts(); void saveCurrent(); }
 
-function moveCatTo(target: Element | null, playful = false): void { const cat = document.querySelector<HTMLDivElement>('#cat'); if (!cat || !target) return; const shell = app.querySelector<HTMLElement>('.app-shell')!.getBoundingClientRect(); const rect = target.getBoundingClientRect(); const x = Math.max(0, Math.min(shell.width - 28, rect.left - shell.left + rect.width / 2 - 14)); const y = Math.max(0, Math.min(shell.height - 24, rect.top - shell.top + rect.height / 2 - 12)); cat.style.setProperty('--cat-x', `${x}px`); cat.style.setProperty('--cat-y', `${y}px`); cat.classList.toggle('is-playing', playful); if (playful) { window.clearTimeout(catPlayTimer); catPlayTimer = window.setTimeout(() => cat.classList.remove('is-playing'), 1700); } }
-function catPlay(sourceIndex: number): void { const targetIndex = (sourceIndex + 1 + Math.floor(Math.random() * 2)) % 3; moveCatTo(getCard(targetIndex), true); }
-function startCatLife(): void { const targets = ['#manual-button', '#refresh-button', '#locale-select', '[data-slot="0"]', '[data-slot="1"]', '[data-slot="2"]']; let index = 0; const step = () => { moveCatTo(document.querySelector(targets[index % targets.length])); index += 1; }; step(); catTimer = window.setInterval(step, 3600); }
+function setCatFrame(frame: string): void { const use = document.querySelector<SVGUseElement>('#cat-use'); if (use) use.setAttribute('href', `./cat-sprite.svg#${frame}`); }
+function setCatMode(mode: 'walk-right' | 'walk-left' | 'jump-down' | 'jump-up' | 'play'): void {
+  const cat = document.querySelector<HTMLDivElement>('#cat');
+  if (!cat) return;
+  cat.dataset.mode = mode;
+  cat.classList.remove('is-walking', 'is-jumping', 'is-playing');
+  if (mode.startsWith('walk')) cat.classList.add('is-walking');
+  if (mode.startsWith('jump')) cat.classList.add('is-jumping');
+  if (mode === 'play') cat.classList.add('is-playing');
+  window.clearInterval(catFrameTimer);
+  let frame = 1;
+  const update = () => { const active = cat.dataset.mode || mode; const frameName = active === 'play' ? `play-${frame}` : active.startsWith('walk') ? `${active}-${frame}` : active; setCatFrame(frameName); frame = frame === 1 ? 2 : 1; };
+  update();
+  if (mode === 'walk-right' || mode === 'walk-left' || mode === 'play') catFrameTimer = window.setInterval(update, 150);
+}
+function moveCatToCard(slot: number, mode: 'walk-right' | 'walk-left' | 'jump-down' | 'jump-up' | 'play' = 'walk-right'): void {
+  const cat = document.querySelector<HTMLDivElement>('#cat');
+  const card = getCard(slot);
+  if (!cat || !card) return;
+  const shell = app.querySelector<HTMLElement>('.app-shell')!.getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  const amountRect = card.querySelector('.amount-row')?.getBoundingClientRect();
+  const rightSide = currentCatSide === 'right';
+  const x = Math.max(0, Math.min(shell.width - 42, cardRect.left - shell.left + (rightSide ? cardRect.width - 50 : 8)));
+  const yBase = mode === 'play' && amountRect ? amountRect.top - shell.top + amountRect.height / 2 - 14 : cardRect.top - shell.top + cardRect.height - 35;
+  const y = Math.max(0, Math.min(shell.height - 28, yBase));
+  cat.style.setProperty('--cat-x', `${x}px`);
+  cat.style.setProperty('--cat-y', `${y}px`);
+  setCatMode(mode);
+  currentCatSlot = slot;
+  if (mode === 'play') { window.clearTimeout(catPlayTimer); catPlayTimer = window.setTimeout(() => setCatMode(currentCatSide === 'right' ? 'walk-left' : 'walk-right'), 1700); }
+}
+function catPlay(sourceIndex: number): void { const targetIndex = (sourceIndex + 1) % 3; currentCatSide = targetIndex > sourceIndex ? 'right' : 'left'; moveCatToCard(targetIndex, 'play'); }
+function startCatLife(): void {
+  const path = [0, 1, 2, 1, 0, 1];
+  let pathIndex = 0;
+  const step = () => {
+    const target = path[pathIndex % path.length];
+    const mode = target > currentCatSlot ? 'jump-down' : target < currentCatSlot ? 'jump-up' : currentCatSide === 'right' ? 'walk-right' : 'walk-left';
+    if (target !== currentCatSlot) currentCatSide = currentCatSide === 'right' ? 'left' : 'right';
+    moveCatToCard(target, mode);
+    pathIndex += 1;
+  };
+  step();
+  catTimer = window.setInterval(step, 3000);
+}
 
 async function init(): Promise<void> { const stored = await loadState(); if (stored) state = { ...stored, locale: sanitizeLocale(stored.locale), currencies: sanitizeCurrencies(stored.currencies, stored.rates), amounts: sanitizeAmounts(stored.amounts), sourceIndex: Math.max(0, Math.min(2, stored.sourceIndex)) }; currentAmounts = [...state.amounts] as [string, string, string]; renderShell(); renderCards(); renderConnection(); document.querySelector<HTMLButtonElement>('#refresh-button')!.addEventListener('click', () => { if (!navigator.onLine) { showToast('connection lost'); return; } void updateRates(true); }); document.querySelector<HTMLButtonElement>('#manual-button')!.addEventListener('click', openManualDialog); document.querySelector<HTMLSelectElement>('#locale-select')!.addEventListener('change', (event) => applyLocale((event.target as HTMLSelectElement).value as Locale)); document.querySelector<HTMLFormElement>('#manual-form')!.addEventListener('submit', (event) => void saveManualRate(event)); window.addEventListener('online', () => { renderConnection(); void updateRates(); }); window.addEventListener('offline', renderConnection); window.addEventListener('pageshow', () => { if (shouldRefresh(state.rates)) void updateRates(); }); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && shouldRefresh(state.rates)) void updateRates(); }); window.setInterval(() => { if (shouldRefresh(state.rates)) void updateRates(); }, 15 * 60 * 1000); if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => undefined); startCatLife(); if (navigator.onLine && (shouldRefresh(state.rates) || state.rates.source === 'fallback')) void updateRates(); }
 void init();
