@@ -118,8 +118,28 @@ test('makes the cat angry on one click and flee on two clicks', async ({ page })
   await cat.click();
   await expect.poll(() => cat.getAttribute('data-mode'), { timeout: 1000 }).toBe('angry');
   await expect.poll(() => page.locator('#cat-sprite').evaluate((sprite) => getComputedStyle(sprite).animationName), { timeout: 1000 }).toBe('cat-angry');
+  await expect.poll(() => page.locator('#cat-sprite').getAttribute('src'), { timeout: 1000 }).toMatch(/angry-2\.png$/);
   await cat.click({ clickCount: 2, delay: 80 });
   await expect.poll(() => cat.getAttribute('data-mode'), { timeout: 1000 }).toMatch(/^walk-/);
+});
+
+test('follows a real upward-then-downward arc between stacked cards', async ({ page }) => {
+  await useStableRates(page);
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.goto('/');
+  const cat = page.locator('#cat');
+  const start = await cat.boundingBox();
+  await page.locator('#amount-0').fill('920');
+  await expect.poll(() => cat.getAttribute('data-mode'), { timeout: 1000 }).toBe('jump-down');
+  await page.waitForTimeout(300);
+  const apex = await cat.boundingBox();
+  expect(start).not.toBeNull();
+  expect(apex).not.toBeNull();
+  expect(apex!.y).toBeLessThan(start!.y);
+  await page.waitForTimeout(1250);
+  const landing = await cat.boundingBox();
+  expect(landing).not.toBeNull();
+  expect(landing!.y).toBeGreaterThan(start!.y);
 });
 
 test('uses a downward jump when the target card is below', async ({ page }) => {

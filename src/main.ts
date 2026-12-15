@@ -22,6 +22,7 @@ let catLifeToken = 0;
 let catPlaying = false;
 let catClickTimer = 0;
 let catAngryTimer = 0;
+let catMotionFrame = 0;
 let currentCatSlot = 0;
 let currentCatSide: 'left' | 'right' = 'left';
 let currentCatEdge: 'left' | 'right' = 'left';
@@ -35,7 +36,7 @@ const CAT_FRAMES: Record<CatSheet, string[]> = {
   jump: [0, 1, 2, 3].map((frame) => `./cat/jump-${frame}.png`),
   idle: [0, 1, 2].map((frame) => `./cat/idle-${frame}.png`),
   play: [0, 1, 2, 3].map((frame) => `./cat/play-${frame}.png`),
-  angry: [0, 1, 2, 3].map((frame) => `./cat/angry-${frame}.png`),
+  angry: [2, 3, 0, 1].map((frame) => `./cat/angry-${frame}.png`),
 };
 const CAT_WIDTH = 46;
 const CAT_HEIGHT = 32;
@@ -352,21 +353,21 @@ function catPointIsClear(point: { x: number; y: number }, shell: DOMRect): boole
   });
 }
 
-function safeCatPoint(slot: number, preferred: { x: number; y: number }, shell: DOMRect): { x: number; y: number } | undefined {
+function safeCatPoint(slot: number, preferred: { x: number; y: number }, shell: DOMRect, includeCardFallback = true): { x: number; y: number } | undefined {
   const card = getCard(slot);
   if (!card) return undefined;
   const cardRect = card.getBoundingClientRect();
   const bottomY = cardRect.bottom - shell.top - CAT_HEIGHT - 7;
   const leftX = cardRect.left - shell.left + 7;
   const rightX = cardRect.left - shell.left + cardRect.width - CAT_WIDTH - 7;
-  const candidates = [
+  const candidates = includeCardFallback ? [
     preferred,
     { x: preferred.x, y: bottomY },
     { x: leftX, y: bottomY },
     { x: rightX, y: bottomY },
     { x: leftX, y: bottomY - CAT_HEIGHT - CAT_SAFE_GAP },
     { x: rightX, y: bottomY - CAT_HEIGHT - CAT_SAFE_GAP },
-  ];
+  ] : [preferred];
   const seen = new Set<string>();
   for (const candidate of candidates) {
     const point = clampCatPoint(candidate, shell);
@@ -417,15 +418,20 @@ function edgeForCatPoint(slot: number, point: { x: number; y: number }): 'left' 
 function facingSideAtEdge(edge: 'left' | 'right'): 'left' | 'right' {
   return edge === 'left' ? 'right' : 'left';
 }
+function setCatCoordinates(point: { x: number; y: number }, slot = currentCatSlot, edge = currentCatEdge): void {
+  const cat = document.querySelector<HTMLDivElement>('#cat');
+  if (!cat) return;
+  currentCatSlot = slot;
+  currentCatEdge = edge;
+  cat.style.setProperty('--cat-x', String(point.x) + 'px');
+  cat.style.setProperty('--cat-y', String(point.y) + 'px');
+}
 function setCatPoint(point: { x: number; y: number }, mode: CatMode, side: 'left' | 'right', slot = currentCatSlot, edge = currentCatEdge): void {
   const cat = document.querySelector<HTMLDivElement>('#cat');
   const interactionMode = mode === 'play' || mode === 'angry' || mode.startsWith('jump') || mode.startsWith('walk');
   if (!cat || (catPlaying && !interactionMode)) return;
   currentCatSide = side;
-  currentCatEdge = edge;
-  cat.style.setProperty('--cat-x', `${point.x}px`);
-  cat.style.setProperty('--cat-y', `${point.y}px`);
-  currentCatSlot = slot;
+  setCatCoordinates(point, slot, edge);
   setCatMode(mode);
 }
 function moveCatToCard(slot: number, mode: CatMode = 'walk-right', side: 'left' | 'right' = currentCatSide, edge: 'left' | 'right' = side, yOffset = 0): void {
@@ -454,11 +460,67 @@ function amountCatPoint(slot: number): { x: number; y: number } | undefined {
   const maxBeforeActions = actions ? actions.left - shell.left - CAT_WIDTH - CAT_SAFE_GAP : shell.width - CAT_WIDTH;
   const x = Math.max(0, Math.min(shell.width - CAT_WIDTH, Math.min(inputRect.left - shell.left + textEnd, maxBeforeActions)));
   const y = Math.max(0, Math.min(shell.height - CAT_HEIGHT, inputRect.bottom - shell.top + CAT_SAFE_GAP));
-  return safeCatPoint(slot, { x, y }, shell);
+  return safeCatPoint(slot, { x, y }, shell, false);
 }
+
+function cancelCatMotion(): void {
+  if (catMotionFrame) window.cancelAnimationFrame(catMotionFrame);
+  catMotionFrame = 0;
+  document.querySelector<HTMLDivElement>('#cat')?.classList.remove('is-jump-controlled');
+}
+
+function animateCatJump(
+  start: { x: number; y: number },
+  landing: { x: number; y: number },
+  mode: 'jump-up' | 'jump-down',
+  side: 'left' | 'right',
+  startSlot: number,
+  landingSlot: number,
+  startEdge: 'left' | 'right',
+  landingEdge: 'left' | 'right',
+  token: number,
+  onLanded: () => void,
+): void {
+  const cat = document.querySelector<HTMLDivElement>('#cat');
+  if (!cat) return;
+  cancelCatMotion();
+  cat.classList.add('is-jump-controlled');
+  const total = CAT_JUMP_LAUNCH_MS + CAT_JUMP_TRAVEL_MS + CAT_JUMP_LAND_MS;
+  const arcHeight = Math.min(86, Math.max(48, 42 + Math.abs(landing.y - start.y) * 0.18));
+  const started = performance.now();
+  setCatPoint(start, mode, side, startSlot, startEdge);
+  setCatFrame('jump', 0);
+  const tick = (now: number) => {
+    const progress = Math.min(1, Math.max(0, (now - started) / total));
+    const eased = progress * progress * (3 - 2 * progress);
+    const point = {
+      x: start.x + (landing.x - start.x) * eased,
+      y: start.y + (landing.y - start.y) * eased - Math.sin(progress * Math.PI) * arcHeight,
+    };
+    setCatCoordinates(point, progress < 1 ? startSlot : landingSlot, progress < 1 ? startEdge : landingEdge);
+    if (progress >= 0.86) setCatFrame('jump', 3);
+    else if (progress >= 0.48) setCatFrame('jump', 2);
+    else if (progress >= 0.14) setCatFrame('jump', 1);
+    else setCatFrame('jump', 0);
+    if (progress < 1) {
+      catMotionFrame = window.requestAnimationFrame(tick);
+      return;
+    }
+    catMotionFrame = 0;
+    window.clearTimeout(catPlayTimer);
+    catPlayTimer = window.setTimeout(() => {
+      if (token !== catLifeToken) return;
+      cat.classList.remove('is-jump-controlled');
+      onLanded();
+    }, CAT_JUMP_SETTLE_MS);
+  };
+  catMotionFrame = window.requestAnimationFrame(tick);
+}
+
 function catPlay(sourceIndex: number): void {
   window.clearTimeout(catTimer);
   window.clearTimeout(catPlayTimer);
+  cancelCatMotion();
   catPlaying = false;
   const token = ++catLifeToken;
   const targets = state.currencies.map((_, index) => index).filter((index) => index !== sourceIndex);
@@ -467,13 +529,14 @@ function catPlay(sourceIndex: number): void {
   if (!cat || target === undefined) return;
   const startX = Number.parseFloat(cat.style.getPropertyValue('--cat-x')) || 0;
   const startY = Number.parseFloat(cat.style.getPropertyValue('--cat-y')) || 0;
+  const startSlot = currentCatSlot;
+  const startEdge = currentCatEdge;
   const jumpMode = jumpModeBetween(currentCatSlot, target);
   const landing = amountCatPoint(target) ?? cardCatPoint(target, jumpMode, currentCatEdge);
   if (!landing) return;
   catPlaying = true;
   const jumpSide = facingSideBetween(startX, landing.x, currentCatSide);
   const landingEdge = edgeForCatPoint(target, landing);
-  const apex = { x: (startX + landing.x) / 2, y: Math.max(0, Math.min(startY, landing.y) - 52) };
   const schedulePlay = (callback: () => void, delay: number): void => {
     window.clearTimeout(catPlayTimer);
     catPlayTimer = window.setTimeout(() => {
@@ -481,28 +544,15 @@ function catPlay(sourceIndex: number): void {
       callback();
     }, delay);
   };
-  setCatPoint({ x: startX, y: startY }, jumpMode, jumpSide, currentCatSlot, currentCatEdge);
-  setCatFrame('jump', 0);
-  schedulePlay(() => {
-    setCatPoint(apex, jumpMode, jumpSide, currentCatSlot, currentCatEdge);
-    setCatFrame('jump', 1);
+  animateCatJump({ x: startX, y: startY }, landing, jumpMode, jumpSide, startSlot, target, startEdge, landingEdge, token, () => {
+    setCatPoint(landing, 'play', facingSideAtEdge(landingEdge), target, landingEdge);
     schedulePlay(() => {
-      setCatPoint(landing, jumpMode, jumpSide, target, landingEdge);
-      setCatFrame('jump', 2);
-      schedulePlay(() => {
-        setCatFrame('jump', 3);
-        schedulePlay(() => {
-          setCatPoint(landing, 'play', facingSideAtEdge(landingEdge), target, landingEdge);
-          schedulePlay(() => {
-            if (token !== catLifeToken) return;
-            catPlaying = false;
-            setCatPoint(landing, 'idle-sit', facingSideAtEdge(landingEdge), target, landingEdge);
-            catTimer = window.setTimeout(() => { if (token === catLifeToken) startCatLife(); }, CAT_SIT_MS);
-          }, CAT_PLAY_HOLD_MS);
-        }, CAT_JUMP_SETTLE_MS);
-      }, CAT_JUMP_LAND_MS);
-    }, CAT_JUMP_TRAVEL_MS);
-  }, CAT_JUMP_LAUNCH_MS);
+      if (token !== catLifeToken) return;
+      catPlaying = false;
+      setCatPoint(landing, 'idle-sit', facingSideAtEdge(landingEdge), target, landingEdge);
+      catTimer = window.setTimeout(() => { if (token === catLifeToken) startCatLife(); }, CAT_SIT_MS);
+    }, CAT_PLAY_HOLD_MS);
+  });
 }
 
 function currentCatPoint(): { x: number; y: number } {
@@ -517,10 +567,12 @@ function catBecomeAngry(): void {
   window.clearTimeout(catTimer);
   window.clearTimeout(catPlayTimer);
   window.clearTimeout(catAngryTimer);
+  cancelCatMotion();
   catLifeToken += 1;
   catPlaying = true;
   const point = currentCatPoint();
   setCatPoint(point, 'angry', currentCatSide, currentCatSlot, currentCatEdge);
+  setCatFrame('angry', 0);
   catAngryTimer = window.setTimeout(() => {
     catPlaying = false;
     setCatPoint(currentCatPoint(), 'idle-sit', currentCatSide, currentCatSlot, currentCatEdge);
@@ -532,6 +584,7 @@ function fleeCat(): void {
   window.clearTimeout(catTimer);
   window.clearTimeout(catPlayTimer);
   window.clearTimeout(catAngryTimer);
+  cancelCatMotion();
   const token = ++catLifeToken;
   const cat = document.querySelector<HTMLDivElement>('#cat');
   const targets = [0, 1, 2].filter((slot) => slot !== currentCatSlot);
@@ -556,26 +609,12 @@ function fleeCat(): void {
   };
   setCatPoint(runPoint, runMode, escapeEdge, currentCatSlot, escapeEdge);
   schedule(() => {
-    const apex = { x: (runPoint.x + landing.x) / 2, y: Math.max(0, Math.min(runPoint.y, landing.y) - 52) };
-    setCatPoint(runPoint, jumpMode, jumpSide, currentCatSlot, escapeEdge);
-    setCatFrame('jump', 0);
-    schedule(() => {
-      setCatPoint(apex, jumpMode, jumpSide, currentCatSlot, escapeEdge);
-      setCatFrame('jump', 1);
-      schedule(() => {
-        setCatPoint(landing, jumpMode, jumpSide, target, landingEdge);
-        setCatFrame('jump', 2);
-        schedule(() => {
-          setCatFrame('jump', 3);
-          schedule(() => {
-            catPlaying = false;
-            cat.classList.remove('is-fleeing');
-            setCatPoint(landing, 'idle-sit', facingSideAtEdge(landingEdge), target, landingEdge);
-            catTimer = window.setTimeout(() => { if (token === catLifeToken) startCatLife(); }, CAT_SIT_MS);
-          }, CAT_JUMP_SETTLE_MS);
-        }, CAT_JUMP_LAND_MS);
-      }, CAT_JUMP_TRAVEL_MS);
-    }, CAT_JUMP_LAUNCH_MS);
+    animateCatJump(runPoint, landing, jumpMode, jumpSide, currentCatSlot, target, escapeEdge, landingEdge, token, () => {
+      catPlaying = false;
+      cat.classList.remove('is-fleeing');
+      setCatPoint(landing, 'idle-sit', facingSideAtEdge(landingEdge), target, landingEdge);
+      catTimer = window.setTimeout(() => { if (token === catLifeToken) startCatLife(); }, CAT_SIT_MS);
+    });
   }, CAT_FLEE_RUN_MS);
 }
 
@@ -611,6 +650,7 @@ document.addEventListener('keydown', (event) => {
 function startCatLife(): void {
   window.clearTimeout(catTimer);
   window.clearTimeout(catPlayTimer);
+  cancelCatMotion();
   catPlaying = false;
   const token = ++catLifeToken;
   const randomSide = (): 'left' | 'right' => Math.random() < 0.5 ? 'left' : 'right';
@@ -643,26 +683,13 @@ function startCatLife(): void {
     if (!cat || !landing) return;
     const startX = Number.parseFloat(cat.style.getPropertyValue('--cat-x')) || 0;
     const startY = Number.parseFloat(cat.style.getPropertyValue('--cat-y')) || 0;
+    const startSlot = currentCatSlot;
+    const startEdge = currentCatEdge;
     const jumpSide = facingSideBetween(startX, landing.x, travelSide);
-    const mode = landingMode;
-    const apex = { x: (startX + landing.x) / 2, y: Math.max(0, Math.min(startY, landing.y) - 52) };
-    setCatPoint({ x: startX, y: startY }, mode, jumpSide, currentCatSlot, currentCatEdge);
-    setCatFrame('jump', 0);
-    schedule(() => {
-      setCatPoint(apex, mode, jumpSide, currentCatSlot, currentCatEdge);
-      setCatFrame('jump', 1);
-      schedule(() => {
-        setCatPoint(landing, mode, jumpSide, target, landingEdge);
-        setCatFrame('jump', 2);
-        schedule(() => {
-          setCatFrame('jump', 3);
-          schedule(() => {
-            setCatPoint(landing, 'idle-sit', facingSideAtEdge(landingEdge), target, landingEdge);
-            schedule(() => idleAtCard(target), CAT_SETTLE_MS);
-          }, CAT_JUMP_SETTLE_MS);
-        }, CAT_JUMP_LAND_MS);
-      }, CAT_JUMP_TRAVEL_MS);
-    }, CAT_JUMP_LAUNCH_MS);
+    animateCatJump({ x: startX, y: startY }, landing, landingMode, jumpSide, startSlot, target, startEdge, landingEdge, token, () => {
+      setCatPoint(landing, 'idle-sit', facingSideAtEdge(landingEdge), target, landingEdge);
+      schedule(() => idleAtCard(target), CAT_SETTLE_MS);
+    });
   };
   const moveToRandomPosition = (slot: number) => {
     if (currentCatSlot !== slot) return;
