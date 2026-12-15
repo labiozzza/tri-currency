@@ -11,7 +11,7 @@ async function catCollisions(page: Page): Promise<string[]> {
     const cat = document.querySelector<HTMLElement>('#cat');
     if (!cat) return ['missing-cat'];
     const catRect = cat.getBoundingClientRect();
-    return [...document.querySelectorAll<HTMLElement>('.currency-card select, .currency-card input, .currency-card button, .top-controls button, .locale-picker select, .footer a')]
+    return [...document.querySelectorAll<HTMLElement>('.currency-card select, .currency-card input, .currency-card button, .top-controls button, .locale-picker select, .telegram-link, .footer a')]
       .filter((element) => {
         const rect = element.getBoundingClientRect();
         return catRect.right > rect.left - 4 && catRect.left < rect.right + 4 && catRect.bottom > rect.top - 4 && catRect.top < rect.bottom + 4;
@@ -26,6 +26,8 @@ test('converts and keeps the compact three-card layout', async ({ page }) => {
   await expect(page.locator('[data-slot="0"]')).toBeVisible();
   await expect(page.locator('[data-slot="1"]')).toBeVisible();
   await expect(page.locator('[data-calculator-index="0"] .mini-calculator')).toBeVisible();
+  await expect(page.locator('.topbar .telegram-link')).toBeVisible();
+  await expect(page.locator('.footer')).toHaveCount(0);
   await page.locator('#amount-0').fill('920');
   await expect(page.locator('#amount-2')).toHaveValue('10');
   await expect(page.locator('#amount-1')).toHaveValue('254\u00a0000');

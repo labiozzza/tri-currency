@@ -71,6 +71,9 @@ function getCard(index: number): HTMLElement { return document.querySelector<HTM
 
 function renderShell(): void {
   app.innerHTML = `<main class="app-shell"><header class="topbar"><div class="top-controls"><button class="control-button" id="manual-button" type="button"><span data-i18n="manual">${t('manual')}</span></button><button class="refresh-button" id="refresh-button" type="button" aria-label="${t('refresh')}" title="${t('refresh')}"><span class="online-led" id="online-led"></span><span class="refresh-glyph">↻</span></button></div><label class="locale-picker" aria-label="Language"><span>◎</span><select id="locale-select"><option value="ru" ${state.locale === 'ru' ? 'selected' : ''}>RU</option><option value="en" ${state.locale === 'en' ? 'selected' : ''}>EN</option></select></label></header><section class="currency-list" id="currency-list" aria-label="Currency converter"></section><footer class="footer"><span class="telegram-mark" aria-hidden="true">✈</span><a href="https://t.me/+Qa71W34me6xlYmFi" target="_blank" rel="noreferrer" data-i18n="telegram">${t('telegram')}</a></footer><div class="cat is-initializing" id="cat" data-mode="walk-right" data-side="right" role="button" tabindex="0" aria-label="Котик"><img class="cat-sprite" id="cat-sprite" alt="" draggable="false" /></div></main><div class="toast" id="toast" role="status" aria-live="polite"></div><dialog id="manual-dialog"><form method="dialog" id="manual-form"><div class="dialog-heading"><h2 data-i18n="manualTitle">${t('manualTitle')}</h2><button class="dialog-close" value="cancel" aria-label="${t('cancel')}">×</button></div><p class="dialog-copy" data-i18n="manualCopy">${t('manualCopy')}</p><div id="manual-fields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel" data-i18n="cancel">${t('cancel')}</button><button class="primary-button" id="manual-save" value="default" data-i18n="save">${t('save')}</button></div></form></dialog><dialog id="calculator-dialog"><form method="dialog" id="calculator-form"><div class="dialog-heading"><h2 data-i18n="calculatorTitle">${t('calculatorTitle')}</h2><button class="dialog-close" id="calculator-close" type="button" aria-label="${t('calculatorCancel')}">×</button></div><input id="calculator-display" class="calculator-display" type="text" readonly aria-label="${t('calculatorTitle')}" /><div class="calculator-keypad" aria-label="${t('calculatorTitle')}"><button class="calculator-key calculator-key-command" type="button" data-calc-key="AC">AC</button><button class="calculator-key calculator-key-command" type="button" data-calc-key="backspace">⌫</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="(">(</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key=")">)</button><button class="calculator-key" type="button" data-calc-key="7">7</button><button class="calculator-key" type="button" data-calc-key="8">8</button><button class="calculator-key" type="button" data-calc-key="9">9</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="/">÷</button><button class="calculator-key" type="button" data-calc-key="4">4</button><button class="calculator-key" type="button" data-calc-key="5">5</button><button class="calculator-key" type="button" data-calc-key="6">6</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="*">×</button><button class="calculator-key" type="button" data-calc-key="1">1</button><button class="calculator-key" type="button" data-calc-key="2">2</button><button class="calculator-key" type="button" data-calc-key="3">3</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="-">−</button><button class="calculator-key calculator-key-zero" type="button" data-calc-key="0">0</button><button class="calculator-key" type="button" data-calc-key=".">,</button><button class="calculator-key calculator-key-operator" type="button" data-calc-key="+">+</button><button class="calculator-key calculator-key-equals" type="button" data-calc-key="=">=</button></div><div class="dialog-actions"><button class="secondary-button" id="calculator-cancel" type="button" data-i18n="calculatorCancel">${t('calculatorCancel')}</button><button class="primary-button" id="calculator-apply" type="button" data-i18n="calculatorApply">${t('calculatorApply')}</button></div></form></dialog>`;
+  const topbar = document.querySelector<HTMLElement>('.topbar');
+  topbar?.insertAdjacentHTML('beforeend', `<a class="telegram-link" href="https://t.me/+Qa71W34me6xlYmFi" target="_blank" rel="noreferrer"><span aria-hidden="true">✈</span><span data-i18n="telegram">${t('telegram')}</span></a>`);
+  document.querySelector<HTMLElement>('.footer')?.remove();
   document.querySelector<HTMLElement>('.top-controls')?.insertAdjacentHTML('beforeend', `<button class="help-button" id="help-button" type="button" aria-label="${t('help')}" title="${t('help')}">?</button>`);
   app.insertAdjacentHTML('beforeend', `<dialog id="help-dialog"><form method="dialog" class="help-dialog-form"><div class="dialog-heading"><h2 data-i18n="helpTitle">${t('helpTitle')}</h2><button class="dialog-close" id="help-close" type="button" aria-label="${t('cancel')}">×</button></div><div class="help-tabs" role="tablist"><button class="help-tab is-active" id="help-tab-iphone" type="button" data-help-tab="iphone" role="tab" aria-selected="true" aria-controls="help-panel-iphone" data-i18n="iphone">${t('iphone')}</button><button class="help-tab" id="help-tab-android" type="button" data-help-tab="android" role="tab" aria-selected="false" aria-controls="help-panel-android" data-i18n="android">${t('android')}</button></div><section class="help-panel" id="help-panel-iphone" role="tabpanel" aria-labelledby="help-tab-iphone"><ol><li data-i18n="installStep1">${t('installStep1')}</li><li data-i18n="installStep2">${t('installStep2')}</li><li data-i18n="installStep3">${t('installStep3')}</li><li data-i18n="installStep4">${t('installStep4')}</li></ol></section><section class="help-panel" id="help-panel-android" role="tabpanel" aria-labelledby="help-tab-android" hidden><ol><li data-i18n="androidStep1">${t('androidStep1')}</li><li data-i18n="androidStep2">${t('androidStep2')}</li><li data-i18n="androidStep3">${t('androidStep3')}</li><li data-i18n="androidStep4">${t('androidStep4')}</li></ol></section><div class="dialog-actions"><button class="secondary-button" id="help-done" type="button" data-i18n="cancel">${t('cancel')}</button></div></form></dialog>`);
 }
@@ -336,7 +339,7 @@ function setCatMode(mode: CatMode): void {
   update();
   if (mode === 'walk-right' || mode === 'walk-left' || mode === 'play' || mode === 'angry' || mode.startsWith('jump')) catFrameTimer = window.setInterval(update, mode.startsWith('jump') ? 130 : mode === 'play' ? CAT_PLAY_FRAME_MS : mode === 'angry' ? CAT_ANGRY_FRAME_MS : 150);
 }
-const CAT_INTERACTIVE_SELECTOR = '.currency-card select, .currency-card input, .currency-card button, .top-controls button, .locale-picker select, .footer a';
+const CAT_INTERACTIVE_SELECTOR = '.currency-card select, .currency-card input, .currency-card button, .top-controls button, .locale-picker select, .telegram-link, .footer a';
 
 function clampCatPoint(point: { x: number; y: number }, shell: DOMRect): { x: number; y: number } {
   return {
@@ -557,6 +560,9 @@ function catPlay(sourceIndex: number): void {
 
 function currentCatPoint(): { x: number; y: number } {
   const cat = document.querySelector<HTMLDivElement>('#cat');
+  const shell = app.querySelector<HTMLElement>('.app-shell')?.getBoundingClientRect();
+  const rect = cat?.getBoundingClientRect();
+  if (shell && rect) return { x: rect.left - shell.left, y: rect.top - shell.top };
   return {
     x: Number.parseFloat(cat?.style.getPropertyValue('--cat-x') ?? '') || 0,
     y: Number.parseFloat(cat?.style.getPropertyValue('--cat-y') ?? '') || 0,
@@ -571,7 +577,12 @@ function catBecomeAngry(): void {
   catLifeToken += 1;
   catPlaying = true;
   const point = currentCatPoint();
+  const cat = document.querySelector<HTMLDivElement>('#cat');
+  cat?.classList.add('is-snap');
+  setCatCoordinates(point, currentCatSlot, currentCatEdge);
+  void cat?.offsetWidth;
   setCatPoint(point, 'angry', currentCatSide, currentCatSlot, currentCatEdge);
+  cat?.classList.remove('is-snap');
   setCatFrame('angry', 0);
   catAngryTimer = window.setTimeout(() => {
     catPlaying = false;
@@ -631,10 +642,8 @@ function handleCatClick(clickCount = 1): void {
     fleeCat();
     return;
   }
-  catClickTimer = window.setTimeout(() => {
-    catClickTimer = 0;
-    catBecomeAngry();
-  }, CAT_CLICK_WINDOW_MS);
+  catBecomeAngry();
+  catClickTimer = window.setTimeout(() => { catClickTimer = 0; }, CAT_CLICK_WINDOW_MS);
 }
 
 document.addEventListener('click', (event) => {
