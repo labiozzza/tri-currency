@@ -9,6 +9,8 @@ function serviceWorkerPlugin(): Plugin {
         ...[0, 1, 2, 3, 4].map((frame) => `./cat/run-${frame}.png`),
         ...[0, 1, 2, 3].map((frame) => `./cat/jump-${frame}.png`),
         ...[0, 1, 2].map((frame) => `./cat/idle-${frame}.png`),
+        ...[0, 1, 2, 3].map((frame) => `./cat/play-${frame}.png`),
+        ...[0, 1, 2, 3].map((frame) => `./cat/angry-${frame}.png`),
       ];
       const precache = ['./', './index.html', './manifest.webmanifest', ...catFrames, './icons/icon.svg', './icons/icon-192.svg', './icons/icon-512.svg', ...builtAssets.map((name) => `./${name}`)];
       const source = `/* TriCurrency offline shell */
