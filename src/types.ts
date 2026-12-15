@@ -1,8 +1,9 @@
-export type Currency = 'RUB' | 'VND' | 'USD';
+export type CurrencyCode = string;
+export type Locale = 'ru' | 'en';
 
 export interface RatesSnapshot {
-  rubPerUsd: number;
-  vndPerUsd: number;
+  base: 'USD';
+  rates: Record<CurrencyCode, number>;
   updatedAt: string;
   receivedAt: string;
   nextUpdateAt?: string;
@@ -11,9 +12,11 @@ export interface RatesSnapshot {
 }
 
 export interface SavedState {
-  schemaVersion: 1;
+  schemaVersion: 2;
   rates: RatesSnapshot;
-  amounts: Record<Currency, string>;
-  sourceCurrency: Currency;
+  currencies: [CurrencyCode, CurrencyCode, CurrencyCode];
+  amounts: [string, string, string];
+  sourceIndex: number;
+  locale: Locale;
   savedAt: string;
 }

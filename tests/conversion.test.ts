@@ -7,14 +7,14 @@ describe('conversion', () => {
     expect(parseAmount('1 234,50')).toBe(1234.5);
     expect(parseAmount('-5')).toBe(5);
   });
-  it('converts from any source using USD as the canonical value', () => {
-    const values = calculateAmounts('RUB', '920', fallbackRates);
-    expect(values.USD).toBe(10);
-    expect(values.VND).toBe(254000);
-    expect(calculateAmounts('VND', '254000', fallbackRates).RUB).toBe(920);
+  it('converts any selected currencies through USD', () => {
+    const values = calculateAmounts(['RUB', 'VND', 'USD'], 0, '920', fallbackRates);
+    expect(values[2]).toBe(10);
+    expect(values[1]).toBe(254000);
+    expect(calculateAmounts(['EUR', 'JPY', 'USD'], 0, '9.2', fallbackRates)[2]).toBeCloseTo(10);
   });
-  it('formats without exponent notation and with locale grouping', () => {
-    expect(formatAmount(1234567.891, 'RUB')).toBe('1 234 567,89');
-    expect(formatAmount(1234567.891, 'VND')).toBe('1 234 568');
+  it('formats with the selected locale and currency precision', () => {
+    expect(formatAmount(1234567.891, 'RUB', 'ru')).toBe('1 234 567,89');
+    expect(formatAmount(1234567.891, 'JPY', 'en')).toBe('1,234,568');
   });
 });
