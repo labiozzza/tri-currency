@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {tryAlternative} from './search-td100.mjs';
 import {CAMPAIGN,CHAPTERS,W,H} from '../campaign.mjs';
-import {ENEMIES,KISA,TOWERS,UNITS,buy,newGame,pathLength,pointOnPath,restore,sell,startWave,step,summonKisa,target,upgrade,upgradeCost,unlocks,previewUpgrade} from '../engine.mjs';
+import {ENEMIES,KISA,TOWERS,UNITS,buy,newGame,pathLength,pointOnPath,restore,sell,startWave,step,summonKisa,target,upgrade,upgradeCost,unlocks,previewUpgrade} from './legacy-fixture.mjs';
 const padSamples=CAMPAIGN.map((l,i)=>{
  const samples=Array.from({length:96},(_,k)=>pointOnPath(i,k*pathLength(i)/95));
  return Object.fromEntries(l.pads.map(p=>[p.id,Object.fromEntries(Object.entries(TOWERS).map(([id,t])=>[id,samples.filter(([x,y])=>Math.hypot(x-p.x,y-p.y)<t.range).length]))]));

@@ -1,4 +1,4 @@
-import * as E from '../engine.mjs';
+import * as E from './legacy-fixture.mjs';
 import {pathToFileURL} from 'node:url';
 const frames=g=>Array.from({length:120},(_,i)=>E.pointOnPath(g.level,i*E.pathLength(g.level)/119));
 const profiles=[

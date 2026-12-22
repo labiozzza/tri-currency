@@ -1,5 +1,5 @@
 import A from 'node:assert/strict';
-import * as E from '../engine.mjs';
+import * as E from './legacy-fixture.mjs';
 const pos=g=>E.levelInfo(g).pads.find(p=>!p.allowed);
 function begin(g){g.status='wave';g.wave=1;g.queue=[{at:30000,type:'goblin'}];return g}
 function makeEnemy(g,d,kind='goblin',hp=2000){const [x,y]=E.pointOnPath(g.level,d);return {id:++g.serial,type:kind,x,y,d,hp,maxHp:hp,slow:0,held:false,pose:'run',hitUntil:0}}

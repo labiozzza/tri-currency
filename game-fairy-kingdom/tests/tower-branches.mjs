@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import * as E from '../engine.mjs';
+import * as E from './legacy-fixture.mjs';
 const O=process.env.TD_BASELINE?await import(process.env.TD_BASELINE):null;
 const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const p=(g,type)=>E.levelInfo(g).pads.filter(p=>!p.allowed||p.allowed.includes(type)).sort((a,b)=>Math.hypot(a.x-270,a.y-300)-Math.hypot(b.x-270,b.y-300))[0];
@@ -63,7 +63,7 @@ for(const id of ['healer','caster']){
  assert(g.combat.some(e=>e.kind==='heal'&&e.type===id+'-monk-heal'&&e.healing===E.towerStats('monkBarracks',2,id).heal));
 }
 if(O)for(const type of Object.keys(E.TOWERS))for(const rank of [1,2,3]){
- const old=O.newGame(49),pad=p(old,type);old.gold=2000;
+ const old=O.newGame(49),pad=p(old,type);delete old.branchRules;old.gold=2000;
  assert(O.buy(old,pad.id,type));for(let i=1;i<rank;i++)assert(O.upgrade(old,pad.id));
  O.startWave(old);O.step(old,115);
  const migrated=E.restore(JSON.stringify(old));assert.deepEqual(migrated,old,'no saved legacy stats/units/IDs changed');

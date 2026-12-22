@@ -27,31 +27,30 @@ const branchTravel=new Set(['archer-rapid','archer-longshot','sun-beam','caster-
 const healType=type=>String(type??'').endsWith('-heal');
 const arrowType=type=>['archer','ranger','archer-recruit','ranger-volley','marksman','skirmisher'].includes(type)||String(type??'').startsWith('archer-')||String(type??'').startsWith('archerBarracks-');
 export function boardPainter(canvas,art,branches={}){
- const c=canvas.getContext('2d');let aim=[],history=new Map(),duelOffsets=new Map(),lastLevel=null,canvasDirty=true,land=null,lastEnemies=new Map(),lastUnits=new Map(),defeated=[];
+ const c=canvas.getContext('2d');let aim=[],visibleAim=[],history=new Map(),duelOffsets=new Map(),lastLevel=null,canvasDirty=true,land=null,lastEnemies=new Map(),lastUnits=new Map(),defeated=[];
  new ResizeObserver(()=>{canvasDirty=true;}).observe(canvas);
  function resize(){const b=canvas.getBoundingClientRect();const r=Math.min(2,devicePixelRatio||1);const w=Math.max(600,Math.round(b.width*r)),h=Math.round(w*640/600);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
- function paint(level,g,id,index,paused,selectedHero=null,rallyHero=null,rallyOrder=null,selectedRally=null){
- if(!level||!g)return;const biome=level.biome??level.chapter;if(lastLevel!==level.id){history.clear();duelOffsets.clear();lastEnemies=new Map();lastUnits=new Map();defeated=[];lastLevel=level.id;}if(canvasDirty){resize();canvasDirty=false;}if(canvas.dataset.level!==String(level.id))canvas.dataset.level=String(level.id);const s=canvas.width/600;c.setTransform(s,0,0,s,0,0);
+ function paint(level,g,id,index,paused,selectedHero=null,rallyHero=null,rallyOrder=null,selectedRally=null,freePoint=null){
+ if(!level||!g)return;const biome=level.biome??level.chapter,version=level.layoutVersion??g.layoutVersion??1,landKey=String(level.id)+'/'+version,paths=[level.path,...(level.routes??[])].filter(p=>Array.isArray(p?.[0])).filter((x,i,a)=>a.findIndex(v=>JSON.stringify(v)===JSON.stringify(x))===i);if(lastLevel!==landKey){history.clear();duelOffsets.clear();lastEnemies=new Map();lastUnits=new Map();defeated=[];lastLevel=landKey;}if(canvasDirty){resize();canvasDirty=false;}if(canvas.dataset.level!==String(level.id))canvas.dataset.level=String(level.id);const s=canvas.width/600;c.setTransform(s,0,0,s,0,0);
  const time=g.ticks*1000/60;
- if(!land||land.level!==level.id||land.width!==canvas.width){
+ if(!land||land.level!==landKey||land.width!==canvas.width){
   const bg=art.frame(biome), tones=dirt[biome]??dirt.meadow;
   const layer=document.createElement('canvas');layer.width=canvas.width;layer.height=canvas.height;
   const l=layer.getContext('2d');l.scale(s,s);
   // The arena supplies one continuous full-bleed biome background; logical map art is transparent.
   if(!bg){l.fillStyle=(C[biome]??C.meadow)[0];l.fillRect(0,0,600,640);}
-  const paths=[level.path,...(level.routes??[])].filter(p=>Array.isArray(p?.[0]));
   let seed=(String(level.id).split('').reduce((n,c)=>Math.imul(n,33)+c.charCodeAt(0),0)*17317+44711)>>>0;const rand=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
   l.lineCap='round';l.lineJoin='round';
-  for(const points of paths){
-   function route(){l.beginPath();l.moveTo(...points[0]);for(let i=1;i<points.length-1;i++){
+  function route(points){l.beginPath();l.moveTo(...points[0]);for(let i=1;i<points.length-1;i++){
     const [x,y]=points[i],prev=points[i-1],next=points[i+1];
     const a=Math.hypot(prev[0]-x,prev[1]-y),b=Math.hypot(next[0]-x,next[1]-y);const q=Math.min(13,a/3,b/3);
     l.lineTo(x+(prev[0]-x)*q/a,y+(prev[1]-y)*q/a);
     l.quadraticCurveTo(x,y,x+(next[0]-x)*q/b,y+(next[1]-y)*q/b);
    }l.lineTo(...points.at(-1));}
-   route();l.shadowColor=tones[0]+'70';l.shadowBlur=4*s;stroke(l,tones[0]+'6b',41);l.shadowBlur=0;
-   stroke(l,tones[1]+'e6',36);stroke(l,tones[2]+'d9',31);
-   for(let i=1;i<points.length;i++){
+  l.shadowColor=tones[0]+'70';l.shadowBlur=4*s;for(const points of paths){route(points);stroke(l,tones[0]+'6b',41);}l.shadowBlur=0;
+  for(const points of paths){route(points);stroke(l,tones[1]+'e6',36);}
+  for(const points of paths){route(points);stroke(l,tones[2]+'d9',31);}
+  for(const points of paths){for(let i=1;i<points.length;i++){
     const [x,y]=points[i-1],[u,v]=points[i],dx=u-x,dy=v-y,d=Math.hypot(dx,dy);
     for(let j=3;j<d;j+=3+rand()*6){
      const k=j/d,offset=(rand()-.5)*30,xx=x+dx*k-dy/d*offset,yy=y+dy*k+dx/d*offset;
@@ -60,33 +59,44 @@ export function boardPainter(canvas,art,branches={}){
     }
    }
   }
-  const [from,to]=[level.path[0],level.path.at(-1)];
-  dot(l,...from,11,'#8b4b43');dot(l,...from,4,'#ffcf9c');dot(l,...to,11,'#32776d');dot(l,...to,4,'#f7f4c5');
-  land={level:level.id,width:canvas.width,layer};
+  const entries=new Set(),exits=new Set();for(const route of paths){const from=route[0],to=route.at(-1);if(!entries.has(from.join(','))){dot(l,...from,11,'#8b4b43');dot(l,...from,4,'#ffcf9c');entries.add(from.join(','));}if(!exits.has(to.join(','))){dot(l,...to,11,'#32776d');dot(l,...to,4,'#f7f4c5');exits.add(to.join(','));}}
+  // Terrain obstacles match their real engine geometry, rather than merely
+  // placing decoration on a random valid build site.
+  for(const o of level.obstacles??[]){const rect=o.shape==='rect',x=rect?o.x+o.w/2:o.x,y=rect?o.y+o.h/2:o.y,rx=rect?o.w/2:o.r,ry=rect?o.h/2:o.r;if(![x,y,rx,ry].every(Number.isFinite)||rx<=0||ry<=0)continue;l.save();l.translate(x,y);l.fillStyle='#152c2a55';l.beginPath();if(rect)l.roundRect(-rx,-ry,2*rx,2*ry,Math.min(7,rx,ry));else l.ellipse(0,0,rx,ry,0,0,Math.PI*2);l.fill();stroke(l,'#efe2b26a',1.5);
+   const colors=biome==='forest'||biome==='meadow'?['#2c4937','#51704a','#779363']:biome==='frost'?['#5c8798','#8eabbf','#d4edf0']:biome==='ember'?['#4f3430','#986249','#d29e6b']:['#42485a','#737686','#abb0c2'];
+   l.beginPath();l.moveTo(-rx*.78,ry*.53);l.lineTo(-rx*.64,-ry*.4);l.lineTo(-rx*.13,-ry*.82);l.lineTo(rx*.63,-ry*.62);l.lineTo(rx*.78,ry*.2);l.lineTo(rx*.37,ry*.72);l.closePath();l.fillStyle=colors[0];l.fill();stroke(l,'#1d292966',1.5);
+   l.beginPath();l.moveTo(-rx*.61,-ry*.36);l.lineTo(-rx*.1,-ry*.79);l.lineTo(rx*.58,-ry*.55);l.lineTo(rx*.27,ry*.01);l.lineTo(-rx*.31,ry*.14);l.closePath();l.fillStyle=colors[1];l.fill();l.beginPath();l.moveTo(-rx*.09,-ry*.76);l.lineTo(rx*.59,-ry*.53);l.lineTo(rx*.26,-ry*.18);l.lineTo(-rx*.26,-ry*.15);l.closePath();l.fillStyle=colors[2];l.fill();l.restore();}
+  land={level:landKey,width:canvas.width,layer};
  }
  c.clearRect(0,0,600,640);c.drawImage(land.layer,0,0,600,640);
  const first=level.path[0],last=level.path.at(-1),current=new Map(g.enemies.map(e=>[e.id,e])),unitsNow=new Map(g.units.map(u=>[u.id,u]));
  const deaths=new Set((g.combat??[]).filter(v=>v.kind==='defeat').map(v=>v.targetId));
- for(const [id,e] of lastEnemies)if(!current.has(id)&&(deaths.has(id)||!(g.combat?.length)&&Math.hypot(e.x-last[0],e.y-last[1])>8)){const key=variants[biome]?.[e.type]??e.type;defeated.push({key,x:e.x,y:e.y,tick:g.ticks,h:e.type==='boss'?95:55});}
+ for(const [id,e] of lastEnemies)if(!current.has(id)&&(deaths.has(id)||!(g.combat?.length)&&Math.hypot(e.x-(paths[e.route??0]??paths[0]).at(-1)[0],e.y-(paths[e.route??0]??paths[0]).at(-1)[1])>8)){const key=variants[biome]?.[e.type]??e.type;defeated.push({key,x:e.x,y:e.y,tick:g.ticks,h:e.type==='boss'?95:55});}
  for(const [id,u] of lastUnits)if(!unitsNow.has(id)&&deaths.has(id)){defeated.push({key:art.frame(u.heroClass)?u.heroClass:u.type,x:u.x,y:u.y,tick:g.ticks,h:u.heroId?77:57});}
  lastEnemies=current;lastUnits=unitsNow;defeated=defeated.filter(d=>g.ticks-d.tick<26).slice(-26);
  for(const d of defeated){const a=art.frame(d.key,'defeat',0,Math.min(1,(g.ticks-d.tick)/26));if(a){c.save();c.globalAlpha=.85*(1-(g.ticks-d.tick)/26);draw(c,a,d.x,d.y,d.h*ratio(a),d.h);c.restore();}}
  function portal(at,near,exit){const dx=near[0]-at[0],dy=near[1]-at[1],d=Math.hypot(dx,dy)||1,x=Math.max(12,Math.min(588,at[0]+dx*13/d)),y=Math.max(15,Math.min(625,at[1]+dy*13/d));
  c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx)+Math.PI/2);const color=exit?'#486f79':'#86604d',light=exit?'#bde9d5':'#ffc5a0';ellipse(c,0,0,17,8,'#122b2470');
  c.fillStyle='#25382a';c.fillRect(-15,-14,5,17);c.fillRect(10,-14,5,17);c.strokeStyle=color;c.lineWidth=6;c.beginPath();c.moveTo(-12,0);c.lineTo(-12,-11);c.quadraticCurveTo(0,-28,12,-11);c.lineTo(12,0);c.stroke();c.strokeStyle=light;c.lineWidth=1.8;c.beginPath();c.moveTo(-12,0);c.lineTo(-12,-11);c.quadraticCurveTo(0,-28,12,-11);c.lineTo(12,0);c.stroke();dot(c,0,-17,3,light);c.restore();}
- portal(first,level.path[1],false);portal(last,level.path.at(-2),true);
+ const marked=new Set();for(const route of paths){for(const [at,near,exit] of [[route[0],route[1],false],[route.at(-1),route.at(-2),true]]){const mark=at.join(',')+'-'+exit;if(marked.has(mark))continue;marked.add(mark);portal(at,near,exit);}}
+ canvas.dataset.routes=String(paths.length);
  aim=level.pads.map(p=>({id:p.id,x:p.x,y:p.y}));
- const choose=aim.find(p=>p.id===id);if(choose&&!rallyOrder){const radius=index??40;c.beginPath();c.arc(choose.x,choose.y,radius,0,Math.PI*2);c.fillStyle='#fbe3a313';c.fill();stroke(c,'#fbe3a3a6',2);}
+ const markedIds=new Set(g.towers.map(t=>t.pad));for(const d of g.heroDeploys??[])markedIds.add(d.pad);
+ if(version>=2&&!rallyHero){const guides=aim.filter(p=>!markedIds.has(p.id)&&!p.id.startsWith('plot-')),chosen=[];if(guides.length){chosen.push([...guides].sort((a,b)=>Math.hypot(a.x-300,a.y-320)-Math.hypot(b.x-300,b.y-320))[0]);while(chosen.length<Math.min(6,guides.length)){const remaining=guides.filter(x=>!chosen.includes(x));remaining.sort((a,b)=>Math.min(...chosen.map(p=>Math.hypot(p.x-b.x,p.y-b.y)))-Math.min(...chosen.map(p=>Math.hypot(p.x-a.x,p.y-a.y))));chosen.push(remaining[0]);}}for(const q of chosen)markedIds.add(q.id);if(id&&id!=='$free')markedIds.add(id);}
+ else for(const p of aim)markedIds.add(p.id);
+ visibleAim=aim.filter(p=>markedIds.has(p.id));
+ const choose=freePoint??aim.find(p=>p.id===id);if(choose&&!rallyOrder){const radius=index??40;c.beginPath();c.arc(choose.x,choose.y,radius,0,Math.PI*2);c.fillStyle='#fbe3a313';c.fill();stroke(c,'#fbe3a3a6',2);}
  // A rally flag is a real world anchor, not a HUD overlay. Order radius applies only to the selected troop tower.
  function flag(p,active=false){const x=p.x,y=p.y;c.save();c.beginPath();c.ellipse(x,y,active?15:10,active?8:5,0,0,Math.PI*2);c.fillStyle=active?'#fff0a149':'#78e8c139';c.fill();stroke(c,active?'#ffe49b':'#90e7cc',active?2.5:1.5);c.beginPath();move(c,x,y);c.lineTo(x,y-24);stroke(c,'#192b25',5);stroke(c,active?'#fff0ae':'#b2f0d7',2);c.beginPath();move(c,x,y-23);c.lineTo(x+16,y-19);c.lineTo(x,y-13);c.closePath();c.fillStyle=active?'#f5c85b':'#5cd4a9';c.fill();stroke(c,'#284139',1.5);c.restore();}
  if(rallyOrder){c.save();c.beginPath();c.arc(rallyOrder.originX,rallyOrder.originY,rallyOrder.range,0,Math.PI*2);c.fillStyle='#61e2b91d';c.fill();c.setLineDash([7,5]);stroke(c,'#86f1cea0',3);c.restore();}
  for(const t of g.towers){if(t.rally){const active=t.pad===id; if(active){c.save();c.setLineDash([4,5]);c.beginPath();move(c,t.x,t.y);c.lineTo(t.rally.x,t.rally.y);stroke(c,'#ffe4a7c0',2);c.restore();}flag(t.rally,active);}}
  if(selectedRally&&!selectedRally.custom)flag(selectedRally,true);
  const towers=new Map(g.towers.map(t=>[t.pad,t])),heroesOnPad=new Map((g.heroDeploys??[]).map(d=>[d.pad,d]));const queue=[];
+ if(freePoint){c.save();c.setLineDash([4,4]);c.beginPath();c.ellipse(freePoint.x,freePoint.y,22,13,0,0,Math.PI*2);c.fillStyle='#77e4b655';c.fill();stroke(c,'#f6ffd0',3);c.setLineDash([]);c.font='bold 21px Georgia';c.fillStyle='#f6ffd0';c.textAlign='center';c.fillText('+',freePoint.x,freePoint.y+7);c.restore();}
  const focus=selectedHero&&g.units.find(u=>u.heroId===selectedHero&&u.hp>0),assignment=selectedHero&&(g.heroDeploys??[]).find(d=>d.id===selectedHero);
  if(focus&&assignment&&(assignment.order||rallyHero)){const p=aim.find(p=>p.id===assignment.pad);if(p){c.save();c.setLineDash([5,6]);c.beginPath();move(c,focus.x,focus.y);c.lineTo(p.x,p.y);stroke(c,'#ffe3a9d0',2);c.restore();}}
 
- for(const p of aim){const t=towers.get(p.id),reserved=heroesOnPad.get(p.id);ellipse(c,p.x,p.y,23,14,p.id===id?'#e0bc75':reserved?'#685333':'#152e2ded');c.beginPath();c.ellipse(p.x,p.y,21,12,0,0,Math.PI*2);stroke(c,p.id===id?'#ffedb3':reserved?'#f1c779':'#aeaf83',2);if(reserved){c.beginPath();c.ellipse(p.x,p.y,26,17,0,0,Math.PI*2);stroke(c,reserved.order?'#d6ee94':'#eddb895c',1.7);}if(t)queue.push({key:branches[t.type]?.[t.branch]?.towerSprite??t.type,x:p.x,y:p.y,h:Math.min(66+6*(t.rank-1),p.y-3),type:'tower',o:t});else{c.font='bold 21px Georgia';c.textAlign='center';c.fillStyle='#f7dfac';c.fillText('+',p.x,p.y+7);}}
+ for(const p of visibleAim){const t=towers.get(p.id),reserved=heroesOnPad.get(p.id);if(version>=2&&!t&&!reserved&&p.id!==id){c.save();c.globalAlpha=rallyHero?.95:.62;c.beginPath();c.ellipse(p.x,p.y,10,6,0,0,Math.PI*2);c.fillStyle='#173d38cb';c.fill();stroke(c,'#d9e5c3',1.5);c.font='bold 13px Georgia';c.textAlign='center';c.fillStyle='#e7f4d9';c.fillText('◇',p.x,p.y+4);c.restore();continue;}ellipse(c,p.x,p.y,23,14,p.id===id?'#e0bc75':reserved?'#685333':'#152e2ded');c.beginPath();c.ellipse(p.x,p.y,21,12,0,0,Math.PI*2);stroke(c,p.id===id?'#ffedb3':reserved?'#f1c779':'#aeaf83',2);if(reserved){c.beginPath();c.ellipse(p.x,p.y,26,17,0,0,Math.PI*2);stroke(c,reserved.order?'#d6ee94':'#eddb895c',1.7);}if(t)queue.push({key:branches[t.type]?.[t.branch]?.towerSprite??t.type,x:p.x,y:p.y,h:Math.min(66+6*(t.rank-1),p.y-3),type:'tower',o:t});else{c.font='bold 15px Georgia';c.textAlign='center';c.fillStyle='#f7dfac';c.fillText(version>=2?'◇':'+',p.x,p.y+5);}}
  // A collision contact joins two point-based simulation bodies. Give the
  // authored sprites distinct fighting stances about that exact contact,
  // without moving simulation coordinates or expanding the hit radius.
@@ -97,7 +107,7 @@ export function boardPainter(canvas,art,branches={}){
  const visible=(obj)=>{const v=duelOffsets.get(obj.id);return {x:obj.x+(v?.x??0),y:obj.y+(v?.y??0)};};
  for(const e of g.enemies)queue.push({key:variants[biome]?.[e.type]??e.type,...visible(e),h:e.type==='boss'?98:e.type==='golem'?73:57,type:'enemy',o:e});
  for(const u of g.units)queue.push({key:art.frame(u.heroClass)?u.heroClass:u.type,...visible(u),h:u.heroId?77:u.type==='kisa'?73:57,type:'unit',o:u});
- const drawn={tower:0,enemy:0,unit:0};
+ const drawn={tower:0,enemy:0,unit:0},unitFrames=[];
  for(const q of queue.sort((a,b)=>a.y-b.y)){const moving=q.type!=='tower';const seed=(Number(q.o.id)||0)*137;const phase=time+seed;const bob=moving&&(['bat','wisp'].includes(q.key)||q.key.startsWith('grove-')||q.key.endsWith('-wisp'))?Math.sin(phase*.015)*(q.key==='bat'?6:3):0;
  const o=q.o,a=o.anim,active=!!a&&g.ticks<a.end;
  const opponent=q.type==='enemy'&&o.engagedWith?g.units.find(u=>u.id===o.engagedWith):q.type==='unit'?g.enemies.find(e=>e.engagedWith===o.id):null;const previous=history.get(o.id);const direction=!moving?1:opponent&&Math.abs(visible(opponent).x-q.x)>.2?Math.sign(visible(opponent).x-q.x):active&&Number.isFinite(a.tx)&&Math.abs(a.tx-q.x)>.2?Math.sign(a.tx-q.x):previous&&Math.abs(q.x-previous.x)>.04?Math.sign(q.x-previous.x):previous?.direction??1;history.set(o.id,{x:q.x,direction});
@@ -115,7 +125,7 @@ export function boardPainter(canvas,art,branches={}){
  ellipse(c,q.x,q.y,Math.min(q.h*.36,22),q.h*.12,'#0b141a78');
  if(opponent&&q.type==='enemy'){c.save();c.beginPath();c.ellipse(q.x,q.y,Math.min(24,q.h*.42),7,0,0,Math.PI*2);stroke(c,'#ffba888f',2);c.restore();}
  if(o.heroId){c.beginPath();c.ellipse(q.x,q.y,o.heroId===selectedHero?25:18,o.heroId===selectedHero?9:6,0,0,Math.PI*2);stroke(c,o.heroId===selectedHero?'#fff0a0':'#eddb89',o.heroId===selectedHero?3:1.8);if(o.heroId===selectedHero){c.beginPath();c.ellipse(q.x,q.y,29,12,0,0,Math.PI*2);stroke(c,'#9debe88c',2);}}
- if(sprite){drawn[q.type]++;const width=q.h*ratio(sprite);c.save();if(o.hitUntil>g.ticks)c.filter='brightness(1.28) saturate(.84)';
+ if(sprite){drawn[q.type]++;if(q.type==='unit')unitFrames.push({id:o.id,key:q.key,state,url:sprite.url});const width=q.h*ratio(sprite);c.save();if(o.hitUntil>g.ticks)c.filter='brightness(1.28) saturate(.84)';
  if(moving&&direction<0){c.translate(q.x+offsetX,0);c.scale(-1,1);draw(c,sprite,0,py,width,q.h);}else draw(c,sprite,q.x+offsetX,py,width,q.h);
  c.restore();}else throw Error('Required world sprite missing: '+q.key);
  if(o.protectedUntil>g.ticks){const f=art.frame('kisa-ward','idle',time);c.save();c.globalAlpha=Math.min(.48,(o.protectedUntil-g.ticks)/36);if(f)draw(c,f,q.x,py-q.h*.3,q.h*.92,q.h*.8);c.beginPath();c.ellipse(q.x,py-q.h*.3,q.h*.29,q.h*.38,0,0,Math.PI*2);stroke(c,'#c2e6ff',1.9);c.restore();}
@@ -124,7 +134,7 @@ export function boardPainter(canvas,art,branches={}){
  if(o.heroId){c.font='bold 11px system-ui';c.textAlign='center';c.lineWidth=2.5;c.strokeStyle='#1a291f';c.strokeText(o.heroName??'Герой',q.x,q.y+11);c.fillStyle='#ffecaa';c.fillText(o.heroName??'Герой',q.x,q.y+11);}
  if(q.o.rank>1){c.font='bold 15px system-ui';c.textAlign='center';c.fillStyle='#ffe7ac';c.fillText('★'.repeat(q.o.rank-1),q.x,q.y+17);}
  }
-  if(canvas.dataset.sprites!==JSON.stringify(drawn))canvas.dataset.sprites=JSON.stringify(drawn);
+  if(canvas.dataset.sprites!==JSON.stringify(drawn))canvas.dataset.sprites=JSON.stringify(drawn);const unitFrameJSON=JSON.stringify(unitFrames);if(canvas.dataset.unitFrames!==unitFrameJSON)canvas.dataset.unitFrames=unitFrameJSON;
  if(history.size>queue.length+40){const keep=new Set(queue.map(x=>x.o.id));for(const k of history.keys())if(!keep.has(k))history.delete(k);}
  const impacts=(g.combat??[]).filter(e=>e.kind==='impact'&&g.ticks>=e.hit&&g.ticks-e.hit<19);
  const clashes=(g.combat??[]).filter(e=>e.kind==='hit'&&['enemy','unit'].includes(e.actor)&&g.ticks>=e.hit&&g.ticks-e.hit<8&&Math.hypot(e.tx-e.x,e.ty-e.y)<47);
@@ -147,9 +157,9 @@ export function boardPainter(canvas,art,branches={}){
  if(g.ward?.until>g.ticks){const w=g.ward,alpha=Math.min(1,(w.until-g.ticks)/40),f=art.frame('kisa-ward','idle',time);c.save();c.globalAlpha=.58*alpha;c.beginPath();c.arc(w.x,w.y,w.range,0,Math.PI*2);c.fillStyle='#b7c8ff21';c.fill();stroke(c,'#c6d9ffd0',2.4);if(f){c.globalAlpha=.33*alpha;draw(c,f,w.x,w.y+14,w.range*2,w.range*1.7);}c.restore();}
  canvas.dataset.impacts=String(impacts.length);canvas.dataset.heals=String(heals.length);canvas.dataset.ultimates=String(ultimates.length);
  if(g.kisa?.life>0&&Number.isFinite(g.kisa.x)){const {x,y,life}=g.kisa;const a=art.frame('aura','idle',time),k=art.frame('kisa-cameo','attack',time)??art.frame('kisa','attack',time);c.save();c.globalAlpha=Math.min(1,life/25);if(a)draw(c,a,x,y+6,122,94);c.beginPath();c.ellipse(x,y,125,46,0,0,Math.PI*2);stroke(c,'#b4c7ffc4',2);if(k)draw(c,k,x,y+2,75*ratio(k),75);c.restore();}
- c.font='bold 18px Georgia';c.textAlign='left';c.fillStyle='#fdedd0';c.fillText('↳',Math.min(578,first[0]+10),Math.max(21,first[1]-15));}
+ c.font='bold 18px Georgia';c.textAlign='left';c.fillStyle='#fdedd0';for(const route of paths){const start=route[0];c.fillText('↳',Math.min(578,start[0]+10),Math.max(21,start[1]-15));}}
  function point(event){const r=canvas.getBoundingClientRect();return [(event.clientX-r.left)/r.width*600,(event.clientY-r.top)/r.height*640];}
- function hit(event){const [x,y]=point(event);return [...aim].sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).find(p=>Math.hypot(p.x-x,p.y-y)<42)?.id;}
+ function hit(event,g){const [x,y]=point(event);const towers=(g?.towers??[]).map(t=>({id:t.pad,d:Math.min(Math.hypot(t.x-x,t.y-y),Math.hypot(t.x-x,t.y-25-y)),t})).sort((a,b)=>a.d-b.d);if(towers[0]?.d<23)return towers[0].id;return [...visibleAim].map(p=>({id:p.id,d:Math.hypot(p.x-x,p.y-y)})).sort((a,b)=>a.d-b.d).find(p=>p.d<16)?.id;}
  function hitHero(event,g){const [x,y]=point(event),candidates=(g?.units??[]).filter(u=>u.heroId&&u.hp>0).map(u=>({id:u.heroId,d:Math.min(Math.hypot(u.x-x,u.y-y),Math.hypot(u.x-x,u.y-26-y))})).sort((a,b)=>a.d-b.d);return candidates[0]?.d<27?candidates[0].id:null;}
  return {paint,hit,hitHero};
 }

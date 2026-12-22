@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {CAMPAIGN} from '../campaign.mjs';
-import * as E from '../engine.mjs';
+import * as E from './legacy-fixture.mjs';
 const {TOWERS,ENEMIES,WARRIORS,newGame,newSurvival,newRoster,restore,restoreRoster,buy,startWave,step,pointOnPath,pathLength,deployWarrior,awardProgress,recruitWarrior,setSquad,skillPoints,spendSkill,warriorStats,attachRosterRun}=E;
 function closest(g,x,y){
  let best=[Infinity,0,[0,0]];

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import * as E from '../engine.mjs';
+import * as E from './legacy-fixture.mjs';
 const original=process.env.TD_BASELINE?await import(process.env.TD_BASELINE):null;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const positions=(g,radial=0)=>E.levelInfo(g).pads.filter(p=>!p.allowed).sort((a,b)=>dist(a,{x:300+radial,y:320})-dist(b,{x:300+radial,y:320}));

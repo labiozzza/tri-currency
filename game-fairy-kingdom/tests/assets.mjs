@@ -6,7 +6,10 @@ for(const group of ['terrain','backgrounds','towers','units','enemies','effects'
 const gen=new Set();
 for(const key of ['warden','ranger','mystic','kisa']){const entry=art.units[key];assert(entry);for(const state of ['idle','walk','windup','strike','recover','hit','defeat'])assert(entry.states[state]?.length>0,key+' '+state);}
 for(const path of paths){assert(manifest.files.includes(path),path+' not precached');if(path.startsWith('assets/animations/'))gen.add(path);}
-assert.equal(gen.size,214);
+assert.equal(gen.size,222);
+const guard=art.units.guard;assert(guard.path.startsWith('animations/guard-rank1/'));assert(!Object.keys(guard.states).some(k=>k.endsWith('-cycle')));const guardPaths=new Set();for(const state of ['idle','walk','windup','strike','recover','hit','defeat','attack']){assert(guard.states[state]?.length,state);for(const frame of guard.states[state]){assert(frame.path.startsWith('animations/guard-rank1/'),frame.path);guardPaths.add(frame.path);}}
+assert.equal([...paths].filter(path=>path.startsWith('assets/animations/guard-rank1/')).length,12);
+assert.equal(new Set([...paths].filter(path=>path.startsWith('assets/animations/guard-rank1/')).map(path=>createHash('sha256').update(read(path)).digest('hex'))).size,12);
 let towers=0,units=0;const unique=new Set();for(const group of Object.values(TOWER_BRANCHES))for(const b of Object.values(group)){assert(art.towers[b.towerSprite]);towers++;const t=art.towers[b.towerSprite];unique.add(t.path);if(b.unitSprite){units++;const u=art.units[b.unitSprite];assert(u,b.unitSprite);for(const state of ['idle','walk','windup','strike','recover','hit','defeat'])assert(u.states[state]?.length,b.unitSprite+' '+state);for(const state of ['idle','walk','windup','strike','recover','hit','defeat'])for(const f of u.states[state])unique.add(typeof f==='string'?f:f.path);}}
 assert.equal(towers,16);assert.equal(units,10);assert.equal(unique.size,96);
 for(const id of ['rapid-arrow','piercing-arrow','frost-crystal','arcane-burst','sunbeam-ray','sun-nova-ring','vine-bind','spirit-spark','monk-heal-field','monk-arc-orb','duelist-slash','hound-pounce'])assert(art.effects[id],id);

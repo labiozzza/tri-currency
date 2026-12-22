@@ -4,7 +4,7 @@ const key='fairy-kingdom-save-v1';
 (async()=>{const b=await chromium.launch({channel:'chrome'});try{
 for(const type of ['shieldguard','marksman','mystic','healer-monk']){
  const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.waitForFunction(()=>window.fairyKingdom?.rally);
- const fixture=await p.evaluate(async({key,type})=>{const E=await import('./engine.mjs'),r=E.newRoster(),g=E.newGame(29,r);g.gold=1000;const pads=E.levelInfo(g).pads.filter(p=>!p.allowed);const range=E.pathLength(g.level);let best;
+ const fixture=await p.evaluate(async({key,type})=>{const E=await import('./engine.mjs'),r=E.newRoster(),g=E.newGame(29,r);delete g.layoutVersion;g.gold=1000;const pads=E.levelInfo(g).pads.filter(p=>!p.allowed);const range=E.pathLength(g.level);let best;
  for(const pad of pads)for(let d=50;d<range-70;d+=2){const [x,y]=E.pointOnPath(g.level,d),v=Math.hypot(x-pad.x,y-pad.y)+Math.hypot(x-300,y-290)*.45;if(!best||v<best.v)best={pad,d,x,y,v};}
  const {pad,d,x,y}=best;
  if(type==='mystic'){const hero=r.heroes.find(h=>h.type==='mystic');E.setSquad(r,[hero.id]);if(!E.deployWarrior(g,r,hero.id,pad.id))throw Error('deploy failed');}

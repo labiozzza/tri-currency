@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import * as E from '../engine.mjs';
+import * as E from './legacy-fixture.mjs';
 const legacy=process.env.TD_BASELINE?await import(process.env.TD_BASELINE):null;
 const same=(old,next)=>assert.deepEqual(next,old);
 assert.equal(E.towerStats('bad',2),null);

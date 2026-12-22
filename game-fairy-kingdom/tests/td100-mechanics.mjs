@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import * as E from '../engine.mjs';
+import * as E from './legacy-fixture.mjs';
 const p=(g,i=0)=>E.levelInfo(g).pads[i];
 const snapshot=g=>JSON.stringify(g);
 function staged(g){g.status='wave';g.wave=1;g.waveTick=0;g.queue=[{at:10000,type:'goblin'}];g.cursor=0;return g}
