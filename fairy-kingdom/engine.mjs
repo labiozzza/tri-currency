@@ -6,7 +6,9 @@ export const TOWERS={
  archer:{name:'Стрелковая башня',short:'Лучники',color:'#54a467',cost:105,range:142,damage:25,interval:30,form:'shot',describe:'Быстрые физические стрелы. Хорошо против летучих мышей.'},
  crystal:{name:'Кристальный шпиль',short:'Кристалл',color:'#6bc5ed',cost:150,range:123,damage:32,interval:54,form:'splash',describe:'Ледяной взрыв замедляет группу и пробивает броню.'},
  sun:{name:'Солнечная башня',short:'Солнце',color:'#ed9e43',cost:180,range:169,damage:77,interval:68,form:'heavy',describe:'Медленный тяжёлый луч с частичным пробитием брони.'},
- barracks:{name:'Казарма',short:'Стражи',color:'#ca7659',cost:135,range:100,form:'summon',unit:'guard',describe:'Страж встаёт поперёк тропы и держит одного наземного врага.'},
+ barracks:{name:'Казарма мечников',short:'Стражи',color:'#ca7659',cost:135,range:100,form:'summon',unit:'guard',describe:'Страж встаёт поперёк тропы и держит одного наземного врага.'},
+ archerBarracks:{name:'Казарма лучников',short:'Лучники отряд',color:'#8bb55b',cost:139,range:141,form:'summon',unit:'archer-recruit',describe:'Лучник выбирает позицию у тропы и стреляет по наземным и летающим целям.'},
+ monkBarracks:{name:'Казарма монахов',short:'Монахи',color:'#b499df',cost:158,range:123,form:'summon',unit:'monk',describe:'Лечит раненого бойца рядом; если лечить некого, запускает энергетический шар.'},
  kennel:{name:'Питомник',short:'Гончие',color:'#8d6ac3',cost:120,range:123,form:'summon',unit:'hound',describe:'Быстрая гончая догоняет врага, кусает и возвращается на пост.'},
  grove:{name:'Роща огоньков',short:'Огоньки',color:'#43bb9e',cost:155,range:121,form:'summon',unit:'wisp',describe:'Летающий дух замедляет врагов рядом и может перехватывать мышей.'}
 };
@@ -22,9 +24,29 @@ export const UNITS={
  guard:{name:'Страж',color:'#ca7659',hp:113,speed:119,reach:16,damage:35,respawn:220,block:true},
  hound:{name:'Гончая',color:'#8d6ac3',hp:73,speed:215,reach:13,damage:46,respawn:168,block:false},
  wisp:{name:'Огонёк',color:'#43bb9e',hp:72,speed:164,reach:21,damage:35,respawn:188,block:false,flying:true},
+ 'archer-recruit':{name:'Лучник',color:'#8bb55b',hp:67,speed:119,reach:106,damage:13,respawn:250,ranged:true,flying:true,cycle:47,wind:10},
+ monk:{name:'Монах',color:'#b499df',hp:74,speed:110,reach:93,damage:12,respawn:266,ranged:true,flying:true,healer:true,cycle:54,wind:13},
  kisa:{name:'Киса — лунная хранительница',color:'#ab8ae6',hp:1,speed:0,range:145}
 };
-export const KISA={unlock:10,range:145,duration:210,cooldown:1560,name:'Лунная печать'};
+export const KISA={unlock:10,lastCampaign:25,range:145,duration:210,cooldown:1560,name:'Лунная печать'};
+export const TOWER_UNLOCKS=Object.freeze({archer:1,barracks:3,crystal:6,archerBarracks:11,kennel:17,monkBarracks:20,grove:25,sun:28});
+export const HERO_UNLOCKS=Object.freeze({warden:8,ranger:14,mystic:22,kisa:26});
+export const ULTIMATES=Object.freeze({
+ warden:{name:'Мечники за мной!',level:10,cooldown:2100,range:70,describe:'Два временных мечника сражаются рядом со Святом 7 секунд.'},
+ ranger:{name:'Небесный залп',level:17,cooldown:1980,range:122,describe:'Выпускает залп по нескольким врагам в зоне.'},
+ mystic:{name:'Морозная печать',level:24,cooldown:2160,range:105,describe:'Волна магии ранит и ненадолго замедляет группу.'},
+ kisa:{name:'Лунный круг',level:27,cooldown:2340,range:118,describe:'Ненадолго защищает ближайших союзников в круге.'}
+});
+const currentLevel=g=>typeof g==='number'?g+1:(g?.level??0)+1;
+export function unlocks(g){
+ if(g?.mode==='campaign'&&g.ruleset===1)return {towers:['archer','crystal','sun','barracks','kennel','grove'],heroes:['warden','ranger','mystic'],heroSlots:3};
+ const l=g?.mode==='survival'?Infinity:currentLevel(g);
+ const list=table=>Object.keys(table).filter(k=>table[k]<=l);
+ return {towers:list(TOWER_UNLOCKS),heroes:list(HERO_UNLOCKS),heroSlots:l>=30?3:l>=16?2:l>=8?1:0};
+}
+export function canSummonKisa(g){
+ return g.ruleset===1?g.level>=KISA.unlock:g.mode==='survival'?!g.heroDeploys?.some(h=>h.type==='kisa'):g.level>=KISA.unlock&&currentLevel(g)<=KISA.lastCampaign;
+}
 const D=(x,y,a,b)=>(x-a)**2+(y-b)**2;
 const routes=CAMPAIGN.map(({path})=>{
  let total=0;return path.slice(1).map(([x,y],i)=>{
@@ -48,9 +70,13 @@ function anchor(index,x,y){
  return best;
 }
 function initial(level,mode,info){
- return {version:VERSION,level,mode,status:'ready',wave:0,cleared:0,gold:info.gold,lives:info.lives,
+ const l=level+1, tuned=mode==='campaign';
+ // The first stages remain teachable, but weaker placements now lose more
+ // gate health than the old always-safe tutorial. Survival stays separate.
+ const lives=tuned&&l<=29?Math.min(info.lives,l<=3?8:l<=9?10:13):info.lives;
+ return {version:VERSION,ruleset:2,level,mode,status:'ready',wave:0,cleared:0,gold:info.gold,lives,
   ticks:0,waveTick:0,queue:[],cursor:0,serial:0,kills:0,towers:[],enemies:[],units:[],heroDeploys:[],
-  shots:[],events:[],eventSeq:0,combat:[],combatSeq:0,kisa:{cd:0,x:0,y:0,life:0},runId:0};
+  shots:[],events:[],eventSeq:0,combat:[],combatSeq:0,kisa:{cd:0,x:0,y:0,life:0},runId:0,heroCooldowns:{},heroUltimates:{},heroPaid:[],heroParticipants:[],ultimateQueue:[],ward:null};
 }
 export function newGame(index=0,roster){
  const level=Number.isInteger(index)&&CAMPAIGN[index]?index:0,g=initial(level,'campaign',CAMPAIGN[level]);
@@ -70,7 +96,7 @@ const built=(g,pad)=>g.towers.find(t=>t.pad===pad);
 const signal=(g,e)=>{g.eventSeq=(g.eventSeq||0)+1;if(g.events.length>=20)g.events.shift();g.events.push(e)};
 export function buy(g,pad,type){
  const m=TOWERS[type],p=padOf(g,pad);
- if(!playing(g)||!m||!p||built(g,pad)||g.gold<m.cost||p.allowed&&!p.allowed.includes(type))return false;
+ if(!playing(g)||!m||!p||built(g,pad)||g.gold<m.cost||!unlocks(g).towers.includes(type)||p.allowed&&!p.allowed.includes(type))return false;
  const [ax,ay]=anchor(g.level,p.x,p.y);g.gold-=m.cost;
  g.towers.push({id:++g.serial,pad,type,rank:1,target:'first',cd:0,spent:m.cost,x:p.x,y:p.y,ax,ay});
  signal(g,'build');return true;
@@ -93,37 +119,89 @@ export function target(g,pad,strategy){
  t.target=strategy;return true;
 }
 export function summonKisa(g,pad){
- if(g.level<KISA.unlock||g.status!=='wave'||g.kisa.cd>0)return false;
+ if(!canSummonKisa(g)||g.status!=='wave'||g.kisa.cd>0)return false;
  const p=padOf(g,pad);if(!p)return false;
  const [x,y]=anchor(g.level,p.x,p.y);
  Object.assign(g.kisa,{cd:KISA.cooldown,life:KISA.duration,x,y});
  g.shots.push({x,y,tx:x,ty:y,type:'kisa',life:25});signal(g,'kisa');return true;
 }
+const REDEPLOY=360,ORDER_PAUSE=210;
+function deployedUnit(g,id){return g.units.find(u=>u.heroId===id&&u.hp>0)}
+function pointOrder(g,d,p){
+ const [ax,ay]=anchor(g.level,p.x,p.y);
+ Object.assign(d,{pad:p.id,x:p.x,y:p.y,ax,ay});
+}
 export function deployWarrior(g,roster,id,pad){
- if(!playing(g)||!roster?.squad.includes(id)||g.heroDeploys.length>=3||g.heroDeploys.some(v=>v.id===id||v.pad===pad))return false;
- const p=padOf(g,pad),h=roster.heroes.find(v=>v.id===id);if(!p||!h||!WARRIORS[h.type])return false;
- if(!attachRosterRun(g,roster))return false;
- const [ax,ay]=anchor(g.level,p.x,p.y),stats=warriorStats(h);
- const d={id,type:h.type,pad,x:p.x,y:p.y,ax,ay,name:h.name,level:h.level,stats,respawnAt:0};
- g.heroDeploys.push(d);materialize(g,d);signal(g,'deploy');return true;
+ const gate=unlocks(g);
+ if(!playing(g)||!roster?.squad.includes(id)||g.heroDeploys.length>=gate.heroSlots||g.heroDeploys.some(v=>v.id===id||v.pad===pad)||g.ticks<(g.heroCooldowns[id]||0))return false;
+ const p=padOf(g,pad),h=roster.heroes.find(v=>v.id===id);
+ if(!p||!h||!gate.heroes.includes(h.type)||(g.ruleset!==1&&g.heroDeploys.some(v=>v.type===h.type)))return false;
+ const fee=g.ruleset===1||g.heroPaid.includes(id)?0:WARRIORS[h.type].deploy;
+ if(g.gold<fee||!attachRosterRun(g,roster))return false;
+ g.gold-=fee;if(fee)g.heroPaid.push(id);
+ const d={id,type:h.type,name:h.name,level:h.level,stats:warriorStats(h),respawnAt:0};
+ pointOrder(g,d,p);g.heroDeploys.push(d);materialize(g,d);signal(g,'deploy');return true;
 }
 function materialize(g,d){
  const m=WARRIORS[d.type];
  g.units.push({id:++g.serial,owner:0,heroId:d.id,heroClass:d.type,heroName:d.name,heroLevel:d.level,type:m.sprite,x:d.x,y:d.y,hp:d.stats.hp,maxHp:d.stats.hp,pose:'idle'});
 }
+export function moveWarrior(g,id,pad){
+ const d=g.heroDeploys.find(h=>h.id===id),p=padOf(g,pad),u=deployedUnit(g,id);
+ if(!playing(g)||!d||!p||!u||d.pad===pad||d.order||g.heroDeploys.some(v=>v.pad===pad)||g.ticks<(d.readyAt||0))return false;
+ pointOrder(g,d,p);u.anim=null;
+ if(g.status==='ready'){u.x=p.x;u.y=p.y;u.pose='idle'}
+ else{d.order='move';u.pose='run'}
+ signal(g,'hero-move');return true;
+}
+function removeDeployment(g,d){
+ g.heroDeploys=g.heroDeploys.filter(x=>x!==d);
+ g.units=g.units.filter(u=>u.heroId!==d.id);
+ g.heroCooldowns[d.id]=Math.max(g.heroCooldowns[d.id]||0,g.ticks+REDEPLOY);
+}
+export function withdrawWarrior(g,id){
+ const d=g.heroDeploys.find(h=>h.id===id),u=deployedUnit(g,id);
+ if(!playing(g)||!d||d.order==='withdraw')return false;
+ if(g.status==='ready'||!u){removeDeployment(g,d);if(g.status==='ready')g.heroCooldowns[d.id]=g.ticks;}
+ else{d.order='withdraw';d.retreatFrom={x:u.x,y:u.y};u.anim=null;u.pose='run';}
+ signal(g,'hero-withdraw');return true;
+}
+export function ultimateInfo(g,id){
+ const d=g.heroDeploys.find(h=>h.id===id),m=d&&ULTIMATES[d.type],u=deployedUnit(g,id),remaining=Math.max(0,(g.heroUltimates[id]||0)-g.ticks);
+ const reason=!m?'Не на поле':g.mode!=='survival'&&currentLevel(g)<m.level?'Откроется на уровне '+m.level:
+ g.status!=='wave'?'Только во время волны':!u?'Герой восстанавливается':d.order?'Сначала занять позицию':remaining?'Перезарядка':'';
+ return {available:!reason,remaining,duration:m?.cooldown||0,name:m?.name||'',reason};
+}
+export function castUltimate(g,id){
+ const d=g.heroDeploys.find(h=>h.id===id),u=deployedUnit(g,id);
+ if(!ultimateInfo(g,id).available)return false;
+ const m=ULTIMATES[d.type],wind=d.type==='warden'?17:13;
+ if(d.type!=='warden'&&d.type!=='kisa'&&!g.enemies.some(e=>e.hp>0&&D(u.x,u.y,e.x,e.y)<=m.range**2))return false;
+ if(!g.heroParticipants.includes(id))g.heroParticipants.push(id);
+ g.heroUltimates[id]=g.ticks+m.cooldown;
+ u.anim=null;u.ultUntil=g.ticks+wind+22;u.pose='ultimate';
+ const fx={type:d.type,sourceId:u.id,heroId:id,start:g.ticks,hit:g.ticks+wind,end:g.ticks+wind+22,tx:u.x,ty:u.y};
+ g.ultimateQueue.push(fx);
+ battleEvent(g,'ultimate','unit',u,null,fx,0,'ultimate-'+d.type);
+ signal(g,'ultimate-'+d.type);return true;
+}
 export function startWave(g){
  if(g.status!=='ready'||g.mode!=='survival'&&g.wave>=map(g).waves.length)return false;
  const n=++g.wave,groups=g.mode==='survival'?survivalWave(g.survival,n,g.difficulty):map(g).waves[n-1];
+ const boosted=g.mode==='campaign'&&g.ruleset===2&&currentLevel(g)<=7;
  g.queue=[];g.cursor=0;g.waveTick=0;let at=44;
  for(const {type,count,every,delay=0} of groups){
   at+=Math.round(delay*60);
-  for(let i=0;i<count;i++){g.queue.push({at,type});at+=Math.max(1,Math.round(every*60))}
+  const extra=boosted&&n>1&&type!=='boss'?1:0;
+  const pace=boosted&&n>1?.94:1;
+  for(let i=0;i<count+extra;i++){g.queue.push({at,type});at+=Math.max(1,Math.round(every*pace*60))}
  }
  g.status='wave';signal(g,'wave');return true;
 }
 function spawn(g,type){
  const def=ENEMIES[type],pressure=g.mode==='survival'?1+(g.wave-1)*.115+(g.wave-1)**1.42*.011:1+(g.wave-1)*.059;
- const hp=Math.round(def.hp*map(g).health*pressure*(g.mode==='survival'?DIFFICULTIES[g.difficulty].health:1));
+ const l=currentLevel(g),tuned=g.mode==='campaign'&&g.ruleset===2&&l<=29;
+ const hp=Math.round(def.hp*map(g).health*pressure*(tuned?(l<=3?1.23:l<=7?1.23:l<=10?1.19:1.12):1)*(g.mode==='survival'?DIFFICULTIES[g.difficulty].health:1));
  const [x,y]=pointOnPath(g.level,0);
  g.enemies.push({id:++g.serial,type,x,y,d:0,hp,maxHp:hp,slow:0,held:false,pose:'run',hitUntil:0});
 }
@@ -139,7 +217,7 @@ function choose(enemies,x,y,range,strategy,air=true,reserved=null){
 function battleEvent(g,kind,actor,source,to,anim={},damage=0,type=source.type){
  const {start=g.ticks,hit=g.ticks,end=g.ticks}=anim;
  g.combat.push({seq:++g.combatSeq,kind,actor,sourceId:source.id,targetId:to?.id??anim.targetId??null,type,
-  x:source.x,y:source.y,tx:to?.x??anim.tx??source.x,ty:to?.y??anim.ty??source.y,start,hit,end,damage});
+  x:source.x,y:source.y,tx:to?.x??anim.tx??source.x,ty:to?.y??anim.ty??source.y,start,hit,end,damage,...(anim.healing?{healing:anim.healing}:{})});
  if(g.combat.length>80)g.combat.splice(0,g.combat.length-80);
 }
 const damageValue=(e,amount,penetration)=>e?.armorUnit?amount:amount*(1-(ENEMIES[e?.type]?.armor||0)*(1-penetration));
@@ -158,8 +236,8 @@ function begin(g,source,e,actor,type,wind,travel,recover,extras){
 function projectile(g,source,e,actor,a){
  if(g.shots.length>=150)return;
  const hit=g.ticks+a.travel, shotAnim={...a,hit,end:Math.max(a.end,hit+2)};
- g.shots.push({id:++g.serial,actor,sourceId:source.id,targetId:e.id,x:source.x,y:source.y,tx:e.x,ty:e.y,type:a.type,life:Math.max(1,a.travel),travel:a.travel,start:g.ticks,hit,end:hit+2,progress:0,power:a.power,pen:a.pen,splash:a.splash,slow:a.slow});
- battleEvent(g,'release',actor,source,e,shotAnim,0,a.type);signal(g,a.type);
+ g.shots.push({id:++g.serial,actor,sourceId:source.id,targetId:e.id,x:source.x,y:source.y,tx:e.x,ty:e.y,type:a.type,life:Math.max(1,a.travel),travel:a.travel,start:g.ticks,hit,end:hit+2,progress:0,power:a.power,pen:a.pen,splash:a.splash,slow:a.slow,...(a.healing?{healing:a.healing}:{})});
+ battleEvent(g,'release',actor,source,e,shotAnim,0,a.type);if(!a.healing&&!a.silent)signal(g,a.type);
 }
 function fizzle(g,actor,source,a){battleEvent(g,'miss',actor,source,null,a,0,a.type);}
 function resolve(g,source,a,actor,e,valid){
@@ -169,7 +247,9 @@ function resolve(g,source,a,actor,e,valid){
   else if(a.travel){projectile(g,source,e,actor,a);source.pose='attack'}
   else{
    a.hit=g.ticks;battleEvent(g,'hit',actor,source,e,a,0,a.type);
-   applyDamage(g,e,a.power,a.pen,actor,source,a,a.type);
+   const ward=actor==='enemy'&&((g.kisa.life>0&&D(e.x,e.y,g.kisa.x,g.kisa.y)<KISA.range**2)?.41:
+    (g.ward?.until>g.ticks&&D(e.x,e.y,g.ward.x,g.ward.y)<g.ward.range**2)?.60:e.protectedUntil>g.ticks?.70:1);
+   applyDamage(g,e,a.power*(actor==='enemy'?ward:1),a.pen,actor,source,a,a.type);
    if(a.slow)e.slow=Math.max(e.slow||0,a.slow);
    if(a.splash)for(const q of g.enemies)if(q!==e&&q.hp>0&&D(e.x,e.y,q.x,q.y)<a.splash**2){
     applyDamage(g,q,a.power*.26,a.pen,actor,source,a,a.type);q.slow=Math.max(q.slow,22);
@@ -179,11 +259,11 @@ function resolve(g,source,a,actor,e,valid){
  }else if(g.ticks>a.release+4)source.pose='recover';
  if(g.ticks>=a.end){source.anim=null;source.pose='idle';}
 }
-function moveShots(g,enemyIndex){
+function moveShots(g,enemyIndex,unitIndex){
  const kept=[];
  for(const s of g.shots){
   if(!s.actor){if(--s.life>0)kept.push(s);continue} // pre-upgrade visual-only shots and Kisa FX
-  const e=enemyIndex.get(s.targetId),source={id:s.sourceId,x:s.x,y:s.y,type:s.type};
+  const e=(s.healing?unitIndex:enemyIndex).get(s.targetId),source={id:s.sourceId,x:s.x,y:s.y,type:s.type};
   if(!e||e.hp<=0){
    // A projectile already visible follows its last validated endpoint then
    // expires as a miss, without retargeting or touching any HP.
@@ -194,6 +274,11 @@ function moveShots(g,enemyIndex){
   }
   s.tx=e.x;s.ty=e.y;s.progress=Math.min(1,(g.ticks-s.start)/s.travel);s.life=Math.max(0,s.hit-g.ticks);
   if(g.ticks<s.hit){kept.push(s);continue;}
+  if(s.healing){
+   const amount=Math.min(e.maxHp-e.hp,s.healing);
+   if(amount>.01&&!(e.healedUntil>g.ticks)){e.hp+=amount;e.healedUntil=g.ticks+84;battleEvent(g,'heal',s.actor,source,e,{...s,healing:amount},0,s.type);signal(g,'heal')}
+   continue;
+  }
   applyDamage(g,e,s.power,s.pen,s.actor,source,s);
   if(s.slow)e.slow=Math.max(e.slow,s.slow);
   if(s.splash)for(const q of g.enemies)if(q!==e&&q.hp>0&&D(e.x,e.y,q.x,q.y)<s.splash**2){
@@ -233,18 +318,81 @@ function moveUnit(u,x,y,speed){
  const dx=x-u.x,dy=y-u.y,len=Math.hypot(dx,dy),n=Math.min(len,speed*TICK);
  if(len>.0001){u.x+=dx*n/len;u.y+=dy*n/len}
 }
+function protectedUnit(g,u,range){
+ return g.units.filter(v=>v!==u&&v.hp>0&&v.hp<v.maxHp*.76&&v.type!=='monk'&&!v.temp&&D(u.x,u.y,v.x,v.y)<range**2)
+   .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp||a.id-b.id)[0];
+}
+function executeUltimates(g,index){
+ g.ultimateQueue=g.ultimateQueue.filter(fx=>{
+  if(fx.hit>g.ticks)return true;
+  const u=g.units.find(v=>v.id===fx.sourceId&&v.hp>0);
+  if(!u)return false;
+  const m=ULTIMATES[fx.type],type='ultimate-'+fx.type;
+  battleEvent(g,'ultimate-impact','unit',u,null,{...fx,tx:u.x,ty:u.y},0,type);
+  if(fx.type==='warden'){
+   for(const side of [-1,1]){
+    const x=Math.max(8,Math.min(592,u.x+side*25)),y=Math.max(8,Math.min(632,u.y+8));
+    g.units.push({id:++g.serial,type:'guard',owner:0,temp:true,group:u.heroId,x,y,ax:x,ay:y,hp:52,maxHp:52,pose:'idle',expires:g.ticks+420});
+   }
+  }else if(fx.type==='ranger'){
+   const targets=g.enemies.filter(e=>e.hp>0&&D(u.x,u.y,e.x,e.y)<m.range**2).sort((a,b)=>b.d-a.d||a.id-b.id).slice(0,4);
+   for(const e of targets)projectile(g,u,e,'unit',{...fx,type:'ranger-volley',travel:8,power:27,pen:.18,splash:0,slow:0,silent:true});
+  }else if(fx.type==='mystic'){
+   for(const e of g.enemies.filter(e=>e.hp>0&&D(u.x,u.y,e.x,e.y)<m.range**2).sort((a,b)=>b.d-a.d||a.id-b.id).slice(0,7)){
+    applyDamage(g,e,23,.86,'unit',u,fx,type);e.slow=Math.max(e.slow,126);
+   }
+  }else g.ward={x:u.x,y:u.y,range:m.range,until:g.ticks+290};
+  return false;
+ });
+}
 function allies(g,index){
- const contacts=new Map();
- for(const d of g.heroDeploys)if(d.respawnAt<=g.ticks&&!g.units.some(u=>u.heroId===d.id&&u.hp>0))materialize(g,d);
+ const contacts=new Map(),removed=new Set();
+ for(const d of g.heroDeploys)if(d.order!=='withdraw'&&d.respawnAt<=g.ticks&&!deployedUnit(g,d.id))materialize(g,d);
+ const byUnit=new Map(g.units.map(u=>[u.id,u]));
  for(const u of g.units){
+  if(u.hp<=0)continue;
   u.armorUnit=true;
-  const hero=u.heroId?g.heroDeploys.find(h=>h.id===u.heroId):null,t=hero||g.towers.find(v=>v.id===u.owner);
+  if(u.temp&&u.expires<=g.ticks){u.hp=0;continue}
+  const hero=u.heroId?g.heroDeploys.find(h=>h.id===u.heroId):null;
+  const t=hero??(u.temp?{ax:u.ax,ay:u.ay,type:'barracks',rank:1,target:'first'}:g.towers.find(v=>v.id===u.owner));
   if(!t){u.hp=0;continue}
   const m=hero?WARRIORS[hero.type]:TOWERS[t.type],kind=hero?m:UNITS[u.type];
-  const range=m.range+(hero?0:(t.rank-1)*12),power=hero?hero.stats.damage:kind.damage*[1,1.62,2.43][t.rank-1];
-  const reach=kind.reach,cycle=hero?hero.stats.cycle:u.type==='hound'?22:u.type==='wisp'?30:28;
-  const wind=hero?hero.stats.wind:u.type==='hound'?8:u.type==='wisp'?12:11;
-  const speed=hero?hero.stats.speed:kind.speed,air=hero?!!m.flyingTarget:!!kind.flying;
+  const speed=hero?hero.stats.speed:kind.speed;
+  if(hero?.order){
+   u.pose='run';moveUnit(u,hero.x,hero.y,speed*(hero.order==='withdraw'?1.13:1));
+   if(D(u.x,u.y,hero.x,hero.y)<.1){
+    if(hero.order==='withdraw'){removed.add(hero);u.hp=0;}
+    else{delete hero.order;hero.readyAt=g.ticks+ORDER_PAUSE;u.pose='idle'}
+   }
+   continue;
+  }
+  if(u.ultUntil>g.ticks){u.pose='ultimate';continue}
+  const range=u.temp?65:m.range+(hero?0:(t.rank-1)*12),power=hero?hero.stats.damage:kind.damage*[1,1.62,2.43][t.rank-1]*(u.temp?.52:1);
+  const reach=kind.reach,cycle=hero?hero.stats.cycle:kind.cycle??(u.type==='hound'?22:u.type==='wisp'?30:28);
+  const wind=hero?hero.stats.wind:kind.wind??(u.type==='hound'?8:u.type==='wisp'?12:11);
+  const ranged=!!kind.ranged,air=hero?!!m.flyingTarget:!!kind.flying;
+  const cast=()=>g.units.filter(v=>v!==u&&v.hp>0&&v.hp<v.maxHp*.76&&v.type!=='monk'&&!v.temp&&D(u.x,u.y,v.x,v.y)<133**2&&
+   !(v.healedUntil>g.ticks)&&!g.shots.some(s=>s.healing&&s.targetId===v.id)&&!g.units.some(h=>h!==u&&h.anim?.healing&&!h.anim.done&&h.anim.targetId===v.id))
+   .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp||a.id-b.id)[0];
+  if(hero&&m.protect&&g.ticks>=(u.protectAt||0)){
+   const ally=protectedUnit(g,u,96);
+   if(ally){ally.protectedUntil=g.ticks+126;u.protectAt=g.ticks+570;
+    battleEvent(g,'shield','unit',u,ally,{hit:g.ticks,end:g.ticks+126},0,'kisa-ward');}
+  }
+  if(u.anim?.healing){
+   const marked=byUnit.get(u.anim.targetId);
+   resolve(g,u,u.anim,'unit',marked,marked?.hp>0&&marked.hp<marked.maxHp&&D(u.x,u.y,marked.x,marked.y)<145**2);
+   if(u.pose==='attack')u.pose='heal';
+   continue;
+  }
+  if(!u.anim&&kind.healer&&g.ticks>=(u.healAt||0)){
+   const wounded=cast();
+   if(wounded){
+    const strength=[17,25,36][t.rank-1];
+    begin(g,u,wounded,'unit','monk-heal',14,10,cycle-14,{power:0,pen:0,slow:0,splash:0,healing:strength});
+    u.healAt=g.ticks+96;continue;
+   }
+  }
   let e=u.anim?index.get(u.anim.targetId):null;
   if(!(e?.hp>0))e=choose(g.enemies,t.ax,t.ay,range,hero?'first':t.target,air);
   const touching=e&&D(u.x,u.y,e.x,e.y)<reach**2;
@@ -253,7 +401,7 @@ function allies(g,index){
    if(!existing||D(e.x,e.y,u.x,u.y)<D(e.x,e.y,existing.x,existing.y))contacts.set(e.id,u);
   }
   if(touching){
-   if(kind.block&&!ENEMIES[e.type].boss)e.held=true;
+   if(kind.block&&!u.temp&&!ENEMIES[e.type].boss)e.held=true;
    if(!hero&&u.type==='hound')e.slow=Math.max(e.slow,21);
    if(!hero&&u.type==='wisp')e.slow=Math.max(e.slow,31);
   }
@@ -262,15 +410,18 @@ function allies(g,index){
    if(u.anim.done&&!u.anim.travel&&e&&!touching&&!kind.block)moveUnit(u,e.x,e.y,speed*.45);
    resolve(g,u,u.anim,'unit',marked,valid);continue;
   }
-  if(!e){u.pose='return';moveUnit(u,t.ax,t.ay,speed*.82);u.hp=Math.min(u.maxHp,u.hp+.37);continue}
+  if(!e){
+   u.pose='return';moveUnit(u,t.ax,t.ay,speed*.82);
+   u.hp=Math.min(u.maxHp,u.hp+(hero?.13:u.temp?0:.37));continue
+  }
   if(!touching){u.pose='run';moveUnit(u,e.x,e.y,speed);continue;}
-  // Per-cycle power preserves the balance of continuous legacy attacks but
-  // now hits as one readable strike, with a follow-through and cooldown.
-  const type=hero?hero.type:u.type,travel=hero&&m.ranged?Math.max(5,Math.min(9,Math.round(Math.sqrt(D(u.x,u.y,e.x,e.y))/12))):0;
-  const damage=hero&&m.ranged?power:power*cycle*TICK;
-  begin(g,u,e,'unit',type,wind,travel,cycle-wind-1,{power:damage,pen:hero&&m.splash||u.type==='wisp'?.82:.18,
-   slow:hero&&m.splash?58:u.type==='wisp'?31:u.type==='hound'?21:0,splash:hero&&m.splash?40:u.type==='wisp'?29:0});
+  const type=hero?(hero.type==='kisa'?'kisa-star':hero.type):u.type,travel=ranged?Math.max(5,Math.min(13,Math.round(Math.sqrt(D(u.x,u.y,e.x,e.y))/12))):0;
+  const damage=ranged?power:power*cycle*TICK;
+  if(hero&&!g.heroParticipants.includes(hero.id))g.heroParticipants.push(hero.id);
+  begin(g,u,e,'unit',type,wind,travel,cycle-wind-1,{power:damage,pen:hero&&(m.splash||m.protect)||u.type==='wisp'||u.type==='monk'?.82:.18,
+   slow:hero&&m.splash?52:hero&&m.protect?40:u.type==='wisp'?31:u.type==='hound'?21:0,splash:hero&&m.splash?31:u.type==='wisp'?29:0});
  }
+ for(const d of removed)removeDeployment(g,d);
  return contacts;
 }
 function enemyAttack(g,e,m,unitIndex,contact){
@@ -279,8 +430,8 @@ function enemyAttack(g,e,m,unitIndex,contact){
   resolve(g,e,a,'enemy',u,valid);return;
  }
  if(!contact||contact.hp<=0){e.pose='run';return}
- const cycle=m.boss?37:30,wind=m.boss?15:10,shield=g.kisa.life>0&&D(contact.x,contact.y,g.kisa.x,g.kisa.y)<KISA.range**2;
- begin(g,e,contact,'enemy',e.type,wind,0,cycle-wind,{power:m.attack*cycle*TICK*(shield?.41:1),pen:1,splash:0,slow:0});
+ const cycle=m.boss?37:30,wind=m.boss?15:10;
+ begin(g,e,contact,'enemy',e.type,wind,0,cycle-wind,{power:m.attack*cycle*TICK,pen:1,splash:0,slow:0});
 }
 function stepOne(g){
  if(g.status!=='wave')return;
@@ -288,9 +439,12 @@ function stepOne(g){
  if(g.kisa.cd>0)g.kisa.cd--;
  if(g.kisa.life>0)g.kisa.life--;
  while(g.queue[g.cursor]?.at<=g.waveTick)spawn(g,g.queue[g.cursor++].type);
- const index=new Map(g.enemies.map(e=>[e.id,e]));moveShots(g,index);
+ const index=new Map(g.enemies.map(e=>[e.id,e]));
+ executeUltimates(g,index);
+ moveShots(g,index,new Map(g.units.map(u=>[u.id,u])));
+ if(g.ward?.until<=g.ticks)g.ward=null;
  const reserved=new Map();
- for(const p of g.shots)if(p.actor)reserved.set(p.targetId,(reserved.get(p.targetId)||0)+damageValue(index.get(p.targetId),p.power,p.pen));
+ for(const p of g.shots)if(p.actor&&!p.healing)reserved.set(p.targetId,(reserved.get(p.targetId)||0)+damageValue(index.get(p.targetId),p.power,p.pen));
  for(const t of g.towers)if(t.anim&&!t.anim.done)reserved.set(t.anim.targetId,(reserved.get(t.anim.targetId)||0)+damageValue(index.get(t.anim.targetId),t.anim.power,t.anim.pen));
  for(const e of g.enemies)e.held=false;
  for(const t of g.towers){const m=TOWERS[t.type];if(m.form==='summon')summon(g,t,m);else shoot(g,t,m,index,reserved)}
@@ -311,11 +465,16 @@ function stepOne(g){
   if(e.d>=distance){g.lives=Math.max(0,g.lives-m.impact);signal(g,'leak')}else alive.push(e);
  }
  g.enemies=alive;
- for(const u of g.units)if(u.hp<=0&&u.heroId){const h=g.heroDeploys.find(d=>d.id===u.heroId);if(h)h.respawnAt=g.ticks+330;}
+ for(const u of g.units)if(u.hp<=0&&u.heroId){const h=g.heroDeploys.find(d=>d.id===u.heroId);if(h?.order==='withdraw')removeDeployment(g,h);
+  else if(h){delete h.order;h.respawnAt=g.ticks+480;}}
  g.units=g.units.filter(u=>u.hp>0);
  if(g.lives<=0){g.status='lost';signal(g,'lost');return;}
  if(g.cursor>=g.queue.length&&!g.enemies.length){
-  g.units.forEach(u=>{u.pose='idle';u.hp=u.maxHp;u.anim=null});
+  // Do not snap a walking hero when the last enemy falls. Movement pauses
+  // during the breather, with the same physical position and target saved.
+  g.units=g.units.filter(u=>!u.temp);
+  g.units.forEach(u=>{u.pose=g.heroDeploys.some(d=>d.id===u.heroId&&d.order)?'run':'idle';u.hp=u.maxHp;u.anim=null;delete u.ultUntil;delete u.protectedUntil;delete u.healedUntil});
+  g.ward=null;g.ultimateQueue=[];
   g.towers.forEach(t=>{t.pose='idle';t.anim=null});g.shots=[];
   g.cleared=g.wave;
   const won=g.mode!=='survival'&&g.wave>=map(g).waves.length;
@@ -333,7 +492,7 @@ export function restore(raw){
  if(g.mode!=null&&!['campaign','survival'].includes(g.mode))return null;
  if(g.mode==='survival'&&(!SURVIVAL_MAPS[g.survival]||SURVIVAL_MAPS[g.survival].level!==g.level||!Object.hasOwn(DIFFICULTIES,g.difficulty)||g.status==='won'))return null;
  if(![g.gold,g.lives,g.wave,g.ticks,g.waveTick,g.cursor,g.serial].every(x=>Number.isSafeInteger(x)&&x>=0)||g.mode!=='survival'&&g.wave>CAMPAIGN[g.level].waves.length)return null;
- if(![g.towers,g.units,g.enemies,g.shots,g.events,g.queue].every(Array.isArray)||g.towers.length>14||g.units.length>17||g.enemies.length>100||g.queue.length>100)return null;
+ if(![g.towers,g.units,g.enemies,g.shots,g.events,g.queue].every(Array.isArray)||g.towers.length>14||g.units.length>24||g.enemies.length>180||g.queue.length>180)return null;
  if(g.towers.some(t=>!Object.hasOwn(TOWERS,t.type)||!padOf(g,t.pad)||!Number.isInteger(t.rank)||t.rank<1||t.rank>3)
    ||g.enemies.some(e=>!Object.hasOwn(ENEMIES,e.type)||![e.x,e.y,e.d,e.hp,e.maxHp].every(Number.isFinite))
    ||g.units.some(u=>!Object.hasOwn(UNITS,u.type)||![u.x,u.y,u.hp,u.maxHp].every(Number.isFinite))
@@ -346,5 +505,14 @@ export function restore(raw){
  game.combat=Array.isArray(game.combat)?game.combat.slice(-80):[];
  if(game.heroDeploys!=null&&(!Array.isArray(game.heroDeploys)||game.heroDeploys.length>3||game.heroDeploys.some(d=>!Object.hasOwn(WARRIORS,d.type)||!padOf(game,d.pad)||!d.stats||![d.x,d.y,d.ax,d.ay,d.stats.hp,d.stats.speed,d.stats.damage,d.stats.cycle,d.stats.wind,d.respawnAt].every(Number.isFinite))))return null;
  game.heroDeploys??=[];
+ game.ruleset??=1;
+ for(const d of game.heroDeploys)if(d.type==='warden'&&/^Руна(?: [0-9]+)?$/.test(d.name))d.name=d.name.replace('Руна','Свят');
+ for(const u of game.units)if(u.heroClass==='warden'&&/^Руна(?: [0-9]+)?$/.test(u.heroName))u.heroName=u.heroName.replace('Руна','Свят');
+ function ticks(raw){return Object.fromEntries(Object.entries(raw&&typeof raw==='object'?raw:{}).filter(([id,n])=>/^warrior-[1-9][0-9]{0,8}$/.test(id)&&Number.isSafeInteger(n)&&n>=0).slice(0,12))}
+ const ids=v=>[...new Set(Array.isArray(v)?v.filter(id=>typeof id==='string'&&/^warrior-[1-9][0-9]{0,8}$/.test(id)):[])].slice(0,12);
+ game.heroCooldowns=ticks(game.heroCooldowns);game.heroUltimates=ticks(game.heroUltimates);
+ game.heroPaid=ids(game.heroPaid??game.heroDeploys.map(h=>h.id));game.heroParticipants=ids(game.heroParticipants);
+ game.ward=game.ward&&[game.ward.x,game.ward.y,game.ward.range,game.ward.until].every(Number.isFinite)?game.ward:null;
+ game.ultimateQueue=Array.isArray(game.ultimateQueue)?game.ultimateQueue.filter(v=>v&&Object.hasOwn(ULTIMATES,v.type)&&Number.isSafeInteger(v.sourceId)&&[v.start,v.hit,v.end,v.tx,v.ty].every(Number.isFinite)).slice(0,3):[];
  return game;
 }

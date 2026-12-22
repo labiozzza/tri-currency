@@ -1,14 +1,15 @@
 import {CAMPAIGN} from './campaign.mjs';
 
 export const SKILLS={
- power:{name:'Сила',description:'На 16% больше урона за ранг.'},
- vitality:{name:'Стойкость',description:'На 20% больше здоровья за ранг.'},
+ power:{name:'Сила',description:'Усиление базового урона за каждый ранг.'},
+ vitality:{name:'Стойкость',description:'Усиление запаса здоровья за каждый ранг.'},
  haste:{name:'Проворство',description:'Быстрее движение и атака за ранг.'}
 };
 export const WARRIORS={
- warden:{name:'Руна',class:'Щитоносец',description:'Щитом задерживает наземного врага. Хорошо держит узкое место.',color:'#de8568',sprite:'guard',cost:36,range:122,reach:22,hp:183,damage:31,speed:137,cycle:29,wind:11,block:true,skills:SKILLS},
- ranger:{name:'Тис',class:'Следопыт',description:'Быстро занимает позицию и стреляет по летящим противникам.',color:'#7fbd6d',sprite:'hound',cost:36,range:151,reach:98,hp:112,damage:29,speed:193,cycle:33,wind:9,ranged:true,flyingTarget:true,skills:SKILLS},
- mystic:{name:'Ива',class:'Чародейка',description:'Магический удар замедляет врагов вокруг цели и обходит броню.',color:'#66c9c5',sprite:'wisp',cost:36,range:135,reach:72,hp:127,damage:30,speed:157,cycle:38,wind:14,ranged:true,flyingTarget:true,splash:true,skills:SKILLS}
+ warden:{name:'Свят',class:'Мечник со щитом',description:'Мечом и щитом держит один узкий проход. Призывает двух временных мечников.',color:'#de8568',sprite:'guard',cost:36,range:108,reach:20,hp:157,damage:25,speed:137,cycle:35,wind:11,block:true,deploy:35,skills:SKILLS},
+ ranger:{name:'Тис',class:'Следопыт',description:'Стреляет по летящим противникам, особый приём — залп в небольшой области.',color:'#7fbd6d',sprite:'hound',cost:36,range:133,reach:92,hp:99,damage:16,speed:174,cycle:44,wind:10,ranged:true,flyingTarget:true,deploy:40,skills:SKILLS},
+ mystic:{name:'Ива',class:'Чародейка',description:'Магический удар обходит броню и замедляет врагов вокруг цели.',color:'#66c9c5',sprite:'wisp',cost:36,range:122,reach:69,hp:105,damage:17,speed:146,cycle:50,wind:14,ranged:true,flyingTarget:true,splash:true,deploy:45,skills:SKILLS},
+ kisa:{name:'Киса',class:'Лунная хранительница',description:'Звёздными снарядами замедляет врагов и иногда прикрывает раненого союзника. Лунный круг защищает отряд.',color:'#ab8ae6',sprite:'kisa',cost:36,range:128,reach:79,hp:99,damage:13,speed:154,cycle:51,wind:14,ranged:true,flyingTarget:true,protect:true,deploy:45,skills:SKILLS}
 };
 const ROSTER_VERSION=1, MAX_ROSTER=12, MAX_LEVEL=15;
 const threshold=l=>18*(l-1)*l;
@@ -27,16 +28,21 @@ export function restoreRoster(raw){
  let r=raw;if(typeof raw==='string')try{r=JSON.parse(raw)}catch{return newRoster()}
  if(!r||r.version!==ROSTER_VERSION||!Array.isArray(r.heroes))return newRoster();
  const t=newRoster();t.heroes=[];t.squad=[];const done=new Set();
- for(const h of r.heroes.slice(0,MAX_ROSTER)){
+ for(const h of r.heroes.slice(0,MAX_ROSTER+1)){
   if(!h||!Object.hasOwn(WARRIORS,h.type)||typeof h.id!=='string'||!/^warrior-[1-9][0-9]{0,8}$/.test(h.id)||done.has(h.id))continue;
   done.add(h.id);const xp=clampInt(h.xp,threshold(MAX_LEVEL+1)-1);let level=1;while(level<MAX_LEVEL&&xp>=threshold(level+1))level++;
   const stats=skills();let budget=level-1;
   for(const k of Object.keys(stats)){stats[k]=Math.min(clampInt(h.skills?.[k],3),budget);budget-=stats[k]}
-  t.heroes.push({id:h.id,type:h.type,name:typeof h.name==='string'&&h.name.length<=35?h.name:WARRIORS[h.type].name,xp,level,skills:stats});
+  const oldName=typeof h.name==='string'&&h.name.length<=35?h.name:WARRIORS[h.type].name;
+  const name=h.type==='warden'&&/^Руна(?: [0-9]+)?$/.test(oldName)?oldName.replace('Руна','Свят'):oldName;
+  t.heroes.push({id:h.id,type:h.type,name,xp,level,skills:stats});
  }
  if(!t.heroes.length)return newRoster();
  t.squad=[...new Set((Array.isArray(r.squad)?r.squad:[]).filter(id=>done.has(id)))].slice(0,3);
  t.serial=Math.max(clampInt(r.serial),...t.heroes.map(h=>Number(h.id.slice(8))));
+ // Existing qualified rosters gain the fourth story companion without
+ // altering old IDs, squad, levels, skills, renown, or active run rewards.
+ if(!t.heroes.some(h=>h.type==='kisa')&&t.heroes.length<=MAX_ROSTER){const original=[...t.squad];add(t,'kisa');t.squad=original}
  t.renown=clampInt(r.renown,999999);t.runSerial=clampInt(r.runSerial);
  for(const mode of ['campaign','survival']){
   const m=r.rewards?.[mode];if(m&&Number.isSafeInteger(m.runId)&&m.runId>=0&&m.runId<=t.runSerial)t.rewards[mode]={runId:m.runId,wave:clampInt(m.wave),finish:!!m.finish};
@@ -64,8 +70,8 @@ export function spendSkill(r,id,skill){
 }
 export function warriorStats(h){
  const w=WARRIORS[h.type],l=h.level-1;
- return {hp:Math.round(w.hp*(1+l*.09+h.skills.vitality*.20)),damage:w.damage*(1+l*.095+h.skills.power*.16),
-  speed:w.speed*(1+h.skills.haste*.10),cycle:Math.max(17,Math.round(w.cycle/(1+h.skills.haste*.11))),wind:Math.max(6,Math.round(w.wind/(1+h.skills.haste*.09)))};
+ return {hp:Math.round(w.hp*(1+l*.055+h.skills.vitality*.14)),damage:w.damage*(1+l*.042+h.skills.power*.11),
+  speed:w.speed*(1+h.skills.haste*.07),cycle:Math.max(24,Math.round(w.cycle/(1+h.skills.haste*.07))),wind:Math.max(7,Math.round(w.wind/(1+h.skills.haste*.06)))};
 }
 export const SURVIVAL_MAPS=[0,12,23,34,47].map((level,i)=>{
  const l=CAMPAIGN[level];return {id:l.chapter,level,name:['Последняя переправа','Огни на опушке','Снежный караул','Тлеющий мост','Ночной рубеж'][i],
@@ -119,7 +125,7 @@ export function awardProgress(r,g){
   }
  }
  r.renown=Math.min(999999,r.renown+coin);
- const deployed=new Set((g.heroDeploys||[]).map(x=>x.id));
+ const deployed=new Set([...(g.heroDeploys||[]).map(x=>x.id),...(g.heroParticipants||[])]);
  for(const h of r.heroes)if(xp&&deployed.has(h.id)){
   const prev=h.level,prior=h.xp;h.xp=Math.min(threshold(MAX_LEVEL+1)-1,h.xp+xp);
   while(h.level<MAX_LEVEL&&h.xp>=threshold(h.level+1))h.level++;

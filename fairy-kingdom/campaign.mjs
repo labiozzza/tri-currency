@@ -1,3 +1,6 @@
+import {originalStory} from './campaign-story.mjs';
+import {MORE_CHAPTERS,EXTRA_LEVELS} from './campaign-extension.mjs';
+export {CAMPAIGN_UNLOCKS} from './campaign-story.mjs';
 // Original authored campaign; coordinates refer to a stable 600 × 640 scene.
 export const W=600,H=640;
 export const CHAPTERS=[
@@ -7,6 +10,7 @@ export const CHAPTERS=[
  {id:'ember',name:'Тлеющие Земли',intro:'В огненной долине Лира и Ольха ведут один отряд. Нужно собрать печати из печей, пока эхо договора не подчинило последние деревни.',outro:'Все печати собраны. Воины, которых Лира раньше считала врагами, добровольно остались охранять дорогу в замок.'},
  {id:'castle',name:'Лунный Замок',intro:'Дворец стоит на двух тенях. Одна принадлежит замку, другая выросла из обещаний, данных давным-давно и уже никем не помнимых.',outro:'Лира возвращает колокол в открытую башню, где его могут слышать все. Регент отдаёт ключи, а первые два удара теперь посвящены тем, кто был по обе стороны дороги.'}
 ];
+CHAPTERS.push(...MORE_CHAPTERS);
 const plots=[
  [
   ['Пустая колокольня','На первом карауле Лира замечает, что даже ветер замолчал.','Удержи деревенские ворота.'],
@@ -138,9 +142,11 @@ function wavesFor(ch,i){
  }
  return waves;
 }
-export const CAMPAIGN=plots.flatMap((parts,ch)=>parts.map(([name,briefing,goal],i)=>({
+const ORIGINAL_LEVELS=plots.flatMap((parts,ch)=>parts.map(([name,briefing,goal],i)=>({
  id:ch*10+i+1,chapter:CHAPTERS[ch].id,name,briefing,goal,
  ...layout(ch,i),waves:wavesFor(ch,i),
  gold:325+ch*75+i*10+[0,0,120,55,190][ch]+(ch===2&&[3,4].includes(i)?105:ch===4&&[4,6].includes(i)?165:0),lives:15, health:1+ch*.285+i*.029,
  rule:ch>0&&i>0?ruleNames[ch]:ruleNames[0]
 })));
+
+export const CAMPAIGN=[...ORIGINAL_LEVELS.map(l=>({...l,...originalStory(l.id,l.goal,l.waves)})),...EXTRA_LEVELS];
