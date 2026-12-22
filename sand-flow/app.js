@@ -1,10 +1,11 @@
 import {start,launch,step,hint,pos,COLUMNS,TRACK,plan} from './engine.js';
-import {mix,clamp,ease,belt,entering,exitDuration,exiting,queueAdvance,queuePose,settle} from './motion.js?v=sand-motion-4';
-import {samplePhoto,reducePhoto,photoPreview} from './photo.js';
+import {mix,clamp,ease,belt,entering,exitDuration,exiting,queueAdvance,queuePose,settle} from './motion.js?v=sand-detail-5';
+import {samplePhoto,makePhoto,photoPreview,safeTexture,decodedPhoto,photoBitmap,forgetPhoto} from './photo.js?v=sand-detail-5';
 const $=id=>document.getElementById(id), stage=$('stage'),d=document.querySelector('dialog'), canvas=document.querySelector('canvas');let c=canvas.getContext('2d');
 const W=440,H=650, size=7.5, X=70,Y=41, baseY=Y+COLUMNS*size, r=window.devicePixelRatio||1;canvas.width=W*Math.min(r,3);canvas.height=H*Math.min(r,3);c.scale(Math.min(r,3),Math.min(r,3));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const key='sand-flow-v1',read=()=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{return{}}}, old=read();
+let guide=false,texture=null,appearance='mosaic';
 let level=0,unlocked=Math.max(0,Math.min(9,+old.unlocked||0)),g,art,cups,name,pal,ppu=[],last=0,acc=0,frame=0,mode='intro',blink=-1,ttl=0,vol=!!old.vol,ac,visible=!document.hidden,visual=0,dust=[];
 let heights=[],previous=[],shifts=[],fading=new Map(),fills=new Map(),nextSandSound=0,noise;
 const ids=Array.from({length:10},(_,i)=>i);
@@ -14,7 +15,7 @@ const albumKey='sand-flow-photos-v1', maxPhotos=6;
 const parse=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
 const valid=x=>x&&Number.isSafeInteger(x.id)&&x.id>=10&&x.art?.length===40&&x.pal?.length>=1&&x.pal?.length<=9&&x.pal.every(v=>/^#[0-9a-f]{6}$/i.test(v))&&x.art.every(a=>a.length===40&&a.every(c=>Number.isInteger(c)&&c>=0&&c<x.pal.length))&&Array.isArray(x.cups);
 const rawAlbum=parse(albumKey,[]);
-let album=(Array.isArray(rawAlbum)?rawAlbum:[]).filter(valid).slice(0,maxPhotos),pending=null,draft=null,deleting=-1,revision=0,samples=new Map();
+let album=(Array.isArray(rawAlbum)?rawAlbum:[]).filter(valid).slice(0,maxPhotos).map(x=>safeTexture(x.texture)?x:{...x,texture:undefined}),pending=null,draft=null,deleting=-1,revision=0,samples=new Map();
 for(const item of album)levels[item.id]=item;
 const photoRun=i=>'sand-flow-photo-run-'+i;
 const marks=['●','■','▲','◆','✚','⬟','✦','♥','◎'];
@@ -22,7 +23,10 @@ const save=()=>{if(!g)return;try{
  localStorage.setItem(key,JSON.stringify({g,unlocked,vol}));if(level>=10)localStorage.setItem(photoRun(level),JSON.stringify(g));
  }catch{}};
 function load(i,restore=false){
- level=i;({art,pal,cups,name}=levels[i]);g=start(i,art,cups);
+ level=i;({art,pal,cups,name}=levels[i]);texture=safeTexture(levels[i].texture)?levels[i].texture:null;
+ appearance=texture?levels[i].appearance??'natural':'mosaic';guide=false;
+ if(texture)void decodedPhoto(texture);
+ g=start(i,art,cups);
  const s=i>=10?parse(photoRun(i),old.g):old.g;
  if(restore&&s?.level===i&&s.h?.length===COLUMNS&&s.lanes?.length===4&&Array.isArray(s.track)&&s.h.every((h,j)=>Number.isInteger(h)&&h>=0&&h<=art[j].length))g=s;
  visual=0;resetMotion();blink=-1;update();
@@ -80,7 +84,7 @@ function mouth(b,f=0){
  const p=bucketAt(b,f);return {x:p.x,y:p.y-5.2*p.scale};
 }
 const boardLayer=document.createElement('canvas');boardLayer.width=880;boardLayer.height=1300;const q=boardLayer.getContext('2d');q.scale(2,2);
-let boardSig='', boardLevel=-1;
+let boardSig='', boardLevel=-1, boardRaster=null, boardGuide=false;
 const grains=document.createElement('canvas');grains.width=grains.height=600;const gc=grains.getContext('2d',{alpha:false});
 const furniture=document.createElement('canvas');furniture.width=880;furniture.height=1300;
 let placed=false, boardMoving=false;
@@ -101,14 +105,24 @@ function staticScene(){
  c=real;
 }
 function picture(f){
- if(boardLevel!==level){
-  boardLevel=level;boardSig='';const px=gc.createImageData(600,600),d=px.data,rgb=pal.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+ const raster=guide?null:photoBitmap(texture);
+ if(boardLevel!==level||boardRaster!==raster||boardGuide!==guide){
+  boardLevel=level;boardRaster=raster;boardGuide=guide;boardSig='';
+  canvas.dataset.appearance=guide?'colors':raster?appearance:'mosaic';
+  if(raster){gc.imageSmoothingEnabled=true;gc.imageSmoothingQuality='high';gc.drawImage(raster,0,0,600,600)}
+  const px=raster?gc.getImageData(0,0,600,600):gc.createImageData(600,600),d=px.data,rgb=pal.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
   const sample=(x,y)=>art[Math.max(0,Math.min(39,x|0))][Math.max(0,Math.min(39,y|0))];
   for(let y=0;y<600;y++)for(let x=0;x<600;x++){
    let n=(Math.imul(x+1,1597334677)^Math.imul(y+1,229028971));n=Math.imul(n^(n>>>15),0x2c1b3c6d);n=(n^(n>>>12))>>>0;const u=(n%128)/128;
    const da=((n>>>11)%11-5)*.059,db=((n>>>18)%11-5)*.059;
-   const k=sample(x/15+da,y/15+db),v=rgb[k],j=(u-.48)*54+(u>.96?21:0),i=(y*600+x)*4;
-   d[i]=v[0]+j;d[i+1]=v[1]+j*.95;d[i+2]=v[2]+j*.83;d[i+3]=255;
+   const i=(y*600+x)*4;
+   if(raster){
+    const amount=appearance==='sand'?15:6.5,j=(u-.48)*amount+(u>.97?amount*.25:0);
+    d[i]+=j;d[i+1]+=j;d[i+2]+=j;
+   }else{
+    const k=guide?art[x/15|0][y/15|0]:sample(x/15+da,y/15+db),v=rgb[k],j=guide?(u-.5)*10:(u-.48)*54+(u>.96?21:0);
+    d[i]=v[0]+j;d[i+1]=v[1]+j*.95;d[i+2]=v[2]+j*.83;d[i+3]=255;
+   }
   }
   gc.putImageData(px,0,0);
  }
@@ -128,7 +142,7 @@ function picture(f){
     q.drawImage(grains,sx*2,0,5,Math.min(600,h*2),X+sx,baseY-sh,2.5,sh);
    }
   }else q.drawImage(grains,dx*2,0,size*2,Math.min(600,h*2),X+dx,y,size,h);
-  if(g.left<1600)for(let j=0;j<6;j++){
+  if(g.left<1600)for(let j=0;j<(raster?3:6);j++){
    const dot=(x*441+j*47)%101,ex=X+dx+dot%14*.5,ey=y-((dot*37)%30)/13;
    const side=j%2===0?(hpx[x-1]??h):(hpx[x+1]??h),fan=clamp((h-side)/25,0,1);
    q.fillStyle=color(k,(dot%15-6)/30);
@@ -189,6 +203,8 @@ function render(f=0){
  if(!img.src.endsWith(src))img.src=src;
 }
 function update(){
+ $('colors').hidden=!texture;
+ $('colors').setAttribute('aria-pressed',String(guide));
  $('level').textContent=level>=10?'◈':String(level+1).padStart(2,'0');const all=art.reduce((n,v)=>n+v.length,0);
  $('stats').textContent=`Песок ${Math.round(100*(all-g.left)/all)}% · Лента ${g.track.length}/${g.max}`;
  for(const [i,l] of g.lanes.entries()){const b=$('buttons').children[i];b.disabled=!l.length;b.setAttribute('aria-label',l[0]?`Ведро ${marks[l[0].color]}: ${l[0].cap} зёрен`:'Пустой ряд');b.classList.toggle('flash',blink===i)}
@@ -210,7 +226,7 @@ function personalList(){
 }
 function clearDraft(){pending=draft=null;samples.clear();revision++;$('photo-file').value='';$('photo-settings').hidden=true}
 function openImport(){
- clearDraft();$('photo-colors').value='5';$('photo-count').value='5';$('photo-fit').value='fit';$('photo-status').textContent='Оригинал никуда не отправляется. На устройстве сохранится только игровая мозаика.';
+ clearDraft();$('photo-colors').value='5';$('photo-count').value='5';$('photo-fit').value='fit';$('photo-look').value='natural';$('photo-status').textContent='Оригинал не отправляется и не сохраняется. Останется только обработанная игровая картинка.';
  modal('upload');
 }
 async function importPreview(){
@@ -219,7 +235,7 @@ async function importPreview(){
  try{
   const fit=$('photo-fit').value;if(!samples.has(fit))samples.set(fit,samplePhoto(pending,fit));
   const pixels=await samples.get(fit);if(id!==revision)return;
-  draft=reducePhoto(pixels,amount);$('photo-settings').hidden=false;photoPreview($('photo-preview'),draft);
+  draft=makePhoto(pixels,amount,$('photo-look').value);$('photo-settings').hidden=false;photoPreview($('photo-preview'),draft);
   $('swatches').replaceChildren(...draft.pal.map(c=>{const e=document.createElement('span');e.style.background=c;return e}));
   $('photo-status').textContent='В результате цветов: '+draft.pal.length+'. Только на этом устройстве.';
   $('go').disabled=false;
@@ -238,7 +254,7 @@ function removePhoto(){
  if(deleting<10||!levels[deleting])return;
  const next=album.filter(x=>x.id!==deleting);
  try{localStorage.setItem(albumKey,JSON.stringify(next));localStorage.removeItem(photoRun(deleting))}catch{return}
- album=next;delete levels[deleting];
+ forgetPhoto(levels[deleting].texture);album=next;delete levels[deleting];
  if(level===deleting)load(Math.min(unlocked,9));
  deleting=-1;modal('choose');
 }
@@ -304,8 +320,9 @@ function resume(){if(document.hidden)return;visible=true;last=acc=0;if(vol)ac?.r
 function audio(){try{ac||=new AudioContext();ac.resume().catch(()=>{})}catch{}}
 for(let i=0;i<4;i++){const b=document.createElement('button');b.style.left=(i*25.22+1.8)+'%';b.onclick=()=>{if(vol)audio();add(i)};$('buttons').append(b)}
 $('level').onclick=()=>modal('choose');$('pause').onclick=()=>modal('pause');$('reset').onclick=()=>modal('reset');$('back').onclick=()=>{if(mode==='upload'){clearDraft();modal('choose')}else if(mode==='delete'){deleting=-1;modal('choose')}else play()};$('sound').onclick=()=>{vol=!vol;if(vol){audio();blip(true)}else ac?.suspend().catch(()=>{});update();save()};
+$('colors').onclick=()=>{if(mode!=='play'||!texture)return;guide=!guide;update()};
 $('hint').onclick=()=>{if(mode!=='play')return;blink=hint(g,art);update();if(blink<0){ttl=100;$('stats').textContent='Дождись, пока открывается новый цвет.'}};
-$('photo-file').onchange=e=>{pending=e.target.files?.[0]||null;samples.clear();importPreview()};$('photo-colors').oninput=importPreview;$('photo-fit').onchange=importPreview;
+$('photo-file').onchange=e=>{pending=e.target.files?.[0]||null;samples.clear();importPreview()};$('photo-colors').oninput=importPreview;$('photo-fit').onchange=importPreview;$('photo-look').onchange=importPreview;
 $('go').onclick=()=>{if(mode==='upload')createPhoto();else if(mode==='delete')removePhoto();else if(mode==='win'){if(level<9){load(level+1);play()}else modal('choose')}else if(mode==='blocked'||mode==='reset')reset();else if(g.status!=='play')result();else play()};
 d.addEventListener('cancel',e=>{e.preventDefault();if(mode==='upload'||mode==='delete')$('back').click();else if(g.status==='play')play()});
 document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
@@ -315,6 +332,8 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','=','-',
 for(const e of ['pagehide','blur'])window.addEventListener(e,suspend);
 for(const e of ['pageshow','focus'])window.addEventListener(e,resume);
 document.addEventListener('freeze',suspend);document.addEventListener('resume',resume);
-const previousLevel=Number(old.g?.level);load(Number.isInteger(previousLevel)&&levels[previousLevel]?previousLevel:0,true);
+const previousLevel=Number(old.g?.level),resumeIndex=Number.isInteger(previousLevel)&&levels[previousLevel]?previousLevel:0;
+if(safeTexture(levels[resumeIndex].texture))await decodedPhoto(levels[resumeIndex].texture);
+load(resumeIndex,true);
 if(!old.g)modal('intro');else if(g.status!=='play')result();else play();
 arm();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
