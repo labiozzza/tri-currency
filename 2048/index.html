@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="2048 — игра с пиксельным котиком от MoneyFlip">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>2048 · MoneyFlip</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="../" data-perch="brand"><span class="mark">◉</span> MoneyFlip</a>
+      <div class="toolbar">
+        <label class="theme" data-perch="theme"><span>Тема</span>
+          <select id="theme" aria-label="Тема оформления">
+            <option value="system">Системная</option>
+            <option value="light">Светлая</option>
+            <option value="dark">Тёмная</option>
+          </select>
+        </label>
+      </div>
+    </header>
+    <section class="intro">
+      <div><p class="eyebrow">ИГРЫ MONEYFLIP</p><h1>2048</h1>
+        <p class="subtitle">Соединяйте плитки и доберитесь до 2048.</p></div>
+      <div class="scores">
+        <div class="stat" data-perch="score"><span>Счёт</span><strong id="score">0</strong></div>
+        <div class="stat" data-perch="best"><span>Рекорд</span><strong id="best">0</strong></div>
+      </div>
+    </section>
+    <div class="content">
+      <section class="game-area" aria-label="Игра 2048">
+        <div class="board" id="board" data-perch="board" role="grid" aria-label="Поле 4 на 4" tabindex="0"></div>
+        <div class="result" id="result" hidden>
+          <div class="result-box" role="dialog" aria-modal="true" aria-labelledby="result-title">
+            <h2 id="result-title"></h2><p id="result-copy"></p>
+            <button id="continue" type="button">Продолжить</button>
+            <button id="result-restart" type="button">Новая игра</button>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="restart" class="primary" type="button" data-perch="restart">Новая игра</button>
+          <button id="install" type="button" data-perch="install" hidden>Установить</button>
+        </div>
+        <p id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+      </section>
+      <aside class="guide" data-perch="guide">
+        <p class="eyebrow">КАК ИГРАТЬ</p>
+        <h2>Один ход за раз</h2>
+        <p>Двигайте плитки стрелками или клавишами WASD. На телефоне проведите пальцем по полю.</p>
+        <p>Две одинаковые плитки объединяются в одну. После удачного хода появляется новая плитка.</p>
+        <div class="keys" aria-hidden="true"><kbd>↑</kbd><div><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div></div>
+        <p class="note">Игра и рекорд сохраняются на этом устройстве.</p>
+      </aside>
+    </div>
+    <footer><a href="../">← Конвертер MoneyFlip</a><span>2048 · PWA</span></footer>
+  </main>
+  <div id="cat" class="cat" aria-hidden="true" hidden><img alt="" draggable="false"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
