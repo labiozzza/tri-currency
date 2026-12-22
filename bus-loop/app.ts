@@ -87,6 +87,10 @@ canvas.addEventListener('pointerup',e=>{
 });
 canvas.addEventListener('pointercancel',e=>gestures.delete(e.pointerId));
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
+// Keep gameplay in its fitted viewport on desktop trackpads/keyboards too.
+// Browser/OS accessibility zoom controls outside DOM delivery are untouched.
+window.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)e.preventDefault()},{capture:true,passive:false});
+window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(['+','-','=','_','0'].includes(e.key)||['NumpadAdd','NumpadSubtract','Numpad0'].includes(e.code)))e.preventDefault()},{capture:true,passive:false});
 let lc=0;
 function update(){
  $('score').textContent=String(g.score);$('best').textContent=String(best);

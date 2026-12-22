@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_REQUIRE||'playwright');
+const base=process.env.BUS_URL||'http://127.0.0.1:42907/bus-loop/';
+(async()=>{const b=await chromium.launch({channel:'chrome'});try{
+ const c=await b.newContext({viewport:{width:1280,height:800}}),p=await c.newPage();await p.goto(base);await p.getByRole('button',{name:'Начать',exact:true}).click();
+ await p.evaluate(()=>{window.__zoomEvents=[];for(const type of ['wheel','keydown'])window.addEventListener(type,e=>__zoomEvents.push({type,key:e.key,ctrl:e.ctrlKey,meta:e.metaKey,canceled:e.defaultPrevented,trusted:e.isTrusted}),false)});
+ const r=await p.locator('canvas').boundingBox(),cdp=await c.newCDPSession(p);
+ for(const mask of [2,4])await cdp.send('Input.dispatchMouseEvent',{type:'mouseWheel',x:r.x+r.width/2,y:r.y+r.height/2,deltaX:0,deltaY:-150,modifiers:mask});
+ for(const key of ['Control+Equal','Control+Minus','Control+0','Meta+Equal','Meta+Minus','Meta+0'])await p.keyboard.press(key);
+ await p.keyboard.press('a');const events=await p.evaluate(()=>__zoomEvents);const wheels=events.filter(e=>e.type==='wheel'&&(e.ctrl||e.meta)),keys=events.filter(e=>e.type==='keydown'&&(e.ctrl||e.meta)&&['=','-','0','+','_'].includes(e.key));assert.equal(wheels.length,2);assert.equal(keys.length,6);assert.ok([...wheels,...keys].every(e=>e.canceled&&e.trusted),JSON.stringify(events));assert.ok(events.some(e=>e.key==='a'&&!e.canceled&&e.trusted));assert.equal(await p.evaluate(()=>visualViewport.scale),1);await c.close();console.log('PASS actual trusted Ctrl/Meta wheel and 6 key zoom events canceled, normal key unaffected');
+ const m=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),q=await m.newPage();await q.goto(base);await q.getByRole('button',{name:'Начать',exact:true}).click();const rr=await q.locator('canvas').boundingBox(),x=rr.x+rr.width/2,y=rr.y+rr.height/2,mc=await m.newCDPSession(q),touch=(type,pts)=>mc.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y,id])=>({x,y,id}))});await touch('touchStart',[[x-30,y,1],[x+30,y,2]]);await touch('touchMove',[[x-80,y,1],[x+80,y,2]]);await touch('touchEnd',[]);assert.equal(await q.evaluate(()=>visualViewport.scale),1);assert.equal(await q.locator('canvas').getAttribute('data-moving'),'0');await m.close();console.log('PASS real mobile pinch no page zoom or false vehicle launch')
+ }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})
