@@ -1,4 +1,4 @@
-import {items,levels,KEY,hydrate,find,complete} from './model.js?v=7d3826bd26d192d3';
+import {items,levels,KEY,hydrate,find,complete} from './model.js?v=b64c5562fc8d4ab0';
 const el=id=>document.getElementById(id);
 let state=hydrate(localStorage.getItem(KEY)), scale=1,x=0,y=0, drag=null,hinted=null,hintTimer=0, audio,catTimer=0;
 const art=el('art'),scene=el('scene'),objects=el('objects'),targetList=el('targets'),picker=el('picker');
