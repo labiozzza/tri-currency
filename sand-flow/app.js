@@ -1,11 +1,11 @@
 import {start,launch,step,hint,pos,COLUMNS,TRACK,plan} from './engine.js';
-import {mix,clamp,ease,belt,entering,exitDuration,exiting,queueAdvance,queuePose,settle} from './motion.js?v=sand-detail-5';
-import {samplePhoto,makePhoto,photoPreview,safeTexture,decodedPhoto,photoBitmap,forgetPhoto} from './photo.js?v=sand-detail-5';
+import {mix,clamp,ease,belt,entering,exitDuration,exiting,queueAdvance,queuePose,settle} from './motion.js?v=sand-detail-6';
+import {samplePhoto,makePhoto,photoPreview,safeTexture,decodedPhoto,forgetPhoto} from './photo.js?v=sand-detail-6';
 const $=id=>document.getElementById(id), stage=$('stage'),d=document.querySelector('dialog'), canvas=document.querySelector('canvas');let c=canvas.getContext('2d');
 const W=440,H=650, size=7.5, X=70,Y=41, baseY=Y+COLUMNS*size, r=window.devicePixelRatio||1;canvas.width=W*Math.min(r,3);canvas.height=H*Math.min(r,3);c.scale(Math.min(r,3),Math.min(r,3));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const key='sand-flow-v1',read=()=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{return{}}}, old=read();
-let guide=false,texture=null,appearance='mosaic';
+let guide=false,texture=null,activeRaster=null,appearance='mosaic';
 let level=0,unlocked=Math.max(0,Math.min(9,+old.unlocked||0)),g,art,cups,name,pal,ppu=[],last=0,acc=0,frame=0,mode='intro',blink=-1,ttl=0,vol=!!old.vol,ac,visible=!document.hidden,visual=0,dust=[];
 let heights=[],previous=[],shifts=[],fading=new Map(),fills=new Map(),nextSandSound=0,noise;
 const ids=Array.from({length:10},(_,i)=>i);
@@ -24,8 +24,8 @@ const save=()=>{if(!g)return;try{
  }catch{}};
 function load(i,restore=false){
  level=i;({art,pal,cups,name}=levels[i]);texture=safeTexture(levels[i].texture)?levels[i].texture:null;
- appearance=texture?levels[i].appearance??'natural':'mosaic';guide=false;
- if(texture)void decodedPhoto(texture);
+ appearance=texture?levels[i].appearance??'natural':'mosaic';guide=false;activeRaster=null;
+ if(texture){const wanted=texture;void decodedPhoto(wanted).then(img=>{if(texture===wanted)activeRaster=img})}
  g=start(i,art,cups);
  const s=i>=10?parse(photoRun(i),old.g):old.g;
  if(restore&&s?.level===i&&s.h?.length===COLUMNS&&s.lanes?.length===4&&Array.isArray(s.track)&&s.h.every((h,j)=>Number.isInteger(h)&&h>=0&&h<=art[j].length))g=s;
@@ -83,7 +83,8 @@ function bucketAt(b,f=0){
 function mouth(b,f=0){
  const p=bucketAt(b,f);return {x:p.x,y:p.y-5.2*p.scale};
 }
-const boardLayer=document.createElement('canvas');boardLayer.width=880;boardLayer.height=1300;const q=boardLayer.getContext('2d');q.scale(2,2);
+const boardLayer=document.createElement('canvas'),sampleScale=Math.min(r,3);
+boardLayer.width=W*sampleScale;boardLayer.height=H*sampleScale;const q=boardLayer.getContext('2d');q.scale(sampleScale,sampleScale);q.imageSmoothingQuality='high';
 let boardSig='', boardLevel=-1, boardRaster=null, boardGuide=false;
 const grains=document.createElement('canvas');grains.width=grains.height=600;const gc=grains.getContext('2d',{alpha:false});
 const furniture=document.createElement('canvas');furniture.width=880;furniture.height=1300;
@@ -105,10 +106,12 @@ function staticScene(){
  c=real;
 }
 function picture(f){
- const raster=guide?null:photoBitmap(texture);
+ const raster=guide?null:activeRaster;
+ const exact=!!raster&&appearance==='natural',surface=exact?raster:grains,rate=surface.width/(COLUMNS*size);
  if(boardLevel!==level||boardRaster!==raster||boardGuide!==guide){
   boardLevel=level;boardRaster=raster;boardGuide=guide;boardSig='';
   canvas.dataset.appearance=guide?'colors':raster?appearance:'mosaic';
+  if(!exact){
   if(raster){gc.imageSmoothingEnabled=true;gc.imageSmoothingQuality='high';gc.drawImage(raster,0,0,600,600)}
   const px=raster?gc.getImageData(0,0,600,600):gc.createImageData(600,600),d=px.data,rgb=pal.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
   const sample=(x,y)=>art[Math.max(0,Math.min(39,x|0))][Math.max(0,Math.min(39,y|0))];
@@ -125,6 +128,7 @@ function picture(f){
    }
   }
   gc.putImageData(px,0,0);
+  }
  }
  const moving=boardMoving&&!reduced.matches,sig=level+':'+g.left+':'+moving;
  if(!moving&&sig===boardSig)return;
@@ -139,9 +143,9 @@ function picture(f){
     const adjacent=j===0?left:j===2?right:h;
     const edge=clamp((adjacent-h)*.13,-2.4,2.4);
     const sh=Math.max(.04,h+edge),sx=dx+j*2.5;
-    q.drawImage(grains,sx*2,0,5,Math.min(600,h*2),X+sx,baseY-sh,2.5,sh);
+    q.drawImage(surface,sx*rate,0,2.5*rate,Math.min(surface.height,h*rate),X+sx,baseY-sh,2.5,sh);
    }
-  }else q.drawImage(grains,dx*2,0,size*2,Math.min(600,h*2),X+dx,y,size,h);
+  }else q.drawImage(surface,dx*rate,0,size*rate,Math.min(surface.height,h*rate),X+dx,y,size,h);
   if(g.left<1600)for(let j=0;j<(raster?3:6);j++){
    const dot=(x*441+j*47)%101,ex=X+dx+dot%14*.5,ey=y-((dot*37)%30)/13;
    const side=j%2===0?(hpx[x-1]??h):(hpx[x+1]??h),fan=clamp((h-side)/25,0,1);
@@ -218,7 +222,7 @@ function personalList(){
  if(add.disabled)tag.textContent='Мои картины · 6/6';
  for(const photo of album){
   const card=document.createElement('div');card.className='personal-row';
-  const b=document.createElement('button'),thumb=document.createElement('canvas');thumb.width=thumb.height=40;photoPreview(thumb,photo);
+  const b=document.createElement('button'),thumb=document.createElement('canvas');thumb.width=thumb.height=40;photoPreview(thumb,photo,true);
   b.append(thumb,document.createTextNode(photo.name));b.onclick=()=>{load(photo.id,true);g.status==='play'?play():result()};
   const rm=document.createElement('button');rm.textContent='×';rm.setAttribute('aria-label','Удалить '+photo.name);rm.onclick=()=>{deleting=photo.id;modal('delete')};
   card.append(b,rm);row.append(card);
@@ -235,7 +239,8 @@ async function importPreview(){
  try{
   const fit=$('photo-fit').value;if(!samples.has(fit))samples.set(fit,samplePhoto(pending,fit));
   const pixels=await samples.get(fit);if(id!==revision)return;
-  draft=makePhoto(pixels,amount,$('photo-look').value);$('photo-settings').hidden=false;photoPreview($('photo-preview'),draft);
+  const result=await makePhoto(pixels,amount,$('photo-look').value);if(id!==revision)return;
+  draft=result;$('photo-settings').hidden=false;photoPreview($('photo-preview'),draft);
   $('swatches').replaceChildren(...draft.pal.map(c=>{const e=document.createElement('span');e.style.background=c;return e}));
   $('photo-status').textContent='В результате цветов: '+draft.pal.length+'. Только на этом устройстве.';
   $('go').disabled=false;
