@@ -23,6 +23,7 @@
     <section class="arena-space" aria-label="Игра 2048">
       <div class="board" id="board" data-perch="board" role="grid" aria-label="Поле 4 на 4" tabindex="0"></div>
     </section>
+    <div class="actions">
     <nav class="controls" aria-label="Управление игрой">
       <button id="restart" class="primary" type="button" data-perch="restart">Новая игра</button>
       <div class="tools">
@@ -42,6 +43,7 @@
       <button type="button" data-mode="super" aria-pressed="false" aria-label="Суперсложность: поле 5 на 5, цель 4096"><strong>Супер</strong><small>5×5 · 4096</small></button>
       <button type="button" data-mode="hyper" aria-pressed="false" aria-label="Гиперсложность: поле 6 на 6, цель 8192, замороженные плитки"><strong>Гипер</strong><small>6×6 · лёд</small></button>
     </nav>
+    </div>
     <dialog id="result" aria-labelledby="result-title">
       <h2 id="result-title"></h2><p id="result-copy"></p>
       <div class="dialog-actions">

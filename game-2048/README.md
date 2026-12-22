@@ -23,3 +23,6 @@
 - Во всех режимах каждый новый номер (включая первоначальные) — 2 с вероятностью 90% или 4 с вероятностью 10%. Партии и рекорды живут отдельно; переключение режимов не сбрасывает игру.
 
 Дополнительная проверка всех режимов в Chrome: `TEST_URL=http://127.0.0.1:42876/2048/ node tests/modes-browser.mjs` (после сборки и запуска preview на 42876).
+
+### Centered one-screen board
+The board is centered in the usable safe-area viewport, independently of the number of controls above or below it. Short landscape uses a side panel; extremely narrow landscape prioritizes a full-size board with vertical centering. `node tests/center-browser.mjs` (optionally `TEST_URL=…`) checks actual Chrome bounding boxes, safe-area asymmetry, no overflow, and continued play after freeze/offline reopen.

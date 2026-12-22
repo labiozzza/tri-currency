@@ -35,17 +35,27 @@ button:active { transform:scale(.96); }
 button:focus-visible, .board:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 .primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:750; }
 .shell {
-  position:fixed; top:0; left:0; width:100%; height:100dvh; height:var(--view-height,100dvh);
-  display:grid; grid-template-rows:auto auto auto;
-  grid-template-columns:min(100%,510px,calc(var(--view-height,100dvh) - 150px));
-  align-content:center; justify-content:center; gap:clamp(8px,1.6vh,16px);
-  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
-    max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  --vh:var(--view-height,100dvh);
+  --top-safe:max(10px,env(safe-area-inset-top));
+  --bottom-safe:max(10px,env(safe-area-inset-bottom));
+  --horizontal-start:max(12px,env(safe-area-inset-left));
+  --horizontal-end:max(12px,env(safe-area-inset-right));
+  --board-space:clamp(102px,14dvh,115px);
+  --row-gap:clamp(8px,1.6dvh,16px);
+  /* Identical free rows keep the board, not the taller collection of
+     controls below it, at the center of the usable viewport. */
+  position:fixed; top:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:900px; height:var(--vh);
+  display:grid;
+  grid-template-rows:minmax(var(--board-space),1fr) auto minmax(var(--board-space),1fr);
+  grid-template-columns:min(100%,510px,max(88px,calc(var(--vh) - var(--top-safe) - var(--bottom-safe) - 2 * var(--board-space))));
+  justify-content:center;
+  padding:var(--top-safe) var(--horizontal-end) var(--bottom-safe) var(--horizontal-start);
   overflow:hidden; overscroll-behavior:none; touch-action:none;
-  max-width:900px; left:50%; transform:translateX(-50%);
 }
+.actions { display:grid; gap:8px; align-self:start; min-width:0; margin-top:var(--row-gap); }
 .hud, .scores, .controls, .tools { display:flex; align-items:center; gap:clamp(6px,1.4vw,12px); }
-.hud { justify-content:space-between; min-width:0; }
+.hud { justify-content:space-between; min-width:0; align-self:end; margin-bottom:var(--row-gap); }
 h1 { margin:0; font-size:clamp(2.3rem,10vmin,4.6rem); line-height:.95; letter-spacing:-.075em; }
 .scores { gap:6px; }
 .stat {
@@ -113,20 +123,8 @@ dialog p { margin:0 0 16px; color:var(--muted); line-height:1.4; }
 .perch-debug { position:absolute; inset:0; z-index:5; pointer-events:none; }
 .perch-debug i { position:absolute; height:2px; background:#fa3d72; }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-@media (orientation:landscape) and (min-width:360px) {
-  .shell {
-    grid-template-columns:minmax(0,1.45fr) minmax(148px,.75fr);
-    align-content:stretch; justify-content:normal;
-    grid-template-rows:minmax(0,1fr) minmax(0,1fr);
-    column-gap:clamp(12px,3vw,32px); row-gap:10px;
-  }
-  .arena-space { grid-column:1; grid-row:1 / 3; container-type:size; }
-  .board { width:min(100cqw,100cqh,510px); }
-  .hud { grid-column:2; grid-row:1; align-self:end; flex-wrap:wrap; }
-  .controls { grid-column:2; grid-row:2; align-self:start; flex-wrap:wrap; justify-content:flex-start; }
-}
 @media (max-height:350px) {
-  .shell { gap:5px; padding-top:max(5px,env(safe-area-inset-top)); padding-bottom:max(5px,env(safe-area-inset-bottom)); }
+  .shell { --top-safe:max(5px,env(safe-area-inset-top)); --bottom-safe:max(5px,env(safe-area-inset-bottom)); }
   h1 { font-size:2rem; }
   .stat { padding:3px 6px; }
 }
@@ -136,10 +134,6 @@ dialog p { margin:0 0 16px; color:var(--muted); line-height:1.4; }
 }
 
 /* Difficulty is a bottom control, not a second page. The board remains square. */
-.shell {
-  grid-template-rows:auto auto auto auto;
-  grid-template-columns:min(100%,510px,max(148px,calc(var(--view-height,100dvh) - 204px)));
-}
 .board {
   grid-template-columns:repeat(var(--size,4),minmax(0,1fr));
   grid-template-rows:repeat(var(--size,4),minmax(0,1fr));
@@ -176,21 +170,34 @@ dialog p { margin:0 0 16px; color:var(--muted); line-height:1.4; }
 .mode-picker button[aria-pressed="true"] { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
 .mode-picker button[aria-pressed="true"] small { color:var(--on-accent); }
 dialog { overflow:auto; touch-action:pan-y; }
-@media (orientation:landscape) and (min-width:360px) {
+@media (orientation:landscape) and (max-height:600px) {
   .shell {
-    grid-template-columns:minmax(0,1.45fr) minmax(148px,.75fr);
-    grid-template-rows:minmax(0,1fr) auto minmax(44px,1fr);
-    align-content:stretch;
+    --side:clamp(174px,22vw,202px);
+    --side-gap:clamp(10px,1.6vw,16px);
+    --size-land:min(510px,calc(var(--vh) - var(--top-safe) - var(--bottom-safe)),calc(100% - 2 * (var(--side) + var(--side-gap))));
+    grid-template-columns:minmax(var(--side),1fr) minmax(0,var(--size-land)) minmax(var(--side),1fr);
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+    justify-content:stretch;
+    column-gap:var(--side-gap);
   }
-  .arena-space { grid-column:1; grid-row:1 / 4; }
-  .hud { grid-column:2; grid-row:1; align-self:end; }
-  .controls { grid-column:2; grid-row:2; align-self:center; }
-  .mode-picker { grid-column:2; grid-row:3; align-self:start; gap:4px; }
+  .arena-space { grid-column:2; grid-row:1 / 3; container-type:size; }
+  .board { width:min(100cqw,100cqh,510px); }
+  .hud { grid-column:3; grid-row:1; flex-wrap:wrap; }
+  .actions { grid-column:3; grid-row:2; gap:6px; }
+  .controls { flex-wrap:wrap; justify-content:flex-start; }
+  .mode-picker { gap:4px; }
   .mode-picker button { font-size:clamp(.62rem,2.75vmin,.83rem); padding-inline:1px; }
   .mode-picker button small { font-size:clamp(.55rem,2.4vmin,.72rem); }
 }
+/* On narrow landscape screens, symmetry would shrink the touch targets.
+   Let the board have the wide column and keep it vertically centered. */
+@media (orientation:landscape) and (max-height:600px) and (max-width:700px) {
+  .shell { grid-template-columns:minmax(0,1fr) minmax(148px,min(30%,174px)); }
+  .arena-space { grid-column:1; }
+  .hud,.actions { grid-column:2; }
+}
 @media (max-width:350px) {
-  .shell { gap:8px; }
+  .shell { --row-gap:8px; }
   .tools { gap:4px; }
   .controls #restart { padding-inline:8px; }
 }
