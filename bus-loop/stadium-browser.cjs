@@ -17,19 +17,30 @@ const base=process.env.BUS_URL||'http://127.0.0.1:4193/tri-currency/bus-loop/';
    const catImage=await p.locator('#bus-cat img').boundingBox();
    assert(catImage.y>surf.y+surf.height*.45&&catImage.y<surf.y+surf.height*.59,'cat must be visible and stand on a physical rail');
    await p.getByRole('button',{name:'Звук',exact:true}).click();
-   const tap=async(l,j)=>{const x=surf.x+surf.width*(34+l*73)/432,y=surf.y+surf.height*(443+j*49)/690;
+   const tap=async(l,j)=>{const x=surf.x+surf.width*(49+l*67)/432,y=surf.y+surf.height*(447+j*47)/690;
      if(label==='desktop')await p.mouse.click(x,y);else await p.touchscreen.tap(x,y)};
-   await tap(0,1);await p.getByText('Выезд только из верхнего ряда').waitFor();
-   await tap(0,0);await p.waitForTimeout(500);
-   if(label==='phone')await p.screenshot({path:'/tmp/bus-stadium-phone-drive.png'});
+   assert(!/пеший круг|очередь транспорта|парковка стадиона/.test((await p.locator('body').innerText()).toLowerCase()));
+   const cells=await p.locator('#keys button').evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-label')));
+   const bad=cells.findIndex(x=>x?.includes('Путь перекрыт'));assert(bad>=0);
+   await tap(Math.floor(bad/5),bad%5);await p.getByText('Путь по стрелке перекрыт').waitFor();
+   const good=cells.findIndex(x=>x?.includes('Свободный выезд')&&/[←→]/.test(x));assert(good>=0);
+   await tap(Math.floor(good/5),good%5);await p.getByText('Транспорт едет на малую парковку').waitFor();
+   if(label==='phone')for(const i of [0,1,2,3]){await p.waitForTimeout(210);await p.screenshot({path:'/tmp/bus-v4-route-'+i+'.png'})}
+   else await p.waitForTimeout(500);
    await p.waitForFunction(()=>Number(document.querySelector('#score').textContent)>0,null,{timeout:21000});
    assert(Number(await p.locator('#best').textContent())>0);assert(await p.evaluate(()=>motorStarts)>0,'audio gestures unlocked motor');
-   if(label==='phone')await p.screenshot({path:'/tmp/bus-stadium-phone-board.png'});
+   if(label==='phone'){
+     await p.screenshot({path:'/tmp/bus-stadium-phone-board.png'});
+     await p.waitForFunction(()=>document.querySelector('canvas').dataset.traffic==='reverse',null,{timeout:20000});
+     await p.waitForTimeout(220);await p.screenshot({path:'/tmp/bus-v4-route-4-backing.png'});
+     await p.waitForTimeout(360);await p.screenshot({path:'/tmp/bus-v4-route-5-exit.png'});
+     await p.getByText('Полный салон уехал').waitFor();
+   }
    await p.getByRole('button',{name:'Пауза',exact:true}).click();await p.getByRole('heading',{name:'Пауза'}).waitFor();
    const score=await p.locator('#score').textContent(),sound=await p.evaluate(()=>motorStarts);
    await p.waitForTimeout(280);assert.equal(score,await p.locator('#score').textContent());assert.equal(sound,await p.evaluate(()=>motorStarts));
    await p.getByRole('button',{name:'Продолжить',exact:true}).click();
-   await p.getByRole('button',{name:'Звук',exact:true}).click();await tap(1,0);await p.waitForTimeout(190);assert.equal(sound,await p.evaluate(()=>motorStarts));
+   await p.getByRole('button',{name:'Звук',exact:true}).click();await tap(Math.floor(good/5),good%5);await p.waitForTimeout(190);assert.equal(sound,await p.evaluate(()=>motorStarts));
    await p.screenshot({path:'/tmp/bus-stadium-'+label+'.png'});
    await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
    await c.setOffline(true);await p.reload();await p.locator('canvas').waitFor();assert(Number(await p.locator('#best').textContent())>0);

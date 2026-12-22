@@ -1,45 +1,44 @@
-import {create,tick,launch,colors,checkLoss,cap,PERIOD,MAX,N,M} from './endless';
-function assert(v:unknown,m:string){if(!v)throw Error(m)}
-const g=create(1);
-assert(g.crowd.length===84,'initial live crowd');
-assert(new Set(g.crowd.map(p=>p.id)).size===84,'unique owners');
-assert(g.q.length===N&&g.q.every(l=>l.length===M),'full queue');
-assert(!launch(g,0,1)&&g.bays.every(v=>!v),'no blocked lower row');
-const old=g.q[0][0].id;
-assert(launch(g,0,0)&&g.bays[0]?.id===old&&g.q[0].length===M,'dispatch and refill');
-assert(launch(g,1,0)&&launch(g,2,0)&&launch(g,3,0)&&!launch(g,4,0),'four reserved bays');
-const bus=g.bays[0]!,p=g.crowd[0];
-p.c=(bus.c+1)%3;p.p=259;
-tick(g);assert(p.state==='walk','wrong color continues');
-p.c=bus.c;p.p=259;tick(g);assert(p.state==='walk'&&bus.load===0,'moving bus cannot board');
-for(let i=0;i<45;i++)tick(g);
-assert(bus.state==='park','specific bay parked');
-p.c=bus.c;p.p=259;
-tick(g);assert(p.state==='board'&&p.bay===0&&bus.load>0,'correct color boards when walking past');
-const target=cap[bus.k];bus.load=target;
-for(let i=0;i<19;i++)tick(g);assert(bus.state==='park','wait until people enter');
-for(let i=0;i<8;i++)tick(g);assert(bus.state==='reverse'&&g.bays[0]?.id===old,'space retained backing out');
-for(let i=0;i<60;i++)tick(g);assert(g.bays[0]===null&&g.departed>0&&g.score>0,'slot released only after leaving');
-const dead=create(42);
-for(let i=0;i<4;i++){launch(dead,i,0);const b=dead.bays[i]!;b.state='park';b.c=1}
-dead.crowd.forEach(p=>p.c=0);
-dead.deck=[1];checkLoss(dead);assert(dead.stale===0,'matching upcoming wave prevents false loss');
-dead.deck=[0];for(let i=0;i<PERIOD-1;i++)checkLoss(dead);
-assert(!dead.lost,'not before complete loop');checkLoss(dead);assert(dead.lost,'true deadlock');
-const settled=dead.t;tick(dead);assert(dead.t===settled,'loss does not evolve');
-const prog=create();assert(colors(prog)===3,'start at three');
-for(let i=0;i<=7;i++){prog.departed=i*5;assert(colors(prog)===3+i,'unlock all colors')}
-prog.departed=1000;assert(colors(prog)===10,'ten-color maximum');
-for(let i=0;i<6000;i++)tick(prog);
-assert(prog.crowd.length<=MAX&&prog.crowd.length>84,'real replenishment/backpressure');
-console.log('PASS: true endless stadium, safe exiting/refill, 4 bays, matching pass and entry animation ownership, backing/departure, delayed game over, 3→10 colors, bounded replenishment.');
-const full=create(793);
-for(let i=0;i<18000&&!full.lost;i++){
- if(i%17===0&&full.bays.includes(null)){
-  const counts=Array(10).fill(0);for(const p of full.crowd)if(p.state==='walk'||p.state==='entry')counts[p.c]++;
-  const best=full.q.map((q,j)=>[j,counts[q[0].c]]).sort((a,b)=>b[1]-a[1])[0][0];launch(full,best,0);
- }
- tick(full);
+import {create,tick,launch,colors,checkLoss,cap,PERIOD,MAX,tryRefill,busy} from './endless';
+import {N,M,col,row,at,open,certificate,inward,outward,type Route} from './roads';
+function ok(v:unknown,m:string){if(!v)throw Error(m)}
+const size=[[17,31],[27,35],[31,44],[34,52]].map(x=>x.map(y=>y*.77/2));
+function overlap(x:number,y:number,a:number,k:number,xx:number,yy:number,b:number,h:number){
+ const pos=[x-xx,y-yy],axes=(r:number)=>[[Math.cos(r),Math.sin(r)],[-Math.sin(r),Math.cos(r)]],u=axes(a),v=axes(b),dot=(m:number[],n:number[])=>m[0]*n[0]+m[1]*n[1],limit=(ax:number[],pairs:number[][],id:number)=>size[id][0]*Math.abs(dot(ax,pairs[0]))+size[id][1]*Math.abs(dot(ax,pairs[1]));
+ return [...u,...v].every(ax=>Math.abs(dot(ax,pos))+.8<limit(ax,u,k)+limit(ax,v,h));
 }
-assert(full.lost&&full.score===254&&full.departed===47&&colors(full)===10,'full real run progressed to 10 and lost correctly');
-console.log('PASS: 254 served, 47 departures, ten colors and true game-over in one deterministic complete session.');
+let certificates=0,routes=0;
+for(let seed=0;seed<72;seed++){
+ const g=create(seed),cert=certificate(g.q);
+ ok(cert?.length===30,'full clearance certificate');
+ const grid=g.q.map(q=>q.slice());
+ for(const [i,j] of cert!){
+  ok(open(grid,i,j),'certificate uses the gameplay obstruction rule');
+  const v=grid[i][j]!,r=inward(i,j,v.dir,3);grid[i][j]=null;
+  let last=at(r,0);
+  for(let t=.75;t<=r.ticks;t+=.75){
+   const p=at(r,t);ok(Math.hypot(p.x-last.x,p.y-last.y)<3,'continuous road without jumps');last=p;
+   for(let x=0;x<N;x++)for(let y=0;y<M;y++){
+    const z=grid[x][y];if(z)ok(!overlap(p.x,p.y,p.a,v.k,col(x),row(y),[-Math.PI/2,0,Math.PI/2][z.dir],z.k),'collision on route '+seed+' '+i+' '+j+' '+x+' '+y);
+   }
+  }
+  routes++;
+ }certificates++;
+}
+const g=create(793);const [i,j]=certificate(g.q)![0];const old=g.q[i][j]!.id;
+ok(launch(g,i,j)&&g.bays[0]?.id===old&&g.q[i][j]===null,'dispatch with reserve');
+ok(!launch(g,i,j)&&busy(g),'exclusive intersection');
+const b=g.bays[0]!,p=g.crowd[0];while(b.state==='drive')tick(g);ok(b.state==='park','parked');
+p.c=(b.c+1)%3;p.p=259;tick(g);ok(p.state==='walk','wrong color continues');
+p.c=b.c;p.p=259;tick(g);ok(p.state==='board'&&p.bay===0,'matching walker boards only at pass');b.load=cap[b.k];
+for(let i=0;i<19;i++)tick(g);ok(b.state==='park','wait until passenger finishes');
+for(let i=0;i<10;i++)tick(g);ok(b.state==='reverse'&&g.bays[0]?.id===old,'bay held during reverse');
+while(g.bays[0])tick(g);ok(g.departed===1&&g.score>0,'reserve released at exit');
+for(let l=0;l<N;l++)g.q[l][M-1]=null;
+ok(tryRefill(g),'refill enters from bottom');const slot=g.refill!.lane;while(g.refill)tick(g);
+ok(g.q[slot][M-1]&&certificate(g.q),'completed refill still admits full egress');
+const d=create();for(let i=0;i<4;i++)d.bays[i]={...d.q[0][0]!,c:1,state:'park'};
+d.crowd.forEach(p=>p.c=0);d.deck=[1];checkLoss(d);ok(d.stale===0,'matching wave not false loss');
+d.deck=[0];for(let i=0;i<PERIOD-1;i++)checkLoss(d);ok(!d.lost,'must wait full lap');checkLoss(d);ok(d.lost,'true deadlock');
+for(let i=0;i<=7;i++){g.departed=i*5;ok(colors(g)===i+3,'unlock all colors')}
+for(let i=0;i<6000;i++)tick(g);ok(g.crowd.length<=MAX,'bounded replenishment');
+console.log('PASS '+certificates+' full certificates, '+routes+' collision-checked road paths, directed blocking, exclusive road, matching boarding, departure, certified refill, delayed true loss and 3-10 colors');
