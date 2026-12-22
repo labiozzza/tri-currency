@@ -11,11 +11,11 @@ for(let i=0;i<30;i++){
  }
  ok(g.status==='won','not won '+i);ok(g.people.every(p=>p.state==='departed'));
 }
-const f=level(0);const b=(x:number,dir:number)=>({...f.buses[0],x,y:0,dir,load:[]});
+const f=level(0);const b=(x:number,dir:number)=>({...f.buses[0],x,y:0,dir,cap:10,load:[]});
 const cycle=start({w:3,h:3,buses:[b(0,1),b(1,3)],people:f.people});ok(!cleared(cycle,0)&&!cleared(cycle,1));ok(!launch(cycle,1)&&cycle.moves===0);endCheck(cycle);ok(cycle.status==='lost');
 const l:Level={w:4,h:3,buses:[b(0,0),b(1,0),b(2,0),b(3,0)],people:[]};l.people=l.buses.flatMap(()=>f.people.slice(0,10).map((x,j)=>({...x,c:l.buses[0].c,pos:(.75+j*.0001)%1})));
 const g=start(l);ok(launch(g,0)&&launch(g,1)&&launch(g,2));ok(!launch(g,3)&&g.moves===3);
-for(let i=0;i<60;i++){tick(g);unique(g);if(i===44){ok(g.people.some(p=>p.state==='aboard'));ok(g.status!=='won')}}
+let aboard=false;for(let i=0;i<70;i++){tick(g);unique(g);aboard ||=g.people.some(p=>p.state==="aboard");ok(g.status!=="won")}ok(aboard)
 ok(g.buses.every(b=>b.load.length<=b.cap));ok(launch(g,3));settle(g);
 const wrap=start({w:3,h:3,buses:[{...b(0,0),pos:.998,state:'ring',left:.85,cap:1}],people:[{c:b(0,0).c,pos:.001,state:'walking',bus:-1,wait:0}]});
 tick(wrap);ok(wrap.people[0].state==='boarding');ok(wrap.status==='play');while(active(wrap))tick(wrap);ok(wrap.status==='won');

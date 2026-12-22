@@ -14,7 +14,7 @@ export function level(i:number):Level{
  for(let j=coords.length-1;j>0;j--){const k=Math.floor(random()*(j+1));[coords[j],coords[k]]=[coords[k],coords[j]]}
  const flat=coords.slice(0,count), rank=(s:number)=>{const x=s%w,y=Math.floor(s/w);return rot===0?y:rot===1?w-x:rot===2?h-y:x};
  flat.sort((a,b)=>rank(a)-rank(b));
- const buses=flat.map((k,j)=>bus(k%w,Math.floor(k/w),(j+i)%colors,tier>=4&&j%5===0?40:tier>=2&&j%3===0?20:10,rot));
+ const buses=flat.map((k,j)=>bus(k%w,Math.floor(k/w),(j+i)%colors,tier>=4&&j%5===0?40:tier>=3&&j%4===3?10:20,rot));
  // Directions can change only toward space not occupied by a later bus; removal in sorted order is a witness.
  for(let j=0;j<buses.length;j++){
   const b=buses[j], choices=directions.map((_,d)=>d).filter(d=>{
@@ -54,14 +54,14 @@ export function tick(g:Game){
  hits.sort((a,b)=>a.time-b.time||a.bi-b.bi||a.pi-b.pi);
  for(const {bi,pi} of hits){
   const b=g.buses[bi],p=g.people[pi];if(p.state!=='walking'||b.load.length>=b.cap)continue;
-  p.bus=bi;p.state='boarding';p.wait=13;b.load.push(pi);
+  p.bus=bi;p.state='boarding';p.wait=24;b.load.push(pi);
  }
  for(const p of g.people)if(p.state==='walking')p.pos=mod(p.pos+passengerStep);
  for(const b of g.buses){
   if(b.state==='out'){if(--b.left<=0){b.state='ring';b.left=1}}
   else if(b.state==='ring'){
    const d=Math.min(b.left,busStep);b.pos=mod(b.pos+d);b.left-=d;
-   if(b.load.length>=b.cap){b.state='departing';b.left=20}
+   if(b.load.length>=b.cap){b.state='departing';b.left=25}
    else if(b.left<=1e-9){b.state='return';b.left=24}
   }else if(b.state==='return'||b.state==='departing'){
    if(--b.left<=0){if(b.state==='return')b.state='parked';else{b.state='departed';for(const i of b.load)g.people[i].state='departed'}}
