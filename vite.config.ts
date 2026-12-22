@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 
 function serviceWorkerPlugin(): Plugin {
@@ -13,36 +15,17 @@ function serviceWorkerPlugin(): Plugin {
         ...[0, 1, 2, 3].map((frame) => `./cat/angry-${frame}.png`),
       ];
       const appIcons = ['./icons/moneyflip-icon-1024.png', './icons/moneyflip-icon-512.png', './icons/moneyflip-icon-192.png', './icons/moneyflip-icon-180.png'];
-      const precache = ['./', './index.html', './manifest.webmanifest', ...catFrames, ...appIcons, './icons/icon.svg', './icons/icon-192.svg', './icons/icon-512.svg', ...builtAssets.map((name) => `./${name}`)];
-      const source = `/* TriCurrency offline shell */
-const CACHE = 'tri-currency-${Date.now()}';
-const PRECACHE = ${JSON.stringify([...new Set(precache)])};
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith('tri-currency-') && key !== CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
-});
-self.addEventListener('fetch', (event) => {
-  const request = event.request;
-  if (request.method !== 'GET') return;
-  if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).then((response) => {
-      const copy = response.clone();
-      caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
-      return response;
-    }).catch(() => caches.match('./index.html')));
-    return;
-  }
-  const sameOrigin = new URL(request.url).origin === self.location.origin;
-  event.respondWith(caches.match(request, { ignoreVary: sameOrigin }).then((cached) => {
-    const fresh = fetch(request).then((response) => {
-      if (response.ok && new URL(request.url).origin === self.location.origin) caches.open(CACHE).then((cache) => cache.put(request, response.clone()));
-      return response;
-    }).catch(() => cached);
-    return cached || fresh;
-  }));
-});`;
+      const publicFiles = ['./manifest.webmanifest', ...catFrames, ...appIcons, './icons/icon.svg', './icons/icon-192.svg', './icons/icon-512.svg'];
+      const precache = [...new Set(['./', './index.html', ...publicFiles, ...builtAssets.map((name) => `./${name}`)])];
+      const template = readFileSync(new URL('./scripts/converter-service-worker.js', import.meta.url), 'utf8');
+      const hash = createHash('sha256').update(template).update(JSON.stringify(precache));
+      for (const file of publicFiles) hash.update(readFileSync(new URL('./public/' + file.slice(2), import.meta.url)));
+      for (const key of Object.keys(bundle).sort()) {
+        const item = bundle[key];
+        hash.update(key).update(item.type === 'chunk' ? item.code : item.source);
+      }
+      const source = template.replace('__CACHE_VERSION__', hash.digest('hex').slice(0, 16))
+        .replace('__PRECACHE__', JSON.stringify(precache));
       this.emitFile({ type: 'asset', fileName: 'sw.js', source });
     },
   };
