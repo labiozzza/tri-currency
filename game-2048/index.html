@@ -14,7 +14,7 @@
 <body>
   <main class="shell" id="game-shell">
     <header class="hud">
-      <h1>2048</h1>
+      <h1 id="goal">2048</h1>
       <div class="scores">
         <div class="stat" data-perch="score"><span>Счёт</span><strong id="score">0</strong></div>
         <div class="stat" data-perch="best"><span>Рекорд</span><strong id="best">0</strong></div>
@@ -37,16 +37,23 @@
         </button>
       </div>
     </nav>
+    <nav class="mode-picker" aria-label="Сложность">
+      <button type="button" data-mode="classic" aria-pressed="true" aria-label="Обычная: поле 4 на 4, цель 2048"><strong>Обычная</strong><small>4×4 · 2048</small></button>
+      <button type="button" data-mode="super" aria-pressed="false" aria-label="Суперсложность: поле 5 на 5, цель 4096"><strong>Супер</strong><small>5×5 · 4096</small></button>
+      <button type="button" data-mode="hyper" aria-pressed="false" aria-label="Гиперсложность: поле 6 на 6, цель 8192, замороженные плитки"><strong>Гипер</strong><small>6×6 · лёд</small></button>
+    </nav>
     <dialog id="result" aria-labelledby="result-title">
       <h2 id="result-title"></h2><p id="result-copy"></p>
       <div class="dialog-actions">
         <button id="continue" class="primary" type="button">Продолжить</button>
         <button id="result-restart" type="button">Новая игра</button>
+        <button id="result-modes" type="button">Режимы</button>
       </div>
     </dialog>
     <dialog id="rules" aria-labelledby="rules-title">
       <h2 id="rules-title">Как играть</h2>
-      <p>Свайпайте по полю или используйте стрелки и WASD. Одинаковые плитки объединяются. Соберите 2048!</p>
+      <p>Свайпайте по полю или используйте стрелки и WASD. Одинаковые плитки объединяются. После хода появляется 2 или 4.</p>
+      <p id="mode-rule"></p>
       <button id="close-rules" class="primary" type="button">Понятно</button>
     </dialog>
     <p id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>

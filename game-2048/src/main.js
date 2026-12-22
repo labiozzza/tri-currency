@@ -1,17 +1,20 @@
-import { newGame, moveGame, validGame } from './game.js';
+import { MODES, MODE_KEY, modeKey, restoreGame, newGame, moveGame, canMove, canThaw } from './game.js';
 import { startCat } from './cat.js';
 import { createTileMotion } from './animation.js';
 import { createSounds } from './audio.js';
 
-const GAME_KEY = 'moneyflip-2048-game-v1';
 const THEME_KEY = 'moneyflip-2048-theme-v1';
 const SOUND_KEY = 'moneyflip-2048-sound-v1';
 const $ = s => document.querySelector(s);
 const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
 const write = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
-let saved;
-try { saved = JSON.parse(read(GAME_KEY)); } catch { saved = null; }
-let game = validGame(saved) ? saved : newGame();
+let mode = Object.hasOwn(MODES, read(MODE_KEY)) ? read(MODE_KEY) : 'classic';
+function loadGame(selectedMode) {
+  let saved;
+  try { saved = JSON.parse(read(modeKey(selectedMode))); } catch { saved = null; }
+  return restoreGame(saved, selectedMode);
+}
+let game = loadGame(mode);
 const shell = $('#game-shell'), board = $('#board');
 const themes = ['system', 'light', 'dark'];
 const themeNames = { system:'Системная', light:'Светлая', dark:'Тёмная' };
@@ -39,20 +42,55 @@ $('#sound').addEventListener('click', () => {
 shell.addEventListener('pointerdown', audio.unlock, { capture:true, passive:true });
 window.addEventListener('keydown', audio.unlock, true);
 
-const tiles = [];
-for (let row = 0; row < 4; row++) {
-  const rowEl = document.createElement('div');
-  rowEl.setAttribute('role', 'row'); rowEl.className = 'board-row';
-  for (let col = 0; col < 4; col++) {
-    const tile = document.createElement('div');
-    tile.setAttribute('role', 'gridcell'); tile.className = 'tile empty';
-    tile.dataset.perch = 'tile-' + (row * 4 + col);
-    rowEl.append(tile); tiles.push(tile);
+let tiles = [], motion, finishTimer = 0;
+function buildBoard() {
+  motion?.destroy();
+  board.replaceChildren();
+  const size = MODES[mode].size;
+  board.style.setProperty('--size', String(size));
+  board.dataset.size = String(size);
+  board.setAttribute('aria-label', 'Поле ' + size + ' на ' + size);
+  board.setAttribute('aria-rowcount', String(size));
+  board.setAttribute('aria-colcount', String(size));
+  tiles = [];
+  for (let row = 0; row < size; row++) {
+    const rowEl = document.createElement('div');
+    rowEl.setAttribute('role', 'row'); rowEl.className = 'board-row';
+    for (let col = 0; col < size; col++) {
+      const tile = document.createElement('div');
+      tile.setAttribute('role', 'gridcell'); tile.className = 'tile empty';
+      tile.dataset.perch = 'tile-' + (row * size + col);
+      rowEl.append(tile); tiles.push(tile);
+    }
+    board.append(rowEl);
   }
-  board.append(rowEl);
+  motion = createTileMotion(board, tiles);
 }
-const motion = createTileMotion(board, tiles);
 const resultDialog = $('#result'), rules = $('#rules');
+function syncMode() {
+  $('#goal').textContent = String(MODES[mode].goal);
+  shell.dataset.mode = mode;
+  for (const button of document.querySelectorAll('[data-mode]')) {
+    if (button.tagName === 'BUTTON') button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+  }
+  $('#mode-rule').textContent = mode === 'hyper'
+    ? 'Цель — 8192. Каждые 5 удачных ходов новая плитка может замёрзнуть на 3 хода: она не двигается и не объединяется. Если лёд временно заблокирует всё поле, свайп размораживает его без новой плитки.'
+    : 'Цель — ' + MODES[mode].goal + '. Рекорд и прогресс каждого режима сохраняются отдельно.';
+}
+function switchMode(next) {
+  if (next === mode) return;
+  clearTimeout(finishTimer);
+  if (resultDialog.open) resultDialog.close();
+  if (rules.open) rules.close();
+  mode = next; write(MODE_KEY, mode);
+  game = loadGame(mode);
+  buildBoard(); syncMode(); render(); syncPause();
+  $('#announcement').textContent = MODES[mode].label + ': поле ' + MODES[mode].size + ' на ' + MODES[mode].size;
+}
+for (const button of document.querySelectorAll('.mode-picker button')) {
+  button.addEventListener('click', () => switchMode(button.dataset.mode));
+}
+buildBoard(); syncMode();
 let paused = false;
 function syncPause() {
   const next = document.hidden || !!document.querySelector('dialog[open]');
@@ -62,20 +100,31 @@ function syncPause() {
   }
 }
 function render(deferResult = false) {
+  const size = MODES[mode].size;
   tiles.forEach((tile, i) => {
-    const v = game.board[i];
+    const v = game.board[i], frozen = game.frozen[i];
     tile.textContent = v || '';
-    tile.className = 'tile' + (!v ? ' empty' : v > 2048 ? ' high' : '');
+    tile.className = 'tile' + (!v ? ' empty' : v > 2048 ? ' high' : '') + (frozen ? ' frozen' : '');
     tile.dataset.value = String(v);
-    tile.setAttribute('aria-label', 'Строка ' + (Math.floor(i / 4) + 1) + ', столбец ' + (i % 4 + 1) + ': ' + (v || 'пусто'));
+    tile.title = frozen ? 'Заморожена: ' + frozen + ' ходов' : '';
+    if (frozen) {
+      const badge = document.createElement('span');
+      badge.className = 'ice-badge'; badge.textContent = '❄ ' + frozen; badge.setAttribute('aria-hidden', 'true');
+      tile.append(badge);
+    }
+    tile.setAttribute('aria-label', 'Строка ' + (Math.floor(i / size) + 1) + ', столбец ' + (i % size + 1) + ': ' + (v || 'пусто') + (frozen ? ', заморожена: ' + frozen + ' ходов' : ''));
   });
+  const hyperCaption = $('.mode-picker button[data-mode="hyper"] small');
+  const ice = mode === 'hyper' ? Math.max(...game.frozen) : 0;
+  const wait = ice && !canMove(game.board, game.frozen) && canThaw(game.board, game.frozen);
+  hyperCaption.textContent = wait ? 'Свайп: лёд' : ice ? '6×6 · ❄' + ice : '6×6 · лёд';
   $('#score').textContent = game.score.toLocaleString('ru-RU');
   $('#best').textContent = game.best.toLocaleString('ru-RU');
-  write(GAME_KEY, JSON.stringify(game));
+  write(modeKey(mode), JSON.stringify(game));
   const show = game.over || (game.won && !game.continuing);
   if (show && !deferResult && !resultDialog.open && !rules.open) {
     $('#result-title').textContent = game.over ? 'Игра окончена' : 'Победа!';
-    $('#result-copy').textContent = game.over ? 'Ходов больше нет.' : '2048 собрана. Можно продолжить.';
+    $('#result-copy').textContent = game.over ? 'Ходов больше нет.' : MODES[mode].goal + ' собрана. Можно продолжить.';
     $('#continue').hidden = game.over;
     resultDialog.showModal(); syncPause();
   } else if (!show && resultDialog.open) { resultDialog.close(); syncPause(); }
@@ -89,20 +138,22 @@ function move(direction) {
   game = result.game;
   const finish = newWin || game.over;
   render(finish);
-  if (finish) window.setTimeout(() => render(), 650);
+  clearTimeout(finishTimer);
+  if (finish) finishTimer = window.setTimeout(() => render(), 650);
   void motion.animate(result.animation);
   audio.play(result.merges ? 'merge' : 'move');
-  audio.play('spawn', .12);
+  if (!result.waited) audio.play('spawn', .12);
   if (newWin || game.over) audio.play(newWin ? 'win' : 'over', .18);
-  $('#announcement').textContent = 'Счёт ' + game.score + (newWin ? '. Победа!' : game.over ? '. Игра окончена.' : '');
+  $('#announcement').textContent = (result.waited ? 'Лёд тает. ' : '') + 'Счёт ' + game.score + (newWin ? '. Победа!' : game.over ? '. Игра окончена.' : '');
   if (result.merges || newWin) window.dispatchEvent(new Event('cat-react'));
 }
 function restart() {
-  motion.clear(); game = newGame(game.best); render();
+  clearTimeout(finishTimer); motion.clear(); game = newGame(game.best, Math.random, mode); render();
   $('#announcement').textContent = 'Новая игра';
 }
 $('#restart').addEventListener('click', restart);
 $('#result-restart').addEventListener('click', restart);
+$('#result-modes').addEventListener('click', () => { resultDialog.close(); syncPause(); $('.mode-picker button[aria-pressed="true"]').focus(); });
 $('#continue').addEventListener('click', () => { game = { ...game, continuing:true }; render(); });
 resultDialog.addEventListener('cancel', e => e.preventDefault());
 $('#help').addEventListener('click', () => { rules.showModal(); syncPause(); });
