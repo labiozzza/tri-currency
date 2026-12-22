@@ -29,7 +29,7 @@ export function createTileMotion(board, tiles) {
       layer.append(ghost);
       animations.push(ghost.animate([{ transform:'translate(0,0)' },
         { transform:'translate(' + (to.left - from.left) + 'px,' + (to.top - from.top) + 'px)' }],
-        { duration:135, easing:'cubic-bezier(.2,.7,.25,1)', fill:'forwards' }));
+        { duration:150, easing:'cubic-bezier(.2,.7,.25,1)', fill:'forwards' }));
     }
     await Promise.all(animations.map(a => a.finished.catch(() => {})));
     if (token !== generation) return;
@@ -38,7 +38,7 @@ export function createTileMotion(board, tiles) {
     const pop = [...plan.merged, plan.spawned].filter(i => i >= 0);
     for (const i of new Set(pop)) {
       animations.push(tiles[i].animate([{ transform:'scale(.78)' }, { transform:'scale(1.09)', offset:.65 },
-        { transform:'scale(1)' }], { duration:170, easing:'ease-out' }));
+        { transform:'scale(1)' }], { duration:plan.merged.includes(i) ? 190 : 170, easing:'ease-out' }));
     }
   }
   const onChange = () => { if (reduced.matches) clear(); };
