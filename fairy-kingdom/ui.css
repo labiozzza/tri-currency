@@ -27,3 +27,5 @@ dialog{width:min(91vw,440px);max-height:90dvh;border:2px solid #c6a775;border-ra
 html,body{touch-action:pan-x pan-y}.hero-select{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;gap:4px}.hero-select .hero-list{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;grid-template-rows:auto;overflow:hidden}.hero-select #hero-pager{display:flex;gap:7px;align-items:center;justify-content:center;font:bold .68rem system-ui;color:#ffdf92}.hero-select #hero-pager button{min-height:30px;min-width:35px;font:bold 1rem Georgia}.hero-detail{overscroll-behavior:contain}
 @media(min-aspect-ratio:4/3){.hero-select .hero-list{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))}.hero-select #hero-pager button{min-height:27px}}
 .hero-profile .hero-stats{display:flex;flex-wrap:wrap;gap:3px 8px}.hero-profile .hero-stats span{white-space:nowrap}
+
+.home-foot{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px 9px}.home-foot #update-link{color:#f8d88b;font-weight:800;text-decoration:underline;padding:4px 0}.home-foot #cache-version{font-size:.59rem;color:#bbc4a6}

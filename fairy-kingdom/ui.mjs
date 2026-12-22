@@ -90,4 +90,8 @@ window.addEventListener('pagehide',()=>{if(mode==='play'&&['ready','wave'].inclu
 setInterval(()=>{if(mode==='play'&&['ready','wave'].includes(g?.status))saveGame();},2500);
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&['=','+','-','0'].includes(e.key))e.preventDefault();},{capture:true});document.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)e.preventDefault();},{capture:true,passive:false});
 window.fairyKingdom=Object.freeze({state:()=>g?structuredClone(g):null,layout:()=>g?structuredClone(info()):null,roster:()=>structuredClone(save.roster),audio:()=>audio.status(),art:()=>Object.fromEntries(['meadow','forest','frost','ember','castle','archer','crystal','sun','barracks','kennel','grove','guard','hound','wisp','goblin','bat','slime','golem','witch','boss','kisa','cat','bolt','magic','impact','aura'].map(k=>[k,Boolean(art.frame(k))])),saveKey:SAVE,version:()=>save.version});openHome();requestAnimationFrame(loop);
-if('serviceWorker'in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Офлайн-установка:',e.message));
+if('serviceWorker'in navigator&&window.isSecureContext){
+ const badge=()=>{const sw=navigator.serviceWorker.controller;if(!sw)return;const ch=new MessageChannel(),t=setTimeout(()=>ch.port1.close(),800);ch.port1.onmessage=e=>{clearTimeout(t);ch.port1.close();if(/^[a-f0-9]{16}$/.test(e.data?.version??'')){text('cache-version','Кэш '+e.data.version.slice(0,8));$('cache-version').hidden=false;}};try{sw.postMessage({type:'FAIRY_VERSION'},[ch.port2]);}catch{clearTimeout(t);}};
+ navigator.serviceWorker.addEventListener('controllerchange',badge);
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>badge()).catch(e=>console.warn('Офлайн-установка:',e.message));
+}
