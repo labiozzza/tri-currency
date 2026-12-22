@@ -10,8 +10,10 @@ const sample=.125,padding=.8;
 export function gridPose(i:number,j:number,v:Vehicle):Pose{return {x:col(i),y:row(j),a:[-Math.PI/2,0,Math.PI/2][v.dir]}}
 export function bayPose(i:number):Pose{return {x:bay(i),y:gateY,a:0}}
 export function refillPose(v:Vehicle,age:number):Pose{
- const r=v.route!,p=at(r,age),turn=Math.max(0,1-(r.ticks-age)/12)*[-Math.PI/2,0,Math.PI/2][v.dir];
- return {...p,a:p.a+turn};
+ const r=v.route!,p=at(r,age),target=[-Math.PI/2,0,Math.PI/2][v.dir];
+ const delta=Math.atan2(Math.sin(target-p.a),Math.cos(target-p.a));
+ const turn=Math.max(0,Math.min(1,1-(r.ticks-age)/12));
+ return {...p,a:age>=r.ticks?target:p.a+delta*turn};
 }
 function pose(m:Motion,t:number):Pose|null{
  const age=m.age+t;

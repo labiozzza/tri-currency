@@ -17,6 +17,11 @@ function restore():Game|null{
   if(j.schema!==1||!q||!Number.isFinite(q.score)||!Number.isInteger(q.t)||q.t<0||q.q?.length!==N||!q.q.every((col:unknown[])=>Array.isArray(col)&&col.length===M)||q.bays?.length!==4||!Array.isArray(q.crowd)||q.crowd.length>180||!Array.isArray(q.line)||q.line.length>80||!Array.isArray(q.deck)||!Array.isArray(q.events))return null;
   if([...q.crowd,...q.line].some(p=>!p||!Number.isFinite(p.p)||p.c<0||p.c>=10))return null;
   if([...q.q.flat(),...q.bays,q.refill?.v].filter(Boolean).some(v=>!Number.isInteger(v.dir)||v.dir<0||v.dir>2||v.k<0||v.k>=cap.length||v.c<0||v.c>=10))return null;
+  // v13 saves store a single refill at the bottom; v14 may reserve
+  // an accessible interior cell. Keep the old motion and exact age intact.
+  if(q.refill){const r=q.refill,j=r.row??M-1;
+   if(!Number.isInteger(r.lane)||r.lane<0||r.lane>=N||!Number.isInteger(j)||j<0||j>=M||q.q[r.lane][j]||!r.v?.route||!Array.isArray(r.v.route.points)||r.v.route.points.length<2||!r.v.route.points.flat().every(Number.isFinite)||!Number.isInteger(r.age)||r.age<0||r.age>=r.v.route.ticks)q.refill=null;
+  }
   const pending=Array.isArray(q.pending)?q.pending.slice(0,4):[];q.pending=[];
   for(const p of pending)if(p&&Number.isInteger(p.lane)&&Number.isInteger(p.row)&&Number.isInteger(p.bay)&&p.lane>=0&&p.lane<N&&p.row>=0&&p.row<M&&p.bay>=0&&p.bay<4&&!q.bays[p.bay]&&q.q[p.lane][p.row]?.id===p.id&&!q.pending.some((x:{id:number,bay:number})=>x.id===p.id||x.bay===p.bay))q.pending.push(p);
   q.probes=(Array.isArray(q.probes)?q.probes:[]).slice(0,30).filter((p:Probe)=>p&&Number.isInteger(p.lane)&&Number.isInteger(p.row)&&q.q[p.lane]?.[p.row]?.id===p.id&&p.route?.bump===true&&p.route.points?.length===2&&p.route.points.flat().every(Number.isFinite)&&Number.isInteger(p.route.ticks)&&p.route.ticks>=8&&p.route.ticks<220&&Number.isInteger(p.age)&&p.age>=0&&p.age<duration(p.route));
@@ -145,8 +150,8 @@ function loop(t:number){
  if(g.score>best){best=g.score;set('best',String(best))}
  if(g.t%7===0)update();if(g.t-savedTick>=120||g.lost)saveRun();
  }
- setMotor(!pause&&!g.lost&&!document.hidden&&((g.probes?.length||0)>0||g.bays.some(v=>v&&v.state!=='park'&&(!v.route||!holding(v.route,v.age)))));
- last=t;canvas.dataset.tick=String(g.t);canvas.dataset.entry=String(g.entryCount);canvas.dataset.queued=String(g.line.length);canvas.dataset.queueHeld=String(g.queueHeld);canvas.dataset.traffic=g.bays.find(b=>b&&b.state!=='park')?.state??(g.refill?'refill':'idle');const moving=liveBodies(g,pause?0:acc/(1000/60)).filter(v=>v.moving);canvas.dataset.moving=String(moving.length);canvas.dataset.pending=String(requests(g).length);canvas.dataset.motion=JSON.stringify(moving);canvas.dataset.yielding=String(yielding());canvas.dataset.probe=String(g.probes?.length||0);
+ setMotor(!pause&&!g.lost&&!document.hidden&&(!!g.refill||(g.probes?.length||0)>0||g.bays.some(v=>v&&v.state!=='park'&&(!v.route||!holding(v.route,v.age)))));
+ last=t;canvas.dataset.tick=String(g.t);canvas.dataset.entry=String(g.entryCount);canvas.dataset.queued=String(g.line.length);canvas.dataset.queueHeld=String(g.queueHeld);canvas.dataset.traffic=g.bays.find(b=>b&&b.state!=='park')?.state??(g.refill?'refill':'idle');const moving=liveBodies(g,pause?0:acc/(1000/60)).filter(v=>v.moving);canvas.dataset.moving=String(moving.length);canvas.dataset.pending=String(requests(g).length);canvas.dataset.motion=JSON.stringify(moving);canvas.dataset.yielding=String(yielding());canvas.dataset.probe=String(g.probes?.length||0);canvas.dataset.occupied=String(g.q.flat().filter(Boolean).length);canvas.dataset.departed=String(g.departed);canvas.dataset.refill=JSON.stringify(g.refill?{id:g.refill.v.id,lane:g.refill.lane,row:g.refill.row??M-1,age:g.refill.age,ticks:g.refill.v.route?.ticks}:null);
  const dt=visual-impactMs,shake=!pause&&!motion.matches&&dt<185?(1-dt/185)*Math.sin(dt/8)*2.7:0;
  canvas.dataset.impact=String(!pause&&dt<185);canvas.dataset.shake=String(shake);canvas.dataset.contact=JSON.stringify(contactVisual(g,pause?0:acc/(1000/60),!pause&&!motion.matches));
  c.save();if(shake){c.fillStyle='#262239';c.fillRect(0,0,W,H);c.translate(shake,-shake*.35)}

@@ -1,10 +1,12 @@
 import {safeRoute,blockedProbe,yieldingRoute} from './traffic';
 import {feederLength} from './feeder';
-import {N,M,open,certificate,inward,outward,arrival,duration,type Route} from './roads';
+import {N,M,open,certificate,inward,outward,arrival,arrivalSide,arrivalTop,duration,type Route} from './roads';
 export {N,M,open,certificate} from './roads';
 export const palette=['#ee6469','#5798f5','#54c495','#ffd16c','#b58df4','#ff995e','#4bc0cf','#ee90be','#8f9ba7','#a5c95b'];
 export const marks=['●','■','▲','◆','✚','⬟','✦','♥','☰','◎'];
 export const MAX=180,PERIOD=780,BEAT=12;
+// Short proactive reservation cadence (old v13 waited 180 ticks).
+export const REFILL_INTERVAL=12;
 export const cap=[2,4,6,10];
 export type Vehicle={id:number,c:number,k:number,load:number,state:'drive'|'park'|'reverse',age:number,lane:number,dir:number,route?:Route};
 export type Person={id:number,c:number,p:number,state:'walk'|'board',age:number,bay:number,merge?:number};
@@ -12,7 +14,7 @@ export type Queued={id:number,c:number,p:number,group:number};
 export const GROUP=6,QUEUE_GAP=8,GROUP_GAP=16;
 export type Pending={id:number,lane:number,row:number,bay:number};
 export type Probe={id:number,lane:number,row:number,route:Route,age:number,blocker?:{id:number,lane:number,row:number}};
-export type Game={t:number,score:number,departed:number,seed:number,index:number,stale:number,lost:boolean,spawnColor:number,deck:number[],line:Queued[],entryCount:number,queueHeld:boolean,q:(Vehicle|null)[][],pending?:Pending[],probes?:Probe[],refill:{lane:number,v:Vehicle,age:number}|null,bays:(Vehicle|null)[],crowd:Person[],events:string[]};
+export type Game={t:number,score:number,departed:number,seed:number,index:number,stale:number,lost:boolean,spawnColor:number,deck:number[],line:Queued[],entryCount:number,queueHeld:boolean,q:(Vehicle|null)[][],pending?:Pending[],probes?:Probe[],refill:{lane:number,row?:number,v:Vehicle,age:number}|null,bays:(Vehicle|null)[],crowd:Person[],events:string[]};
 export const colors=(g:Game)=>Math.min(10,3+Math.floor(g.departed/5));
 function rng(g:Game){g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0;return g.seed/4294967296}
 const rand=(g:Game,n:number)=>Math.floor(rng(g)*n);
@@ -55,6 +57,10 @@ export function launch(g:Game,lane:number,row:number){
  const slots=freeBays(g).sort((a,b)=>inward(lane,row,v.dir,a).ticks-inward(lane,row,v.dir,b).ticks||a-b);
  if(!slots.length){g.events.push('blocked');return false}
  for(const allowYield of [false,true])for(const k of slots)if(dispatch(g,{id:v.id,lane,row,bay:k},allowYield))return true;
+ // If an inbound car is already reserved at a destination, a newly queued
+ // move must also remain open when that car reaches the cell.
+ const r=g.refill;
+ if(r){const rr=r.row??M-1;g.q[r.lane][rr]=r.v;const staysOpen=open(g.q,lane,row);g.q[r.lane][rr]=null;if(!staysOpen){g.events.push('blocked');return false}}
  requests(g).push({id:v.id,lane,row,bay:slots[0]});g.events.push('queued');g.stale=0;return true;
 }
 export function tryPending(g:Game){
@@ -62,14 +68,35 @@ export function tryPending(g:Game){
  // keep its parking reservation unique. Unrelated requests needn't wait.
  for(const p of [...requests(g)])if(dispatch(g,p))g.pending=g.pending!.filter(x=>x!==p);
 }
+type RefillCandidate={lane:number,row:number,route:Route,preferred:number};
+function refillCandidates(g:Game):RefillCandidate[]{
+ const out:RefillCandidate[]=[];
+ // Fill the deepest available slot first from every open approach. Filling
+ // the mouth of an aisle first would seal the empty slots behind it.
+ for(let lane=0;lane<N;lane++){
+  let j=M-1;while(j>=0&&!g.q[lane][j])j--;
+  if(j<M-1)out.push({lane,row:j+1,route:arrival(lane,j+1),preferred:1});
+  j=0;while(j<M&&!g.q[lane][j])j++;
+  if(j>0)for(const side of [-1,1] as const)out.push({lane,row:j-1,route:arrivalTop(lane,j-1,side),preferred:side<0?2:0});
+ }
+ for(let j=0;j<M;j++){
+  let lane=0;while(lane<N&&!g.q[lane][j])lane++;
+  if(lane>0)out.push({lane:lane-1,row:j,route:arrivalSide(lane-1,j,-1),preferred:2});
+  lane=N-1;while(lane>=0&&!g.q[lane][j])lane--;
+  if(lane<N-1)out.push({lane:lane+1,row:j,route:arrivalSide(lane+1,j,1),preferred:0});
+ }
+ return out.sort((a,b)=>a.route.ticks-b.route.ticks||a.row-b.row||a.lane-b.lane);
+}
 export function tryRefill(g:Game){
  if(g.refill)return false;
- for(let lane=0;lane<N;lane++)if(!g.q[lane][M-1]){
+ for(const c of refillCandidates(g)){
+  const {lane,row,route,preferred}=c;
+  if(g.q[lane][row])continue;
   const v=vehicle(g,lane);
-  for(const dir of [rand(g,3),0,1,2]){
-   v.dir=dir;g.q[lane][M-1]=v;
-   const safe=certificate(g.q)&&requests(g).every(p=>open(g.q,p.lane,p.row));g.q[lane][M-1]=null;
-   if(safe){v.route=arrival(lane);if(safeRoute(g,v,v.route,'refill')){g.refill={lane,v,age:0};return true}}
+  for(const dir of new Set([preferred,rand(g,3),0,1,2])){
+   v.dir=dir;g.q[lane][row]=v;
+   const safe=certificate(g.q)&&requests(g).every(p=>open(g.q,p.lane,p.row));g.q[lane][row]=null;
+   if(safe){v.route=route;if(safeRoute(g,v,route,'refill')){g.refill={lane,row,v,age:0};return true}}
   }
  }
  return false;
@@ -114,7 +141,13 @@ export function tick(g:Game){
  g.events.length=0;g.t++;
  for(const p of g.probes||[])if(++p.age===p.route.ticks)g.events.push('impact');
  if(g.probes?.length)g.probes=g.probes.filter(p=>p.age<duration(p.route));
- if(g.refill&&++g.refill.age>=(g.refill.v.route?.ticks||1)){const r=g.refill;g.q[r.lane][M-1]=r.v;g.refill=null;}
+ if(g.refill&&++g.refill.age>=(g.refill.v.route?.ticks||1)){
+  const r=g.refill,j=r.row??M-1;
+  // The target was empty when reserved and cannot be occupied by another
+  // arrival or a player dispatch. Never overwrite a parked vehicle.
+  if(!g.q[r.lane][j])g.q[r.lane][j]=r.v;
+  g.refill=null;
+ }
  
  for(const [i,b] of g.bays.entries())if(b){
   b.age++;
@@ -129,7 +162,7 @@ export function tick(g:Game){
   const r=outward(i);if(safeRoute(g,b,r,'exit')){b.state='reverse';b.age=0;b.route=r;g.events.push('door')}
  }
  tryPending(g);
- if(g.t%180===0)tryRefill(g);
+ if(g.t%REFILL_INTERVAL===0)tryRefill(g);
  for(const p of g.crowd){
   if(p.state==='board'){p.age++;continue}
   p.p=(p.p+1)%PERIOD;if(p.merge)p.merge--;

@@ -42,3 +42,7 @@ node bus-loop/stadium-browser.cjs
 
 ### Visible bumper impact (v13)
 The failed approach now draws the bumper exactly against the adjacent vehicle, even though the collision planner retains a small safety gap. The glint is centered on the sprite boundary, the obstacle jolts without changing grid position, and the attacking vehicle recoils and returns. Reduced motion retains the contact marker without shake or victim jolt. The parked victim is conservatively reserved throughout its visible reaction, so another tap cannot turn it into a moving obstacle during contact.
+
+### Fast natural arrivals (v14)
+- Refill reservations are attempted every 12 simulation ticks rather than every 180. New vehicles visibly start below the board, travelling faster along the open column or side/top access aisle into a reachable empty cell (deepest free slot per approach first). No forward movement of existing parked pieces, teleportation, or filling through an occupied corridor.
+- Full timed swept-body collision and evacuation certification still gate every arrival, including its turning final pose. Existing and newly queued requests must remain open after an already-reserved refill lands. Arrival destination is persisted by row; old v13 in-flight bottom arrival saves use the same existing route/age and bottom row default. Refill motor follows the same mute/pause/lifecycle.

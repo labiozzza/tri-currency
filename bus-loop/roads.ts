@@ -27,17 +27,26 @@ export function certificate(q:Grid):Way[]|null{
  }
  return out;
 }
-function route(points:Way[],back=false):Route{
+function route(points:Way[],back=false,speed=3.25):Route{
  const clean=points.filter((p,i)=>!i||p[0]!==points[i-1][0]||p[1]!==points[i-1][1]);
  let dd=0;for(let i=1;i<clean.length;i++)dd+=Math.hypot(clean[i][0]-clean[i-1][0],clean[i][1]-clean[i-1][1]);
- return {points:clean,ticks:Math.ceil(dd/3.25),back};
+ return {points:clean,ticks:Math.ceil(dd/speed),back};
 }
 export function inward(i:number,j:number,dir:number,k:number){
  const x=col(i),y=row(j),lane=dir===0?14:dir===2?418:x,b=bay(k);
  return route([[x,y],[lane,y],[lane,exitY],[b,exitY],[b,gateY]]);
 }
 export function outward(k:number){const b=bay(k);return route([[b,gateY],[b,exitY],[416,exitY],[416,181]],true)}
-export function arrival(i:number){return route([[col(i),720],[col(i),row(M-1)]])}
+// All vehicles appear below the canvas. A parking arrival may drive straight
+// up an empty column or use either marked side aisle to an accessible gap.
+// No vehicle is ever placed directly into a blocked internal empty cell.
+export function arrival(i:number,j=M-1){return route([[col(i),720],[col(i),row(j)]],false,6.4)}
+export function arrivalSide(i:number,j:number,side:-1|1){
+ const x=side<0?14:418;return route([[x,720],[x,row(j)],[col(i),row(j)]],false,6.4);
+}
+export function arrivalTop(i:number,j:number,side:-1|1){
+ const x=side<0?14:418;return route([[x,720],[x,exitY],[col(i),exitY],[col(i),row(j)]],false,6.4);
+}
 export const duration=(r:Route)=>r.bump?2*r.ticks+5:r.ticks+(r.hold?.[1]||0);
 export const holding=(r:Route,t:number)=>!!r.hold&&t>=r.hold[0]&&t<r.hold[0]+r.hold[1];
 export function probeRoute(i:number,j:number,dir:number,dist:number):Route{
