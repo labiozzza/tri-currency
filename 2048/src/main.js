@@ -1,7 +1,7 @@
-import { newGame, moveGame, validGame } from './game.js';
-import { startCat } from './cat.js';
-import { createTileMotion } from './animation.js';
-import { createSounds } from './audio.js';
+import { newGame, moveGame, validGame } from './game.js?v=ca48e182bc1d23ee';
+import { startCat } from './cat.js?v=ca48e182bc1d23ee';
+import { createTileMotion } from './animation.js?v=ca48e182bc1d23ee';
+import { createSounds } from './audio.js?v=ca48e182bc1d23ee';
 
 const GAME_KEY = 'moneyflip-2048-game-v1';
 const THEME_KEY = 'moneyflip-2048-theme-v1';
