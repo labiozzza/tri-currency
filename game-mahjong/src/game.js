@@ -1,0 +1,129 @@
+export const LEVELS = Object.freeze({
+  easy: { name:'Детский', layers:[[4,4],[2,2]], faces:5 },
+  medium: { name:'Средний', layers:[[6,4],[4,4],[4,2]], faces:8 },
+  hard: { name:'Сложный', layers:[[8,6],[6,4],[4,3],[2,2]], faces:12 }
+});
+export const FACE_COUNT = 12;
+export function randomSource(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ s >>> 15, 1 | s);
+    t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+export function shuffle(items, random = Math.random) {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i],a[j]] = [a[j],a[i]]; }
+  return a;
+}
+export function layout(level) {
+  const spec = LEVELS[level];
+  if (!spec) throw new Error('Unknown level');
+  const [w,h] = spec.layers[0], slots = [];
+  spec.layers.forEach(([cols,rows],z) => {
+    for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) {
+      slots.push({ id:slots.length, x:w-cols+(z && w>cols ? 1 : 0)+2*x, y:h-rows+(z && h>rows && (h-rows)%2===0 ? 1 : 0)+2*y, z });
+    }
+  });
+  return { width:w, height:h, slots };
+}
+const overlaps = (a,b) => Math.abs(a.x-b.x)<2 && Math.abs(a.y-b.y)<2;
+export function isFree(slot, slots, remaining) {
+  if (!remaining.has(slot.id)) return false;
+  let left=false, right=false;
+  for (const other of slots) {
+    if (!remaining.has(other.id) || other.id===slot.id) continue;
+    if (other.z>slot.z && overlaps(slot,other)) return false;
+    if (other.z===slot.z && Math.abs(other.y-slot.y)<2) {
+      if (other.x===slot.x-2) left=true;
+      if (other.x===slot.x+2) right=true;
+    }
+  }
+  return !(left && right);
+}
+export function freeIds(slots, remaining) {
+  return slots.filter(s => isFree(s,slots,remaining)).map(s => s.id);
+}
+export function matchingPairs(slots, tiles) {
+  const remaining = new Set(tiles.map(t=>t.id)), faces = new Map(tiles.map(t=>[t.id,t.face]));
+  const free = freeIds(slots,remaining), pairs=[];
+  for (let i=0;i<free.length;i++) for (let j=i+1;j<free.length;j++)
+    if (faces.get(free[i])===faces.get(free[j])) pairs.push([free[i],free[j]]);
+  return pairs;
+}
+// Removing two free tiles on the highest occupied layer always leaves an even
+// number on that layer. Every nonempty row has at least one free end.
+export function layerWitness(slots, ids, random = Math.random) {
+  const remaining = new Set(ids), result=[];
+  while (remaining.size) {
+    let z=-1;
+    for (const s of slots) if (remaining.has(s.id)) z=Math.max(z,s.z);
+    const free=freeIds(slots,remaining).filter(id=>slots[id].z===z);
+    if (free.length<2) return null;
+    const pair=shuffle(free,random).slice(0,2);
+    pair.forEach(id=>remaining.delete(id)); result.push(pair);
+  }
+  return result;
+}
+function assign(witness, faces, random) {
+  const shuffled=shuffle(faces,random), tiles=[];
+  witness.forEach(([a,b],i) => { tiles.push({id:a,face:shuffled[i]}, {id:b,face:shuffled[i]}); });
+  return tiles.sort((a,b)=>a.id-b.id);
+}
+export function newGame(level='easy', seed=Date.now()) {
+  const random=randomSource(seed), {slots}=layout(level);
+  const witness=layerWitness(slots,slots.map(s=>s.id),random);
+  if (!witness) throw new Error('Unsolvable layout');
+  const faces=Array.from({length:witness.length},(_,i)=>i%LEVELS[level].faces);
+  return { version:1, level, seed:seed>>>0, round:0, tiles:assign(witness,faces,random), witness };
+}
+export function removePair(game, a, b) {
+  if (a===b || !matchingPairs(layout(game.level).slots,game.tiles).some(p=>p.includes(a)&&p.includes(b))) return game;
+  const witness=game.witness?.find(p=>p.includes(a)&&p.includes(b));
+  return { ...game, tiles:game.tiles.filter(t=>t.id!==a&&t.id!==b),
+    witness:witness ? game.witness.filter(p=>p!==witness) : null };
+}
+export function reshuffle(game) {
+  if (!game.tiles.length) return game;
+  const {slots}=layout(game.level), round=game.round+1, random=randomSource(game.seed+Math.imul(round,2654435761));
+  const faces=[];
+  const counts=new Map();
+  for (const t of game.tiles) counts.set(t.face,(counts.get(t.face)||0)+1);
+  for (const [face,n] of counts) {
+    if (n%2) throw new Error('Unpaired face');
+    for (let i=0;i<n;i+=2) faces.push(face);
+  }
+  let ids=game.tiles.map(t=>t.id), witness=layerWitness(slots,ids,random);
+  // An arbitrary remaining shape can be geometrically blocked. Repack the
+  // remaining pairs into a solvable suffix of the original board in that case.
+  if (!witness) {
+    const full=layerWitness(slots,slots.map(s=>s.id),random);
+    const prefix=new Set(full.slice(0,full.length-faces.length).flat());
+    witness=full.filter(p=>!prefix.has(p[0]));
+  }
+  return { ...game, round, witness, tiles:assign(witness,faces,random) };
+}
+export function hintPair(game) {
+  const pairs=matchingPairs(layout(game.level).slots,game.tiles);
+  return pairs.find(p=>game.witness?.some(w=>w.includes(p[0])&&w.includes(p[1]))) || pairs[0] || null;
+}
+export function validGame(g) {
+  if (!g || g.version!==1 || !Object.hasOwn(LEVELS,g.level) || !Number.isInteger(g.seed) ||
+      !Number.isInteger(g.round) || g.round<0 || !Array.isArray(g.tiles) || g.tiles.length%2) return false;
+  const {slots}=layout(g.level), ids=new Set(), counts=new Map();
+  for (const t of g.tiles) {
+    if (!t || !Number.isInteger(t.id) || !slots[t.id] || ids.has(t.id) ||
+        !Number.isInteger(t.face) || t.face<0 || t.face>=LEVELS[g.level].faces) return false;
+    ids.add(t.id); counts.set(t.face,(counts.get(t.face)||0)+1);
+  }
+  if ([...counts.values()].some(n=>n%2)) return false;
+  if (g.witness!==null && !Array.isArray(g.witness)) return false;
+  if (g.witness) {
+    if (g.witness.length*2!==ids.size) return false;
+    const faces=new Map(g.tiles.map(t=>[t.id,t.face]));
+    for (const p of g.witness) {
+      if (!Array.isArray(p)||p.length!==2||p[0]===p[1]||!ids.has(p[0])||!ids.has(p[1])||
+          faces.get(p[0])!==faces.get(p[1])||!p.every(id=>isFree(slots[id],slots,ids))) return false;
+      p.forEach(id=>ids.delete(id));
+    }
+  }
+  return true;
+}
