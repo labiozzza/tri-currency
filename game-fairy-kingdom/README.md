@@ -39,3 +39,9 @@ python3 -m http.server 4371 --bind 127.0.0.1
 - Validation: `node tests/balance.mjs` (50 old campaign maps with no RPG advantage), `node tests/rpg-engine.mjs` (exact strike/HP and save, roster and all 5 survival maps), `node precache.mjs` before local browser tests and release. Browser test requires a localhost/HTTPS static root and Playwright with actual Chrome.
 
 Browser regression: `GAME_URL=http://127.0.0.1:43060/game-fairy-kingdom/ PLAYWRIGHT_MODULE=playwright node tests/rpg-browser.cjs` exercises actual UI campaigns, roster progression, survival, pause and offline. `BASELINE_DIR=/path/to/old/game-fairy-kingdom node tests/cache-migration-browser.cjs` verifies stale CDN rejection and exact old live save migration in private Chrome. `node tests/assets.mjs` validates every referenced frame, audio and manifest digest. See AUDIO-PROVENANCE.md and render-foley.py for source foley.
+
+### Safe update recovery
+
+If a cached or home-screen copy still shows the older game, open `/fairy-kingdom/update.html` with internet access. The updater is a distinct path deliberately absent from older caches; it requests the current network-only `update-release.json` (publish this alongside runtime assets), registers the same worker scope with `updateViaCache: none`, checks the active worker version and complete validated cache, and only then offers a manual return to the game. It never clears storage, unregisters the worker or reloads another game page. The visible version badge on the home menu identifies the active cache. Standalone iOS home-screen apps may use a separate storage container from Safari; physical iPhone behavior is not inferred from WebKit emulation.
+
+Regression: `BASELINE_V1=/path/to/v1 BASELINE_RPG=/path/to/rpg node tests/update-browser.cjs` tests real Chrome and WebKit old saves, stale candidate rejection, verified update, manual offline open and continuation.

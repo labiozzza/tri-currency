@@ -10,3 +10,5 @@ assert.equal(gen.size,88);
 for(const path of manifest.files){const bytes=read(path==='./'?'index.html':path);assert.equal(createHash('sha256').update(bytes).digest('hex'),manifest.sha256[path],path+' hash mismatch');}
 const version=String(read('sw.js')).match(/const VERSION='([^']+)'/)?.[1];assert.equal(manifest.id,version);
 console.log('All '+paths.size+' referenced original art/audio assets local/cached; '+gen.size+' newly generated frames; '+manifest.files.length+' coherent SHA256 assets; '+version);
+
+const update=json('update-release.json');assert.equal(update.id,manifest.id);assert.equal(update.files,manifest.files.length);assert(!manifest.files.includes('update-release.json'));assert(manifest.files.includes('update.html')&&manifest.files.includes('update.mjs'));console.log('Network-only release marker and cached updater match release.');
