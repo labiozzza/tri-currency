@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const url=process.env.GAME_URL||'http://127.0.0.1:43165/game-fairy-kingdom/',out=process.env.ARTIFACTS||'/tmp/fairy-clash-proof';fs.mkdirSync(out,{recursive:true});
+const key='fairy-kingdom-save-v1';
+(async()=>{const b=await chromium.launch({channel:'chrome'});try{
+for(const type of ['shieldguard','marksman','mystic','healer-monk']){
+ const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.waitForFunction(()=>window.fairyKingdom?.rally);
+ const fixture=await p.evaluate(async({key,type})=>{const E=await import('./engine.mjs'),r=E.newRoster(),g=E.newGame(29,r);g.gold=1000;const pads=E.levelInfo(g).pads.filter(p=>!p.allowed);const range=E.pathLength(g.level);let best;
+ for(const pad of pads)for(let d=50;d<range-70;d+=2){const [x,y]=E.pointOnPath(g.level,d),v=Math.hypot(x-pad.x,y-pad.y)+Math.hypot(x-300,y-290)*.45;if(!best||v<best.v)best={pad,d,x,y,v};}
+ const {pad,d,x,y}=best;
+ if(type==='mystic'){const hero=r.heroes.find(h=>h.type==='mystic');E.setSquad(r,[hero.id]);if(!E.deployWarrior(g,r,hero.id,pad.id))throw Error('deploy failed');}
+ else{const cfg={shieldguard:['barracks','shield'],marksman:['archerBarracks','marksman'],'healer-monk':['monkBarracks','healer']}[type];if(!E.buy(g,pad.id,cfg[0])||!E.upgrade(g,pad.id,cfg[1]))throw Error('build fixture failed');}
+ E.startWave(g);g.queue=[{at:36000,type:'goblin'}];g.cursor=0;E.step(g);const u=g.units[0];if(!u)throw Error('missing fixture actor');u.x=x+10;u.y=y+2;u.pose='idle';u.hp=u.maxHp;delete u.anim;delete u.rallyMoving;
+ const e={id:++g.serial,type:'goblin',d,x,y,hp:240,maxHp:240,slow:0,held:false,pose:'run',hitUntil:0};g.enemies=[e];const medals=Object.fromEntries(Array.from({length:29},(_,i)=>[i+1,8]));localStorage.setItem(key,JSON.stringify({version:1,medals,chapter:2,run:{level:29,state:g,paused:false,speed:1},lastRun:'campaign',prefs:{music:false,sound:true},seen:{},mastery:{},roster:r}));return {eid:e.id,uid:u.id,d,x,y};},{key,type});
+ await p.reload();await p.waitForFunction(()=>window.fairyKingdom?.rally);await p.locator('#resume-home').tap();
+ const read=()=>p.evaluate(({eid,uid})=>{const g=fairyKingdom.state(),e=g.enemies.find(x=>x.id===eid),u=g.units.find(x=>x.id===uid);return {ticks:g.ticks,e,u,events:g.combat,clashes:document.querySelector('#board').dataset.clashes};},fixture),rows=[];let maxFreeze=0,freeze=0,last=null,seen=new Set(),clash=0;
+ const dir=out+'/'+type;fs.mkdirSync(dir,{recursive:true});
+ for(let i=0;i<45;i++){const s=await read();if(s.e?.engagedWith===fixture.uid&&last?.e?.engagedWith===fixture.uid&&s.e.d===last.e.d&&s.ticks>last.ticks){freeze+=s.ticks-last.ticks;maxFreeze=Math.max(freeze,maxFreeze);}else if(s.e?.d!==last?.e?.d)freeze=0;if(s.e?.pose)seen.add(s.e.pose);clash=Math.max(clash,Number(s.clashes||0));rows.push(s);last=s;await p.screenshot({path:dir+'/'+String(i).padStart(3,'0')+'.png'});await p.waitForTimeout(35);}
+ const ev=rows.flatMap(x=>x.events).filter((e,i,a)=>a.findIndex(q=>q.seq===e.seq)===i);const enemy=ev.filter(e=>e.actor==='enemy'&&e.sourceId===fixture.eid&&e.targetId===fixture.uid),ally=ev.filter(e=>e.actor==='unit'&&e.sourceId===fixture.uid&&e.targetId===fixture.eid);assert(enemy.some(e=>e.kind==='windup')&&enemy.some(e=>e.kind==='impact'&&e.damage>0),type+' enemy real attack');assert(ally.some(e=>e.kind==='impact'&&e.damage>0),type+' defender real attack');assert(maxFreeze>=8,type+' enemy stopped '+maxFreeze);assert(clash>0,type+' visible clash');
+ for(let i=1;i<rows.length;i++){const a=rows[i-1],z=rows[i];if(a.u&&z.u&&z.u.hp<a.u.hp-1e-5){const dmg=ev.filter(e=>e.kind==='impact'&&e.targetId===fixture.uid&&e.hit>a.ticks&&e.hit<=z.ticks).reduce((n,e)=>n+e.damage,0);assert(dmg>=a.u.hp-z.u.hp-1e-4,'unmatched defender HP drop');}}
+ assert.deepEqual(errors,[]);fs.writeFileSync(dir+'/trace.json',JSON.stringify({fixture,maxFreeze,seen:[...seen],clash,enemy,ally},null,2));console.log(type,'enemy engaged physical pause=',maxFreeze,'enemy impacts=',enemy.filter(e=>e.kind==='impact').length,'defender impacts=',ally.filter(e=>e.kind==='impact').length,'rendered clash=',clash,'poses=',[...seen]);await c.close();
+}
+}finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,4 +1,4 @@
-import {CAMPAIGN} from './campaign.mjs';
+import {CAMPAIGN,W,H} from './campaign.mjs';
 import {SURVIVAL_MAPS,DIFFICULTIES,WARRIORS,attachRosterRun,survivalWave,warriorStats} from './rpg.mjs';
 export {SURVIVAL_MAPS,DIFFICULTIES,WARRIORS,SKILLS,newRoster,restoreRoster,recruitWarrior,setSquad,spendSkill,skillPoints,warriorStats,attachRosterRun,awardProgress,survivalWave} from './rpg.mjs';
 export const TICK=1/60, VERSION=1;
@@ -217,6 +217,44 @@ export function sell(g,pad){
  const t=built(g,pad);if(!playing(g)||!t)return false;
  g.gold+=saleIncome(t);g.towers=g.towers.filter(v=>v!==t);g.units=g.units.filter(v=>v.owner!==t.id);signal(g,'sell');return true;
 }
+// Rally points are a local command for one summoning building, not a hero
+// command or an independent deploy. The arena is open terrain outside pads.
+const rallyRadius=t=>Math.min(130,Math.round(unitRange(TOWERS[t.type],t.rank,spec(t.type,t.branch))*.88));
+const spawnTower=t=>Boolean(t&&TOWERS[t.type]?.form==='summon');
+const rallyAnchor=t=>t.rally??{x:t.ax,y:t.ay};
+function allowedRally(g,t,x,y){
+ if(!spawnTower(t)||!Number.isFinite(x)||!Number.isFinite(y)||x<14||x>W-14||y<14||y>H-14||D(x,y,t.x,t.y)>rallyRadius(t)**2)return false;
+ return !map(g).pads.some(p=>p.id!==t.pad&&D(x,y,p.x,p.y)<18**2);
+}
+export function rallyInfo(g,pad){
+ const t=g?.towers?.find(v=>v.pad===pad);if(!spawnTower(t))return null;
+ const a=rallyAnchor(t);
+ return {x:a.x,y:a.y,defaultX:t.ax,defaultY:t.ay,originX:t.x,originY:t.y,range:rallyRadius(t),custom:!!t.rally,editable:playing(g)};
+}
+export function canRally(g,pad,x,y){
+ const t=g?.towers?.find(v=>v.pad===pad);return !!t&&playing(g)&&allowedRally(g,t,x,y);
+}
+function rallyOrder(g,t){
+ const a=rallyAnchor(t);
+ for(const u of g.units)if(u.owner===t.id&&!u.heroId&&u.hp>0){
+  u.anim=null;
+  if(D(u.x,u.y,a.x,a.y)>.01){u.rallyMoving=true;u.pose='run';}
+  else{delete u.rallyMoving;u.pose='idle';}
+ }
+ signal(g,'rally');return true;
+}
+export function setRally(g,pad,x,y){
+ if(!canRally(g,pad,x,y))return false;
+ const t=built(g,pad),rounded={x:Math.round(x*10)/10,y:Math.round(y*10)/10};
+ if(!allowedRally(g,t,rounded.x,rounded.y))return false;
+ if(t.rally&&D(t.rally.x,t.rally.y,rounded.x,rounded.y)<.0025)return false;
+ t.rally=rounded;return rallyOrder(g,t);
+}
+export function resetRally(g,pad){
+ const t=g?.towers?.find(v=>v.pad===pad);
+ if(!spawnTower(t)||!playing(g)||!t.rally)return false;
+ delete t.rally;return rallyOrder(g,t);
+}
 export function target(g,pad,strategy){
  const t=built(g,pad);if(!playing(g)||!t||!['first','strong','last'].includes(strategy))return false;
  t.target=strategy;return true;
@@ -414,7 +452,7 @@ function summon(g,t,m){
  const ally=g.units.find(a=>a.owner===t.id&&a.hp>0);
  if(ally)return;if(t.cd>0){t.cd--;return}
  const troop=spec(t.type,t.branch)?.unit??m.unit,kind=UNITS[troop],hp=unitHP(t,kind);
- g.units.push({id:++g.serial,owner:t.id,type:troop,x:t.x,y:t.y,hp,maxHp:hp,pose:'idle',armorUnit:true});
+ g.units.push({id:++g.serial,owner:t.id,type:troop,x:t.x,y:t.y,hp,maxHp:hp,pose:t.rally?'run':'idle',armorUnit:true,...(t.rally?{rallyMoving:true}:{})});
  t.cd=unitRespawn(kind,t.rank);signal(g,'summon');
 }
 function moveUnit(u,x,y,speed){
@@ -469,11 +507,32 @@ function allies(g,index){
    }
    continue;
   }
+  const post=hero||u.temp?null:t.rally;
+  const postX=post?.x??t.ax,postY=post?.y??t.ay;
+  if(u.rallyMoving&&!hero&&!u.temp){
+   u.pose='run';moveUnit(u,postX,postY,speed);
+   if(D(u.x,u.y,postX,postY)<.001){delete u.rallyMoving;u.pose='idle';}
+   continue;
+  }
   if(u.ultUntil>g.ticks){u.pose='ultimate';continue}
   const range=u.temp?65:(hero?m.range:unitRange(m,t.rank,spec(t.type,t.branch))),power=hero?hero.stats.damage:unitPower(kind,t.rank)*(u.temp?.52:1);
   const reach=kind.reach,cycle=hero?hero.stats.cycle:unitCycle(kind,u.type);
   const wind=hero?hero.stats.wind:kind.wind??(u.type==='hound'?8:u.type==='wisp'?12:11);
   const ranged=!!kind.ranged,air=hero?!!m.flyingTarget:!!kind.flying;
+  const body=ranged?17:Math.min(reach,24)+4;
+  const bodyTouch=v=>v?.hp>0&&D(u.x,u.y,v.x,v.y)<body**2;
+  let nearby;
+  for(const candidate of g.enemies)if(bodyTouch(candidate)&&!ENEMIES[candidate.type].flying){
+   if(candidate.engagedWith===u.id){nearby=candidate;break;}
+   if(!nearby||D(u.x,u.y,candidate.x,candidate.y)<D(u.x,u.y,nearby.x,nearby.y))nearby=candidate;
+  }
+  // Enemy contact follows actual proximity even during a ranged cast/heal.
+  const offerContact=e=>{
+   if(!e)return;
+   const existing=contacts.get(e.id);
+   if(!existing||D(e.x,e.y,u.x,u.y)<D(e.x,e.y,existing.x,existing.y))contacts.set(e.id,u);
+  };
+  offerContact(nearby);
   const cast=()=>g.units.filter(v=>v!==u&&v.hp>0&&v.hp<v.maxHp*.76&&!UNITS[v.type]?.healer&&!v.temp&&D(u.x,u.y,v.x,v.y)<(kind.healRange??133)**2&&
    !(v.healedUntil>g.ticks)&&!g.shots.some(s=>s.healing&&s.targetId===v.id)&&!g.units.some(h=>h!==u&&h.anim?.healing&&!h.anim.done&&h.anim.targetId===v.id))
    .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp||a.id-b.id)[0];
@@ -497,14 +556,13 @@ function allies(g,index){
    }
   }
   let e=u.anim?index.get(u.anim.targetId):null;
-  if(!(e?.hp>0))e=choose(g.enemies,t.ax,t.ay,range,hero?'first':t.target,air);
+  if(!(e?.hp>0))e=nearby??choose(g.enemies,postX,postY,range,hero?'first':t.target,air);
   const touching=e&&D(u.x,u.y,e.x,e.y)<reach**2;
-  if(e&&D(u.x,u.y,e.x,e.y)<(Math.min(reach,24)+4)**2){
-   const existing=contacts.get(e.id);
-   if(!existing||D(e.x,e.y,u.x,u.y)<D(e.x,e.y,existing.x,existing.y))contacts.set(e.id,u);
-  }
+  if(!nearby&&bodyTouch(e))offerContact(e);
   if(touching){
-   if(kind.block&&!u.temp&&!ENEMIES[e.type].boss)e.held=true;
+   if(kind.block&&!u.temp&&(!nearby||nearby===e)&&!ENEMIES[e.type].boss&&!ENEMIES[e.type].flying&&!e.heldBy){
+    e.held=true;e.heldBy=u.id;
+   }
    if(!hero&&unitSlow(kind,u.type))e.slow=Math.max(e.slow,unitSlow(kind,u.type));
   }
   if(u.anim){
@@ -513,7 +571,7 @@ function allies(g,index){
    resolve(g,u,u.anim,'unit',marked,valid);continue;
   }
   if(!e){
-   u.pose='return';moveUnit(u,t.ax,t.ay,speed*.82);
+   u.pose='return';moveUnit(u,postX,postY,speed*.82);
    u.hp=Math.min(u.maxHp,u.hp+(hero?.13:u.temp?0:.37));continue
   }
   if(!touching){u.pose='run';moveUnit(u,e.x,e.y,speed);continue;}
@@ -527,14 +585,35 @@ function allies(g,index){
  for(const d of removed)removeDeployment(g,d);
  return contacts;
 }
-function enemyAttack(g,e,m,unitIndex,contact){
+const leaving=(g,u)=>Boolean(u?.rallyMoving||u?.heroId&&g.heroDeploys.find(d=>d.id===u.heroId)?.order);
+const rangedActor=u=>u&&(u.heroId?!!WARRIORS[u.heroClass]?.ranged:!!UNITS[u.type]?.ranged);
+function engaged(e,u){
+ if(u?.hp>0){e.engagedWith=u.id;e.engageX=u.x;e.engageY=u.y;}
+ else{delete e.engagedWith;delete e.engageX;delete e.engageY;}
+}
+function enemyAttack(g,e,m,unitIndex,contact,claims){
+ const close=u=>u?.hp>0&&!leaving(g,u)&&D(e.x,e.y,u.x,u.y)<(rangedActor(u)?25:36)**2&&
+  (!claims.has(u.id)||claims.get(u.id)===e.id);
+ const claim=u=>{claims.set(u.id,e.id);engaged(e,u);};
+ const holdCapable=!m.flying&&!m.boss;
+ const pin=unitIndex.get(e.heldBy);
  if(e.anim){
-  const a=e.anim,u=unitIndex.get(a.targetId),valid=u?.hp>0&&D(e.x,e.y,u.x,u.y)<36**2;
-  resolve(g,e,a,'enemy',u,valid);return;
+  const a=e.anim,u=unitIndex.get(a.targetId);
+  if(!close(u)){
+   if(!a.done)fizzle(g,'enemy',e,a);
+   e.anim=null;e.pose=close(pin)?'idle':'run';engaged(e,close(pin)?pin:null);return false;
+  }
+  claim(u);
+  resolve(g,e,a,'enemy',u,true);
+  if(u.hp<=0)engaged(e,null);
+  return holdCapable&&u.hp>0;
  }
- if(!contact||contact.hp<=0){e.pose='run';return}
+ const opponent=close(pin)?pin:contact;
+ if(!close(opponent)){e.pose='run';engaged(e,null);return false}
+ claim(opponent);
  const cycle=m.boss?37:30,wind=m.boss?15:10;
- begin(g,e,contact,'enemy',e.type,wind,0,cycle-wind,{power:m.attack*cycle*TICK,pen:1,splash:0,slow:0});
+ begin(g,e,opponent,'enemy',e.type,wind,0,cycle-wind,{power:m.attack*cycle*TICK,pen:1,splash:0,slow:0});
+ return holdCapable;
 }
 function stepOne(g){
  if(g.status!=='wave')return;
@@ -549,9 +628,16 @@ function stepOne(g){
  const reserved=new Map();
  for(const p of g.shots)if(p.actor&&!p.healing)reserved.set(p.targetId,(reserved.get(p.targetId)||0)+damageValue(index.get(p.targetId),p.power,p.pen));
  for(const t of g.towers)if(t.anim&&!t.anim.done)reserved.set(t.anim.targetId,(reserved.get(t.anim.targetId)||0)+damageValue(index.get(t.anim.targetId),t.anim.power,t.anim.pen));
- for(const e of g.enemies)e.held=false;
+ for(const e of g.enemies){e.held=false;delete e.heldBy;}
  for(const t of g.towers){const m=TOWERS[t.type];if(m.form==='summon')summon(g,t,m);else shoot(g,t,m,index,reserved)}
  const contacts=allies(g,index),unitIndex=new Map(g.units.map(u=>[u.id,u]));
+ // Existing in-range clashes get priority, one active ground opponent per
+ // fighter. An adjacent enemy may walk past a defender already occupied.
+ const claims=new Map();
+ for(const e of g.enemies){
+  const u=unitIndex.get(e.anim?.targetId);
+  if(e.hp>0&&u?.hp>0&&!u.rallyMoving&&!claims.has(u.id)&&D(e.x,e.y,u.x,u.y)<(rangedActor(u)?25:36)**2)claims.set(u.id,e.id);
+ }
  const alive=[],distance=pathLength(g.level),speedFactor=g.mode==='survival'?DIFFICULTIES[g.difficulty].speed*(1+Math.min(.30,(g.wave-1)*.011)):1;
  for(const e of g.enemies){
   const m=ENEMIES[e.type];
@@ -561,8 +647,14 @@ function stepOne(g){
    for(const q of g.enemies)if(q.hp>0&&q!==e&&D(e.x,e.y,q.x,q.y)<73**2)q.hp=Math.min(q.maxHp,q.hp+q.maxHp*.063);
   }
   if(g.kisa.life>0&&!m.flying&&D(e.x,e.y,g.kisa.x,g.kisa.y)<KISA.range**2)e.slow=Math.max(e.slow,4);
-  enemyAttack(g,e,m,unitIndex,contacts.get(e.id));
-  const drag=e.held?.08:e.slow?(m.boss?.75:.52):1;
+  const inMelee=enemyAttack(g,e,m,unitIndex,contacts.get(e.id),claims),blocker=unitIndex.get(e.heldBy);
+  // The exact same path coordinate remains while physically intercepted.
+  // Enemy attack animation also stops during a real ground melee exchange,
+  // not for normal ranged fire or during flight. A corpse cannot block.
+  const pinned=blocker?.hp>0&&(!claims.has(blocker.id)||claims.get(blocker.id)===e.id);
+  if(pinned&&!claims.has(blocker.id))claims.set(blocker.id,e.id);
+  if(!pinned){e.held=false;delete e.heldBy;}
+  const drag=pinned||inMelee?0:e.slow?(m.boss?.75:.52):1;
   e.d+=m.speed*drag*speedFactor*TICK;if(e.slow>0)e.slow--;
   [e.x,e.y]=pointOnPath(g.level,e.d);
   if(e.d>=distance){g.lives=Math.max(0,g.lives-m.impact);signal(g,'leak')}else alive.push(e);
@@ -576,7 +668,7 @@ function stepOne(g){
   // Do not snap a walking hero when the last enemy falls. Movement pauses
   // during the breather, with the same physical position and target saved.
   g.units=g.units.filter(u=>!u.temp);
-  g.units.forEach(u=>{u.pose=g.heroDeploys.some(d=>d.id===u.heroId&&d.order)?'run':'idle';u.hp=u.maxHp;u.anim=null;delete u.ultUntil;delete u.protectedUntil;delete u.healedUntil});
+  g.units.forEach(u=>{u.pose=u.rallyMoving||g.heroDeploys.some(d=>d.id===u.heroId&&d.order)?'run':'idle';u.hp=u.maxHp;u.anim=null;delete u.ultUntil;delete u.protectedUntil;delete u.healedUntil});
   g.ward=null;g.ultimateQueue=[];
   g.towers.forEach(t=>{t.pose='idle';t.anim=null});g.shots=[];
   g.cleared=g.wave;
@@ -607,6 +699,9 @@ export function restore(raw){
  if(!Number.isSafeInteger(game.combatSeq))game.combatSeq=0;
  game.combat=Array.isArray(game.combat)?game.combat.slice(-80):[];
  if(game.heroDeploys!=null&&(!Array.isArray(game.heroDeploys)||game.heroDeploys.length>3||game.heroDeploys.some(d=>!Object.hasOwn(WARRIORS,d.type)||!padOf(game,d.pad)||!d.stats||![d.x,d.y,d.ax,d.ay,d.stats.hp,d.stats.speed,d.stats.damage,d.stats.cycle,d.stats.wind,d.respawnAt].every(Number.isFinite))))return null;
+ // Legacy saves never receive a rally property; valid optional orders round-trip.
+ for(const t of game.towers)if(t.rally!=null&&!allowedRally(game,t,t.rally.x,t.rally.y))delete t.rally;
+ for(const u of game.units)if(Object.hasOwn(u,'rallyMoving')&&(u.rallyMoving!==true||u.heroId||u.temp||!game.towers.some(t=>t.id===u.owner&&spawnTower(t))))delete u.rallyMoving;
  game.heroDeploys??=[];
  game.ruleset??=1;
  for(const d of game.heroDeploys)if(d.type==='warden'&&/^Руна(?: [0-9]+)?$/.test(d.name))d.name=d.name.replace('Руна','Свят');

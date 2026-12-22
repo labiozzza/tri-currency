@@ -27,11 +27,11 @@ const branchTravel=new Set(['archer-rapid','archer-longshot','sun-beam','caster-
 const healType=type=>String(type??'').endsWith('-heal');
 const arrowType=type=>['archer','ranger','archer-recruit','ranger-volley','marksman','skirmisher'].includes(type)||String(type??'').startsWith('archer-')||String(type??'').startsWith('archerBarracks-');
 export function boardPainter(canvas,art,branches={}){
- const c=canvas.getContext('2d');let aim=[],history=new Map(),lastLevel=null,canvasDirty=true,land=null,lastEnemies=new Map(),lastUnits=new Map(),defeated=[];
+ const c=canvas.getContext('2d');let aim=[],history=new Map(),duelOffsets=new Map(),lastLevel=null,canvasDirty=true,land=null,lastEnemies=new Map(),lastUnits=new Map(),defeated=[];
  new ResizeObserver(()=>{canvasDirty=true;}).observe(canvas);
  function resize(){const b=canvas.getBoundingClientRect();const r=Math.min(2,devicePixelRatio||1);const w=Math.max(600,Math.round(b.width*r)),h=Math.round(w*640/600);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
- function paint(level,g,id,index,paused,selectedHero=null,rallyHero=null){
- if(!level||!g)return;const biome=level.biome??level.chapter;if(lastLevel!==level.id){history.clear();lastEnemies=new Map();lastUnits=new Map();defeated=[];lastLevel=level.id;}if(canvasDirty){resize();canvasDirty=false;}if(canvas.dataset.level!==String(level.id))canvas.dataset.level=String(level.id);const s=canvas.width/600;c.setTransform(s,0,0,s,0,0);
+ function paint(level,g,id,index,paused,selectedHero=null,rallyHero=null,rallyOrder=null,selectedRally=null){
+ if(!level||!g)return;const biome=level.biome??level.chapter;if(lastLevel!==level.id){history.clear();duelOffsets.clear();lastEnemies=new Map();lastUnits=new Map();defeated=[];lastLevel=level.id;}if(canvasDirty){resize();canvasDirty=false;}if(canvas.dataset.level!==String(level.id))canvas.dataset.level=String(level.id);const s=canvas.width/600;c.setTransform(s,0,0,s,0,0);
  const time=g.ticks*1000/60;
  if(!land||land.level!==level.id||land.width!==canvas.width){
   const bg=art.frame(biome), tones=dirt[biome]??dirt.meadow;
@@ -76,29 +76,44 @@ export function boardPainter(canvas,art,branches={}){
  c.fillStyle='#25382a';c.fillRect(-15,-14,5,17);c.fillRect(10,-14,5,17);c.strokeStyle=color;c.lineWidth=6;c.beginPath();c.moveTo(-12,0);c.lineTo(-12,-11);c.quadraticCurveTo(0,-28,12,-11);c.lineTo(12,0);c.stroke();c.strokeStyle=light;c.lineWidth=1.8;c.beginPath();c.moveTo(-12,0);c.lineTo(-12,-11);c.quadraticCurveTo(0,-28,12,-11);c.lineTo(12,0);c.stroke();dot(c,0,-17,3,light);c.restore();}
  portal(first,level.path[1],false);portal(last,level.path.at(-2),true);
  aim=level.pads.map(p=>({id:p.id,x:p.x,y:p.y}));
- const choose=aim.find(p=>p.id===id);if(choose){const radius=index??40;c.beginPath();c.arc(choose.x,choose.y,radius,0,Math.PI*2);c.fillStyle='#fbe3a313';c.fill();stroke(c,'#fbe3a3a6',2);}
+ const choose=aim.find(p=>p.id===id);if(choose&&!rallyOrder){const radius=index??40;c.beginPath();c.arc(choose.x,choose.y,radius,0,Math.PI*2);c.fillStyle='#fbe3a313';c.fill();stroke(c,'#fbe3a3a6',2);}
+ // A rally flag is a real world anchor, not a HUD overlay. Order radius applies only to the selected troop tower.
+ function flag(p,active=false){const x=p.x,y=p.y;c.save();c.beginPath();c.ellipse(x,y,active?15:10,active?8:5,0,0,Math.PI*2);c.fillStyle=active?'#fff0a149':'#78e8c139';c.fill();stroke(c,active?'#ffe49b':'#90e7cc',active?2.5:1.5);c.beginPath();move(c,x,y);c.lineTo(x,y-24);stroke(c,'#192b25',5);stroke(c,active?'#fff0ae':'#b2f0d7',2);c.beginPath();move(c,x,y-23);c.lineTo(x+16,y-19);c.lineTo(x,y-13);c.closePath();c.fillStyle=active?'#f5c85b':'#5cd4a9';c.fill();stroke(c,'#284139',1.5);c.restore();}
+ if(rallyOrder){c.save();c.beginPath();c.arc(rallyOrder.originX,rallyOrder.originY,rallyOrder.range,0,Math.PI*2);c.fillStyle='#61e2b91d';c.fill();c.setLineDash([7,5]);stroke(c,'#86f1cea0',3);c.restore();}
+ for(const t of g.towers){if(t.rally){const active=t.pad===id; if(active){c.save();c.setLineDash([4,5]);c.beginPath();move(c,t.x,t.y);c.lineTo(t.rally.x,t.rally.y);stroke(c,'#ffe4a7c0',2);c.restore();}flag(t.rally,active);}}
+ if(selectedRally&&!selectedRally.custom)flag(selectedRally,true);
  const towers=new Map(g.towers.map(t=>[t.pad,t])),heroesOnPad=new Map((g.heroDeploys??[]).map(d=>[d.pad,d]));const queue=[];
  const focus=selectedHero&&g.units.find(u=>u.heroId===selectedHero&&u.hp>0),assignment=selectedHero&&(g.heroDeploys??[]).find(d=>d.id===selectedHero);
  if(focus&&assignment&&(assignment.order||rallyHero)){const p=aim.find(p=>p.id===assignment.pad);if(p){c.save();c.setLineDash([5,6]);c.beginPath();move(c,focus.x,focus.y);c.lineTo(p.x,p.y);stroke(c,'#ffe3a9d0',2);c.restore();}}
 
  for(const p of aim){const t=towers.get(p.id),reserved=heroesOnPad.get(p.id);ellipse(c,p.x,p.y,23,14,p.id===id?'#e0bc75':reserved?'#685333':'#152e2ded');c.beginPath();c.ellipse(p.x,p.y,21,12,0,0,Math.PI*2);stroke(c,p.id===id?'#ffedb3':reserved?'#f1c779':'#aeaf83',2);if(reserved){c.beginPath();c.ellipse(p.x,p.y,26,17,0,0,Math.PI*2);stroke(c,reserved.order?'#d6ee94':'#eddb895c',1.7);}if(t)queue.push({key:branches[t.type]?.[t.branch]?.towerSprite??t.type,x:p.x,y:p.y,h:Math.min(66+6*(t.rank-1),p.y-3),type:'tower',o:t});else{c.font='bold 21px Georgia';c.textAlign='center';c.fillStyle='#f7dfac';c.fillText('+',p.x,p.y+7);}}
- for(const e of g.enemies)queue.push({key:variants[biome]?.[e.type]??e.type,x:e.x,y:e.y,h:e.type==='boss'?98:e.type==='golem'?73:57,type:'enemy',o:e});
- for(const u of g.units)queue.push({key:art.frame(u.heroClass)?u.heroClass:u.type,x:u.x,y:u.y,h:u.heroId?77:u.type==='kisa'?73:57,type:'unit',o:u});
+ // A collision contact joins two point-based simulation bodies. Give the
+ // authored sprites distinct fighting stances about that exact contact,
+ // without moving simulation coordinates or expanding the hit radius.
+ const targetOffsets=new Map();
+ for(const e of g.enemies){const u=e.engagedWith&&g.units.find(x=>x.id===e.engagedWith);if(!u||u.hp<=0)continue;const dx=e.x-u.x,dy=e.y-u.y;const sign=Math.abs(dx)>.3?Math.sign(dx):(duelOffsets.get(e.id)?.x<0?-1:1),gap=Math.max(0,37-Math.abs(dx)),shift=Math.min(18.5,gap/2);targetOffsets.set(e.id,{x:sign*shift,y:Math.max(-4,Math.min(4,dy*.16))});targetOffsets.set(u.id,{x:-sign*shift,y:-Math.max(-4,Math.min(4,dy*.16))});}
+ for(const entity of [...g.enemies,...g.units]){const target=targetOffsets.get(entity.id),old=duelOffsets.get(entity.id);if(!target&&!old)continue;const a=target??{x:0,y:0},v={x:(old?.x??0)+(a.x-(old?.x??0))*.33,y:(old?.y??0)+(a.y-(old?.y??0))*.33};if(!target&&Math.hypot(v.x,v.y)<.12)duelOffsets.delete(entity.id);else duelOffsets.set(entity.id,v);}
+ for(const k of duelOffsets.keys())if(!g.enemies.some(e=>e.id===k)&&!g.units.some(u=>u.id===k))duelOffsets.delete(k);
+ const visible=(obj)=>{const v=duelOffsets.get(obj.id);return {x:obj.x+(v?.x??0),y:obj.y+(v?.y??0)};};
+ for(const e of g.enemies)queue.push({key:variants[biome]?.[e.type]??e.type,...visible(e),h:e.type==='boss'?98:e.type==='golem'?73:57,type:'enemy',o:e});
+ for(const u of g.units)queue.push({key:art.frame(u.heroClass)?u.heroClass:u.type,...visible(u),h:u.heroId?77:u.type==='kisa'?73:57,type:'unit',o:u});
  const drawn={tower:0,enemy:0,unit:0};
  for(const q of queue.sort((a,b)=>a.y-b.y)){const moving=q.type!=='tower';const seed=(Number(q.o.id)||0)*137;const phase=time+seed;const bob=moving&&(['bat','wisp'].includes(q.key)||q.key.startsWith('grove-')||q.key.endsWith('-wisp'))?Math.sin(phase*.015)*(q.key==='bat'?6:3):0;
  const o=q.o,a=o.anim,active=!!a&&g.ticks<a.end;
- const previous=history.get(o.id);const direction=!moving?1:active&&Number.isFinite(a.tx)&&Math.abs(a.tx-q.x)>.2?Math.sign(a.tx-q.x):previous&&Math.abs(q.x-previous.x)>.04?Math.sign(q.x-previous.x):previous?.direction??1;history.set(o.id,{x:q.x,direction});
+ const opponent=q.type==='enemy'&&o.engagedWith?g.units.find(u=>u.id===o.engagedWith):q.type==='unit'?g.enemies.find(e=>e.engagedWith===o.id):null;const previous=history.get(o.id);const direction=!moving?1:opponent&&Math.abs(visible(opponent).x-q.x)>.2?Math.sign(visible(opponent).x-q.x):active&&Number.isFinite(a.tx)&&Math.abs(a.tx-q.x)>.2?Math.sign(a.tx-q.x):previous&&Math.abs(q.x-previous.x)>.04?Math.sign(q.x-previous.x):previous?.direction??1;history.set(o.id,{x:q.x,direction});
  let state='idle',fraction=null,offsetX=0,offsetY=0;
  if(active){
   const release=a.release??a.hit,hit=a.hit??release;
   if(g.ticks<release){state='windup';fraction=(g.ticks-a.start)/Math.max(1,release-a.start);offsetX=moving?-direction*2*fraction:0;}
-  else if(g.ticks<=Math.max(release+4,hit)){state=healType(a.type)?'heal':'strike';fraction=(g.ticks-release)/Math.max(1,Math.max(release+4,hit)-release+1);offsetX=moving?direction*3*Math.max(0,1-fraction):0;}
+  else if(g.ticks<=Math.max(release+4,hit)){state=healType(a.type)?'heal':'strike';fraction=(g.ticks-release)/Math.max(1,Math.max(release+4,hit)-release+1);offsetX=moving?direction*(a.travel?3:6)*Math.max(0,1-fraction):0;}
   else{state='recover';fraction=(g.ticks-hit)/Math.max(1,a.end-hit);}
  }else if(o.ultUntil>g.ticks||o.pose==='ultimate'){state='ultimate';fraction=Math.max(0,Math.min(1,1-((o.ultUntil??g.ticks)-g.ticks)/40));}else if(o.hitUntil>g.ticks){state='hit';fraction=0;}
+ else if(o.engagedWith&&!active)state='idle';
  else if(o.pose==='idle'||o.pose==='return'&&previous&&Math.abs(q.x-previous.x)<.02)state='idle';
  else if(o.pose==='fight'||o.held)state='attack';else if(moving)state='walk';
  const sprite=art.frame(q.key,state,phase,fraction),py=q.y+(q.key==='bat'?-13:0)+(state==='walk'?bob:0)+offsetY;
  ellipse(c,q.x,q.y,Math.min(q.h*.36,22),q.h*.12,'#0b141a78');
+ if(opponent&&q.type==='enemy'){c.save();c.beginPath();c.ellipse(q.x,q.y,Math.min(24,q.h*.42),7,0,0,Math.PI*2);stroke(c,'#ffba888f',2);c.restore();}
  if(o.heroId){c.beginPath();c.ellipse(q.x,q.y,o.heroId===selectedHero?25:18,o.heroId===selectedHero?9:6,0,0,Math.PI*2);stroke(c,o.heroId===selectedHero?'#fff0a0':'#eddb89',o.heroId===selectedHero?3:1.8);if(o.heroId===selectedHero){c.beginPath();c.ellipse(q.x,q.y,29,12,0,0,Math.PI*2);stroke(c,'#9debe88c',2);}}
  if(sprite){drawn[q.type]++;const width=q.h*ratio(sprite);c.save();if(o.hitUntil>g.ticks)c.filter='brightness(1.28) saturate(.84)';
  if(moving&&direction<0){c.translate(q.x+offsetX,0);c.scale(-1,1);draw(c,sprite,0,py,width,q.h);}else draw(c,sprite,q.x+offsetX,py,width,q.h);
@@ -112,9 +127,12 @@ export function boardPainter(canvas,art,branches={}){
   if(canvas.dataset.sprites!==JSON.stringify(drawn))canvas.dataset.sprites=JSON.stringify(drawn);
  if(history.size>queue.length+40){const keep=new Set(queue.map(x=>x.o.id));for(const k of history.keys())if(!keep.has(k))history.delete(k);}
  const impacts=(g.combat??[]).filter(e=>e.kind==='impact'&&g.ticks>=e.hit&&g.ticks-e.hit<19);
+ const clashes=(g.combat??[]).filter(e=>e.kind==='hit'&&['enemy','unit'].includes(e.actor)&&g.ticks>=e.hit&&g.ticks-e.hit<8&&Math.hypot(e.tx-e.x,e.ty-e.y)<47);
+ for(const e of clashes){const age=g.ticks-e.hit,f=age/8,source=duelOffsets.get(e.sourceId),target=duelOffsets.get(e.targetId),sx=e.x+(source?.x??0),sy=e.y+(source?.y??0),dx=e.tx+(target?.x??0)-sx,dy=e.ty+(target?.y??0)-sy;c.save();c.translate(sx+dx*.52,sy+dy*.52-24);c.rotate(Math.atan2(dy,dx));c.globalAlpha=1-f;c.lineCap='round';c.shadowBlur=5;c.shadowColor=e.actor==='enemy'?'#ff9a74':'#fff2bc';c.beginPath();c.arc(0,0,13+f*8,-.95,1.05);stroke(c,e.actor==='enemy'?'#ffa47f':'#ffe7a7',3.5);c.restore();}
+ canvas.dataset.clashes=String(clashes.length);
  for(const p of g.shots){if(!Number.isFinite(p.tx)||!Number.isFinite(p.ty))continue;const px=p.progress??Math.max(0,Math.min(1,1-p.life/(p.type==='sun'?14:p.type==='crystal'?12:8)));const x=p.x+(p.tx-p.x)*px,y=p.y+(p.ty-p.y)*px-11;const spell=!arrowType(p.type),heal=healType(p.type),solar=String(p.type).startsWith('sun'),frost=String(p.type).startsWith('crystal-frost'),effect=heal?'heal-beam':p.type==='monk'||String(p.type).startsWith('monkBarracks-')||String(p.type).endsWith('-monk')?'monk-orb':['kisa','kisa-star'].includes(p.type)?'kisa-bolt':spell?'magic':'bolt',asset=(branchTravel.has(p.type)?art.frame(branchFX[p.type],'idle',time):null)??art.frame(p.type+'-projectile','idle',time)??art.frame(effect,'idle',time)??art.frame(spell?'magic':'bolt','idle',time);
  c.save();c.shadowBlur=spell?8:3;c.shadowColor=heal?'#a9ffb6':solar?'#ffc96d':frost?'#a8f3ff':spell?'#9de6ff':'#ffeabc';c.beginPath();move(c,p.x+(p.tx-p.x)*Math.max(0,px-.26),p.y+(p.ty-p.y)*Math.max(0,px-.26)-11);c.lineTo(x,y);stroke(c,heal?'#b8ffc4c9':solar?'#ffd28dc9':frost?'#bdeeffe0':spell?'#a5eaffb8':'#fff1a8cf',solar&&p.type==='sun-beam'?6:spell?4:2);if(asset&&branchTravel.has(p.type)&&arrowType(p.type)){c.save();c.translate(x,y);c.rotate(Math.atan2(p.ty-p.y,p.tx-p.x));draw(c,asset,0,0,24,15);c.restore();}else if(asset)draw(c,asset,x,y,20,20);else dot(c,x,y,4,spell?'#b7f1ff':'#fff1a8');c.restore();}
- for(const e of impacts){const age=g.ticks-e.hit,alpha=Math.max(0,1-age/19),x=e.tx,y=e.ty-16;const color=e.actor==='enemy'?'#ffab7f':String(e.type).startsWith('crystal')||e.type==='mystic'||e.type==='wisp'||String(e.type).startsWith('grove')?'#aeefff':String(e.type).startsWith('sun')?'#ffbb6a':'#ffdb8d';
+ for(const e of impacts){const age=g.ticks-e.hit,alpha=Math.max(0,1-age/19),v=duelOffsets.get(e.targetId),x=e.tx+(v?.x??0),y=e.ty+(v?.y??0)-16;const color=e.actor==='enemy'?'#ffab7f':String(e.type).startsWith('crystal')||e.type==='mystic'||e.type==='wisp'||String(e.type).startsWith('grove')?'#aeefff':String(e.type).startsWith('sun')?'#ffbb6a':'#ffdb8d';
  c.save();c.globalAlpha=alpha;c.shadowBlur=6;c.shadowColor=color;
  if(age<9){const fx=(branchFX[e.type]?art.frame(branchFX[e.type],'idle',0,Math.min(1,age/9)):null)??art.frame(e.type+'-impact','idle',0,Math.min(1,age/9))??art.frame('impact','idle',0,Math.min(1,age/9));if(fx){const size=(['crystal-frost','crystal-burst','sun-nova','binding-wisp','spark-wisp','caster-monk'].includes(e.type)?37:23)+age*2.1;draw(c,fx,x,y,size,size);}}
  c.beginPath();c.arc(x,y,5+age*1.45,0,Math.PI*2);stroke(c,color,2.3);
