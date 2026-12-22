@@ -115,3 +115,52 @@ h2 { font-family:Georgia,serif; font-size:25px; margin:4px 0 8px; }
   font-weight:700; font-size:clamp(13px,2.5vw,18px); letter-spacing:.04em; }
 .table-caption span { font-size:.65em; color:#d3aa66; margin-inline:5px; vertical-align:2px; }
 .table.has-room .table-ornament { display:block; bottom:7px; color:#9fc3a67a; font:26px Georgia,serif; }
+
+/* Each stack has a visible number, depth and its own table colour. */
+.levels button {display:grid; place-items:center; gap:2px; padding:6px 2px 7px; border:1px solid transparent;}
+.levels button small {font-size:clamp(8px,2.7vw,11px); line-height:1.2; white-space:nowrap; font-weight:650; opacity:.9;}
+.level-num {font-size:10px; font-variant-numeric:tabular-nums; letter-spacing:.12em; color:#4b6b67;}
+.levels button[aria-pressed=true] {border-color:#dec189; box-shadow:0 2px 3px #244c4033;}
+.levels [data-level=medium][aria-pressed=true] {background:#eef3ff;border-color:#aebadf;color:#2a4073;}
+.levels [data-level=hard][aria-pressed=true] {background:#fff0ec;border-color:#dcb4ae;color:#773f47;}
+.status {gap:6px; align-items:center;}
+.mode-status,.counts {display:grid; gap:2px; line-height:1.13;}
+.mode-status {min-width:0;}
+.mode-status strong {margin:0;font-size:clamp(12px,2.8vw,16px);}
+.mode-status span {font-size:clamp(10px,2.6vw,12px);color:var(--muted);}
+.counts {text-align:right; font-size:clamp(11px,2.8vw,14px);flex:none;}
+.counts strong {font-size:15px;margin-left:1px;}
+#total {font-size:11px;color:var(--muted);}
+.app[data-mode=medium] .table {background:repeating-radial-gradient(ellipse at 50% 105%,transparent 0 19px,#e2e7ff13 20px 21px,transparent 22px 40px),linear-gradient(150deg,#364e80,#1b315b 80%);border-color:#7186af;}
+.app[data-mode=hard] .table {background:repeating-radial-gradient(ellipse at 50% 105%,transparent 0 19px,#ffded715 20px 21px,transparent 22px 40px),linear-gradient(150deg,#78504d,#492c39 80%);border-color:#a97573;}
+.icon-button {position:relative;}
+.icon-button[data-state]::after {
+  content:"";position:absolute;width:7px;height:7px;border:1px solid #fff9eb;
+  border-radius:50%;bottom:3px;right:3px;background:#776a69;
+}
+.icon-button[data-state=on]::after {background:#ffd26f;}
+.icon-button[data-state=off] .sound-on,.icon-button[data-state=on] .sound-off {display:none;}
+.board.board-enter {animation:board-enter .26s cubic-bezier(.2,.8,.3,1) both;}
+@keyframes board-enter {from{opacity:.30;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.match-spark {position:absolute;z-index:1101;pointer-events:none;width:6px;height:6px;border-radius:40%;background:var(--spark,#ffd178);box-shadow:0 0 0 1px #fff0bc;}
+dialog.win {background:radial-gradient(ellipse at top,#fff3c7 0,#fff8e8 65%);border-color:#d8ad64;}
+.win .dialog-content {isolation:isolate;overflow:hidden;text-align:center;padding:22px 19px 19px;}
+.win .dialog-art {position:relative;z-index:1;display:grid;place-items:center;margin:0 auto 8px;width:70px;height:62px;font-size:43px;color:#885121;background:#ffe598;border:2px solid #eaba64;border-radius:18px 24px 19px 24px;box-shadow:0 4px 0 #e1b463;animation:star-arrive .55s cubic-bezier(.2,.8,.25,1) both;}
+.win .dialog-art::before,.win .dialog-art::after {content:"✦";position:absolute;font-size:17px;color:#bd7651;}
+.win .dialog-art::before {top:2px;right:5px;}.win .dialog-art::after {bottom:2px;left:6px;}
+.win h2 {margin-bottom:4px;color:#224e4c;}
+.win .dialog-buttons {position:relative;z-index:1;}
+.win .dialog-buttons button:last-child:not(:first-child){background:#fff4d8;color:#265856;}
+.celebration {display:none;}
+.win .celebration {display:block;position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.celebration i {position:absolute;left:var(--x);top:-13px;width:7px;height:9px;background:var(--color);border-radius:2px;animation:confetti-fall var(--duration) var(--delay) ease-out both;}
+@keyframes confetti-fall {0%{opacity:0;transform:translate(0,-4px) rotate(0)}15%{opacity:.9}80%{opacity:.82}100%{opacity:0;transform:translate(var(--drift),248px) rotate(200deg)}}
+@keyframes star-arrive {from{opacity:.25;transform:translateY(9px) scale(.82)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px) {
+  .levels {grid-template-columns:1fr;}
+  .levels button {grid-template-columns:15px 1fr; gap:0 3px;text-align:left;place-items:start;padding:3px 4px;}
+  .levels button small {grid-column:2;}
+  .level-num {font-size:8px;}
+  .counts {text-align:left;}
+}
+.app[data-away=true] .celebration i,.app[data-away=true] .win .dialog-art {animation-play-state:paused;}
