@@ -12,6 +12,7 @@ const url=process.env.SAND_URL||'http://127.0.0.1:4195/tri-currency/sand-flow/';
   const cup=p.locator('#buttons button').first();
   await cup.click();
   await p.waitForFunction(()=>!document.querySelector('#stats').textContent.includes('Песок 0%'));
+  await p.waitForFunction(()=>+document.querySelector('canvas').dataset.falling>15);
   await p.screenshot({path:`/tmp/sand-${id}-pour.png`});
   await p.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
   const old=await p.evaluate(()=>JSON.parse(localStorage.getItem('sand-flow-v1')));

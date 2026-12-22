@@ -1,4 +1,4 @@
-const p='sand-flow-pwa-',key=p+'v1',base=new URL('./',self.location.href);
+const p='sand-flow-pwa-',key=p+'v2',base=new URL('./',self.location.href);
 const assets=['./','index.html','app.js','engine.js','style.css','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png',...['idle-0',...Array.from({length:5},(_,i)=>'run-'+i)].map(x=>'cat/'+x+'.png'),...Array.from({length:10},(_,i)=>['json','png'].map(x=>'levels/'+(i+1)+'.'+x)).flat()];
 self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(p)&&k!==key).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
