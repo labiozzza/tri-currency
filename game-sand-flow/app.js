@@ -1,5 +1,5 @@
 import {start,launch,step,hint,pos,COLUMNS,TRACK,plan} from './engine.js';
-import {mix,clamp,ease,belt,entering,exitDuration,exiting,queueAdvance,queuePose,settle} from './motion.js';
+import {mix,clamp,ease,belt,entering,exitDuration,exiting,queueAdvance,queuePose,settle} from './motion.js?v=sand-motion-4';
 import {samplePhoto,reducePhoto,photoPreview} from './photo.js';
 const $=id=>document.getElementById(id), stage=$('stage'),d=document.querySelector('dialog'), canvas=document.querySelector('canvas');let c=canvas.getContext('2d');
 const W=440,H=650, size=7.5, X=70,Y=41, baseY=Y+COLUMNS*size, r=window.devicePixelRatio||1;canvas.width=W*Math.min(r,3);canvas.height=H*Math.min(r,3);c.scale(Math.min(r,3),Math.min(r,3));
