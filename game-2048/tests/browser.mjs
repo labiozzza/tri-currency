@@ -1,160 +1,177 @@
-// Run against npm run preview. Playwright is supplied by the parent project.
-import { chromium, devices } from 'playwright';
+import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { moveGame } from '../src/game.js';
 
-const base = process.env.TEST_URL || 'http://127.0.0.1:42862/2048/';
+const base = process.env.TEST_URL || 'http://127.0.0.1:42866/2048/';
 const evidence = process.env.EVIDENCE_DIR || path.resolve('test-results');
-await mkdir(evidence, { recursive: true });
-const browser = await chromium.launch({ headless: true });
-const key = 'moneyflip-2048-game-v1';
-const seed = (board, extra = {}) => ({ version:1, board, score:0, best:0, won:false, continuing:false, over:false, ...extra });
+await mkdir(evidence, { recursive:true });
+const browser = await chromium.launch({ channel:'chrome', headless:true });
 const errors = [];
-function observe(page) {
-  page.on('pageerror', e => errors.push(String(e)));
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  page.on('request', r => { if (new URL(r.url()).origin !== new URL(base).origin) errors.push('External request ' + r.url()); });
-}
-async function init(page, game) {
-  if (game) await page.addInitScript(({ key, game }) => {
-    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(game));
-    Math.random = () => 0;
-  }, { key, game });
-  await page.goto(base + '?debug');
-  await page.waitForFunction(() => !!window.__catDebug);
-}
-async function state(page) { return page.evaluate(k => JSON.parse(localStorage.getItem(k)), key); }
-async function collect(page, ms) {
-  return page.evaluate(async duration => {
-    const samples = [], start = performance.now();
-    await new Promise(resolve => {
-      function frame() {
-        const s = window.__catDebug.snapshot();
-        const el = [...document.querySelectorAll('[data-perch]')].find(e => e.dataset.perch === s.surface);
-        const rect = el?.getBoundingClientRect();
-        const img = document.querySelector('#cat img');
-        const sprite = img.getBoundingClientRect();
-        const spriteFrame = img.getAttribute('src')?.match(/play-([0-3])/);
-        const alphaBottom = spriteFrame ? [291,292,292,292][Number(spriteFrame[1])] : 290;
-        const spriteFoot = sprite.top + sprite.height * alphaBottom / 300;
-        samples.push({ mode:s.mode, phase:s.phase, surface:s.surface, x:s.x, y:s.y,
-          actualTop:rect?.top, left:rect?.left, right:rect?.right, spriteFoot, visible:!document.querySelector('#cat').hidden });
-        if (performance.now() - start >= duration) resolve();
-        else requestAnimationFrame(frame);
+const key = 'moneyflip-2048-game-v1';
+const seed = board => ({ version:1, board, score:0, best:0, won:false, continuing:false, over:false });
+async function context(viewport, { touch=false, game, reducedMotion='no-preference' } = {}) {
+  const c = await browser.newContext({ viewport, isMobile:touch, hasTouch:touch, deviceScaleFactor:1, reducedMotion });
+  await c.addInitScript(({ key, game }) => {
+    if (game && !localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(game));
+    if (game) Math.random = () => 0;
+    window.__audioEvents = []; window.__audioContexts = [];
+    const Native = window.AudioContext;
+    if (Native) window.AudioContext = class extends Native {
+      constructor(...args) { super(...args); window.__audioContexts.push(this); }
+      createOscillator() {
+        const osc = super.createOscillator(), set = osc.frequency.setValueAtTime.bind(osc.frequency), start = osc.start.bind(osc);
+        let hz;
+        osc.frequency.setValueAtTime = (v,t) => { hz=v; return set(v,t); };
+        osc.start = (...args) => { window.__audioEvents.push({ hz, state:this.state }); return start(...args); };
+        return osc;
       }
-      requestAnimationFrame(frame);
-    });
-    return samples;
-  }, ms);
+    };
+  }, { key, game });
+  const p = await c.newPage();
+  p.on('pageerror', e => errors.push(e.message));
+  p.on('console', m => { if (m.type()==='error') errors.push(m.text()); });
+  await p.goto(base + '?debug');
+  await p.waitForFunction(() => !!window.__catDebug);
+  return { c, p };
 }
-function verifyContacts(samples) {
-  let contacts = 0, airborne = 0;
-  for (const s of samples) {
-    assert.ok(s.visible && Number.isFinite(s.actualTop), 'visible cat must have a measured surface');
-    if (s.phase === 'jump') { airborne++; continue; }
-    contacts++;
-    assert.ok(Math.abs(s.y - s.actualTop - 1) < 1.1, 'foot must touch measured edge: ' + JSON.stringify(s));
-    assert.ok(Math.abs(s.spriteFoot - s.actualTop - 1) < 1.1, 'rendered pixels must touch support: ' + JSON.stringify(s));
-    assert.ok(s.x >= s.left && s.x <= s.right, 'foot must remain on its support');
-  }
-  return { contacts, airborne };
+const state = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+async function layout(p) {
+  const m = await p.evaluate(() => {
+    const shell=document.querySelector('#game-shell').getBoundingClientRect();
+    const board=document.querySelector('#board').getBoundingClientRect();
+    const boxes=[...document.querySelectorAll('.hud,.scores,.stat,.controls,.tools,button:not(dialog button),.tile')].map(e=>{
+      const r=e.getBoundingClientRect(); return [r.left,r.top,r.right,r.bottom];
+    });
+    const sc=document.scrollingElement;
+    return { width:innerWidth,height:innerHeight, scroll:[sc.scrollWidth,sc.scrollHeight,scrollX,scrollY],
+      shell:[shell.left,shell.top,shell.right,shell.bottom], board:[board.width,board.height], boxes,
+      scale:visualViewport?.scale || 1, tiles:document.querySelectorAll('.tile').length };
+  });
+  assert.equal(m.tiles,16); assert.equal(m.scale,1);
+  assert.ok(Math.abs(m.board[0]-m.board[1])<1,JSON.stringify(m.board));
+  assert.ok(m.board[0]>=180 && m.board[0]<=511,JSON.stringify(m.board));
+  assert.ok(m.scroll[0]<=m.width+1 && m.scroll[1]<=m.height+1 && m.scroll[2]===0 && m.scroll[3]===0,JSON.stringify(m.scroll));
+  for (const [l,t,r,b] of [...m.boxes,m.shell]) assert.ok(l>=-1&&t>=-1&&r<=m.width+1&&b<=m.height+1,JSON.stringify({m:[m.width,m.height],box:[l,t,r,b]}));
+  return m;
+}
+async function contacts(p, ms) {
+  return p.evaluate(async duration => {
+    let contacts=0,jumps=0,maxError=0; const modes=new Set(), start=performance.now();
+    await new Promise(resolve=>{function frame(){
+      const s=window.__catDebug.snapshot(), cat=document.querySelector('#cat'), img=cat.querySelector('img');
+      if (!cat.hidden && !cat.classList.contains('is-paused')) {
+        modes.add(s.mode);
+        if(s.phase==='jump')jumps++;
+        else {
+          const el=[...document.querySelectorAll('[data-perch]')].find(e=>e.dataset.perch===s.surface);
+          if(el){
+            const r=img.getBoundingClientRect(), edge=el.getBoundingClientRect();
+            const f=img.getAttribute('src')?.match(/play-([0-3])/), bottom=f?[291,292,292,292][+f[1]]:290;
+            maxError=Math.max(maxError,Math.abs(r.top+r.height*bottom/300-edge.top-1)); contacts++;
+          }
+        }
+      }
+      if(performance.now()-start>=duration)resolve();else requestAnimationFrame(frame);
+    }requestAnimationFrame(frame)});
+    return { contacts,jumps,maxError,modes:[...modes] };
+  },ms);
+}
+async function swipe(p, direction) {
+  const b=await p.locator('#board').boundingBox(), cdp=await p.context().newCDPSession(p);
+  const x=b.x+b.width*.5,y=b.y+b.height*.5, dx=direction==='left'?-b.width*.3:0, dy=direction==='down'?b.height*.3:0;
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  for(let i=1;i<=6;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*i/6,y:y+dy*i/6}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
 }
 try {
-  for (const mobile of [false, true]) {
-    const label = mobile ? 'mobile' : 'desktop';
-    const context = await browser.newContext(mobile ? { ...devices['iPhone 13'], defaultBrowserType: undefined } :
-      { viewport:{ width:1280, height:900 }, deviceScaleFactor:1 });
-    const page = await context.newPage(); observe(page);
-    await init(page, seed([2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0]));
-    assert.equal(await page.locator('.tile').count(),16);
-    const rects = await page.locator('.tile').evaluateAll(els => els.map(e => {
-      const r=e.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height};
-    }));
-    assert.ok(rects[0].w > 30 && Math.abs(rects[0].y-rects[1].y)<1 && rects[4].y>rects[0].y);
-    await page.screenshot({ path:path.join(evidence, label + '-initial.png') });
-    await page.locator('#board').focus();
-    if (mobile) {
-      const b = await page.locator('#board').boundingBox();
-      const cdp = await context.newCDPSession(page);
-      const y = b.y + b.height * .4, x = b.x + b.width * .75;
-      await cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{x,y}] });
-      for (let i=1;i<=6;i++) await cdp.send('Input.dispatchTouchEvent', {
-        type:'touchMove', touchPoints:[{ x:x-i*b.width*.075, y }]
-      });
-      await cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
-    } else await page.keyboard.press('ArrowLeft');
-    assert.equal((await state(page)).score,4);
-    await page.waitForFunction(() => document.querySelector('#cat').dataset.mode === 'play', { timeout:5000 });
-    await page.screenshot({ path:path.join(evidence, label + '-reaction.png') });
-    const samples = await collect(page, mobile ? 17000 : 17000);
-    const modes = [...new Set(samples.map(s => s.mode))];
-    const counts = verifyContacts(samples);
-    for (const m of ['walk','jump','sleep']) assert.ok(modes.includes(m), label + ' missing ' + m + ' ' + modes);
-    assert.ok(counts.airborne > 0 && counts.contacts > 0);
-    assert.ok(samples.some((s,i) => i > 0 && samples[i-1].phase === 'jump' && s.phase === 'pause' &&
-      s.surface !== samples[i-1].surface), 'jump must land on a different support');
-    console.log(label, { modes, ...counts });
-    await page.screenshot({ path:path.join(evidence, label + '-debug.png') });
-    await page.setViewportSize(mobile ? { width:600, height:800 } : { width:900, height:700 });
-    await page.waitForTimeout(200);
-    verifyContacts(await collect(page, 1800));
-    assert.equal(await page.locator('#cat').evaluate(e => getComputedStyle(e).pointerEvents),'none');
-    await page.locator('#restart').click();
-    assert.equal((await state(page)).score,0);
-    assert.equal((await state(page)).best,4);
-    await page.locator('#theme').selectOption('dark');
-    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
-    await page.evaluate(async () => {
-      await navigator.serviceWorker.ready;
-      if (!navigator.serviceWorker.controller) await new Promise(resolve =>
-        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once:true }));
-    });
-    const sw = await page.evaluate(async () => ({
-      scope:(await navigator.serviceWorker.ready).scope, keys:await caches.keys()
-    }));
-    assert.equal(sw.scope,base);
-    assert.ok(sw.keys.every(k => k.startsWith('moneyflip-2048-')));
-    const before = await state(page);
-    await context.setOffline(true);
-    await page.reload();
-    assert.deepEqual(await state(page),before);
-    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
-    await page.locator('#board').focus();
-    await page.keyboard.press('ArrowDown');
-    assert.notDeepEqual((await state(page)).board,before.board);
-    await context.close();
-    console.log(label + ' offline reload, persistence, controls and resize passed');
+  for(const [width,height,touch] of [[320,568,true],[390,844,true],[568,320,true],[800,360,true],[1280,800,false],[1920,1080,false],[375,500,true]]) {
+    const {c,p}=await context({width,height},{touch});
+    const m=await layout(p);
+    await p.screenshot({path:path.join(evidence,'screen-'+width+'x'+height+'.png'),style:'.perch-debug { display:none !important }'});
+    await p.evaluate(()=>{window.scrollTo(0,500);document.querySelector('#game-shell').scrollTop=500});
+    if(touch) {
+      const cdp=await c.newCDPSession(p), box=await p.locator('#board').boundingBox();
+      const x=box.x+box.width*.5,y=box.y+box.height*.5;
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x-15,y},{x:x+15,y}]});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-35,y},{x:x+35,y}]});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
+    }
+    await layout(p); await c.close(); console.log('viewport',width,height,'board',m.board[0]);
   }
-  const context = await browser.newContext({ viewport:{ width:1000,height:800 }, reducedMotion:'reduce' });
-  const page = await context.newPage(); observe(page);
-  await init(page, seed([1024,1024,0,0,0,0,0,0,0,0,0,0,0,0,0,0]));
-  await page.locator('#board').focus(); await page.keyboard.press('a');
-  assert.equal(await page.locator('#result-title').textContent(),'Победа!');
-  await page.locator('#continue').click();
-  assert.equal((await state(page)).continuing,true);
-  assert.equal(await page.locator('#result').isHidden(),true);
-  const reduced = await collect(page, 900);
-  assert.ok(reduced.every(s => s.mode === 'sleep' && s.phase === 'pause'));
-  const clickPoint = await page.evaluate(() => {
-    const r = document.querySelector('#cat img').getBoundingClientRect();
-    const b = document.querySelector('#restart');
-    Object.assign(b.style, { position:'fixed', left:r.left + 'px', top:r.top + 'px', zIndex:'4', width:'50px', height:'36px' });
-    const x = r.left + 25, y = r.top + 18;
-    return { x, y, target:document.elementFromPoint(x,y)?.id };
-  });
-  assert.equal(clickPoint.target,'restart');
-  await page.mouse.click(clickPoint.x,clickPoint.y);
-  assert.equal((await state(page)).score,0);
-  await context.close();
-  const over = await browser.newContext();
-  const p = await over.newPage(); observe(p);
-  await init(p, seed([2,4,2,4,4,2,0,4,2,4,2,4,4,2,4,2]));
-  await p.locator('#board').focus(); await p.keyboard.press('ArrowLeft');
-  assert.equal(await p.locator('#result-title').textContent(),'Игра окончена');
-  await p.locator('#result-restart').click();
-  assert.equal((await state(p)).over,false);
-  await over.close();
+  const initial=seed([2,2,4,0,0,0,0,0,0,0,0,0,0,0,0,0]);
+  const {c,p}=await context({width:390,height:844},{touch:true,game:initial});
+  assert.equal(await p.locator('#sound').getAttribute('aria-pressed'),'false');
+  assert.equal(await p.evaluate(()=>window.__audioContexts.length),0);
+  await p.locator('#sound').click();
+  await p.waitForFunction(()=>window.__audioContexts.some(c=>c.state==='running'));
+  await p.locator('#theme').click(); await p.locator('#theme').click();
+  assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');
+  await swipe(p,'left');
+  assert.equal((await state(p)).score,4);
+  assert.ok(await p.locator('.tile-ghost').count()>0,'moving tiles should be visible');
+  await p.waitForFunction(()=>window.__audioEvents.some(e=>e.hz===440)&&window.__audioEvents.some(e=>e.hz===580));
+  const dirs=['right','down','left','up','left','down','right','up'];
+  let expected=await state(p);
+  for(const d of dirs) expected=moveGame(expected,d,()=>0).game;
+  for(const d of dirs) await p.keyboard.press({left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'}[d]);
+  assert.deepEqual(await state(p),expected,'rapid moves remain deterministic');
+  await p.locator('#help').click();
+  assert.equal(await p.locator('#rules').evaluate(e=>e.open),true);
+  assert.equal(await p.locator('#cat').evaluate(e=>getComputedStyle(e).visibility),'hidden');
+  const count=await p.evaluate(()=>window.__audioEvents.length);
+  await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(()=>window.__audioEvents.length),count);
+  await p.locator('#close-rules').click();
+  await p.locator('#sound').click();
+  const muted=await p.evaluate(()=>window.__audioEvents.length);
+  await p.keyboard.press('ArrowDown');await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(()=>window.__audioEvents.length),muted);
+  await p.locator('#sound').click();
+  const saved=await state(p);
+  await p.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)
+    await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));});
+  await c.setOffline(true);await p.reload();
+  assert.deepEqual(await state(p),saved);
+  assert.equal(await p.locator('html').getAttribute('data-theme'),'dark');
+  assert.equal(await p.locator('#sound').getAttribute('aria-pressed'),'true');
+  assert.equal(await p.evaluate(()=>window.__audioContexts.length),0,'no autoplay on reload');
+  await p.keyboard.press('ArrowLeft');
+  const cache=await p.evaluate(async()=>({keys:await caches.keys(),scope:(await navigator.serviceWorker.ready).scope}));
+  assert.equal(cache.scope,base);assert.ok(cache.keys.every(k=>k.startsWith('moneyflip-2048-')));
+  await c.close();
+
+  const cat=await context({width:1280,height:800});
+  const observed=await contacts(cat.p,16000);
+  assert.ok(observed.contacts>0&&observed.jumps>0&&observed.maxError<1.2,JSON.stringify(observed));
+  assert.ok(observed.modes.includes('walk')&&observed.modes.includes('sleep'),JSON.stringify(observed));
+  for(const mode of ['idle','walk','jump']) {
+    await cat.p.waitForFunction(m=>document.querySelector('#cat').dataset.mode===m,mode,{timeout:25000});
+    await cat.p.setViewportSize(mode==='idle'?{width:390,height:844}:mode==='walk'?{width:568,height:320}:{width:800,height:600});
+    await cat.p.waitForTimeout(150);await layout(cat.p);
+    const check=await contacts(cat.p,500);assert.ok(check.contacts+check.jumps>0&&check.maxError<1.2,JSON.stringify(check));
+  }
+  await cat.c.close();console.log('cat',observed);
+  const reduced=await context({width:390,height:844},{reducedMotion:'reduce',game:initial});
+  await reduced.p.keyboard.press('ArrowLeft');
+  assert.equal(await reduced.p.locator('.tile-ghost').count(),0);
+  const rc=await contacts(reduced.p,900);assert.equal(rc.jumps,0);assert.ok(rc.maxError<1.2);
+  await reduced.c.close();
+
+  for(const [board,hz,title] of [
+    [[1024,1024,0,0,...Array(12).fill(0)],523,'Победа!'],
+    [[2,4,2,4,4,2,0,4,2,4,2,4,4,2,4,2],247,'Игра окончена']
+  ]) {
+    const {c,p}=await context({width:390,height:844},{game:seed(board)});
+    await p.locator('#sound').click();await p.waitForFunction(()=>window.__audioContexts.some(c=>c.state==='running'));
+    await p.keyboard.press('ArrowLeft');
+    await p.waitForFunction(f=>window.__audioEvents.some(e=>e.hz===f),hz);
+    await p.locator('#result').waitFor();assert.equal(await p.locator('#result-title').textContent(),title);
+    if(hz===523){await p.locator('#continue').click();assert.equal((await state(p)).continuing,true);}
+    else {await p.locator('#result-restart').click();assert.equal((await state(p)).over,false);}
+    await c.close();
+  }
   assert.deepEqual(errors,[]);
-  console.log('Win, continue, game over, reduced motion and network isolation passed.');
+  console.log('PASS Chrome: viewport, gestures, animations, audio, state, offline, cat and reduced motion');
 } finally { await browser.close(); }

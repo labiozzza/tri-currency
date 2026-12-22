@@ -8,15 +8,21 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const center = s => (s.left + s.right) / 2;
 const onSurface = (s, x) => x >= s.left && x <= s.right;
 
-// Platforms use the measured top edges of visible elements. The inset keeps
-// the feet inside the edge even when the sprite faces the other way.
+// All coordinates are relative to the shell, including visual viewport resizes.
 export function measureSurfaces(root = document) {
-  return [...root.querySelectorAll('[data-perch]')].flatMap(el => {
+  const shell = root.querySelector('#game-shell');
+  if (!shell) return [];
+  const bounds = shell.getBoundingClientRect();
+  return [...shell.querySelectorAll('[data-perch]')].flatMap(el => {
     const r = el.getBoundingClientRect();
-    const left = Math.max(r.left + 10, 10);
-    const right = Math.min(r.right - 10, innerWidth - 10);
-    if (right < left || r.top < HEIGHT + 2 || r.top > innerHeight - 3 || !r.width || !r.height) return [];
-    return [{ id: el.dataset.perch, left, right, y: r.top, rect: r }];
+    const style = getComputedStyle(el);
+    if (!r.width || !r.height || style.visibility === 'hidden' || style.display === 'none' ||
+        r.left < bounds.left - 1 || r.right > bounds.right + 1 ||
+        r.top < bounds.top + HEIGHT + 2 || r.bottom > bounds.bottom + 1) return [];
+    const left = Math.max(r.left - bounds.left + 5, WIDTH / 2);
+    const right = Math.min(r.right - bounds.left - 5, bounds.width - WIDTH / 2);
+    if (right < left) return [];
+    return [{ id: el.dataset.perch, left, right, y: r.top - bounds.top }];
   });
 }
 
@@ -43,18 +49,19 @@ export function jumpPlan(from, to, surfaces) {
 }
 
 export function startCat() {
+  const shell = document.querySelector('#game-shell');
   const el = document.querySelector('#cat');
   const img = el.querySelector('img');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const debug = location.hostname.match(/^(localhost|127\.0\.0\.1)$/) && new URLSearchParams(location.search).has('debug');
   let surfaces = [], surface, x = 0, y = 0, facing = 1, mode = 'idle';
   let phase = 'pause', until = 0, plan, target, jumpStart = 0, last = 0, raf = 0;
-  let previous = '', landings = 0, reaction = false, pendingMeasure = 0, frameKey = '';
+  let previous = '', landings = 0, reaction = false, pendingMeasure = 0, frameKey = '', paused = false;
   let debugLayer;
   if (debug) {
     debugLayer = document.createElement('div');
     debugLayer.className = 'perch-debug';
-    document.body.append(debugLayer);
+    shell.append(debugLayer);
     window.__catDebug = { snapshot: () => ({ mode, phase, x, y, surface: surface?.id,
       surfaces: surfaces.map(({ id, left, right, y }) => ({ id, left, right, y })),
       foot: { x, y }, sprite: img.getBoundingClientRect().toJSON() }) };
@@ -85,7 +92,7 @@ export function startCat() {
     });
     if (!changed && surface) return;
     surfaces = next;
-    const same = surfaces.find(s => s.id === surface?.id);
+    const same = phase === 'jump' ? null : surfaces.find(s => s.id === surface?.id);
     const nearest = surfaces.slice().sort((a, b) =>
       Math.hypot(clamp(x, a.left, a.right) - x, a.y - y) -
       Math.hypot(clamp(x, b.left, b.right) - x, b.y - y))[0];
@@ -125,6 +132,7 @@ export function startCat() {
     phase = 'walk'; mode = 'walk';
   }
   function tick(now) {
+    if (paused) { last = 0; raf = 0; return; }
     const dt = Math.min(40, last ? now - last : 16);
     last = now;
     if (!surface) { paint(now); raf = requestAnimationFrame(tick); return; }
@@ -164,16 +172,29 @@ export function startCat() {
     reaction = true;
     if (phase === 'walk') { phase = 'pause'; until = performance.now() + 700; }
   }
+  function pause(event) {
+    paused = !!event.detail;
+    el.classList.toggle('is-paused', paused);
+    if (paused) {
+      cancelAnimationFrame(raf); raf = 0; last = 0;
+      phase = 'pause'; plan = null; target = null; surfaces = []; surface = null;
+    } else { measure(); restartMotion(); }
+  }
   function restartMotion() {
     if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
     scheduleMeasure();
   }
   window.addEventListener('resize', scheduleMeasure);
+  window.visualViewport?.addEventListener('resize', scheduleMeasure);
+  window.visualViewport?.addEventListener('scroll', scheduleMeasure);
   window.addEventListener('scroll', scheduleMeasure, { passive: true });
+  window.addEventListener('orientationchange', scheduleMeasure);
+  window.addEventListener('cat-pause', pause);
   window.addEventListener('game-layout', scheduleMeasure);
   window.addEventListener('cat-react', react);
   motion.addEventListener('change', restartMotion);
   const observer = new ResizeObserver(scheduleMeasure);
+  observer.observe(shell);
   document.querySelectorAll('[data-perch]').forEach(el => observer.observe(el));
   measure();
   raf = requestAnimationFrame(tick);

@@ -77,3 +77,16 @@ test('long vertical jumps take off and land on the measured edges', () => {
     assert.equal(p.point(1).y,to.y);
   }
 });
+
+test('animation traces each source once and identifies merges and spawn', () => {
+  const original = board([2,2,4,4],empty,empty,empty);
+  const moved = slide(original,'left');
+  assert.deepEqual(moved.tiles, [
+    {from:0,to:0,value:2}, {from:1,to:0,value:2},
+    {from:2,to:1,value:4}, {from:3,to:1,value:4}
+  ]);
+  assert.deepEqual(moved.merged,[0,1]);
+  const result = moveGame({...newGame(),board:original},'left',()=>0);
+  assert.equal(result.animation.spawned,2);
+  assert.equal(result.game.board[result.animation.spawned],2);
+});

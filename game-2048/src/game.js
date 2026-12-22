@@ -30,17 +30,23 @@ function indices(direction, row) {
 
 export function slide(board, direction) {
   if (!DIRECTIONS.includes(direction)) throw new Error('Invalid direction');
-  const next = board.slice();
-  let score = 0;
-  let merges = 0;
+  const next = board.slice(), tiles = [], merged = [];
+  let score = 0, merges = 0;
   for (let row = 0; row < SIZE; row++) {
     const cells = indices(direction, row);
-    const moved = slideLine(cells.map(i => board[i]));
-    cells.forEach((i, j) => { next[i] = moved.line[j]; });
-    score += moved.score;
-    merges += moved.merges;
+    const occupied = cells.filter(i => board[i]);
+    let dest = 0;
+    for (let i = 0; i < occupied.length; i++) {
+      const from = occupied[i], to = cells[dest++], value = board[from];
+      if (i + 1 < occupied.length && board[occupied[i + 1]] === value) {
+        tiles.push({ from, to, value }, { from: occupied[++i], to, value });
+        merged.push(to); score += value * 2; merges++;
+      } else tiles.push({ from, to, value });
+    }
+    const values = slideLine(cells.map(i => board[i])).line;
+    cells.forEach((cell, i) => { next[cell] = values[i]; });
   }
-  return { board: next, score, merges, changed: next.some((v, i) => v !== board[i]) };
+  return { board: next, score, merges, tiles, merged, changed: next.some((v, i) => v !== board[i]) };
 }
 
 export function spawn(board, random = Math.random) {
@@ -68,7 +74,9 @@ export function moveGame(game, direction, random = Math.random) {
   const board = spawn(moved.board, random);
   const score = game.score + moved.score;
   const won = game.won || board.some(v => v >= 2048);
-  return { changed: true, merges: moved.merges, game: { ...game, board, score,
+  return { changed: true, merges: moved.merges,
+    animation: { tiles: moved.tiles, merged: moved.merged, spawned: board.findIndex((v, i) => v !== moved.board[i]) },
+    game: { ...game, board, score,
     best: Math.max(game.best, score), won, over: !canMove(board) } };
 }
 
