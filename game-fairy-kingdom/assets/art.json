@@ -1,0 +1,1154 @@
+{
+  "backgrounds": {
+    "meadow": {
+      "file": "art/biomes/meadow.webp",
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "forest": {
+      "file": "art/biomes/forest.webp",
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "frost": {
+      "file": "art/biomes/frost.webp",
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "ember": {
+      "file": "art/biomes/ember.webp",
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "castle": {
+      "file": "art/biomes/castle.webp",
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "towers": {
+    "archer": {
+      "file": "art/towers/archer.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "crystal": {
+      "file": "art/towers/crystal.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "sun": {
+      "file": "art/towers/sun.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "barracks": {
+      "file": "art/towers/barracks.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "kennel": {
+      "file": "art/towers/kennel.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "grove": {
+      "file": "art/towers/grove.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    }
+  },
+  "units": {
+    "guard": {
+      "file": "art/units/guard.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ],
+      "states": {
+        "idle": [
+          {
+            "file": "art/atlases/guard.webp",
+            "rect": [
+              2,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "walk": [
+          {
+            "file": "art/atlases/guard.webp",
+            "rect": [
+              262,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "attack": [
+          {
+            "file": "art/atlases/guard.webp",
+            "rect": [
+              522,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "defeat": [
+          {
+            "file": "art/atlases/guard.webp",
+            "rect": [
+              782,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "walk-cycle": [
+          {
+            "file": "art/atlases/guard.webp",
+            "rect": [
+              1042,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          },
+          {
+            "file": "art/atlases/guard.webp",
+            "rect": [
+              1302,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          },
+          {
+            "file": "art/atlases/guard.webp",
+            "rect": [
+              2,
+              262,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          },
+          {
+            "file": "art/atlases/guard.webp",
+            "rect": [
+              262,
+              262,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "attack-cycle": [
+          {
+            "file": "art/atlases/guard.webp",
+            "rect": [
+              522,
+              262,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          },
+          {
+            "file": "art/atlases/guard.webp",
+            "rect": [
+              782,
+              262,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "defeat-cycle": [
+          {
+            "file": "art/atlases/guard.webp",
+            "rect": [
+              1042,
+              262,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          },
+          {
+            "file": "art/atlases/guard.webp",
+            "rect": [
+              1302,
+              262,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ]
+      }
+    },
+    "hound": {
+      "file": "art/units/hound.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "wisp": {
+      "file": "art/units/wisp.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "cat": {
+      "file": "art/units/cat.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "goblin": {
+      "file": "art/units/goblin.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ],
+      "states": {
+        "idle": [
+          {
+            "file": "art/atlases/goblin.webp",
+            "rect": [
+              2,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "walk": [
+          {
+            "file": "art/atlases/goblin.webp",
+            "rect": [
+              262,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "attack": [
+          {
+            "file": "art/atlases/goblin.webp",
+            "rect": [
+              522,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "defeat": [
+          {
+            "file": "art/atlases/goblin.webp",
+            "rect": [
+              782,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "walk-cycle": [
+          {
+            "file": "art/atlases/goblin.webp",
+            "rect": [
+              1042,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          },
+          {
+            "file": "art/atlases/goblin.webp",
+            "rect": [
+              1302,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          },
+          {
+            "file": "art/atlases/goblin.webp",
+            "rect": [
+              2,
+              262,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          },
+          {
+            "file": "art/atlases/goblin.webp",
+            "rect": [
+              262,
+              262,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "attack-cycle": [
+          {
+            "file": "art/atlases/goblin.webp",
+            "rect": [
+              522,
+              262,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          },
+          {
+            "file": "art/atlases/goblin.webp",
+            "rect": [
+              782,
+              262,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "defeat-cycle": [
+          {
+            "file": "art/atlases/goblin.webp",
+            "rect": [
+              1042,
+              262,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          },
+          {
+            "file": "art/atlases/goblin.webp",
+            "rect": [
+              1302,
+              262,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ]
+      }
+    },
+    "bat": {
+      "file": "art/units/bat.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "slime": {
+      "file": "art/units/slime.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "golem": {
+      "file": "art/units/golem.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "witch": {
+      "file": "art/units/witch.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "boss": {
+      "file": "art/units/boss.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ],
+      "states": {
+        "idle": [
+          {
+            "file": "art/atlases/boss.webp",
+            "rect": [
+              2,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "walk": [
+          {
+            "file": "art/atlases/boss.webp",
+            "rect": [
+              262,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "attack": [
+          {
+            "file": "art/atlases/boss.webp",
+            "rect": [
+              522,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ],
+        "defeat": [
+          {
+            "file": "art/atlases/boss.webp",
+            "rect": [
+              782,
+              2,
+              256,
+              256
+            ],
+            "anchor": [
+              0.5,
+              0.9296875
+            ]
+          }
+        ]
+      }
+    },
+    "frost-imp": {
+      "file": "art/units/frost-imp.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "ember-salamander": {
+      "file": "art/units/ember-salamander.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "castle-construct": {
+      "file": "art/units/castle-construct.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "skeleton": {
+      "file": "art/units/skeleton.webp",
+      "anchor": [
+        0.5,
+        0.99
+      ]
+    },
+    "kisa": {
+      "file": "art/units/kisa.webp",
+      "anchor": [
+        0.5,
+        0.96
+      ],
+      "states": {
+        "idle": [
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              2,
+              2,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              198,
+              2,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              394,
+              2,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              590,
+              2,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              786,
+              2,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              982,
+              2,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          }
+        ],
+        "walk-left": [
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              2,
+              214,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              198,
+              214,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              394,
+              214,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              590,
+              214,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              786,
+              214,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              982,
+              214,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              2,
+              426,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              198,
+              426,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          }
+        ],
+        "walk-right": [
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              394,
+              426,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              590,
+              426,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              786,
+              426,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              982,
+              426,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              2,
+              638,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              198,
+              638,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              394,
+              638,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              590,
+              638,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          }
+        ],
+        "action": [
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              786,
+              638,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              982,
+              638,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              2,
+              850,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              198,
+              850,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          }
+        ],
+        "celebrate": [
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              394,
+              850,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              590,
+              850,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              786,
+              850,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              982,
+              850,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              2,
+              1062,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          }
+        ],
+        "review": [
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              198,
+              1062,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              394,
+              1062,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              590,
+              1062,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              786,
+              1062,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              982,
+              1062,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              2,
+              1274,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "effects": {
+    "impact": {
+      "file": "art/effects/impact.webp",
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "bolt": {
+      "file": "art/effects/bolt.webp",
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "magic": {
+      "file": "art/effects/magic.webp",
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "aura": {
+      "file": "art/effects/aura.webp",
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "slash": {
+      "file": "art/effects/slash.webp",
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "arrow": {
+      "file": "art/effects/arrow.webp",
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "sprites": {},
+  "provenance": {
+    "generated_by": "OpenAI ImageGen; crops and asset normalization only",
+    "kisa": "Original cosmic costume, owned verified asset retained; SHA 1c1c12ff2cf51eeffb9468e5abd35f5a0268e04834777f3abf1df8cf60fa7a22",
+    "checksums": {
+      "extras.png": "2a8aaf47f3974c27bb95b878ee9226825247e84b42049c54d217c5e8c0d3470c",
+      "towers.png": "aa03eec2a45399b3083d7dac4c02ceb49a474bc93d966cbe07acdbe5fceadb0a",
+      "motion.png": "8a9551210a55e42fa701a98258a419ed63c57abfd8886b9a3ef33eb62217fb75",
+      "Kisa-v2-spritesheet.png": "1c1c12ff2cf51eeffb9468e5abd35f5a0268e04834777f3abf1df8cf60fa7a22",
+      "castle.png": "2be9d8815fc6265a97e21c9a1dd995cde8e95ecfa494eab5ec0f207a49d1b2a3",
+      "effects.png": "c2786ba07408a10ee35237f6f7399d65089593939fe0e176b8e4c11318c13a0e",
+      "units.png": "a865f86793051b4b90fbb53eb91325d0e3abfc0401197dfe122d9db282fd8c57",
+      "boards.png": "b559fd42956e5ca3f1accfee4790cbc52fabaf73710a73e002f92cd4a114c024"
+    },
+    "additional_animation_sources": [
+      "guardcycle.png",
+      "goblincycle.png"
+    ]
+  }
+}

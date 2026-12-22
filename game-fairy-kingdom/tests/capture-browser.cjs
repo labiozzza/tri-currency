@@ -1,0 +1,15 @@
+const fs=require('node:fs');const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const out=process.env.ARTIFACTS||'/tmp/fairy-kingdom-proof';fs.mkdirSync(out,{recursive:true});
+const URL=process.env.GAME_URL||'http://127.0.0.1:4371/game-fairy-kingdom/';
+(async()=>{const b=await chromium.launch({channel:'chrome'}),ctx=await b.newContext({viewport:{width:1000,height:720},recordVideo:{dir:out,size:{width:1000,height:720}}});const created=Date.now();const p=await ctx.newPage();
+await p.addInitScript(({key})=>{try{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({version:1,medals:Object.fromEntries(Array.from({length:49},(_,i)=>[String(i+1),8])),chapter:1}));}catch{}
+const raw=AudioNode.prototype.connect;AudioNode.prototype.connect=function(dest,...rest){if(dest instanceof AudioDestinationNode&&!window.tdAudio){const tap=this.context.createMediaStreamDestination();raw.call(this,tap);const m=new MediaRecorder(tap.stream);const chunks=[];m.ondataavailable=e=>chunks.push(e.data);m.start();window.tdAudio=()=>new Promise(resolve=>{m.onstop=()=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.readAsDataURL(new Blob(chunks,{type:m.mimeType}));};m.stop();});window.tdAudioStart=Date.now();}return raw.call(this,dest,...rest);};},{key:'fairy-kingdom-save-v1'});
+await p.goto(URL);await p.waitForFunction(()=>!!window.fairyKingdom);await p.locator('#chapters button').nth(1).click();await p.waitForTimeout(1100);
+await p.locator('#levels [data-level="10"]').click();await p.waitForTimeout(1100);await p.getByRole('button',{name:'К обороне'}).click();await p.waitForFunction(()=>document.querySelector('#board').dataset.level==='11');
+const l=await p.evaluate(()=>window.fairyKingdom.layout());
+const near=l.pads.slice().filter(p=>!p.allowed).sort((a,b)=>Math.hypot(a.x-l.path[1][0],a.y-l.path[1][1])-Math.hypot(b.x-l.path[1][0],b.y-l.path[1][1]));
+async function place(i,type){const pos=await p.locator('#board').boundingBox(),pad=near[i];await p.mouse.click(pos.x+pos.width*pad.x/600,pos.y+pos.height*pad.y/640);await p.locator('[data-tower="'+type+'"]').click();await p.waitForTimeout(300);}
+await place(0,'grove');await place(1,'archer');await p.locator('#speed').click();await p.locator('#wave').click();await p.waitForTimeout(1750);await p.getByRole('button',{name:'Киса ✧'}).click();await p.waitForTimeout(1150);await p.screenshot({path:out+'/capture-kisa.png'});await p.waitForTimeout(5600);
+await p.locator('#map-toggle').click();await p.locator('#chapters button').nth(4).click();await p.waitForTimeout(1450);
+const {sample,start}=await p.evaluate(async()=>({sample:await window.tdAudio(),start:window.tdAudioStart}));fs.writeFileSync(out+'/capture-delay.json',JSON.stringify({ms:Math.max(0,start-created-100)}));fs.writeFileSync(out+'/capture-audio.webm',Buffer.from(sample,'base64'));const v=p.video();await ctx.close();await v.saveAs(out+'/capture-browser.webm');await b.close();
+})().catch(e=>{console.error(e);process.exit(1)});

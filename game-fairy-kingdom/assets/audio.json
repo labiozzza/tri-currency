@@ -1,0 +1,22 @@
+{
+  "music": {
+    "map": "audio/map.mp3",
+    "meadow": "audio/meadow.mp3",
+    "forest": "audio/forest.mp3",
+    "frost": "audio/frost.mp3",
+    "ember": "audio/ember.mp3",
+    "castle": "audio/castle.mp3"
+  },
+  "effects": {
+    "select": "audio/select.mp3",
+    "arrow": "audio/arrow.mp3",
+    "magic": "audio/magic.mp3",
+    "build": "audio/build.mp3",
+    "spawn": "audio/spawn.mp3",
+    "swing": "audio/swing.mp3",
+    "damage": "audio/damage.mp3",
+    "wave": "audio/wave.mp3",
+    "victory": "audio/victory.mp3",
+    "defeat": "audio/defeat.mp3"
+  }
+}
