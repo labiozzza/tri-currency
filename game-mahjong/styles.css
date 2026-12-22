@@ -164,3 +164,9 @@ dialog.win {background:radial-gradient(ellipse at top,#fff3c7 0,#fff8e8 65%);bor
   .counts {text-align:left;}
 }
 .app[data-away=true] .celebration i,.app[data-away=true] .win .dialog-art {animation-play-state:paused;}
+
+/* Physical stagger is in the layout, not a decorative translation. Slightly
+   deeper edge shading makes the raised tiers readable on compact screens. */
+.board[data-layout-version="2"] .tile[data-layer="1"]{box-shadow:1px 2px 0 #b88a4b,2px 4px 0 #8b693f,3px 6px 5px #081f27aa}
+.board[data-layout-version="2"] .tile[data-layer="2"]{box-shadow:1px 2px 0 #b88a4b,2px 4px 0 #8b693f,4px 7px 6px #081f27b5}
+.board[data-layout-version="2"] .tile[data-layer="3"]{box-shadow:1px 2px 0 #b88a4b,2px 4px 0 #8b693f,5px 8px 7px #081f27bf}

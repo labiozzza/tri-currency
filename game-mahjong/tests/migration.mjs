@@ -6,6 +6,8 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import {adaptLayout} from '../src/game.js';
+const adapted=data=>({...data,games:Object.fromEntries(Object.entries(data.games).map(([k,g])=>[k,adaptLayout(g)]))});
 const repo=fileURLToPath(new URL('../../',import.meta.url));
 const current=path.resolve(fileURLToPath(new URL('../dist/',import.meta.url)));
 const dir=await mkdtemp(path.join(os.tmpdir(),'mahjong-migration-'));
@@ -47,7 +49,7 @@ try{
    await click('[data-level='+level+']');const [a,b]=(await read()).games[level].witness[0];
    await tile(a);await tile(b);
   }
-  await click('#sound');await click('#music');await click('[data-level=easy]');
+  if(await p.locator('#sound').getAttribute('aria-pressed')==='false')await click('#sound');if(await p.locator('#music').getAttribute('aria-pressed')==='false')await click('#music');await click('[data-level=easy]');
   const before=await read(),[a,b]=before.games.easy.witness[0],time=await p.evaluate(()=>performance.timeOrigin);
   const r=await p.locator('.tile[data-id="'+a+'"]').boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
   const cdp=await c.newCDPSession(p);
@@ -66,11 +68,11 @@ try{
   const after=await read();assert.equal(after.games.easy.tiles.length,before.games.easy.tiles.length-2);
   assert.deepEqual(after.games.medium,before.games.medium);assert.deepEqual(after.games.hard,before.games.hard);
   await c.setOffline(true);await p.reload();await p.locator('.tile').first().waitFor();
-  assert.deepEqual(await read(),after);
+  assert.deepEqual(await read(),adapted(after));
   const [n,m]=after.games.easy.witness[0];await tile(n);await tile(m);
   await click('#new');await click('#dialog-buttons button:first-child');
   const fresh=await read();assert.ok(fresh.games.easy.tiles.some(t=>t.face>=12));
-  assert.deepEqual(fresh.games.medium,before.games.medium);assert.deepEqual(fresh.games.hard,before.games.hard);
+  assert.deepEqual(fresh.games.medium,adaptLayout(before.games.medium));assert.deepEqual(fresh.games.hard,adaptLayout(before.games.hard));
   assert.equal(fresh.sound,true);assert.equal(fresh.music,true);
   await cdp.detach();await c.close();
   console.log('PASS',mobile?'mobile':'desktop','old worker → new, held pointer, all legacy levels, offline resume and new heroes');

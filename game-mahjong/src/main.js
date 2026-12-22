@@ -1,4 +1,4 @@
-import { LEVELS,layout,newGame,removePair,reshuffle,matchingPairs,freeIds,hintPair,validGame } from './game.js';
+import { LEVELS,layoutFor,adaptLayout,newGame,removePair,reshuffle,matchingPairs,freeIds,hintPair,validGame } from './game.js';
 import { animalSprite,animalIcon,NAMES } from './animals.js';
 import { startCat } from './cat.js';
 import { createAudio } from './audio.js';
@@ -9,7 +9,10 @@ let data;
 try {data=JSON.parse(localStorage.getItem(KEY));}catch {}
 if(!data||!Object.hasOwn(LEVELS,data.level)||!data.games||typeof data.sound!=='boolean'||typeof data.music!=='boolean')
   data={level:'easy',games:{},sound:true,music:false};
-for (const level of Object.keys(LEVELS)) if(!validGame(data.games[level])||data.games[level].level!==level)delete data.games[level];
+for (const level of Object.keys(LEVELS)){
+  if(!validGame(data.games[level])||data.games[level].level!==level)delete data.games[level];
+  else data.games[level]=adaptLayout(data.games[level]);
+}
 const seed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));}catch {}};
 function getGame() {return data.games[data.level] ||= newGame(data.level,seed());}
@@ -65,16 +68,17 @@ for(const type of ['pointerdown','keydown'])window.addEventListener(type,()=>{
 function fit() {
   const vv=window.visualViewport,h=vv&&Math.abs(vv.scale-1)<.01?Math.min(innerHeight,vv.height):innerHeight;
   if(h>0)document.documentElement.style.setProperty('--app-height',h+'px');
-  const {width,height,slots}=layout(data.level),r=table.getBoundingClientRect();
-  const depth=Math.max(...slots.map(s=>s.z)),offset=depth*2;
+  const {width,height,slots,layoutVersion,minX=0,minY=0}=layoutFor(game),r=table.getBoundingClientRect();
+  const depth=Math.max(...slots.map(s=>s.z)),offset=layoutVersion===1?depth*2:0;
+  board.dataset.layoutVersion=String(layoutVersion);
   const max={easy:94,medium:76,hard:65}[data.level];
   const pitch=Math.max(1,Math.min(max,(r.width-22-offset)/(width),(r.height-22-offset)/height));
   board.style.width=(width*pitch+offset)+'px';board.style.height=(height*pitch+offset)+'px';
   table.classList.toggle('has-room',r.height-(height*pitch+offset)>78);
   for(const el of board.querySelectorAll('.tile')){
     const s=slots[Number(el.dataset.id)];
-    Object.assign(el.style,{left:(s.x*pitch/2+s.z*2)+'px',top:(s.y*pitch/2+(depth-s.z)*2)+'px',
-      width:Math.max(1,pitch-3)+'px',height:Math.max(1,pitch-4)+'px',zIndex:String(s.z*100+s.id+1)});
+    Object.assign(el.style,{left:((s.x-minX)*pitch/2+(layoutVersion===1?s.z*2:0))+'px',top:((s.y-minY)*pitch/2+(layoutVersion===1?(depth-s.z)*2:0))+'px',
+      width:Math.max(1,pitch-(layoutVersion===2?Math.min(3,pitch*.12):3))+'px',height:Math.max(1,pitch-(layoutVersion===2?Math.min(4,pitch*.14):4))+'px',zIndex:String(s.z*100+s.id+1)});
   }
 }
 const observer=new ResizeObserver(()=>{fit();cat.measure();});
@@ -82,7 +86,7 @@ observer.observe(table);
 window.addEventListener('resize',fit);
 window.visualViewport?.addEventListener('resize',fit);
 function render() {
-  const {slots}=layout(data.level),ids=new Set(game.tiles.map(t=>t.id)),free=new Set(freeIds(slots,ids));
+  const {slots}=layoutFor(game),ids=new Set(game.tiles.map(t=>t.id)),free=new Set(freeIds(slots,ids));
   const pairs=matchingPairs(slots,game.tiles),available=new Set(pairs.flat());
   app.dataset.mode=data.level;
   $('#session').textContent=session;
@@ -92,13 +96,13 @@ function render() {
   board.replaceChildren();
   for (const t of game.tiles) {
     const el=document.createElement('button');el.type='button';el.className='tile';
-    el.dataset.id=t.id;el.dataset.face=t.face;el.innerHTML=animalIcon(t.face);
+    el.dataset.id=t.id;el.dataset.face=t.face;el.dataset.layer=String(slots[t.id].z);el.innerHTML=animalIcon(t.face);
     el.classList.toggle('free',free.has(t.id));el.classList.toggle('selected',selected===t.id);
     el.classList.toggle('hint',hints.has(t.id));
     el.classList.toggle('available',data.level==='easy'&&available.has(t.id));
     el.setAttribute('aria-disabled',String(!free.has(t.id)));
     el.setAttribute('aria-pressed',String(selected===t.id));
-    el.setAttribute('aria-label',NAMES[t.face]+', '+(free.has(t.id)?'свободна':'заблокирована'));
+    el.setAttribute('aria-label',NAMES[t.face]+', слой '+(slots[t.id].z+1)+', '+(free.has(t.id)?'свободна':'заблокирована'));
     board.append(el);
   }
   $('#remaining').textContent=game.tiles.length;$('#pairs').textContent=pairs.length;
@@ -139,7 +143,7 @@ function animateGone(elements) {
 }
 function choose(id,el) {
   if(paused)return;
-  const {slots}=layout(data.level),free=new Set(freeIds(slots,new Set(game.tiles.map(t=>t.id))));
+  const {slots}=layoutFor(game),free=new Set(freeIds(slots,new Set(game.tiles.map(t=>t.id))));
   if(!free.has(id)){audio.play('blocked');announce('Плитка закрыта сверху или с двух сторон');return;}
   hints.clear();
   if(selected===id){selected=null;render();return;}
@@ -164,7 +168,7 @@ board.addEventListener('click',e=>{
 function showWin(ceremony=false){
   const all=Object.keys(LEVELS),next=all[all.indexOf(data.level)+1];
   const actions=next?[[LEVELS[next].name+' уровень →',()=>switchLevel(next)],['Сыграть ещё',fresh]]:[['Сыграть ещё',fresh]];
-  message('Уровень пройден!','Все '+(layout(data.level).slots.length/2)+' пар нашли друг друга.',actions,'★','win',ceremony);
+  message('Уровень пройден!','Все '+(layoutFor(game).slots.length/2)+' пар нашли друг друга.',actions,'★','win',ceremony);
 }
 function message(title,copy,buttons,art='🐾',kind='',ceremony=false) {
   dialog.classList.toggle('win',kind==='win');
@@ -216,9 +220,9 @@ function switchLevel(level){
   clearTimeout(winTimer);clearGhosts();
   data.level=level;session=data.games[level]?'Партия продолжена':'Новая партия';
   game=getGame();selected=null;hints.clear();save();render();boardEnter();audio.play('new');
-  announce(session+' · '+LEVELS[level].name+' · '+layout(level).slots.length+' плиток при старте');
+  announce(session+' · '+LEVELS[level].name+' · '+layoutFor(game).slots.length+' плиток при старте');
   if(!game.tiles.length){session='Уровень пройден';render();showWin();}
-  else if(!matchingPairs(layout(level).slots,game.tiles).length)deadlock();
+  else if(!matchingPairs(layoutFor(game).slots,game.tiles).length)deadlock();
 }
 document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>switchLevel(b.dataset.level)));
 for(const type of ['gesturestart','gesturechange','dblclick','contextmenu','wheel'])
@@ -233,5 +237,5 @@ window.addEventListener('keydown',e=>{
 if(!game.tiles.length)session='Уровень пройден';
 save();render();syncPause();
 if(!game.tiles.length)showWin();
-else if(!matchingPairs(layout(data.level).slots,game.tiles).length)deadlock();
+else if(!matchingPairs(layoutFor(game).slots,game.tiles).length)deadlock();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});

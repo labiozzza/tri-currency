@@ -2,11 +2,13 @@ import {chromium} from 'playwright';
 import {execFileSync} from 'node:child_process';
 import {mkdtemp,readFile,rm,stat} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
-import http from 'node:http';import os from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+import http from 'node:http';import os from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';
+import {adaptLayout} from '../src/game.js';
+const adapted=data=>({...data,games:Object.fromEntries(Object.entries(data.games).map(([k,g])=>[k,adaptLayout(g)]))});
 const repo=path.resolve(fileURLToPath(new URL('../../',import.meta.url))),current=path.resolve(fileURLToPath(new URL('../dist/',import.meta.url)));
 const dir=await mkdtemp(path.join(os.tmpdir(),'mahjong-coherent-'));const old=path.join(dir,'game-mahjong','dist');const key='animal-mahjong-save-v1';
 const expected=(await readFile(path.join(current,'sw.js'),'utf8')).match(/const name=prefix\+'([a-f0-9]+)'/)[1];
-const previous='b55e5dd015e07c5af10edb4b919b4fd4e1cd5ed3';
+const previous='f250d58d49e949da076694f94a00a555146b9752';
 let server,browser,stage='old',staleHits=0;
 try{
  const archive=execFileSync('git',['archive',previous,'game-mahjong'],{cwd:repo,maxBuffer:10*1024*1024});
@@ -30,7 +32,7 @@ try{
    const click=async sel=>mobile?p.locator(sel).tap():p.locator(sel).click();
    const tile=async id=>click('.tile[data-id="'+id+'"]');
    for(const level of ['easy','medium','hard']){await click('[data-level='+level+']');const [a,b]=(await read()).games[level].witness[0];await tile(a);await tile(b)}
-   await click('#sound');await click('#music');await click('[data-level=easy]');const before=await read(),time=await p.evaluate(()=>performance.timeOrigin);
+   if(await p.locator('#sound').getAttribute('aria-pressed')==='false')await click('#sound');if(await p.locator('#music').getAttribute('aria-pressed')==='false')await click('#music');await click('[data-level=easy]');const before=await read(),time=await p.evaluate(()=>performance.timeOrigin);
    const cache=()=>p.evaluate(async()=> (await caches.keys()).filter(k=>k.startsWith('animal-mahjong:')).sort()),prefix='animal-mahjong:/tri-currency/mahjong/:';
    assert.deepEqual(await cache(),[prefix+oldVersion]);await p.evaluate(()=>caches.open('unrelated-qa'));
    stage='stale';await p.evaluate(async()=>await (await navigator.serviceWorker.ready).update().catch(()=>{}));for(let i=0;i<100&&staleHits===0;i++)await new Promise(r=>setTimeout(r,50));assert(staleHits>0);
@@ -41,8 +43,8 @@ try{
    stage='new';for(let i=0;i<15;i++){await p.evaluate(async()=>await (await navigator.serviceWorker.ready).update().catch(()=>{}));if(JSON.stringify(await cache())===JSON.stringify([prefix+expected]))break;await new Promise(r=>setTimeout(r,350))}
    assert.deepEqual(await cache(),[prefix+expected]);assert.deepEqual(await read(),before);assert.equal(await p.evaluate(()=>performance.timeOrigin),time);assert((await p.evaluate(()=>caches.keys())).includes('unrelated-qa'));
    if(mobile)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await p.mouse.up();await p.locator('.tile.selected').waitFor();await tile(b);const after=await read();assert.equal(after.games.easy.tiles.length,before.games.easy.tiles.length-2);assert.deepEqual(after.games.medium,before.games.medium);assert.deepEqual(after.games.hard,before.games.hard);
-   await c.setOffline(true);await p.reload();await p.locator('.tile').first().waitFor();assert.deepEqual(await read(),after);
-   await click('#new');await click('#dialog-buttons button:first-child');const fresh=await read();assert.ok(fresh.games.easy.tiles.some(t=>t.face>=26));assert.equal(new Set(fresh.games.easy.tiles.map(t=>t.face)).size,10);assert.deepEqual(fresh.games.medium,before.games.medium);assert.deepEqual(fresh.games.hard,before.games.hard);assert.equal(fresh.sound,true);assert.equal(fresh.music,true);
+   await c.setOffline(true);await p.reload();await p.locator('.tile').first().waitFor();assert.deepEqual(await read(),adapted(after));
+   await click('#new');await click('#dialog-buttons button:first-child');const fresh=await read();assert.ok(fresh.games.easy.tiles.some(t=>t.face>=26));assert.equal(new Set(fresh.games.easy.tiles.map(t=>t.face)).size,10);assert.deepEqual(fresh.games.medium,adaptLayout(before.games.medium));assert.deepEqual(fresh.games.hard,adaptLayout(before.games.hard));assert.equal(fresh.sound,true);assert.equal(fresh.music,true);
    await p.close();const q=await c.newPage();await q.goto(base);await q.locator('.tile').first().waitFor();assert.deepEqual(await readFrom(q),fresh);
    console.log('PASS',mobile?'mobile':'desktop','stale CDN rejected, previous active cache+save retained, coherent SHA upgrade, held pointer, 3 old boards, new faces, cold offline');
   }finally{await c.close()}
