@@ -25,7 +25,7 @@ const test=g=>{g.queue=[];g.cursor=0;g.waveTick=0;g.status='wave';g.wave=1;retur
  const impact=g.combat.at(-1);assert.equal(impact.kind,'impact');assert.equal(impact.actor,'tower');assert.equal(impact.hit,g.ticks);assert(Math.abs(impact.damage-(hp-e.hp))<1e-10);
 }
 {
- const g=newGame(0),p=CAMPAIGN[0].pads[4];assert(buy(g,p.id,'barracks'));
+ const g=newGame(2),p=CAMPAIGN[2].pads[4];assert(buy(g,p.id,'barracks'));
  const e=enemy(g,p);g.enemies=[e];test(g);
  let strike,retaliation,attackFrame,guard;
  for(let t=0;t<180;t++){
@@ -42,8 +42,8 @@ const test=g=>{g.queue=[];g.cursor=0;g.waveTick=0;g.status='wave';g.wave=1;retur
  assert(!g.combat.some(v=>v.kind==='release'&&v.actor==='unit'));
 }
 {
- const r=newRoster(),g=newGame(0,r),p=CAMPAIGN[g.level].pads;
- assert.equal(r.heroes.length,3);assert.equal(new Set(r.heroes.map(h=>h.type)).size,3);assert.equal(g.mode,'campaign');
+ const r=newRoster(),g=newGame(29,r),p=CAMPAIGN[g.level].pads;
+ assert.equal(r.heroes.length,4);assert.equal(new Set(r.heroes.map(h=>h.type)).size,4);assert.equal(g.mode,'campaign');
  assert(deployWarrior(g,r,r.squad[0],p[4].id));
  assert(!deployWarrior(g,r,r.squad[0],p[5].id));assert(!deployWarrior(g,r,r.squad[1],p[4].id));
  assert(deployWarrior(g,r,r.squad[1],p[5].id));assert(deployWarrior(g,r,r.squad[2],p[6].id));
@@ -64,8 +64,8 @@ const test=g=>{g.queue=[];g.cursor=0;g.waveTick=0;g.status='wave';g.wave=1;retur
  assert.deepEqual(restored,r);assert.deepEqual(battle,g);assert.equal(awardProgress(restored,battle).xp,0);
  const h=restored.heroes[0],before=warriorStats(h);assert(skillPoints(h)>0);assert(spendSkill(restored,h.id,'vitality'));assert(warriorStats(h).hp>before.hp);
  assert(!spendSkill(restored,h.id,'nope'));assert(!setSquad(restored,[h.id,h.id]));assert(setSquad(restored,[h.id]));
- restored.renown=80;assert(recruitWarrior(restored,'ranger'));assert.equal(restored.heroes.length,4);assert.equal(restored.renown,44);assert(!recruitWarrior(restored,'nope'));
- const live=newGame(0,restored);assert.equal(awardProgress(restored,battle).xp,0);
+ restored.renown=80;assert(recruitWarrior(restored,'ranger'));assert.equal(restored.heroes.length,5);assert.equal(restored.renown,44);assert(!recruitWarrior(restored,'nope'));
+ const live=newGame(29,restored);assert.equal(awardProgress(restored,battle).xp,0);
  assert(deployWarrior(live,restored,h.id,p[4].id));assert.equal(live.units[0].maxHp,warriorStats(h).hp);
  live.status='lost';live.wave=1;live.ticks=300;
  const loss=awardProgress(restored,live);assert(loss.xp>0);assert.equal(awardProgress(restored,live).xp,0);
@@ -81,7 +81,7 @@ const test=g=>{g.queue=[];g.cursor=0;g.waveTick=0;g.status='wave';g.wave=1;retur
 }
 function invest(g){
  const s=E.levelInfo(g), pts=Array.from({length:75},(_,i)=>pointOnPath(g.level,i*pathLength(g.level)/74));
- const weights={archer:1.04,crystal:1.12,sun:1.20,barracks:1.07,kennel:.89,grove:.97};
+ const weights={archer:1.04,crystal:1.12,sun:1.20,barracks:1.07,kennel:.89,grove:.97,archerBarracks:.45,monkBarracks:.4};
  function merit(p,k,rank){return weights[k]*pts.filter(([x,y])=>Math.hypot(x-p.x,y-p.y)<TOWERS[k].range+(rank-1)*9).length;}
  for(let i=0;i<19;i++){
   const choices=[];
@@ -109,7 +109,7 @@ for(let i=0;i<5;i++)for(const d of ['normal','hard']){
    const merit=p=>Array.from({length:90},(_,j)=>pointOnPath(g.level,j*pathLength(g.level)/89)).filter(([x,y])=>Math.hypot(x-p.x,y-p.y)<119).length;
    return merit(b)-merit(a);
   });
-  [0,1,2].forEach(j=>assert(deployWarrior(g,r,r.squad[j],offered[j].id)));
+  [0].forEach(j=>assert(deployWarrior(g,r,r.squad[j],offered[j].id)));
  }
  while(g.status==='ready'&&g.cleared<req){
   invest(g);assert(startWave(g));let t=0;

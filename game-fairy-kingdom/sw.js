@@ -1,4 +1,4 @@
-const PREFIX='fairy-kingdom:'; const VERSION='473a6956d269846f';
+const PREFIX='fairy-kingdom:'; const VERSION='c741d4d58019285b';
 const root=new URL('./',location.href);
 const local = (path) => {const u = new URL(path,root);if(u.origin!==root.origin||!u.pathname.startsWith(root.pathname))throw Error("Unexpected cache path");return u.href;};
 const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');

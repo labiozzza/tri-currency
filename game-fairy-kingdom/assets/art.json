@@ -78,6 +78,24 @@
         0.5,
         0.99
       ]
+    },
+    "archerBarracks": {
+      "path": "towers/archerBarracks.png",
+      "width": 256,
+      "height": 256,
+      "anchor": [
+        0.5,
+        0.9531
+      ]
+    },
+    "monkBarracks": {
+      "path": "towers/monkBarracks.png",
+      "width": 256,
+      "height": 256,
+      "anchor": [
+        0.5,
+        0.9531
+      ]
     }
   },
   "units": {
@@ -1582,503 +1600,294 @@
       }
     },
     "kisa": {
-      "file": "art/units/kisa.webp",
+      "path": "animations/kisa/idle-1.png",
+      "width": 256,
+      "height": 256,
       "anchor": [
         0.5,
-        0.96
+        0.9297
       ],
       "states": {
         "idle": [
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              2,
-              2,
-              192,
-              208
-            ],
+            "path": "animations/kisa/idle-1.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 120
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              198,
-              2,
-              192,
-              208
-            ],
+            "path": "animations/kisa/idle-2.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 120
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              394,
-              2,
-              192,
-              208
-            ],
+            "path": "animations/kisa/idle-3.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 120
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              590,
-              2,
-              192,
-              208
-            ],
+            "path": "animations/kisa/idle-4.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 120
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              786,
-              2,
-              192,
-              208
-            ],
+            "path": "animations/kisa/idle-5.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 120
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              982,
-              2,
-              192,
-              208
-            ],
+            "path": "animations/kisa/idle-6.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 120
           }
         ],
-        "walk-left": [
+        "walk": [
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              2,
-              214,
-              192,
-              208
-            ],
+            "path": "animations/kisa/walk-1.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 110
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              198,
-              214,
-              192,
-              208
-            ],
+            "path": "animations/kisa/walk-2.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 110
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              394,
-              214,
-              192,
-              208
-            ],
+            "path": "animations/kisa/walk-3.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 110
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              590,
-              214,
-              192,
-              208
-            ],
+            "path": "animations/kisa/walk-4.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 110
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              786,
-              214,
-              192,
-              208
-            ],
+            "path": "animations/kisa/walk-5.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 110
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              982,
-              214,
-              192,
-              208
-            ],
+            "path": "animations/kisa/walk-6.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 110
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              2,
-              426,
-              192,
-              208
-            ],
+            "path": "animations/kisa/walk-7.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 110
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              198,
-              426,
-              192,
-              208
-            ],
+            "path": "animations/kisa/walk-8.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 110
           }
         ],
-        "walk-right": [
+        "windup": [
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              394,
-              426,
-              192,
-              208
-            ],
+            "path": "animations/kisa/windup-1.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              590,
-              426,
-              192,
-              208
+              0.9297
             ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              786,
-              426,
-              192,
-              208
-            ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              982,
-              426,
-              192,
-              208
-            ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              2,
-              638,
-              192,
-              208
-            ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              198,
-              638,
-              192,
-              208
-            ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              394,
-              638,
-              192,
-              208
-            ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              590,
-              638,
-              192,
-              208
-            ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
+            "durationMs": 150
           }
         ],
-        "action": [
+        "strike": [
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              786,
-              638,
-              192,
-              208
-            ],
+            "path": "animations/kisa/strike-1.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              982,
-              638,
-              192,
-              208
+              0.9297
             ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              2,
-              850,
-              192,
-              208
-            ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              198,
-              850,
-              192,
-              208
-            ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
+            "durationMs": 100
           }
         ],
-        "celebrate": [
+        "recover": [
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              394,
-              850,
-              192,
-              208
-            ],
+            "path": "animations/kisa/recover-1.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              590,
-              850,
-              192,
-              208
+              0.9297
             ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              786,
-              850,
-              192,
-              208
-            ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              982,
-              850,
-              192,
-              208
-            ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              2,
-              1062,
-              192,
-              208
-            ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
+            "durationMs": 100
           }
         ],
-        "review": [
+        "hit": [
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              198,
-              1062,
-              192,
-              208
-            ],
+            "path": "animations/kisa/hit-1.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 125
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/kisa/defeat-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 175
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              394,
-              1062,
-              192,
-              208
-            ],
+            "path": "animations/kisa/defeat-2.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 175
+          }
+        ],
+        "ultimate": [
+          {
+            "path": "animations/kisa/ultimate-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 240
+          }
+        ],
+        "idle-alt": [
+          {
+            "path": "animations/kisa/idle-alt-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 140
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/kisa/windup-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 150
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              590,
-              1062,
-              192,
-              208
-            ],
+            "path": "animations/kisa/strike-1.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
+              0.9297
+            ],
+            "durationMs": 100
           },
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              786,
-              1062,
-              192,
-              208
-            ],
+            "path": "animations/kisa/recover-1.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
-          },
+              0.9297
+            ],
+            "durationMs": 100
+          }
+        ],
+        "ward": [
           {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              982,
-              1062,
-              192,
-              208
-            ],
+            "path": "animations/kisa/ultimate-1.png",
+            "width": 256,
+            "height": 256,
             "anchor": [
               0.5,
-              0.96
-            ]
-          },
-          {
-            "file": "art/atlases/kisa.webp",
-            "rect": [
-              2,
-              1274,
-              192,
-              208
+              0.9297
             ],
-            "anchor": [
-              0.5,
-              0.96
-            ]
+            "durationMs": 240
           }
         ]
       }
@@ -2622,6 +2431,866 @@
         ]
       },
       "generatedSource": "mystic.png"
+    },
+    "kisa-cameo": {
+      "file": "art/units/kisa.webp",
+      "anchor": [
+        0.5,
+        0.96
+      ],
+      "states": {
+        "idle": [
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              2,
+              2,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              198,
+              2,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              394,
+              2,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              590,
+              2,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              786,
+              2,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              982,
+              2,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          }
+        ],
+        "walk-left": [
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              2,
+              214,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              198,
+              214,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              394,
+              214,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              590,
+              214,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              786,
+              214,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              982,
+              214,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              2,
+              426,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              198,
+              426,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          }
+        ],
+        "walk-right": [
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              394,
+              426,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              590,
+              426,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              786,
+              426,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              982,
+              426,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              2,
+              638,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              198,
+              638,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              394,
+              638,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              590,
+              638,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          }
+        ],
+        "action": [
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              786,
+              638,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              982,
+              638,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              2,
+              850,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              198,
+              850,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          }
+        ],
+        "celebrate": [
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              394,
+              850,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              590,
+              850,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              786,
+              850,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              982,
+              850,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              2,
+              1062,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          }
+        ],
+        "review": [
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              198,
+              1062,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              394,
+              1062,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              590,
+              1062,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              786,
+              1062,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              982,
+              1062,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          },
+          {
+            "file": "art/atlases/kisa.webp",
+            "rect": [
+              2,
+              1274,
+              192,
+              208
+            ],
+            "anchor": [
+              0.5,
+              0.96
+            ]
+          }
+        ]
+      }
+    },
+    "archer-recruit": {
+      "path": "animations/archer-recruit/idle-1.png",
+      "width": 256,
+      "height": 256,
+      "anchor": [
+        0.5,
+        0.9297
+      ],
+      "states": {
+        "idle": [
+          {
+            "path": "animations/archer-recruit/idle-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 140
+          }
+        ],
+        "walk": [
+          {
+            "path": "animations/archer-recruit/walk-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 110
+          },
+          {
+            "path": "animations/archer-recruit/walk-2.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 110
+          },
+          {
+            "path": "animations/archer-recruit/walk-3.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 110
+          },
+          {
+            "path": "animations/archer-recruit/walk-4.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 110
+          }
+        ],
+        "windup": [
+          {
+            "path": "animations/archer-recruit/windup-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/archer-recruit/strike-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/archer-recruit/recover-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/archer-recruit/hit-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 125
+          }
+        ],
+        "idle-alt": [
+          {
+            "path": "animations/archer-recruit/idle-alt-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 140
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/archer-recruit/defeat-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 175
+          },
+          {
+            "path": "animations/archer-recruit/defeat-2.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 175
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/archer-recruit/windup-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 150
+          },
+          {
+            "path": "animations/archer-recruit/strike-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 100
+          },
+          {
+            "path": "animations/archer-recruit/recover-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 100
+          }
+        ]
+      }
+    },
+    "monk": {
+      "path": "animations/monk/idle-1.png",
+      "width": 256,
+      "height": 256,
+      "anchor": [
+        0.5,
+        0.9297
+      ],
+      "states": {
+        "idle": [
+          {
+            "path": "animations/monk/idle-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 140
+          }
+        ],
+        "walk": [
+          {
+            "path": "animations/monk/walk-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 110
+          },
+          {
+            "path": "animations/monk/walk-2.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 110
+          },
+          {
+            "path": "animations/monk/walk-3.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 110
+          },
+          {
+            "path": "animations/monk/walk-4.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 110
+          }
+        ],
+        "windup": [
+          {
+            "path": "animations/monk/windup-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/monk/strike-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/monk/recover-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/monk/hit-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 125
+          }
+        ],
+        "heal": [
+          {
+            "path": "animations/monk/heal-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 220
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/monk/defeat-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 175
+          },
+          {
+            "path": "animations/monk/defeat-2.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 175
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/monk/windup-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 150
+          },
+          {
+            "path": "animations/monk/strike-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 100
+          },
+          {
+            "path": "animations/monk/recover-1.png",
+            "width": 256,
+            "height": 256,
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "durationMs": 100
+          }
+        ]
+      }
     }
   },
   "effects": {
@@ -2666,6 +3335,78 @@
         0.5,
         0.5
       ]
+    },
+    "heal-ring": {
+      "path": "effects/heal-ring.png",
+      "width": 192,
+      "height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "heal-beam": {
+      "path": "effects/heal-beam.png",
+      "width": 192,
+      "height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "monk-orb": {
+      "path": "effects/monk-orb.png",
+      "width": 192,
+      "height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "kisa-bolt": {
+      "path": "effects/kisa-bolt.png",
+      "width": 192,
+      "height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "warden-summon": {
+      "path": "effects/warden-summon.png",
+      "width": 192,
+      "height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "ranger-volley": {
+      "path": "effects/ranger-volley.png",
+      "width": 192,
+      "height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "mystic-frost": {
+      "path": "effects/mystic-frost.png",
+      "width": 192,
+      "height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "kisa-ward": {
+      "path": "effects/kisa-ward.png",
+      "width": 192,
+      "height": 192,
+      "anchor": [
+        0.5,
+        0.5
+      ]
     }
   },
   "sprites": {},
@@ -2686,6 +3427,7 @@
       "guardcycle.png",
       "goblincycle.png"
     ],
-    "combat": "88 original generated transparent action and hero-cycle frames; no external asset source. Existing idle/walk and campaign imagery preserved."
+    "combat": "88 original generated transparent action and hero-cycle frames; no external asset source. Existing idle/walk and campaign imagery preserved.",
+    "td100": "56 original generated transparent tower, hero, troop, and VFX frames. Kisa-cameo alias preserves exact earlier actor."
   }
 }

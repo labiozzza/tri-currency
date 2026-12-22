@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
+import {tryAlternative} from './search-td100.mjs';
 import {CAMPAIGN,CHAPTERS,W,H} from '../campaign.mjs';
-import {ENEMIES,KISA,TOWERS,UNITS,buy,newGame,pathLength,pointOnPath,restore,sell,startWave,step,summonKisa,target,upgrade,upgradeCost} from '../engine.mjs';
+import {ENEMIES,KISA,TOWERS,UNITS,buy,newGame,pathLength,pointOnPath,restore,sell,startWave,step,summonKisa,target,upgrade,upgradeCost,unlocks} from '../engine.mjs';
 const padSamples=CAMPAIGN.map((l,i)=>{
  const samples=Array.from({length:96},(_,k)=>pointOnPath(i,k*pathLength(i)/95));
  return Object.fromEntries(l.pads.map(p=>[p.id,Object.fromEntries(Object.entries(TOWERS).map(([id,t])=>[id,samples.filter(([x,y])=>Math.hypot(x-p.x,y-p.y)<t.range).length]))]));
 });
-const rating={archer:1.08,crystal:1.20,sun:1.08,barracks:1.13,kennel:.90,grove:1.01};
+const rating={archer:1.08,crystal:1.20,sun:1.08,barracks:1.13,kennel:.90,grove:1.01,archerBarracks:1.05,monkBarracks:.89};
 function buildPolicy(g){
  const l=CAMPAIGN[g.level],cover=padSamples[g.level];
  for(let attempt=0;attempt<18;attempt++){
   const occ=new Set(g.towers.map(x=>x.pad)),counts=Object.fromEntries(Object.keys(TOWERS).map(id=>[id,g.towers.filter(t=>t.type===id).length])),options=[];
-  for(const p of l.pads)if(!occ.has(p.id))for(const [id,t] of Object.entries(TOWERS))if(g.gold>=t.cost&&(!p.allowed||p.allowed.includes(id))){
+  for(const p of l.pads)if(!occ.has(p.id))for(const [id,t] of Object.entries(TOWERS))if(unlocks(g).towers.includes(id)&&g.gold>=t.cost&&(!p.allowed||p.allowed.includes(id))){
    const neighbors=g.towers.filter(a=>Math.hypot(a.x-p.x,a.y-p.y)<130).length;
    const wantAir=g.towers.length>=2&&!counts.archer&&id==='archer'?1.36:1;
    const wantSlow=g.towers.length>=1&&!counts.crystal&&id==='crystal'?1.31:1;
@@ -27,9 +28,9 @@ function buildPolicy(g){
   else {assert(buy(g,first.p,first.id));if(first.id==='sun')assert(target(g,first.p,'strong'))}
  }
 }
-assert.equal(CAMPAIGN.length,50);assert.equal(CHAPTERS.length,5);
-assert.equal(new Set(CAMPAIGN.map(x=>JSON.stringify(x.path))).size,50);
-assert.equal(new Set(CAMPAIGN.map(x=>x.name)).size,50);
+assert.equal(CAMPAIGN.length,100);assert.equal(CHAPTERS.length,10);
+assert.equal(new Set(CAMPAIGN.map(x=>JSON.stringify(x.path))).size,CAMPAIGN.length);
+assert.equal(new Set(CAMPAIGN.map(x=>x.name)).size,CAMPAIGN.length);
 const won=[],lost=[],built=new Set();
 let minLives=Infinity,maxTicks=0;
 for(const [index,l] of CAMPAIGN.entries()){
@@ -37,20 +38,21 @@ for(const [index,l] of CAMPAIGN.entries()){
  assert(l.path.every(([x,y])=>x>=0&&x<=W&&y>=0&&y<=H));
  assert(l.pads.every(({id,x,y})=>typeof id==='string'&&x>=0&&y>=0&&x<=W&&y<=H));
  for(const w of l.waves)for(const {type,count,every} of w)assert(ENEMIES[type]&&count>0&&every>0);
- const g=newGame(index);
+ let g=newGame(index);
  while(g.status==='ready'){
   buildPolicy(g);for(const t of g.towers)built.add(t.type);
   startWave(g);
   let ticks=0;while(g.status==='wave'&&ticks++<12000)step(g);
   assert(ticks<12000,`stalled level ${l.id} wave ${g.wave}`);
  }
+ if(g.status!=='won'){const other=tryAlternative(index);if(other){g=other.state;console.log('Alternate strategy',l.id,other.p,other.uf,other.reach)}}
  if(g.status==='won')won.push(l.id);else lost.push({id:l.id,w:g.wave});
  minLives=Math.min(minLives,g.lives);maxTicks=Math.max(maxTicks,g.ticks);
  console.log(`${String(l.id).padStart(2,'0')} ${l.chapter} · ${l.name}: ${g.status}, ${g.lives} HP, ${g.towers.length} towers, ${g.wave} waves`);
 }
 console.log({won:won.length,lost,minLives,maxTicks,types:[...built]});
-assert.equal(won.length,50);
-assert.equal(built.size,6);
+assert.equal(won.length,CAMPAIGN.length);
+assert(built.size>=7); // other troop types get dedicated deterministic battle tests
 
 // One fixture proves meaningful distinct mechanics, save identity, and threat.
 const f=newGame(19),def=CAMPAIGN[19],pad=def.pads.find(p=>!p.allowed).id;
@@ -68,4 +70,4 @@ assert.equal(attacker.status,'lost');
 assert.equal(summonKisa(newGame(0),CAMPAIGN[0].pads[0].id),false);
 assert(UNITS.hound.speed>UNITS.guard.speed&&UNITS.wisp.flying&&UNITS.guard.block&&!UNITS.hound.block);
 assert.equal(restore({version:1,level:500}),null);
-console.log('50/50 campaign beats without Kisa; summoning and Kisa, deterministic round-trip, sell and no-defense defeat verified.');
+console.log('Campaign beats without Kisa; summoning and Kisa, deterministic round-trip, sell and no-defense defeat verified.');

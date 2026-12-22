@@ -32,6 +32,18 @@
     "hound": "audio/hound.mp3",
     "wisp": "audio/wisp.mp3",
     "hit": "audio/hit.mp3",
-    "survival": "audio/survival.mp3"
+    "survival": "audio/survival.mp3",
+    "heal": "audio/heal.mp3",
+    "monk": "audio/monk.mp3",
+    "hero-move": "audio/hero-move.mp3",
+    "hero-withdraw": "audio/hero-withdraw.mp3",
+    "unlock": "audio/unlock.mp3",
+    "story": "audio/story.mp3",
+    "enlist": "audio/enlist.mp3",
+    "kisa-star": "audio/kisa-star.mp3",
+    "ultimate-warden": "audio/ultimate-warden.mp3",
+    "ultimate-ranger": "audio/ultimate-ranger.mp3",
+    "ultimate-mystic": "audio/ultimate-mystic.mp3",
+    "ultimate-kisa": "audio/ultimate-kisa.mp3"
   }
 }

@@ -1,0 +1,110 @@
+{
+  "heal": {
+    "duration_source": 0.88,
+    "peak_dbfs": -3.74,
+    "rms_dbfs": -17.21,
+    "bytes": 14936,
+    "sha256": "1d0da4f575593c58c0610db2c67e91f92a624d20fee3961fb60b2d0195309f5a",
+    "decoded_peak_dbfs": -3.77,
+    "decoded_rms_dbfs": -17.2
+  },
+  "monk": {
+    "duration_source": 0.52,
+    "peak_dbfs": -3.48,
+    "rms_dbfs": -16.84,
+    "bytes": 10215,
+    "sha256": "8d9de4e6c6c8732a61c3c01a9d49d24c9d6ee23f532c5fefd3fa0296f43de1c2",
+    "decoded_peak_dbfs": -3.32,
+    "decoded_rms_dbfs": -16.81
+  },
+  "hero-move": {
+    "duration_source": 0.46,
+    "peak_dbfs": -4.58,
+    "rms_dbfs": -20.03,
+    "bytes": 9043,
+    "sha256": "22df249c47d6dcc897399a220948ca14a03b20522ed508357fcedb9a3081a009",
+    "decoded_peak_dbfs": -4.56,
+    "decoded_rms_dbfs": -20.04
+  },
+  "hero-withdraw": {
+    "duration_source": 0.5,
+    "peak_dbfs": -4.58,
+    "rms_dbfs": -20.69,
+    "bytes": 9223,
+    "sha256": "99f21b3c49c36c67016a069eeee189af79c08964d005b7088e2b9b4d4d730aff",
+    "decoded_peak_dbfs": -4.64,
+    "decoded_rms_dbfs": -20.68
+  },
+  "unlock": {
+    "duration_source": 1.05,
+    "peak_dbfs": -3.35,
+    "rms_dbfs": -16.38,
+    "bytes": 18718,
+    "sha256": "f91e04f1e49cded27b0ded95227e8edc00f423d5ea469e01cf5384e19d3f5227",
+    "decoded_peak_dbfs": -3.32,
+    "decoded_rms_dbfs": -16.37
+  },
+  "story": {
+    "duration_source": 0.4,
+    "peak_dbfs": -6.02,
+    "rms_dbfs": -21.32,
+    "bytes": 10062,
+    "sha256": "c82c621ebae24f76361114dbe4ad588318ae31abbf56a54b23d48117eeae7a9f",
+    "decoded_peak_dbfs": -5.99,
+    "decoded_rms_dbfs": -21.32
+  },
+  "enlist": {
+    "duration_source": 1.13,
+    "peak_dbfs": -2.85,
+    "rms_dbfs": -14.81,
+    "bytes": 15790,
+    "sha256": "e27b2e1524d3d6db341886cc879ec03a7d37bf923d2268b75237747876c4306c",
+    "decoded_peak_dbfs": -2.87,
+    "decoded_rms_dbfs": -14.81
+  },
+  "kisa-star": {
+    "duration_source": 0.83,
+    "peak_dbfs": -2.85,
+    "rms_dbfs": -17.0,
+    "bytes": 15665,
+    "sha256": "63443ee84cba77d00ff51a8de378fe2846cf6cfcc00d6268cf6c8fbd558f5677",
+    "decoded_peak_dbfs": -3.42,
+    "decoded_rms_dbfs": -16.99
+  },
+  "ultimate-warden": {
+    "duration_source": 1.45,
+    "peak_dbfs": -2.38,
+    "rms_dbfs": -16.07,
+    "bytes": 25054,
+    "sha256": "0f4d5b810e5adee15019c5d7fefed00f32164225e850d0eb9bffc16b77c3f26d",
+    "decoded_peak_dbfs": -2.39,
+    "decoded_rms_dbfs": -16.08
+  },
+  "ultimate-ranger": {
+    "duration_source": 0.82,
+    "peak_dbfs": -3.1,
+    "rms_dbfs": -18.42,
+    "bytes": 15643,
+    "sha256": "1d6a7242a7e1b803d34344543642ebce07ccb5d461240cb3a2ed02687241c729",
+    "decoded_peak_dbfs": -3.25,
+    "decoded_rms_dbfs": -18.44
+  },
+  "ultimate-mystic": {
+    "duration_source": 1.48,
+    "peak_dbfs": -2.62,
+    "rms_dbfs": -17.11,
+    "bytes": 24495,
+    "sha256": "311e39e58b5f3b3a5306da62ee6b0aa7860b1f59b3e4f3f60b4ae19b8fca5fa8",
+    "decoded_peak_dbfs": -2.95,
+    "decoded_rms_dbfs": -17.11
+  },
+  "ultimate-kisa": {
+    "duration_source": 1.72,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -16.22,
+    "bytes": 31027,
+    "sha256": "3f43e887011c637cb1cec5029bbafc31aea59ff83ef59dc96966e641cf9f8ff0",
+    "decoded_peak_dbfs": -2.5,
+    "decoded_rms_dbfs": -16.21
+  }
+}

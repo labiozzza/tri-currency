@@ -2,10 +2,10 @@
 export async function makeAudio(prefs){
  const manifest=await fetch('./assets/audio.json').then(r=>r.json()).catch(()=>({}));
  const buffers=new Map(),decoded=new Set(),recent=new Map(),voices=new Set(),history=[];
- const pausedUI=new Set(['select','menu','close','deploy','skill','levelup','upgrade','sell','pause','resume','clear','survival','wave','victory','defeat','build','spawn']);
- const aliases={archer:'arrow',crystal:'magic',sun:'magic'};
- const gains={select:.90,menu:.87,close:.84,clear:.86,pause:.92,resume:.87,deploy:.82,build:.84,spawn:.66,upgrade:.76,sell:.81,skill:.75,levelup:.75,swing:.62,guard:.68,hound:.65,wisp:.60,hit:.60,damage:.72,arrow:.83,magic:.80,wave:.70,survival:.70,victory:.73,defeat:.70};
- const delays={arrow:.085,magic:.10,guard:.105,hound:.105,wisp:.13,swing:.10,hit:.095,damage:.10,select:.055,menu:.10,close:.10,build:.10,spawn:.13,wave:.35,survival:.40,victory:.7,defeat:.7,levelup:.45};
+ const pausedUI=new Set(['select','menu','close','deploy','skill','levelup','upgrade','sell','pause','resume','clear','survival','wave','victory','defeat','build','spawn','hero-move','hero-withdraw','unlock','story','enlist']);
+ const aliases={archer:'arrow',crystal:'magic',sun:'magic','archer-recruit':'arrow'};
+ const gains={select:.90,menu:.87,close:.84,clear:.86,pause:.92,resume:.87,deploy:.82,build:.84,spawn:.66,upgrade:.76,sell:.81,skill:.75,levelup:.75,swing:.62,guard:.68,hound:.65,wisp:.60,hit:.60,damage:.72,arrow:.83,magic:.80,wave:.70,survival:.70,victory:.73,defeat:.70,heal:.65,monk:.72,'hero-move':.84,'hero-withdraw':.81,unlock:.75,story:.79,enlist:.75,'kisa-star':.70,'ultimate-warden':.74,'ultimate-ranger':.70,'ultimate-mystic':.72,'ultimate-kisa':.73};
+ const delays={arrow:.085,magic:.10,guard:.105,hound:.105,wisp:.13,swing:.10,hit:.095,damage:.10,select:.055,menu:.10,close:.10,build:.10,spawn:.13,wave:.35,survival:.40,victory:.7,defeat:.7,levelup:.45,heal:.15,monk:.11,'hero-move':.10,'hero-withdraw':.15,unlock:.35,story:.12,enlist:.4,'kisa-star':.14,'ultimate-warden':.40,'ultimate-ranger':.35,'ultimate-mystic':.45,'ultimate-kisa':.48};
  let ctx,output,musicGain,fxGain,playing,theme='map',unlocked=false,paused=false,musicRequest=0;
  function url(path){return './'+(path.startsWith('assets/')?path:'assets/'+path);}
  async function buffer(path){

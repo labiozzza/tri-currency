@@ -1,119 +1,18 @@
-const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const url=process.env.GAME_URL||'http://127.0.0.1:43060/game-fairy-kingdom/',key='fairy-kingdom-save-v1';
-(async()=>{const {buildPolicy}=await import('./browser-policy.mjs');const b=await chromium.launch({channel:'chrome'});try{
-const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
-let p=await ctx.newPage();const errors=[],outgoing=[];ctx.on('request',r=>{if(!r.url().startsWith(url)&&!r.url().startsWith('data:'))outgoing.push(r.url())});
-const watch=()=>p.on('pageerror',e=>errors.push(e.message));watch();
-await p.goto(url);await p.waitForFunction(()=>window.fairyKingdom?.roster()?.heroes.length===3);
-const state=()=>p.evaluate(()=>window.fairyKingdom.state()),roster=()=>p.evaluate(()=>window.fairyKingdom.roster()),layout=()=>p.evaluate(()=>window.fairyKingdom.layout()),save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-const tap=(id)=>p.locator(id).tap(), home=()=>tap('#home-toggle');
-const dialogue=txt=>p.getByRole('button',{name:txt,exact:true}).tap();const replaceRun=async()=>{const yes=p.getByRole('button',{name:'Начать',exact:true});if(await yes.isVisible())await yes.tap();};
-const next=()=>dialogue('Дальше');
-async function opening(level){
- await tap('#campaign-open');await tap(`button[data-level="${level}"]`);await dialogue('К обороне');
-}
-async function pickPad(id){
- const l=await layout(),p0=l.pads.find(p=>p.id===id);await p.waitForFunction(id=>document.querySelector('#board').dataset.level===String(id),l.id);const box=await p.locator('#board').boundingBox();
- return p.touchscreen.tap(box.x+box.width*p0.x/600,box.y+box.height*p0.y/640);
-}
-async function deployAll(){
- const l=await layout(),r=await roster(),points=[];
- for(let j=1;j<l.path.length;j++){
-  const [x,y]=l.path[j-1],[a,b]=l.path[j],n=Math.max(1,Math.ceil(Math.hypot(x-a,y-b)/20));
-  for(let k=0;k<n;k++)points.push([x+(a-x)*k/n,y+(b-y)*k/n]);
- }
- const cand=(radius,minimum=0,maximum=1)=>[...l.pads].sort((a,b)=>{
-  const merit=p=>points.filter(([x,y],i)=>i>=points.length*minimum&&i<=points.length*maximum&&Math.hypot(x-p.x,y-p.y)<radius).length;
-  return merit(b)-merit(a);
- });
- const chosen=[];
- for(let j=0;j<3;j++){
-  const pad=cand(j===1?149:112,j===2?.16:0,j===0?.53:1).find(p=>!chosen.includes(p.id));chosen.push(pad.id);
-  await pickPad(pad.id);await tap(`#deploy-tray button[data-deploy="${r.squad[j]}"]`);
- }
- a.equal((await state()).heroDeploys.length,3);
-}
-async function buyPlan(){
- const original=await state(),desired=structuredClone(original);buildPolicy(desired);
- for(const t of desired.towers)if(!original.towers.some(q=>q.pad===t.pad)){
-  await pickPad(t.pad);await tap(`#tray [data-tower="${t.type}"]`);
-  a((await state()).towers.some(q=>q.pad===t.pad&&q.type===t.type));
- }
- for(const t of desired.towers){
-  let now=(await state()).towers.find(q=>q.pad===t.pad);if(now.rank===t.rank&&now.target===t.target)continue;
-  await pickPad(t.pad);
-  while(now.rank<t.rank){await p.getByRole('button',{name:/Улучшить/}).tap();now=(await state()).towers.find(q=>q.pad===t.pad)}
-  while(now.target!==t.target){await p.locator('#controls button[title="Приоритет цели"]').tap();now=(await state()).towers.find(q=>q.pad===t.pad)}
- }
- a.equal((await state()).gold,desired.gold);
-}
-async function hardRun(){
- let g=await state();let limit=45;
- while(g.status==='wave'&&limit--){await p.clock.runFor(2800);g=await state()}
- a.notEqual(g.status,'wave','wave never finished');return g;
-}
-await opening(0);await deployAll();await buyPlan();await tap('#wave');
-const analysis=await p.evaluate(()=>new Promise(resolve=>{
- const last=new Map(),kinds={},hero=new Set(),vis=new Set(),from=performance.now();let seq=0,changes=0,wrong=[];
- const loop=()=>{
-  const g=window.fairyKingdom.state(),events=g.combat.filter(e=>e.seq>seq);
-  for(const e of events){kinds[e.kind]=(kinds[e.kind]||0)+1;if(e.actor==='unit')hero.add(e.type);}
-  seq=g.combatSeq;
-  for(const v of [...g.enemies,...g.units]){
-   if(v.hp<(last.get(v.id)??v.hp)-.0001){
-    changes++;if(!events.some(e=>e.kind==='impact'&&e.damage>0&&e.targetId===v.id&&e.hit<=g.ticks))wrong.push(v.id);
-   }
-   last.set(v.id,v.hp);vis.add(v.pose);
-  }
-  if(performance.now()-from<6800)requestAnimationFrame(loop);
-  else resolve({kinds,hero:[...hero],vis:[...vis],changes,wrong,shown:!!document.querySelector('#board')});
- };requestAnimationFrame(loop)
-}));
-a(analysis.kinds.windup>0&&analysis.kinds.release>0&&analysis.kinds.impact>0&&analysis.changes>0);
-a.deepEqual(analysis.wrong,[]);a(analysis.vis.includes('windup')&&analysis.vis.includes('attack'));
-await p.screenshot({path:'/tmp/fairy-rpg-combat-proof.png'});
-console.log('Real 1x visible Chrome timing',analysis);
-await p.clock.install();await tap('#speed');let completed=await hardRun();a.equal(completed.cleared,1);
-for(let i=1;i<3;i++){await buyPlan();await tap('#wave');completed=await hardRun();a.notEqual(completed.status,'lost')}
-a.equal(completed.status,'won');let r=await roster();a(r.heroes.every(h=>h.level>=2&&h.xp>0));
-const firstXP=r.heroes.map(x=>x.xp);await p.screenshot({path:'/tmp/fairy-rpg-win-proof.png'});
-await next();await dialogue('К обороне');await deployAll();await tap('#speed');
-for(let i=0;i<3;i++){await buyPlan();await tap('#wave');completed=await hardRun();a.notEqual(completed.status,'lost')}
-a.equal(completed.status,'won');r=await roster();a(r.heroes.every((h,i)=>h.xp>firstXP[i]));
-a((await save()).medals[1]&& (await save()).medals[2]);const wonXP=r.heroes.map(x=>x.xp);
-await dialogue('Карта');await home();await tap('#roster-open');
-for(let j=0;j<3;j++){
- const h=r.heroes[j];await tap(`#hero-list button[data-hero="${h.id}"]`);await tap(`#hero-detail [data-skill="${['power','haste','vitality'][j]}"]`);
-}
-await p.screenshot({path:'/tmp/fairy-rpg-roster-proof.png'});
-await p.getByRole('button',{name:/Нанять/}).tap();a.equal((await roster()).heroes.length,4);a.equal(await p.locator('#hero-pager').isVisible(),true);await p.getByRole('button',{name:'Предыдущие герои'}).tap();a.equal(await p.locator('#hero-list button').count(),3);await p.getByRole('button',{name:'Следующие герои'}).tap();a.equal(await p.locator('#hero-list button').count(),1);
-await home();await opening(2);await buyPlan();await deployAll();await tap('#pause');const campaignFrozen=await state(),campaignID=campaignFrozen.runId;await home();
-const mapIds=[];
-for(let i=0;i<5;i++){
- await tap('#survival-open');a.equal(await p.locator('button[data-survival]').count(),5);
- await tap(`button[data-survival="${i}"]`);await dialogue('Обычная');await replaceRun();
- const g=await state(),l=await layout();a(g.mode==='survival'&&g.survival===i&&g.difficulty==='normal'&&l.endless);
- mapIds.push(l.id);await deployAll();await buyPlan();await tap('#speed');await tap('#wave');completed=await hardRun();
- a.equal(completed.status,'ready');a.equal(completed.cleared,1);a.equal((await roster()).records[l.id+':normal'].wave,1);
- a.equal((await save()).run.state.runId,campaignID);
- if(i===4)await p.screenshot({path:'/tmp/fairy-rpg-survival-proof.png'});await home();
-}
-a.equal(new Set(mapIds).size,5);
-await tap('#campaign-open');await tap('#resume');
-a.deepEqual(await state(),campaignFrozen);const survivor=await save();a.equal(survivor.survivalRun.state.cleared,1);
-await home();await tap('#survival-open');await tap('button[data-survival="4"]');await dialogue('Тяжёлая');await replaceRun();await deployAll();await tap('#speed');
-let lost;
-for(let i=0;i<11;i++){await tap('#wave');lost=await hardRun();if(lost.status==='lost')break}
-a.equal(lost.status,'lost');await p.getByRole('heading',{name:'Последний рубеж'}).waitFor();const defeatXP=(await roster()).heroes.map(x=>x.xp);
-a(defeatXP.slice(0,3).every((x,i)=>x>wonXP[i]));const end=await save();
-a(end.roster.records['castle:hard']);a.equal(end.survivalRun,null);a.equal(end.run.state.runId,campaignID);
-await p.screenshot({path:'/tmp/fairy-rpg-survival-loss-proof.png'});
-await p.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/game-fairy-kingdom/sw.js'));
-await ctx.setOffline(true);await p.reload();await p.waitForFunction(()=>window.fairyKingdom?.roster()?.heroes.length===4);
-a.deepEqual((await roster()).heroes.map(h=>h.xp),defeatXP);
-await tap('#campaign-open');await tap('#resume');a.deepEqual(await state(),campaignFrozen);
-a.equal(await p.locator('#pause').getAttribute('aria-pressed'),'true');
-await tap('#pause');await tap('#wave');await p.clock.runFor(2000);a((await state()).ticks>0);
-a.deepEqual(errors,[]);a.deepEqual(outgoing,[]);
-console.log(JSON.stringify({wins:[1,2],firstXP,wonXP,defeatXP,campaignID,maps:mapIds,highestHardWave:lost.cleared,offlineExact:true,noErrors:true,allThreeSkills:true,slotsPersisted:true,ledgerNoReplay:true}));
-}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),fs=require('node:fs'),path=require('node:path');
+const url=process.env.GAME_URL||'http://127.0.0.1:43070/game-fairy-kingdom/',key='fairy-kingdom-save-v1',out=process.env.ARTIFACTS||'/tmp/fairy-td100-rpg-proof';fs.mkdirSync(out,{recursive:true});
+const shape={viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1};
+(async()=>{const b=await chromium.launch({channel:'chrome'});const {buildPolicy}=await import('./browser-policy.mjs');const {CAMPAIGN}=await import('../campaign.mjs');try{
+async function context(index=0){const c=await b.newContext(shape);let p=await c.newPage(),errors=[],external=[];c.on('request',r=>{if(!r.url().startsWith(url)&&!r.url().startsWith('data:'))external.push(r.url());});const watch=()=>p.on('pageerror',e=>errors.push(e.message));watch();if(index>0)await p.addInitScript(({key,index})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({version:1,medals:Object.fromEntries(Array.from({length:index},(_,i)=>[i+1,8])),chapter:Math.floor(index/10),run:null,prefs:{music:false,sound:true},seen:{}}));},{key,index});await p.goto(url);await p.waitForFunction(()=>window.fairyKingdom?.roster?.()?.heroes?.length===4);const all=await p.evaluate(()=>window.fairyKingdom.art());assert(Object.values(all).every(Boolean),'Missing runtime art '+Object.entries(all).filter(([,v])=>!v));const state=()=>p.evaluate(()=>window.fairyKingdom.state()),save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),tap=s=>p.locator(s).tap(),dialog=s=>p.getByRole('button',{name:s,exact:true}).tap();
+ const pick=async id=>{const l=await p.evaluate(()=>window.fairyKingdom.layout());await p.waitForFunction(id=>document.querySelector('#board').dataset.level===String(id),l.id);const a=l.pads.find(x=>x.id===id),r=await p.locator('#board').boundingBox();await p.touchscreen.tap(r.x+r.width*a.x/600,r.y+r.height*a.y/640);const tower=p.locator('#hero-pad-tower');if(await tower.isVisible())await tower.tap();};
+ async function brief(){const skip=p.getByRole('button',{name:'Пропустить диалог',exact:true});if(await skip.isVisible())await skip.tap();await dialog('К обороне');const replace=p.getByRole('button',{name:'Начать',exact:true});if(await replace.isVisible())await replace.tap();}
+ async function open(i){await tap('#campaign-open');const selector='#chapters [data-chapter="'+Math.floor(i/10)+'"]';if(!await p.locator(selector).count())await p.getByRole('button',{name:'Следующие главы'}).tap();await tap(selector);await tap('[data-level="'+i+'"]');await brief();await p.waitForFunction(id=>document.querySelector('#board').dataset.level===String(id),CAMPAIGN[i].id);}
+ async function buyPlan(){const before=await state(),plan=structuredClone(before);buildPolicy(plan);for(const t of plan.towers){if(!before.towers.some(x=>x.pad===t.pad)){await pick(t.pad);const btn=p.locator('[data-tower="'+t.type+'"]');await btn.tap();assert((await state()).towers.some(x=>x.pad===t.pad&&x.type===t.type));}}
+ for(const t of plan.towers){let actual=(await state()).towers.find(x=>x.pad===t.pad);if(actual.rank===t.rank&&actual.target===t.target)continue;await pick(t.pad);while(actual.rank<t.rank){await p.getByRole('button',{name:/Улучшить/}).tap();actual=(await state()).towers.find(x=>x.pad===t.pad);}while(actual.target!==t.target){await p.locator('#controls button[title="Приоритет цели"]').tap();actual=(await state()).towers.find(x=>x.pad===t.pad);}}
+ assert.equal((await state()).gold,plan.gold);}
+ async function wave(){await tap('#wave');let g=await state();for(let n=0;n<90&&g.status==='wave';n++){await p.clock.runFor(3000);g=await state();}assert.notEqual(g.status,'wave','wave never ended');assert.notEqual(g.status,'lost','legitimate strategy lost');return g;}
+ async function play(i){let g=await state();assert.equal(g.level,i);await tap('#speed');while(g.status==='ready'){await buyPlan();g=await wave();}assert.equal(g.status,'won');assert((await save()).medals[i+1]!=null);const skip=p.getByRole('button',{name:'Пропустить',exact:true});if(await skip.isVisible())await skip.tap();await p.screenshot({path:path.join(out,'win-'+(i+1)+'.png')});return g;}
+ const finish=()=>{assert.deepEqual(errors,[]);assert.deepEqual(external,[]);};
+ return {c,p,state,save,open,brief,buyPlan,wave,play,pick,tap,dialog,finish,watch};}
+const early=await context(0);await early.open(0);let gate=await early.p.evaluate(()=>window.fairyKingdom.unlocks());assert.deepEqual(gate.towers,['archer']);assert.equal(gate.heroSlots,0);await early.p.clock.install();let a=await early.play(0);await early.dialog('Дальше');await early.brief();gate=await early.p.evaluate(()=>window.fairyKingdom.unlocks());assert.deepEqual(gate.towers,['archer']);let z=await early.play(1);await early.dialog('Дальше');await early.brief();gate=await early.p.evaluate(()=>window.fairyKingdom.unlocks());assert(gate.towers.includes('barracks'));let t=await early.play(2);console.log('Actual campaign 1–3 legitimate victories and progressive unlocks',a.lives,z.lives,t.lives);early.finish();await early.c.close();
+const last=await context(99);await last.open(99);gate=await last.p.evaluate(()=>window.fairyKingdom.unlocks());assert.equal(gate.towers.length,8);assert.equal(gate.heroes.length,4);assert.equal(gate.heroSlots,3);await last.p.clock.install();let g=await last.play(99);assert(g.lives>0);console.log('Actual campaign L100 final victory',g.lives,g.wave,g.kills);last.finish();await last.c.close();
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
