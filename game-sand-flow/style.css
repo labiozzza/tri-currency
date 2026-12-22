@@ -13,3 +13,6 @@ main{height:min(100dvh,calc((min(100vw,570px) - 14px) * 1.47728 + 110px));width:
    still scroll vertically; the native file picker is unaffected. */
 html,body { touch-action:none; overscroll-behavior:none; }
 dialog { touch-action:pan-y; overscroll-behavior:contain; }
+#photo-preview{image-rendering:auto}
+#colors[aria-pressed="true"]{background:#604d75;color:#ffe2a3;border-color:#ab8c65}
+@media(max-height:500px) and (orientation:landscape){#photo-settings label{font-size:11px}#photo-settings select{height:24px;margin-block:2px 4px}#photo-settings input{margin-block:0 3px}#photo-status{margin-top:4px}}

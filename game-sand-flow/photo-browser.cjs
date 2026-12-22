@@ -21,7 +21,15 @@ const url=process.env.SAND_URL||'http://127.0.0.1:4195/tri-currency/sand-flow/',
  const vals=await p.evaluate(()=>({g:JSON.parse(localStorage.getItem('sand-flow-v1')), album:JSON.parse(localStorage.getItem('sand-flow-photos-v1'))}));
  a.equal(vals.g.g.level,10);a.equal(vals.g.unlocked,0);a.equal(vals.g.g.left,1600);a.equal(vals.album.length,1);
  a.equal(vals.album[0].cups.reduce((n,v)=>n+v.cap,0),1600);
- a(!JSON.stringify(vals.album).includes('base64')&&!JSON.stringify(vals.album).includes('fixture'));
+ a(/^data:image\/(?:webp|jpeg|png);base64,/.test(vals.album[0].texture));
+ a(vals.album[0].texture.length<172000&&!JSON.stringify(vals.album).includes('fixture'));
+ a.equal(vals.album[0].appearance,'natural');
+ await p.waitForFunction(()=>document.querySelector('#stage canvas').dataset.appearance==='natural');
+ await p.getByRole('button',{name:'Показать цвета вёдер на картине'}).tap();
+ await p.waitForFunction(()=>document.querySelector('#stage canvas').dataset.appearance==='colors');
+ await p.getByRole('button',{name:'Показать цвета вёдер на картине'}).tap();
+ await p.waitForFunction(()=>document.querySelector('#stage canvas').dataset.appearance==='natural');
+ a.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('sand-flow-v1')).g.left),1600);
  await p.screenshot({path:'/tmp/sand-custom-game.png'});
  await p.clock.pauseAt(new Date(Date.now()+1000));
  const cups=vals.album[0].cups;
@@ -35,6 +43,7 @@ const url=process.env.SAND_URL||'http://127.0.0.1:4195/tri-currency/sand-flow/',
  const resumed=await p.evaluate(()=>JSON.parse(localStorage.getItem('sand-flow-photo-run-10')));a(resumed.left<snapshot.left);
  await p.reload();await p.locator('#buttons button').first().waitFor();
  a.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('sand-flow-photo-run-10')).left),resumed.left);
+ await p.clock.runFor(50);await p.waitForFunction(()=>document.querySelector('#stage canvas').dataset.appearance==='natural');
  for(const v of cups.slice(1)){await p.locator('#buttons button').nth(v.lane).dispatchEvent('click');await p.clock.runFor(4500)}
  await p.getByRole('heading',{name:'Картина очищена!'}).waitFor();
  await p.getByRole('button',{name:'К уровням'}).dispatchEvent('click');
