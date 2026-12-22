@@ -16,3 +16,7 @@ dialog { touch-action:pan-y; overscroll-behavior:contain; }
 #photo-preview{image-rendering:auto}
 #colors[aria-pressed="true"]{background:#604d75;color:#ffe2a3;border-color:#ab8c65}
 @media(max-height:500px) and (orientation:landscape){#photo-settings label{font-size:11px}#photo-settings select{height:24px;margin-block:2px 4px}#photo-settings input{margin-block:0 3px}#photo-status{margin-top:4px}}
+
+#build-info{margin-top:9px;display:flex;gap:8px 14px;flex-wrap:wrap;justify-content:center;align-items:center;color:#ccb8d2;font-size:11px}#build-info[hidden]{display:none}#build-info a{color:#ffe5a8;text-underline-offset:3px;padding:7px 2px}#build-info a:focus-visible{outline:2px solid #ffe5a8;outline-offset:1px}
+
+#current-photo-detail{flex:0 0 100%;font-size:11px;color:#e4c9e0}#current-photo-detail[hidden]{display:none}
