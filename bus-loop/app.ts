@@ -1,75 +1,98 @@
-import { cue,setAudio,setMotor,unlock } from './audio';
-import { draw, garageBus } from './art';
-import { catPlay } from './cat';
-import {level,start,launch,tick,cleared,active,mod,type Game} from './engine';
+import {create,tick,launch,N,M,colors,palette,marks,cap,type Game} from './endless';
+import {draw,W,H,col,row} from './scene';
+import {cue,unlock,setAudio,setMotor} from './audio';
+import {frames} from './cat-frames';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
-const savedKey='bus-loop-save-v1', colors=['#ff8796','#87b5ff','#78dab3','#f4ce71'], symbols=['●','■','▲','◆'],arrows=['↑','→','↓','←'];
-type Save={n:number,best:Record<number,{moves:number,time:number}>,theme:string,sound:boolean,vibrate:boolean,patterns:boolean,seen:boolean};
-const initial:Save={n:0,best:{},theme:'system',sound:false,vibrate:false,patterns:false,seen:false};
-function decode(raw:unknown):Save{
- if(!raw||typeof raw!=='object')throw Error('Не файл Bus Loop');
- const s=raw as Save;if(!Number.isInteger(s.n)||s.n<0||s.n>=30||!s.best||!['system','light','dark'].includes(s.theme)||!['sound','vibrate','patterns','seen'].every(k=>typeof s[k as keyof Save]==='boolean'))throw Error('Некорректный прогресс');
- for(const [k,v] of Object.entries(s.best))if(!/^\d{1,2}$/.test(k)||+k>=30||!v||!Number.isInteger(v.moves)||v.moves<1||!Number.isFinite(v.time)||v.time<=0)throw Error('Некорректный рекорд');return {...initial,...s};
+const base='bus-loop-stadium-v3',motion=matchMedia('(prefers-reduced-motion: reduce)');
+function get(k:string){try{return localStorage.getItem(base+'-'+k)}catch{return null}}
+function set(k:string,v:string){try{localStorage.setItem(base+'-'+k,v)}catch{}}
+let g:Game=create(),best=Number(get('best'))||0,sound=get('sound')==='on',pause=false,reason='intro',n='',last=0,acc=0,noticeTime=0,danceFrom=0;
+const advance=Array(N).fill(0) as number[];
+const board=$('board'),canvas=board.querySelector('canvas')!,c=canvas.getContext('2d')!,modal=$<HTMLDialogElement>('modal');
+const hud=$('notice'),cat=document.createElement('div'),catImage=new Image();
+cat.id='bus-cat';cat.ariaHidden='true';catImage.alt='';cat.append(catImage);board.append(cat);
+Object.keys(frames).forEach(k=>{const i=new Image();i.src='./cat/'+k+'.png'});
+let track=1,x=253,d=1,handoff=0,from=0,to=0,restUntil=0,ct=0;
+const rails=[[32,107,376],[180,335,386]];
+const keyboard:HTMLButtonElement[]=[];
+($('keys')).replaceChildren();
+for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=document.createElement('button');a.style.left=(col(i)-19)/W*100+'%';a.style.top=(row(j)-17)/H*100+'%';a.style.width='9%';a.style.height='5%';a.tabIndex=j===0?0:-1;
+ a.onclick=()=>tap(i,j);$('keys').append(a);keyboard.push(a)}
+function catFrame(t:number){
+ const r=board.getBoundingClientRect();if(!r.width)return;
+ let [left,right,y]=rails[track],state='idle',cx=x,cy=y;const dt=Math.min(36,t-(ct||t));ct=t;
+ if(!motion.matches&&!pause&&!modal.open&&!document.hidden){
+ if(handoff){
+  const into=Math.min(1,(t-handoff)/390),target=rails[1-track];
+  cx=from+(to-from)*into;cy=y+(target[2]-y)*into-30*4*into*(1-into);state='jump';
+  if(into===1){handoff=0;track=1-track;x=to;state='run';}
+ }else if(t-danceFrom<850&&danceFrom){state='play'}
+ else if(t>restUntil){state='run';x+=d*dt*.052;
+  if(x>=right||x<=left){x=x>=right?right:left;
+   if(track===1&&d<0||track===0&&d>0){handoff=t;from=x;to=track?rails[0][1]:rails[1][0]}
+   else{d=-d;restUntil=t+1170;state='idle'}
+  }cx=x;
+ }}
+ const count=state==='run'?5:state==='idle'?3:4,key=state+'-'+(motion.matches?0:Math.floor(t/(state==='idle'?340:108))%count);
+ const [w,h,paw,middle]=frames[key],s=(r.width/W)*36/w;
+ cat.style.transform='translate('+cx/W*r.width+'px,'+cy/H*r.height+'px)';
+ if(catImage.dataset.frame!==key){catImage.src='./cat/'+key+'.png';catImage.dataset.frame=key}
+ catImage.style.cssText='width:'+w*s+'px;height:'+h*s+'px;left:'+(-(d<0?w-middle:middle)*s)+'px;top:'+(-paw*s)+'px;transform:scaleX('+d+');';
+ cat.dataset.state=state;cat.dataset.track=String(track);cat.dataset.x=String(cx);cat.dataset.y=String(cy);
 }
-let settings:Save=initial;try{const v=localStorage.getItem(savedKey);if(v)settings=decode(JSON.parse(v))}catch{}
-function save(){try{localStorage.setItem(savedKey,JSON.stringify(settings))}catch{}}
-let index=settings.n,g:Game=start(level(index)),paused=false,notice='',last=-1,hold=false;
-const canvas=document.querySelector('canvas')!,cx=canvas.getContext('2d')!,dialog=$<HTMLDialogElement>('panel'), select=$<HTMLSelectElement>('levels');
-const park=$('parking');
-function theme(){if(settings.theme==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=settings.theme}
-function refreshSelect(){select.replaceChildren();for(let i=0;i<30;i++){const opt=new Option((i+1)+(settings.best[i]?' ✓':''),String(i));opt.disabled=i>settings.n;select.add(opt)}select.value=String(index)}
-function reset(i=index){index=i;g=start(level(i));paused=false;hold=false;last=-1;previousFleet=[];lastBoard=-100;notice='';refreshSelect();fillParking();sync()}
-function fillParking(){
- park.style.gridTemplateColumns='repeat('+g.w+',minmax(0,1fr))';park.replaceChildren();
- for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){
-  const i=g.buses.findIndex(b=>b.x===x&&b.y===y);
-  const e=document.createElement(i<0?'div':'button');e.className='tile';if(i<0)e.classList.add('empty');else{e.dataset.bus=String(i);e.addEventListener('click',()=>dispatch(i))}park.append(e);
- }
+function toast(s:string){n=s;noticeTime=performance.now()+2600}
+function tap(i:number,j:number){
+ if(pause||g.lost||modal.open)return;
+ unlock();if(launch(g,i,j)){advance[i]=49;cue('start');danceFrom=performance.now();toast('Транспорт едет на малую парковку')}
+ else{cue('blocked');toast(j>0?'Выезд только из верхнего ряда':'Нет свободной посадочной клетки')}
+ update();
 }
-function dispatch(i:number){if(paused||hold)return;unlock();if(launch(g,i)){notice='Автобус выехал';catPlay();cue('start');if(settings.vibrate)navigator.vibrate?.(12)}else{notice=active(g)>=3?'На маршруте уже три автобуса.':'Путь занят или автобус уже в рейсе.';cue('blocked');const target=park.querySelector('[data-bus="'+i+'"]');target?.classList.remove('bounce');requestAnimationFrame(()=>target?.classList.add('bounce'))}sync()}
-const btn=(label:string,fn:()=>void)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b};
-function show(title:string,desc:string,els:HTMLElement[]=[]){$('pt').textContent=title;$('pd').textContent=desc;$('options').replaceChildren(...els);hold=true;if(!dialog.open)dialog.showModal()}
-dialog.addEventListener('close',()=>{hold=false});
-function finish(){
- if(g.status==='play')return;const won=g.status==='won';
- if(won){cue('victory');catPlay();const before=settings.best[index];const score={moves:g.moves,time:g.t/60};if(!before||score.moves<before.moves||(score.moves===before.moves&&score.time<before.time))settings.best[index]=score;settings.n=Math.max(settings.n,Math.min(29,index+1));save();refreshSelect()}
- show(won?'Маршрут завершён!':'Выезд заблокирован',won?'Все пассажиры уехали. Ходов: '+g.moves+'. Время: '+Math.round(g.t/60)+' с.':'Нет рейса, который сможет заполнить салон и освободить клетку.',[...(won&&index<29?[btn('Следующий уровень',()=>{dialog.close();reset(index+1)})]:[]),btn('Сыграть ещё',()=>{dialog.close();reset()})]);
+let gesture={x:0,y:0};
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();gesture={x:e.clientX,y:e.clientY}});
+canvas.addEventListener('pointerup',e=>{
+ e.preventDefault();if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>22)return;
+ const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+ const i=Math.round((x-col(0))/73),j=Math.round((y-row(0))/49);
+ if(i>=0&&i<N&&j>=0&&j<M&&Math.abs(x-col(i))<30&&Math.abs(y-row(j))<25)tap(i,j);
+});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+let lc=0;
+function update(){
+ $('score').textContent=String(g.score);$('best').textContent=String(best);
+ const cc=colors(g);
+ if(cc!==lc){$('legend').innerHTML=palette.slice(0,cc).map((cl,i)=>'<span style="background:'+cl+'">'+marks[i]+'</span>').join('');lc=cc}
+ const waiting=4-g.bays.filter(Boolean).length;
+ hud.textContent=performance.now()<noticeTime?n:waiting?'Свободные места: '+waiting:'Все места заняты · идёт посадка';
+ for(const [idx,b] of keyboard.entries()){const i=Math.floor(idx/M),j=idx%M,v=g.q[i][j];if(v)b.ariaLabel=[marks[v.c],['Мопед','Легковая машина','Микроавтобус','Автобус'][v.k],cap[v.k]+' мест',j?'Закрытый ряд':'Свободный выезд',i+1].join(' ')}
 }
-function sync(){
- $('scores').textContent=g.moves+' ход. · '+Math.floor(g.t/60)+' с';$('route').textContent='Уехали: '+g.people.filter(p=>p.state==='departed').length+' / '+g.people.length+' · В рейсе: '+active(g)+'/3';$('notice').textContent=notice;
- ($('pause') as HTMLButtonElement).textContent=paused?'Продолжить':'Пауза';
- for(const node of park.querySelectorAll<HTMLButtonElement>('[data-bus]')){
-  const id=Number(node.dataset.bus),b=g.buses[id];
-  node.classList.toggle('empty',b.state==='departed');node.classList.toggle('active',b.state!=='parked');node.classList.toggle('blocked',b.state==='parked'&&!cleared(g,id));
-  const label=b.state==='departed'?'':garageBus(b)+'<span class=garage-readout>'+symbols[b.c]+' '+arrows[b.dir]+' <small>'+b.load.length+'/'+b.cap+'</small></span>';
-  if(node.innerHTML!==label)node.innerHTML=label;
-  node.style.setProperty('--bus',colors[b.c]);node.disabled=paused||b.state!=='parked';node.title='Автобус '+symbols[b.c]+', '+b.load.length+' из '+b.cap+' мест';
- }
+function dialog(kind:string){
+ reason=kind;pause=true;acc=0;setMotor(false);
+ $('title').textContent=kind==='lost'?'Парковка встала':kind==='pause'?'Пауза':kind==='reset'?'Начать заново?':'После матча';
+ $('message').textContent=kind==='lost'?'Все места заняты, но за полный круг не осталось пассажиров нужных цветов. Уехали: '+g.score+'.':kind==='pause'?'Игра и игровое время остановлены.':kind==='reset'?'Этот заезд закончится. Рекорд сохранится.':'Тапни транспорт из верхнего ряда. Пассажиры того же цвета сядут, проходя мимо. Полный транспорт сдаст назад и освободит место.';
+ $('continue').textContent=kind==='pause'?'Продолжить':kind==='lost'||kind==='reset'?'Заново':'Начать';
+ if(!modal.open)modal.showModal();
 }
-select.onchange=()=>reset(Number(select.value));$('retry').onclick=()=>reset();$('pause').onclick=()=>{paused=!paused;sync()};
-$('settings').onclick=()=>{
- const options=document.createElement('select');for(const [value,label] of [['system','Как в системе'],['light','Светлая'],['dark','Тёмная']])options.add(new Option(label,value));options.value=settings.theme;options.ariaLabel='Тема';options.onchange=()=>{settings.theme=options.value;theme();save()};
- const flags=(key:'sound'|'vibrate'|'patterns',label:string)=>{const l=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=settings[key];input.onchange=()=>{settings[key]=input.checked;setAudio(settings.sound);unlock();save()};l.append(input,' '+label);return l};
- const file=document.createElement('input');file.type='file';file.accept='application/json,.json';file.hidden=true;file.onchange=async()=>{try{const f=file.files?.[0];if(!f||f.size>100000)throw Error('Неверный размер');const candidate=decode(JSON.parse(await f.text()));if(confirm('Заменить сохранённый прогресс?')){settings=candidate;save();theme();dialog.close();reset(settings.n)}}catch{alert('Файл прогресса не принят.')}};
- show('Настройки','Сохраняются на этом устройстве.',[options,flags('sound','Звук'),flags('vibrate','Вибрация, если поддерживается'),flags('patterns','Символы крупнее'),btn('Экспорт прогресса',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(settings)],{type:'application/json'}));a.download='bus-loop-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}),btn('Импорт прогресса',()=>file.click()),file]);
-}
-document.addEventListener('visibilitychange',()=>{last=-1;if(document.hidden){paused=true;sync()}});
-let prev='play',acc=0,lastBoard=-100,previousFleet:string[]=[];
+$('continue').onclick=()=>{unlock();if(reason==='lost'||reason==='reset'){g=create(Date.now());advance.fill(0);noticeTime=0;restUntil=0}if(reason==='intro')set('seen','yes');modal.close();pause=false;last=0;update()};
+modal.addEventListener('cancel',e=>{e.preventDefault();if(reason==='pause'||reason==='reset'){modal.close();pause=false;last=0}});
+$('pause').onclick=()=>dialog('pause');$('reset').onclick=()=>dialog('reset');
+function soundUI(){$('sound').setAttribute('aria-pressed',String(sound));$('sound').textContent=sound?'♫':'♩';$('sound').title=sound?'Выключить звук':'Включить звук'}
+$('sound').onclick=()=>{sound=!sound;set('sound',sound?'on':'off');setAudio(sound);unlock();soundUI();toast(sound?'Звук включён':'Звук выключен')};
+document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden){setMotor(false);if(!pause&&!g.lost)dialog('pause')}});
+let stepCue=0;
 function loop(t:number){
- if(last>=0&&!paused&&!hold&&g.status==='play'){
-  acc+=Math.min(66,t-last);
-  while(acc>=1000/60){tick(g);acc-=1000/60}
-  if(g.t%7===0)sync();
-  if(g.t-lastBoard>17&&g.people.some(p=>p.state==='boarding')){cue('steps');lastBoard=g.t}
-  for(const [i,b] of g.buses.entries()){const prev=previousFleet[i];if(prev&&prev!==b.state){
-    if(b.state==='departing')cue('door');
-    if((b.state==='parked'&&prev==='return')||b.state==='departed')cue('brake');
-   }previousFleet[i]=b.state}
- }else acc=0;
- setMotor(!paused&&!hold&&!document.hidden&&g.status==='play'&&active(g)>0);
- last=t;if(prev!==g.status){prev=g.status;sync();finish()}
- draw(cx,g,t,settings.patterns,paused||hold||g.status!=='play');requestAnimationFrame(loop);
+ if(last&&!pause&&!g.lost&&!document.hidden){const delta=Math.min(66,t-last);acc+=delta;for(let i=0;i<N;i++)advance[i]=Math.max(0,advance[i]-delta*.18);
+ while(acc>=1000/60){
+  tick(g);acc-=1000/60;
+  for(const event of new Set(g.events)){if(event==='steps'&&g.t-stepCue>8){cue('steps');stepCue=g.t}
+  else if(event==='door'||event==='brake')cue(event);
+  else if(event==='departed'){toast('Полный салон уехал');danceFrom=t;}
+  else if(event==='lost'){cue('blocked');dialog('lost')}}
+ }
+ if(g.score>best){best=g.score;set('best',String(best))}
+ if(g.t%7===0)update();
+ }
+ setMotor(!pause&&!g.lost&&!document.hidden&&g.bays.some(v=>v&&v.state!=='park'));
+ last=t;draw(c,g,t,advance,!pause&&!motion.matches);catFrame(t);requestAnimationFrame(loop);
 }
-setAudio(settings.sound);theme();reset();requestAnimationFrame(loop);
-if(!settings.seen){settings={...settings,seen:true};save();show('Добро пожаловать в Bus Loop','Выезжай по стрелке, подбирай пассажиров со своим символом, освобождай места полными рейсами. Автобус с неполным салоном вернётся с пассажирами.')}
+setAudio(sound);soundUI();update();if(!get('seen'))dialog('intro');requestAnimationFrame(loop);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
