@@ -180,6 +180,12 @@ board.addEventListener('pointerup', e => {
   move(Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 'right' : 'left' : dy > 0 ? 'down' : 'up');
 });
 board.addEventListener('pointercancel', () => { touch = null; });
+// Keep browser zoom shortcuts from changing the fixed game viewport.
+window.addEventListener('keydown', e => {
+  const editable = e.target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+  if (!editable && (e.ctrlKey || e.metaKey) && ['+', '=', '-', '0'].includes(e.key)) e.preventDefault();
+}, { capture:true });
+
 // Limit browser gestures to this installed game surface.
 for (const type of ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu', 'wheel']) {
   shell.addEventListener(type, e => e.preventDefault(), { passive:false });
