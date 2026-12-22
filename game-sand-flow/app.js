@@ -1,4 +1,5 @@
-import {start,launch,step,hint,pos,COLUMNS,TRACK} from './engine.js';
+import {start,launch,step,hint,pos,COLUMNS,TRACK,plan} from './engine.js';
+import {samplePhoto,reducePhoto,photoPreview} from './photo.js';
 const $=id=>document.getElementById(id), stage=$('stage'),d=document.querySelector('dialog'), canvas=document.querySelector('canvas'),c=canvas.getContext('2d');
 const W=440,H=650, size=7.5, X=70,Y=41, baseY=Y+COLUMNS*size, r=window.devicePixelRatio||1;canvas.width=W*Math.min(r,3);canvas.height=H*Math.min(r,3);c.scale(Math.min(r,3),Math.min(r,3));
 const key='sand-flow-v1',read=()=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{return{}}}, old=read();
@@ -6,11 +7,20 @@ let level=0,unlocked=Math.max(0,Math.min(9,+old.unlocked||0)),g,art,cups,name,pa
 const ids=Array.from({length:10},(_,i)=>i);
 const file=i=>new URL(`./levels/${i+1}.json`,import.meta.url);
 const levels=await Promise.all(ids.map(i=>fetch(file(i)).then(r=>{if(!r.ok)throw new Error('Level asset unavailable');return r.json()})));
+const albumKey='sand-flow-photos-v1', maxPhotos=6;
+const parse=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
+const valid=x=>x&&Number.isSafeInteger(x.id)&&x.id>=10&&x.art?.length===40&&x.pal?.length>=1&&x.pal?.length<=9&&x.pal.every(v=>/^#[0-9a-f]{6}$/i.test(v))&&x.art.every(a=>a.length===40&&a.every(c=>Number.isInteger(c)&&c>=0&&c<x.pal.length))&&Array.isArray(x.cups);
+const rawAlbum=parse(albumKey,[]);
+let album=(Array.isArray(rawAlbum)?rawAlbum:[]).filter(valid).slice(0,maxPhotos),pending=null,draft=null,deleting=-1,revision=0,samples=new Map();
+for(const item of album)levels[item.id]=item;
+const photoRun=i=>'sand-flow-photo-run-'+i;
 const marks=['●','■','▲','◆','✚','⬟','✦','♥','◎'];
-const save=()=>{if(!g)return;try{localStorage.setItem(key,JSON.stringify({g,unlocked,vol}))}catch{}};
+const save=()=>{if(!g)return;try{
+ localStorage.setItem(key,JSON.stringify({g,unlocked,vol}));if(level>=10)localStorage.setItem(photoRun(level),JSON.stringify(g));
+ }catch{}};
 function load(i,restore=false){
  level=i;({art,pal,cups,name}=levels[i]);g=start(i,art,cups);
- const s=old.g;
+ const s=i>=10?parse(photoRun(i),old.g):old.g;
  if(restore&&s?.level===i&&s.h?.length===COLUMNS&&s.lanes?.length===4&&Array.isArray(s.track)&&s.h.every((h,j)=>Number.isInteger(h)&&h>=0&&h<=art[j].length))g=s;
  ppu=[];dust=[];blink=-1;visual=0;update();
 }
@@ -111,21 +121,73 @@ function render(f=0){
  $('cat').style.setProperty('--x',`${18+((Math.sin(u/210)+1)/2)*56}%`);$('cat').style.setProperty('--face',Math.cos(u/210)>=0?1:-1);const img=$('cat').firstElementChild, src=u?`cat/run-${Math.floor(u/5)%5}.png`:'cat/idle-0.png';if(!img.src.endsWith(src))img.src=src;
 }
 function update(){
- $('level').textContent=String(level+1).padStart(2,'0');const all=art.reduce((n,v)=>n+v.length,0);
+ $('level').textContent=level>=10?'◈':String(level+1).padStart(2,'0');const all=art.reduce((n,v)=>n+v.length,0);
  $('stats').textContent=`Песок ${Math.round(100*(all-g.left)/all)}% · Лента ${g.track.length}/${g.max}`;
  for(const [i,l] of g.lanes.entries()){const b=$('buttons').children[i];b.disabled=!l.length;b.setAttribute('aria-label',l[0]?`Ведро ${marks[l[0].color]}: ${l[0].cap} зёрен`:'Пустой ряд');b.classList.toggle('flash',blink===i)}
  $('sound').textContent=vol?'♫':'♩';$('sound').setAttribute('aria-pressed',String(vol));
 }
+function personalList(){
+ const row=$('personal');row.replaceChildren();
+ const header=document.createElement('div');header.className='personal-head';
+ const tag=document.createElement('strong');tag.textContent='Мои картины';const add=document.createElement('button');
+ add.textContent='Своя картина';add.disabled=album.length>=maxPhotos;add.onclick=()=>openImport();header.append(tag,add);row.append(header);
+ if(add.disabled)tag.textContent='Мои картины · 6/6';
+ for(const photo of album){
+  const card=document.createElement('div');card.className='personal-row';
+  const b=document.createElement('button'),thumb=document.createElement('canvas');thumb.width=thumb.height=40;photoPreview(thumb,photo);
+  b.append(thumb,document.createTextNode(photo.name));b.onclick=()=>{load(photo.id,true);g.status==='play'?play():result()};
+  const rm=document.createElement('button');rm.textContent='×';rm.setAttribute('aria-label','Удалить '+photo.name);rm.onclick=()=>{deleting=photo.id;modal('delete')};
+  card.append(b,rm);row.append(card);
+ }
+}
+function clearDraft(){pending=draft=null;samples.clear();revision++;$('photo-file').value='';$('photo-settings').hidden=true}
+function openImport(){
+ clearDraft();$('photo-colors').value='5';$('photo-count').value='5';$('photo-fit').value='fit';$('photo-status').textContent='Оригинал никуда не отправляется. На устройстве сохранится только игровая мозаика.';
+ modal('upload');
+}
+async function importPreview(){
+ const id=++revision,amount=+$('photo-colors').value;$('photo-count').value=String(amount);draft=null;$('go').disabled=true;
+ if(!pending){$('photo-settings').hidden=true;return}
+ try{
+  const fit=$('photo-fit').value;if(!samples.has(fit))samples.set(fit,samplePhoto(pending,fit));
+  const pixels=await samples.get(fit);if(id!==revision)return;
+  draft=reducePhoto(pixels,amount);$('photo-settings').hidden=false;photoPreview($('photo-preview'),draft);
+  $('swatches').replaceChildren(...draft.pal.map(c=>{const e=document.createElement('span');e.style.background=c;return e}));
+  $('photo-status').textContent='В результате цветов: '+draft.pal.length+'. Только на этом устройстве.';
+  $('go').disabled=false;
+ }catch(e){if(id!==revision)return;$('photo-settings').hidden=true;$('photo-status').textContent=e.message||'Не удалось открыть картинку.'}
+}
+function createPhoto(){
+ if(mode!=='upload'||!draft||album.length>=maxPhotos)return;
+ let id=10;while(levels[id])id++;
+ const photo={...draft,id,name:'Моя картина '+(id-9),cups:plan(draft.art,id)};
+ const next=[...album,photo];
+ try{localStorage.setItem(albumKey,JSON.stringify(next));localStorage.removeItem(photoRun(id))}catch{$('photo-status').textContent='Не хватает места на устройстве. Удали одну картину и попробуй снова.';return}
+ album=next;levels[id]=photo;boardLevel=-1;
+ clearDraft();load(id);play();
+}
+function removePhoto(){
+ if(deleting<10||!levels[deleting])return;
+ const next=album.filter(x=>x.id!==deleting);
+ try{localStorage.setItem(albumKey,JSON.stringify(next));localStorage.removeItem(photoRun(deleting))}catch{return}
+ album=next;delete levels[deleting];
+ if(level===deleting)load(Math.min(unlocked,9));
+ deleting=-1;modal('choose');
+}
 function modal(reason){
  mode=reason;last=acc=0;
- const prompts={intro:['Песочный поток','Нажимай верхние вёдра. На ленте мало мест: ведро забирает только свой цвет и уходит, когда наполнится. Очисти картину целиком.','Играть'],pause:['Пауза','Партия сохранена на этом устройстве.','Продолжить'],reset:['Начать заново?','Сбросится только текущая картина.','Заново'],blocked:['Лента перегружена','Ни одно ведро не подходит к песку на нижнем крае. При новом запуске начни с открытого цвета.','Заново'],win:[level===9?'Все картины очищены!':'Картина очищена!',name,level===9?'К уровням':'Дальше'],choose:['Галерея','Нажми, чтобы выбрать картину.','Закрыть']};
- const v=prompts[reason];$('back').hidden=reason!=='reset';d.querySelector('h1').textContent=v[0];d.querySelector('p').textContent=v[1];$('go').textContent=v[2];$('choices').replaceChildren();
- if(reason==='choose')for(const i of ids){const b=document.createElement('button');const im=document.createElement('img');im.src=`./levels/${i+1}.png`;im.alt='';const label=document.createElement('span');label.textContent=''+(i+1);b.append(im,label);b.setAttribute('aria-label',`Уровень ${i+1}: ${levels[i].name}`);b.title=levels[i].name;b.disabled=i>unlocked;b.onclick=()=>{boardSig='';load(i);play();save()};$('choices').append(b)}
+ const prompts={intro:['Песочный поток','Нажимай верхние вёдра. На ленте мало мест: ведро забирает только свой цвет и уходит, когда наполнится. Очисти картину целиком.','Играть'],pause:['Пауза','Партия сохранена на этом устройстве.','Продолжить'],reset:['Начать заново?','Сбросится только текущая картина.','Заново'],blocked:['Лента перегружена','Ни одно ведро не подходит к песку на нижнем крае. При новом запуске начни с открытого цвета.','Заново'],win:[level===9?'Все картины очищены!':'Картина очищена!',name,level>=9?'К уровням':'Дальше'],choose:['Галерея','Выбери готовую или создай свою.','Закрыть'],upload:['Своя картина','Сделай головоломку из фото.','Создать и играть'],delete:['Удалить картину?','Мозаика и её партия будут удалены с устройства.','Удалить']};
+ const v=prompts[reason];$('back').hidden=!['reset','upload','delete'].includes(reason);$('go').disabled=reason==='upload'&&!draft;d.querySelector('h1').textContent=v[0];d.querySelector('p').textContent=v[1];$('go').textContent=v[2];$('choices').replaceChildren();
+ $('personal').hidden=reason!=='choose';$('importer').hidden=reason!=='upload';
+ if(reason==='choose'){
+  personalList();
+  for(const i of ids){const b=document.createElement('button');const im=document.createElement('img');im.src=`./levels/${i+1}.png`;im.alt='';const label=document.createElement('span');label.textContent=''+(i+1);b.append(im,label);b.setAttribute('aria-label',`Уровень ${i+1}: ${levels[i].name}`);b.title=levels[i].name;b.disabled=i>unlocked;b.onclick=()=>{boardSig='';load(i);play()};$('choices').append(b)}
+ }
  save();if(!d.open)d.showModal();
 }
 function play(){if(d.open)d.close();mode='play';last=acc=0;save();arm()}
 function reset(){boardSig='';load(level);play()}
-function result(){if(g.status==='win'){unlocked=Math.max(unlocked,Math.min(9,level+1));blip(true);modal('win')}else if(g.status==='blocked')modal('blocked')}
+function result(){if(g.status==='win'){if(level<10)unlocked=Math.max(unlocked,Math.min(9,level+1));blip(true);modal('win')}else if(g.status==='blocked')modal('blocked')}
 function add(lane){if(mode!=='play')return;if(launch(g,lane)){blink=-1;blip(true);update();save()}else{ttl=40;$('stats').textContent='Лента занята — дождись свободного места'}}
 function captures(i,y,b){
  for(let j=0;j<3&&ppu.length<580;j++)ppu.push({
@@ -153,14 +215,15 @@ function suspend(){visible=false;cancelAnimationFrame(frame);frame=last=acc=0;sa
 function resume(){if(document.hidden)return;visible=true;last=acc=0;ac?.resume().catch(()=>{});arm()}
 function audio(){try{ac||=new AudioContext();ac.resume().catch(()=>{})}catch{}}
 for(let i=0;i<4;i++){const b=document.createElement('button');b.style.left=(i*25.22+1.8)+'%';b.onclick=()=>{if(vol)audio();add(i)};$('buttons').append(b)}
-$('level').onclick=()=>modal('choose');$('pause').onclick=()=>modal('pause');$('reset').onclick=()=>modal('reset');$('back').onclick=play;$('sound').onclick=()=>{vol=!vol;if(vol){audio();blip(true)}update();save()};
+$('level').onclick=()=>modal('choose');$('pause').onclick=()=>modal('pause');$('reset').onclick=()=>modal('reset');$('back').onclick=()=>{if(mode==='upload'){clearDraft();modal('choose')}else if(mode==='delete'){deleting=-1;modal('choose')}else play()};$('sound').onclick=()=>{vol=!vol;if(vol){audio();blip(true)}update();save()};
 $('hint').onclick=()=>{if(mode!=='play')return;blink=hint(g,art);update();if(blink<0){ttl=100;$('stats').textContent='Дождись, пока открывается новый цвет.'}};
-$('go').onclick=()=>{if(mode==='win'){if(level<9){load(level+1);play()}else modal('choose')}else if(mode==='blocked'||mode==='reset')reset();else if(g.status!=='play')result();else play()};
-d.addEventListener('cancel',e=>{e.preventDefault();if(g.status==='play')play()});
+$('photo-file').onchange=e=>{pending=e.target.files?.[0]||null;samples.clear();importPreview()};$('photo-colors').oninput=importPreview;$('photo-fit').onchange=importPreview;
+$('go').onclick=()=>{if(mode==='upload')createPhoto();else if(mode==='delete')removePhoto();else if(mode==='win'){if(level<9){load(level+1);play()}else modal('choose')}else if(mode==='blocked'||mode==='reset')reset();else if(g.status!=='play')result();else play()};
+d.addEventListener('cancel',e=>{e.preventDefault();if(mode==='upload'||mode==='delete')$('back').click();else if(g.status==='play')play()});
 document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
 for(const e of ['pagehide','blur'])window.addEventListener(e,suspend);
 for(const e of ['pageshow','focus'])window.addEventListener(e,resume);
 document.addEventListener('freeze',suspend);document.addEventListener('resume',resume);
-load(Math.max(0,Math.min(9,+old.g?.level||0)),true);
+const previous=Number(old.g?.level);load(Number.isInteger(previous)&&levels[previous]?previous:0,true);
 if(!old.g)modal('intro');else if(g.status!=='play')result();else play();
 arm();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
