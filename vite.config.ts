@@ -12,7 +12,8 @@ function serviceWorkerPlugin(): Plugin {
         ...[0, 1, 2, 3].map((frame) => `./cat/play-${frame}.png`),
         ...[0, 1, 2, 3].map((frame) => `./cat/angry-${frame}.png`),
       ];
-      const precache = ['./', './index.html', './manifest.webmanifest', ...catFrames, './icons/icon.svg', './icons/icon-192.svg', './icons/icon-512.svg', ...builtAssets.map((name) => `./${name}`)];
+      const appIcons = ['./icons/moneyflip-icon-1024.png', './icons/moneyflip-icon-512.png', './icons/moneyflip-icon-192.png', './icons/moneyflip-icon-180.png'];
+      const precache = ['./', './index.html', './manifest.webmanifest', ...catFrames, ...appIcons, './icons/icon.svg', './icons/icon-192.svg', './icons/icon-512.svg', ...builtAssets.map((name) => `./${name}`)];
       const source = `/* TriCurrency offline shell */
 const CACHE = 'tri-currency-${Date.now()}';
 const PRECACHE = ${JSON.stringify([...new Set(precache)])};
@@ -33,7 +34,8 @@ self.addEventListener('fetch', (event) => {
     }).catch(() => caches.match('./index.html')));
     return;
   }
-  event.respondWith(caches.match(request).then((cached) => {
+  const sameOrigin = new URL(request.url).origin === self.location.origin;
+  event.respondWith(caches.match(request, { ignoreVary: sameOrigin }).then((cached) => {
     const fresh = fetch(request).then((response) => {
       if (response.ok && new URL(request.url).origin === self.location.origin) caches.open(CACHE).then((cache) => cache.put(request, response.clone()));
       return response;
