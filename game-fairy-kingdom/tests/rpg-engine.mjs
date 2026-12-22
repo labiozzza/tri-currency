@@ -96,7 +96,9 @@ function invest(g){
    }
   }
   choices.sort((a,b)=>b.score-a.score);const c=choices[0];if(!c)break;
-  assert(c.u?E.upgrade(g,c.p):buy(g,c.p,c.k));if(c.k==='sun')E.target(g,c.p,'strong');
+  const opts=E.previewUpgrade(g,c.p)?.choices;
+  const prefer={archer:'longshot',crystal:'burst',sun:'beam',barracks:'shield',kennel:'swift',grove:'control',archerBarracks:'marksman',monkBarracks:'healer'};
+  assert(c.u?E.upgrade(g,c.p,opts?.find(x=>x.id===prefer[c.k])?.id):buy(g,c.p,c.k));if(c.k==='sun')E.target(g,c.p,'strong');
  }
 }
 assert.equal(E.SURVIVAL_MAPS.length,5);

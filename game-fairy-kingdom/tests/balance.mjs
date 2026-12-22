@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {tryAlternative} from './search-td100.mjs';
 import {CAMPAIGN,CHAPTERS,W,H} from '../campaign.mjs';
-import {ENEMIES,KISA,TOWERS,UNITS,buy,newGame,pathLength,pointOnPath,restore,sell,startWave,step,summonKisa,target,upgrade,upgradeCost,unlocks} from '../engine.mjs';
+import {ENEMIES,KISA,TOWERS,UNITS,buy,newGame,pathLength,pointOnPath,restore,sell,startWave,step,summonKisa,target,upgrade,upgradeCost,unlocks,previewUpgrade} from '../engine.mjs';
 const padSamples=CAMPAIGN.map((l,i)=>{
  const samples=Array.from({length:96},(_,k)=>pointOnPath(i,k*pathLength(i)/95));
  return Object.fromEntries(l.pads.map(p=>[p.id,Object.fromEntries(Object.entries(TOWERS).map(([id,t])=>[id,samples.filter(([x,y])=>Math.hypot(x-p.x,y-p.y)<t.range).length]))]));
@@ -24,7 +24,11 @@ function buildPolicy(g){
   }
   options.sort((a,b)=>b.eff-a.eff);
   const first=options[0];if(!first||first.eff<.5)break;
-  if(first.rank){assert(upgrade(g,first.p))}
+  if(first.rank){
+   const q=previewUpgrade(g,first.p),preferences={archer:'longshot',crystal:'burst',sun:'beam',barracks:'shield',kennel:'swift',grove:'control',archerBarracks:'marksman',monkBarracks:'healer'};
+   const path=q.choices.find(b=>b.id!=='legacy'&&(process.env.TD_ALTERNATE_BRANCH==='1'?b.id!==preferences[q.type]:b.id===preferences[q.type]));
+   assert(upgrade(g,first.p,path?.id));
+  }
   else {assert(buy(g,first.p,first.id));if(first.id==='sun')assert(target(g,first.p,'strong'))}
  }
 }
@@ -56,9 +60,9 @@ assert(built.size>=7); // other troop types get dedicated deterministic battle t
 
 // One fixture proves meaningful distinct mechanics, save identity, and threat.
 const f=newGame(19),def=CAMPAIGN[19],pad=def.pads.find(p=>!p.allowed).id;
-assert(buy(f,pad,'barracks'));assert(upgrade(f,pad));assert(target(f,pad,'last'));
+assert(buy(f,pad,'barracks'));assert(upgrade(f,pad,'shield'));assert(target(f,pad,'last'));
 assert(startWave(f));assert(summonKisa(f,pad));assert(!summonKisa(f,pad));assert.equal(f.kisa.cd,KISA.cooldown);
-step(f,90);assert(f.units.some(u=>u.type==='guard'&&u.hp>0));assert(f.enemies.length>0);
+step(f,90);assert(f.units.some(u=>u.type==='shieldguard'&&u.hp>0));assert(f.enemies.length>0);
 const saved=restore(JSON.stringify(f));assert.deepEqual(saved,f);
 step(saved,300);step(f,300);assert.deepEqual(saved,f);
 const prev=f.gold;assert(sell(f,pad));assert(f.gold>prev&&!f.towers.length&&!f.units.length);

@@ -1,3 +1,4 @@
+import {previewUpgrade} from '../engine.mjs';
 import assert from 'node:assert/strict';
 import {CAMPAIGN,CHAPTERS,W,H} from '../campaign.mjs';
 import {ENEMIES,KISA,TOWERS,UNITS,buy,newGame,pathLength,pointOnPath,restore,sell,startWave,step,summonKisa,target,upgrade,upgradeCost,unlocks} from '../engine.mjs';
@@ -23,7 +24,7 @@ export function buildPolicy(g){
   }
   options.sort((a,b)=>b.eff-a.eff);
   const first=options[0];if(!first||first.eff<.5)break;
-  if(first.rank){assert(upgrade(g,first.p))}
+  if(first.rank){{const q=previewUpgrade(g,first.p),preferred={archer:'longshot',crystal:'burst',sun:'beam',barracks:'shield',kennel:'swift',grove:'control',archerBarracks:'marksman',monkBarracks:'healer'};assert(upgrade(g,first.p,q.choices.find(x=>x.id===preferred[q.type])?.id))}}
   else {assert(buy(g,first.p,first.id));if(first.id==='sun')assert(target(g,first.p,'strong'))}
  }
 }

@@ -25,7 +25,8 @@ function policy(g,pf,uf,reach,hero){
    }
   }
   options.sort((a,b)=>b[0]-a[0]);if(!options.length)break;
-  const [,p,k,u]=options[0];if(!(u?E.upgrade(g,p):E.buy(g,p,k)))throw Error('policy purchase');
+  const [,p,k,u]=options[0];const c=E.previewUpgrade(g,p)?.choices;const selection=c?.length?c[k==='sun'?(hero?0:1):k==='archer'?(hero?0:1):k==='crystal'?(hero?1:0):0]?.id:undefined;
+  if(!(u?E.upgrade(g,p,selection):E.buy(g,p,k)))throw Error('policy purchase');
   if(k==='sun'||k==='crystal'&&hero)E.target(g,p,'strong');
  }
 }
