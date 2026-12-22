@@ -1,0 +1,1 @@
+{"name":"hidden-hunt-pwa","version":"1.0.0","private":true,"type":"module","scripts":{"build":"node build.mjs","start":"node serve.mjs","test":"node --test tests/model.test.js"}}
