@@ -88,3 +88,5 @@ html,body{touch-action:pan-x pan-y}.hero-select{display:grid;grid-template-rows:
 #command-menu .troop-position-actions button.rally-reset{flex:0 1 35%;color:#eadfbd;background:#364134}
 
 #rally-mode[data-edge=bottom]{top:auto;bottom:8px}
+
+#rally-mode[data-edge=side]{top:8px;bottom:auto;left:8px;transform:none;width:var(--rally-side-width,180px);max-width:var(--rally-side-width,180px);box-sizing:border-box}
