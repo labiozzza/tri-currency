@@ -25,9 +25,9 @@ export function jumpPlan(from, to, surfaces) {
   const endX = clamp(startX, to.left, to.right);
   const dx = endX - startX;
   const dy = to.y - from.y;
-  if (Math.abs(dx) > 150 || Math.abs(dy) > 105 || (Math.abs(dx) < 2 && Math.abs(dy) < 2)) return null;
-  const height = Math.max(18, Math.abs(dx) * 0.24, -dy + 16);
-  if (height > 125) return null;
+  if (Math.abs(dx) > 150 || Math.abs(dy) > 150 || (Math.abs(dx) < 2 && Math.abs(dy) < 2)) return null;
+  const height = Math.max(18, Math.abs(dx) * 0.24, -dy + 16, dy / 2 + 14);
+  if (height > 170) return null;
   // Reject landings on an intervening top edge on the descending arc.
   const point = t => ({ x: startX + dx * t, y: from.y + dy * t - 4 * height * t * (1 - t) });
   let prev = point(0);
@@ -39,7 +39,7 @@ export function jumpPlan(from, to, surfaces) {
     }
     prev = next;
   }
-  return { startX, endX, height, duration: Math.max(420, Math.hypot(dx, dy) * 4.2), point };
+  return { startX, endX, height, duration: Math.max(420, Math.hypot(dx, dy) * 4.2, Math.sqrt(height) * 62), point };
 }
 
 export function startCat() {

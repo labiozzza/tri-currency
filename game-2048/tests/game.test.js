@@ -65,3 +65,15 @@ test('jump arcs connect reachable edges and reject gaps and intervening landings
   const obstruction = { id:'c', left:50, right:75, y:99 };
   assert.equal(jumpPlan(a,b,[a,b,obstruction]),null);
 });
+
+test('long vertical jumps take off and land on the measured edges', () => {
+  const upper = { id:'upper', left:20, right:60, y:100 };
+  const lower = { id:'lower', left:20, right:60, y:240 };
+  for (const [from,to] of [[upper,lower],[lower,upper]]) {
+    const p = jumpPlan(from,to,[from,to]);
+    assert.ok(p);
+    assert.ok(p.point(.05).y < from.y);
+    assert.ok(p.point(.95).y < to.y);
+    assert.equal(p.point(1).y,to.y);
+  }
+});
