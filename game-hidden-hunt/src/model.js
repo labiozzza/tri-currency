@@ -1,3 +1,4 @@
+import {embeddedTargets} from './embedded-targets.js';
 export const items=['Гриб','Уточка','Бабочка','Рыбка','Морковь','Труба','Клубника','Воздушный змей','Бантик','Осьминог','Груша','Лисёнок','Сердце','Зонтик','Телескоп','Звёздочка','Леденец','Носок'];
 export const titles=['Пекарня','Цветочная лавка','Мастерская художника','Лето у моря','Книжный уголок','Горный домик','Ярмарка чудес','Лаборатория','Вокзал','Волшебный чердак'];
 const counts=[7,8,9,10,11,12,13,14,16,18];
@@ -47,6 +48,17 @@ const newPlacements=[
 ];
 titles.push(...newTitles);
 levels.push(...newTitles.map((title,l)=>({title,art:'./assets/scene-'+(l+11)+'.webp',targets:Array.from({length:newCounts[l]},(_,i)=>{const id=18+(ordering[i]+l*7)%18;const [x,y]=newPlacements[l][i];return {id,x,y,size:8.8-l*.13+((i*13+l)%5-2)*.22,angle:((i*17+l*11)%29)-14}})})));
+// The original level/target identities are unchanged. Geometry and labels now
+// refer to the actual objects already drawn inside each scene, not icon sprites.
+for (let index=0;index<levels.length;index++){
+ const level=levels[index],embedded=embeddedTargets[index+1];
+ if (!embedded || embedded.length!==level.targets.length) throw new Error('Incomplete embedded scene: '+(index+1));
+ const byId=new Map(embedded.map(target=>[target.id,target]));
+ level.targets=level.targets.map(target=>{
+  if(!byId.has(target.id))throw new Error('Missing embedded object: '+(index+1)+'/'+target.id);
+  return {...byId.get(target.id)};
+ });
+}
 export const KEY='hidden-hunt-v1';
 export function empty(){return {level:0,found:levels.map(()=>[]),muted:false};}
 export function hydrate(raw){let data;try{data=JSON.parse(raw)}catch{return empty()}if(!data||typeof data!=='object')return empty();const state=empty();state.level=Number.isInteger(data.level)?Math.min(levels.length-1,Math.max(0,data.level)):0;state.muted=data.muted===true;state.found=levels.map((l,i)=>Array.from(new Set(Array.isArray(data.found?.[i])?data.found[i].filter(id=>l.targets.some(t=>t.id===id)):[])));return state}
