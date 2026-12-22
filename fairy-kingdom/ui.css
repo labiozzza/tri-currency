@@ -79,3 +79,12 @@ html,body{touch-action:pan-x pan-y}.hero-select{display:grid;grid-template-rows:
 #command-menu .branch-detail b{font:bold .67rem/1.05 Georgia;color:#ffe6a9;overflow-wrap:normal}
 #command-menu .branch-detail small{font:.59rem system-ui;color:#dcd19f}
 #command-menu .branch-description{font:.62rem/1.12 system-ui;color:#efe3ba;margin:1px 0;padding:4px 5px;background:#2d4132;border-left:2px solid #d3ae60;border-radius:4px}
+
+/* Rally command remains inside the anchored battle menu. */
+#command-menu .troop-position{display:grid;gap:4px;padding:6px;border:1px solid #81ba9b8c;border-radius:7px;background:#1d4535b8;margin:3px 0}
+#command-menu .troop-position small{font:.64rem system-ui;color:#cef3d6}
+#command-menu .troop-position-actions{display:flex;gap:5px}
+#command-menu .troop-position-actions button{min-height:34px;flex:1;font:bold .76rem Georgia;padding:3px 4px;color:#e4ffcf;background:#294b38;border:1px solid #a2cfa1}
+#command-menu .troop-position-actions button.rally-reset{flex:0 1 35%;color:#eadfbd;background:#364134}
+
+#rally-mode[data-edge=bottom]{top:auto;bottom:8px}
