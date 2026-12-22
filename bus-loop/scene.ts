@@ -1,7 +1,8 @@
-import {PERIOD,palette,marks,cap,type Game,type Vehicle} from './endless';
+import {PERIOD,palette,marks,cap,waitingFor,type Game,type Vehicle} from './endless';
 import {N,M,col,row,bay,at,open,arrows,gateY,exitY} from './roads';
 export {col,row,bay} from './roads';
 export const W=432,H=690;
+import {refillPose} from './traffic';
 import {pedestrian,transport,asphalt} from './art';
 import {feederPoints,feederAt} from './feeder';
 const tau=2*Math.PI;
@@ -85,12 +86,12 @@ export function draw(c:CanvasRenderingContext2D,g:Game,visual:number,motion:bool
   bus(c,v,p.x,p.y,p.a,open,false,v.state==='park');
  }
  for(const [i,lane] of g.q.entries())for(const [j,v] of lane.entries())if(v){
-  const x=col(i),y=row(j),free=open(g.q,i,j);
+  const x=col(i),y=row(j),pending=waitingFor(g,i,j),free=open(g.q,i,j);
   bus(c,v,x,y,[-Math.PI/2,0,Math.PI/2][v.dir],false,!free);
-  dot(c,x+17,y-16,6.8,6.8,free?'#e0edd6':'#35475d');word(c,arrows[v.dir],x+17,y-13,8,free?'#22475a':'#edf3ff');
+  dot(c,x+17,y-16,6.8,6.8,pending?'#ffd16c':free?'#e0edd6':'#35475d');word(c,pending?'Ⅱ':arrows[v.dir],x+17,y-13,8,pending?'#4d3f28':free?'#22475a':'#edf3ff');
  }
  if(g.refill&&g.refill.v.route){
-  const {x,y,a}=at(g.refill.v.route,g.refill.age+u);const turn=Math.max(0,1-(g.refill.v.route.ticks-g.refill.age)/12)*[-Math.PI/2,0,Math.PI/2][g.refill.v.dir];bus(c,g.refill.v,x,y,a+turn);
+  const {x,y,a}=refillPose(g.refill.v,g.refill.age+u);bus(c,g.refill.v,x,y,a);
  }
  if(g.bays.every(b=>b?.state==='park')&&g.stale>0){
   const u=g.stale/PERIOD;box(c,132,379,164,5,2,'#57485e');box(c,132,379,164*u,5,2,'#f99387');

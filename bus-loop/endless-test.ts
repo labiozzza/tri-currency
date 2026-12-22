@@ -26,7 +26,7 @@ for(let seed=0;seed<72;seed++){
 }
 const g=create(793);const [i,j]=certificate(g.q)![0];const old=g.q[i][j]!.id;
 ok(launch(g,i,j)&&g.bays[0]?.id===old&&g.q[i][j]===null,'dispatch with reserve');
-ok(!launch(g,i,j)&&busy(g),'exclusive intersection');
+ok(!launch(g,i,j)&&busy(g),'duplicate launch rejected');
 const b=g.bays[0]!,p=g.crowd[0];while(b.state==='drive')tick(g);ok(b.state==='park','parked');
 p.c=(b.c+1)%3;p.p=259;tick(g);ok(p.state==='walk','wrong color continues');
 p.c=b.c;p.p=259;tick(g);ok(p.state==='board'&&p.bay===0,'matching walker boards only at pass');b.load=cap[b.k];
@@ -41,7 +41,7 @@ d.crowd.forEach(p=>p.c=0);d.line[0].c=1;checkLoss(d);ok(d.stale===0,'matching wa
 d.line.forEach(p=>p.c=0);for(let i=0;i<PERIOD-1;i++)checkLoss(d);ok(!d.lost,'must wait full lap');checkLoss(d);ok(d.lost,'true deadlock');
 for(let i=0;i<=7;i++){g.departed=i*5;ok(colors(g)===i+3,'unlock all colors')}
 for(let i=0;i<6000;i++)tick(g);ok(g.crowd.length<=MAX,'bounded replenishment');
-console.log('PASS '+certificates+' full certificates, '+routes+' collision-checked road paths, directed blocking, exclusive road, matching boarding, departure, certified refill, delayed true loss and 3-10 colors');
+console.log('PASS '+certificates+' full certificates, '+routes+' collision-checked road paths, directed blocking, safe route reservations, matching boarding, departure, certified refill, delayed true loss and 3-10 colors');
 
 const queue=create(793);
 const original=queue.line.map(p=>({id:p.id,c:p.c,group:p.group}));

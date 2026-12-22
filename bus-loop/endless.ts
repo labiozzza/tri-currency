@@ -1,3 +1,4 @@
+import {safeRoute} from './traffic';
 import {feederLength} from './feeder';
 import {N,M,open,certificate,inward,outward,arrival,type Route} from './roads';
 export {N,M,open,certificate} from './roads';
@@ -9,7 +10,8 @@ export type Vehicle={id:number,c:number,k:number,load:number,state:'drive'|'park
 export type Person={id:number,c:number,p:number,state:'walk'|'board',age:number,bay:number,merge?:number};
 export type Queued={id:number,c:number,p:number,group:number};
 export const GROUP=6,QUEUE_GAP=8,GROUP_GAP=16;
-export type Game={t:number,score:number,departed:number,seed:number,index:number,stale:number,lost:boolean,spawnColor:number,deck:number[],line:Queued[],entryCount:number,queueHeld:boolean,q:(Vehicle|null)[][],refill:{lane:number,v:Vehicle,age:number}|null,bays:(Vehicle|null)[],crowd:Person[],events:string[]};
+export type Pending={id:number,lane:number,row:number,bay:number};
+export type Game={t:number,score:number,departed:number,seed:number,index:number,stale:number,lost:boolean,spawnColor:number,deck:number[],line:Queued[],entryCount:number,queueHeld:boolean,q:(Vehicle|null)[][],pending?:Pending[],refill:{lane:number,v:Vehicle,age:number}|null,bays:(Vehicle|null)[],crowd:Person[],events:string[]};
 export const colors=(g:Game)=>Math.min(10,3+Math.floor(g.departed/5));
 function rng(g:Game){g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0;return g.seed/4294967296}
 const rand=(g:Game,n:number)=>Math.floor(rng(g)*n);
@@ -19,7 +21,7 @@ function vehicle(g:Game,lane:number):Vehicle{
 }
 function person(g:Game,c:number,p:number):Person{return {id:++g.index,c,p,state:'walk',age:0,bay:-1}}
 export function create(seed=793):Game{
- const g:Game={t:0,score:0,departed:0,seed:seed>>>0,index:0,stale:0,lost:false,spawnColor:0,deck:[],line:[],entryCount:0,queueHeld:false,q:[],refill:null,bays:[null,null,null,null],crowd:[],events:[]};
+ const g:Game={t:0,score:0,departed:0,seed:seed>>>0,index:0,stale:0,lost:false,spawnColor:0,deck:[],line:[],entryCount:0,queueHeld:false,q:[],pending:[],refill:null,bays:[null,null,null,null],crowd:[],events:[]};
  g.q=Array.from({length:N},(_,l)=>Array.from({length:M},()=>vehicle(g,l)));
  // All-up is a certificate baseline. Mutations are kept only if total evacuation still exists.
  g.q.forEach((line,l)=>{line[0]!.c=l%3;line.forEach((v,j)=>{const before=v!.dir;v!.dir=rand(g,3);if(!certificate(g.q))v!.dir=before;});});
@@ -28,23 +30,36 @@ export function create(seed=793):Game{
  return g;
 }
 export const busy=(g:Game)=>!!g.refill||g.bays.some(v=>v&&v.state!=='park');
-export function launch(g:Game,lane:number,row:number){
- if(g.lost||busy(g)||!open(g.q,lane,row)){g.events.push('blocked');return false}
- const k=g.bays.indexOf(null);
- if(k<0){g.events.push('blocked');return false}
- const v=g.q[lane][row]!;
- g.q[lane][row]=null;
- g.bays[k]=v;v.state='drive';v.age=0;v.route=inward(lane,row,v.dir,k);
+export const requests=(g:Game)=>g.pending??(g.pending=[]);
+export const reserved=(g:Game,k:number)=>!!g.bays[k]||requests(g).some(p=>p.bay===k);
+export const waitingFor=(g:Game,lane:number,row:number)=>requests(g).some(p=>p.lane===lane&&p.row===row);
+export const freeBays=(g:Game)=>g.bays.map((_,i)=>i).filter(i=>!reserved(g,i));
+function dispatch(g:Game,p:Pending){
+ const v=g.q[p.lane]?.[p.row];if(!v||v.id!==p.id||g.bays[p.bay]||!open(g.q,p.lane,p.row))return false;
+ const r=inward(p.lane,p.row,v.dir,p.bay);if(!safeRoute(g,v,r,'park'))return false;
+ g.q[p.lane][p.row]=null;g.bays[p.bay]=v;v.state='drive';v.age=0;v.route=r;
  g.events.push('start');g.stale=0;return true;
 }
+export function launch(g:Game,lane:number,row:number){
+ if(g.lost||waitingFor(g,lane,row)||!open(g.q,lane,row)){g.events.push('blocked');return false}
+ const v=g.q[lane][row]!,slots=freeBays(g).sort((a,b)=>inward(lane,row,v.dir,a).ticks-inward(lane,row,v.dir,b).ticks||a-b);
+ if(!slots.length){g.events.push('blocked');return false}
+ for(const k of slots)if(dispatch(g,{id:v.id,lane,row,bay:k}))return true;
+ requests(g).push({id:v.id,lane,row,bay:slots[0]});g.events.push('queued');g.stale=0;return true;
+}
+export function tryPending(g:Game){
+ // Preserve the selected car on the board while awaiting a safe corridor;
+ // keep its parking reservation unique. Unrelated requests needn't wait.
+ for(const p of [...requests(g)])if(dispatch(g,p))g.pending=g.pending!.filter(x=>x!==p);
+}
 export function tryRefill(g:Game){
- if(busy(g))return false;
+ if(g.refill)return false;
  for(let lane=0;lane<N;lane++)if(!g.q[lane][M-1]){
   const v=vehicle(g,lane);
   for(const dir of [rand(g,3),0,1,2]){
    v.dir=dir;g.q[lane][M-1]=v;
-   const safe=certificate(g.q);g.q[lane][M-1]=null;
-   if(safe){v.route=arrival(lane);g.refill={lane,v,age:0};return true}
+   const safe=certificate(g.q)&&requests(g).every(p=>open(g.q,p.lane,p.row));g.q[lane][M-1]=null;
+   if(safe){v.route=arrival(lane);if(safeRoute(g,v,v.route,'refill')){g.refill={lane,v,age:0};return true}}
   }
  }
  return false;
@@ -88,13 +103,20 @@ export function tick(g:Game){
  if(g.lost)return;
  g.events.length=0;g.t++;
  if(g.refill&&++g.refill.age>=(g.refill.v.route?.ticks||1)){const r=g.refill;g.q[r.lane][M-1]=r.v;g.refill=null;}
- if(g.t%180===0)tryRefill(g);
+ 
  for(const [i,b] of g.bays.entries())if(b){
   b.age++;
   if(b.state==='drive'&&b.age>=(b.route?.ticks||1)){b.state='park';b.age=0;g.events.push('brake')}
-  if(b.state==='park'&&!busy(g)&&b.load>=cap[b.k]&&!g.crowd.some(p=>p.state==='board'&&p.bay===i)){b.state='reverse';b.age=0;b.route=outward(i);g.events.push('door')}
   if(b.state==='reverse'&&b.age>=(b.route?.ticks||1)){g.bays[i]=null;g.departed++;g.events.push('departed')}
  }
+ // Advance all existing motions to the same simulation instant before making
+ // reservations. Full vehicles have departure priority; they can reverse while
+ // another car advances if their time-indexed swept corridors are safe.
+ for(const [i,b] of g.bays.entries())if(b?.state==='park'&&b.load>=cap[b.k]&&!g.crowd.some(p=>p.state==='board'&&p.bay===i)){
+  const r=outward(i);if(safeRoute(g,b,r,'exit')){b.state='reverse';b.age=0;b.route=r;g.events.push('door')}
+ }
+ tryPending(g);
+ if(g.t%180===0)tryRefill(g);
  for(const p of g.crowd){
   if(p.state==='board'){p.age++;continue}
   p.p=(p.p+1)%PERIOD;if(p.merge)p.merge--;
