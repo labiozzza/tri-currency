@@ -2,7 +2,7 @@ import {PERIOD,palette,marks,cap,type Game,type Vehicle} from './endless';
 import {N,M,col,row,bay,at,open,arrows,gateY,exitY} from './roads';
 export {col,row,bay} from './roads';
 export const W=432,H=690;
-const stadium=new Image();stadium.src='./stadium.svg';
+import {feederPoints,feederAt} from './feeder';
 const tau=2*Math.PI;
 const T=(p:number)=>tau*(p-410)/PERIOD;
 export function foot(p:number,lane=0){const a=T(p);return[234+(141+lane)*Math.sin(a),163+(88+lane)*Math.cos(a)]}
@@ -35,9 +35,13 @@ function scenery(c:CanvasRenderingContext2D){
  // Pedestrian ring and its service crossing.
  dot(q,234,166,165,105,'#7d9a7c66');dot(q,234,163,160,102,'#f4e7c4');dot(q,234,163,120,69,'#92ad7d');dot(q,234,163,116,64,'#a5bf8b');
  for(let j=0;j<7;j++)box(q,168+j*12,260,7,9,1,'#ede6c9');
- // Turf medallion and exterior queuing path; no map labels.
+ // The long approach is a physical pedestrian feeder, visually distinct from the ring.
  dot(q,228,161,26,26,'#d5e1a888');dot(q,228,161,19,19,'#82a880');word(q,'★',228,169,21,'#f2e7b9');
- path(q,[[67,116],[80,125],[85,135],[90,145],[95,148]],'#f4e1b2',12);
+ path(q,feederPoints,'#678c7b66',23);path(q,feederPoints,'#f6e8bd',20);path(q,feederPoints,'#dedab3',12);
+ for(let i=0;i<5;i++){ const x=120+i*55;word(q,'‹',x,41,9,'#567973');}
+ box(q,404,18,14,23,3,'#536b7c');box(q,408,22,7,15,2,'#22384e');
+ for(let j=0;j<2;j++)box(q,411,24+j*9,7,2,1,'#b8d5c8');
+ box(q,47,114,3,15,1,'#5f7989'); box(q,65,114,3,15,1,'#5f7989');box(q,47,115,21,3,1,'#adcbb2');
  for(const [x,y] of [[73,130],[82,144],[90,154]])dot(q,x,y,1.2,2,'#87967c');
  for(const [x,y] of [[31,172],[27,218],[395,48],[390,177],[396,228],[15,257]]){
   dot(q,x+4,y+4,10,6,'#66876d60');box(q,x-1.4,y-1,3,10,1,'#816c57');dot(q,x,y-3,9,7,'#5b9175');dot(q,x-2,y-5,6,4.6,'#7aad79');
@@ -76,17 +80,17 @@ function bus(c:CanvasRenderingContext2D,v:Vehicle,x:number,y:number,angle:number
 }
 export function draw(c:CanvasRenderingContext2D,g:Game,visual:number,motion:boolean,u=0){
  scenery(c);
- if(stadium.complete&&stadium.naturalWidth)c.drawImage(stadium,1,12,98,105);
+ // Queue tracks by exact engine IDs and order. Only movement phase is visual.
+ for(const p of g.line){
+  const [x,y,face]=feederAt(p.p);
+  const phase=(motion?visual*.016:0)+p.id*1.06;
+  human(c,x,y+1.4, p.id,p.c,phase,face,false,motion&&!g.queueHeld);
+ }
+ if(g.queueHeld){box(c,38,106,30,14,4,'#8b5f4c');word(c,'Ⅱ',53,117,10,'#fff0c0')}
+
  const walkers=g.crowd.map(p=>{
   let [x,y]=foot(p.p,[-8,-2,4,10][p.id%4]),face=Math.cos(T(p.p))>0?1:-1;
-  if(p.state==='entry'){
-   const t=Math.max(0,p.age-p.p*.60)/102;
-   // Through the actual doorway at the base and along the marked exterior S-queue.
-   const a=Math.min(1,t),z=a*3,b=foot(190,-4+(p.id%5)*2);
-   const pts=[[67,117],[82,127],[89,142],b];const i=Math.min(2,Math.floor(z)),f=z-i;
-   x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f;y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;face=pts[i+1][0]>=pts[i][0]?1:-1;
-   if(t<=0){x-=p.p*.048;y+=Math.min(3,p.p*.12);}
-  }
+  if(p.merge){const [ex,ey]=feederAt(1e4),f=p.merge/13;x+=(ex-x)*f;y+=(ey-y)*f;}
   if(p.state==='board'){const v=g.bays[p.bay];if(v){const q=p.age/23;const aim=[bay(p.bay)+12,gateY];face=aim[0]>x?1:-1;x+=(aim[0]-x)*q;y+=(aim[1]-y)*q;}}
   return {p,x,y,face};
  }).sort((a,b)=>a.y-b.y);

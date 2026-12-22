@@ -8,8 +8,29 @@ const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(
 const base='bus-loop-stadium-v3',motion=matchMedia('(prefers-reduced-motion: reduce)');
 function get(k:string){try{return localStorage.getItem(base+'-'+k)}catch{return null}}
 function set(k:string,v:string){try{localStorage.setItem(base+'-'+k,v)}catch{}}
-let g:Game=create(),best=Number(get('best'))||0,sound=get('sound')==='on',pause=false,reason='intro',n='',last=0,acc=0,noticeTime=0,danceFrom=0;
-
+function restore():Game|null{
+ const raw=get('run-v5');if(!raw||raw.length>100000)return null;
+ try{
+  const j=JSON.parse(raw);const q=j?.run;
+  if(j.schema!==1||!q||!Number.isFinite(q.score)||!Number.isInteger(q.t)||q.t<0||q.q?.length!==N||!q.q.every((col:unknown[])=>Array.isArray(col)&&col.length===M)||q.bays?.length!==4||!Array.isArray(q.crowd)||q.crowd.length>180||!Array.isArray(q.line)||q.line.length>80||!Array.isArray(q.deck)||!Array.isArray(q.events))return null;
+  if([...q.crowd,...q.line].some(p=>!p||!Number.isFinite(p.p)||p.c<0||p.c>=10))return null;
+  if([...q.q.flat(),...q.bays,q.refill?.v].filter(Boolean).some(v=>!Number.isInteger(v.dir)||v.dir<0||v.dir>2||v.k<0||v.k>=cap.length||v.c<0||v.c>=10))return null;
+  return q;
+ }catch{return null}
+}
+let g:Game=restore()||create(),best=Math.max(Number(get('best'))||0,g.score),sound=get('sound')==='on',pause=false,reason='intro',n='',last=0,acc=0,noticeTime=0,danceFrom=0,visual=0;
+let raf:number|null=null,veiled=document.hidden,savedTick=-1;
+function saveRun(){
+ if(savedTick===g.t)return;
+ set('run-v5',JSON.stringify({schema:1,run:g}));set('best',String(best));savedTick=g.t;
+}
+function requestLoop(){if(raf===null&&!veiled&&!document.hidden)raf=requestAnimationFrame(loop)}
+function hide(){
+ veiled=true;last=0;acc=0;
+ if(raf!==null){cancelAnimationFrame(raf);raf=null}
+ setMotor(false);saveRun();
+}
+function reveal(){if(document.hidden)return;veiled=false;last=0;acc=0;requestLoop();}
 const board=$('board'),canvas=board.querySelector('canvas')!,c=canvas.getContext('2d')!,modal=$<HTMLDialogElement>('modal');
 const hud=$('notice'),cat=document.createElement('div'),catImage=new Image();
 cat.id='bus-cat';cat.ariaHidden='true';catImage.alt='';cat.append(catImage);board.append(cat);
@@ -45,7 +66,7 @@ function catFrame(t:number){
 function toast(s:string){n=s;noticeTime=performance.now()+2600}
 function tap(i:number,j:number){
  if(pause||g.lost||modal.open)return;
- unlock();if(launch(g,i,j)){cue('start');danceFrom=performance.now();toast('Транспорт едет на малую парковку')}
+ unlock();if(launch(g,i,j)){savedTick=-1;saveRun();cue('start');danceFrom=visual;toast('Транспорт едет на малую парковку')}
  else{cue('blocked');toast(busy(g)?'На дороге уже есть транспорт':!open(g.q,i,j)?'Путь по стрелке перекрыт':'Нет свободного места для посадки')}
  update();
 }
@@ -64,37 +85,44 @@ function update(){
  const cc=colors(g);
  if(cc!==lc){$('legend').innerHTML=palette.slice(0,cc).map((cl,i)=>'<span style="background:'+cl+'">'+marks[i]+'</span>').join('');lc=cc}
  const waiting=4-g.bays.filter(Boolean).length;
- hud.textContent=performance.now()<noticeTime?n:waiting?'Свободные места: '+waiting:'Все места заняты · идёт посадка';
+ hud.textContent=performance.now()<noticeTime?n:g.queueHeld?'Очередь ждёт: круг заполнен':waiting?'Очередь движется · места: '+waiting:'Очередь движется · все места заняты';
  for(const [idx,b] of keyboard.entries()){const i=Math.floor(idx/M),j=idx%M,v=g.q[i][j];b.tabIndex=v?0:-1;if(v)b.ariaLabel=[marks[v.c],['Мопед','Легковая машина','Микроавтобус','Автобус'][v.k],cap[v.k]+' мест',arrows[v.dir],open(g.q,i,j)?'Свободный выезд':'Путь перекрыт',i+1].join(' ')}
 }
 function dialog(kind:string){
  reason=kind;pause=true;acc=0;setMotor(false);
  $('title').textContent=kind==='lost'?'Парковка встала':kind==='pause'?'Пауза':kind==='reset'?'Начать заново?':'После матча';
- $('message').textContent=kind==='lost'?'Все места заняты, но за полный круг не осталось пассажиров нужных цветов. Уехали: '+g.score+'.':kind==='pause'?'Игра и игровое время остановлены.':kind==='reset'?'Этот заезд закончится. Рекорд сохранится.':'Выбери транспорт, путь которого свободен по стрелке. Пассажиры того же цвета сядут, проходя мимо. Полный транспорт сдаст назад и уедет.';
+ $('message').textContent=kind==='lost'?'Все места заняты, но за полный круг не осталось пассажиров нужных цветов. Уехали: '+g.score+'.':kind==='pause'?'Игра и игровое время остановлены.':kind==='reset'?'Этот заезд закончится. Рекорд сохранится.':'Выбери транспорт, путь которого свободен по стрелке. Пассажиры того же цвета сядут, проходя мимо. Длинная очередь показывает, кто зайдёт дальше. Когда круг заполнен, она ждёт. Полный транспорт сдаст назад и уедет.';
  $('continue').textContent=kind==='pause'?'Продолжить':kind==='lost'||kind==='reset'?'Заново':'Начать';
  if(!modal.open)modal.showModal();
 }
-$('continue').onclick=()=>{unlock();if(reason==='lost'||reason==='reset'){g=create(Date.now());noticeTime=0;restUntil=0}if(reason==='intro')set('seen','yes');modal.close();pause=false;last=0;update()};
+$('continue').onclick=()=>{unlock();if(reason==='lost'||reason==='reset'){g=create(Date.now());noticeTime=0;restUntil=0;savedTick=-1;saveRun()}if(reason==='intro')set('seen','yes');modal.close();pause=false;last=0;update()};
 modal.addEventListener('cancel',e=>{e.preventDefault();if(reason==='pause'||reason==='reset'){modal.close();pause=false;last=0}});
 $('pause').onclick=()=>dialog('pause');$('reset').onclick=()=>dialog('reset');
 function soundUI(){$('sound').setAttribute('aria-pressed',String(sound));$('sound').textContent=sound?'♫':'♩';$('sound').title=sound?'Выключить звук':'Включить звук'}
 $('sound').onclick=()=>{sound=!sound;set('sound',sound?'on':'off');setAudio(sound);unlock();soundUI();toast(sound?'Звук включён':'Звук выключен')};
-document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden){setMotor(false);if(!pause&&!g.lost)dialog('pause')}});
+document.addEventListener('visibilitychange',()=>document.hidden?hide():reveal());
+document.addEventListener('freeze',hide);
+document.addEventListener('resume',reveal);
+window.addEventListener('pagehide',hide);
+window.addEventListener('pageshow',reveal);
+window.addEventListener('focus',()=>{if(veiled&&!document.hidden)reveal();else requestLoop()});
+window.addEventListener('blur',saveRun);
 let stepCue=0;
 function loop(t:number){
- if(last&&!pause&&!g.lost&&!document.hidden){const delta=Math.min(66,t-last);acc+=delta;
+ raf=null;if(veiled||document.hidden){hide();return;}
+ if(last&&!pause&&!g.lost&&!document.hidden){const delta=Math.min(66,Math.max(0,t-last));acc+=delta;visual+=delta;
  while(acc>=1000/60){
   tick(g);acc-=1000/60;
   for(const event of new Set(g.events)){if(event==='steps'&&g.t-stepCue>8){cue('steps');stepCue=g.t}
   else if(event==='door'||event==='brake')cue(event);
-  else if(event==='departed'){toast('Полный салон уехал');danceFrom=t;}
+  else if(event==='departed'){toast('Полный салон уехал');danceFrom=visual;}
   else if(event==='lost'){cue('blocked');dialog('lost')}}
  }
  if(g.score>best){best=g.score;set('best',String(best))}
- if(g.t%7===0)update();
+ if(g.t%7===0)update();if(g.t-savedTick>=120||g.lost)saveRun();
  }
  setMotor(!pause&&!g.lost&&!document.hidden&&g.bays.some(v=>v&&v.state!=='park'));
- last=t;canvas.dataset.traffic=g.bays.find(b=>b&&b.state!=='park')?.state??(g.refill?'refill':'idle');draw(c,g,t,!pause&&!motion.matches,pause?0:acc/(1000/60));catFrame(t);requestAnimationFrame(loop);
+ last=t;canvas.dataset.tick=String(g.t);canvas.dataset.entry=String(g.entryCount);canvas.dataset.queued=String(g.line.length);canvas.dataset.queueHeld=String(g.queueHeld);canvas.dataset.traffic=g.bays.find(b=>b&&b.state!=='park')?.state??(g.refill?'refill':'idle');draw(c,g,visual,!pause&&!motion.matches,pause?0:acc/(1000/60));catFrame(visual);requestLoop();
 }
-setAudio(sound);soundUI();update();if(!get('seen'))dialog('intro');requestAnimationFrame(loop);
+setAudio(sound);soundUI();update();if(g.lost)dialog('lost');else if(!get('seen'))dialog('intro');requestLoop();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}

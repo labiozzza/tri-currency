@@ -1,4 +1,4 @@
-import {create,tick,launch,colors,checkLoss,cap,PERIOD,MAX,tryRefill,busy} from './endless';
+import {create,tick,launch,colors,checkLoss,cap,PERIOD,MAX,tryRefill,busy,moveQueue} from './endless';
 import {N,M,col,row,at,open,certificate,inward,outward,type Route} from './roads';
 function ok(v:unknown,m:string){if(!v)throw Error(m)}
 const size=[[17,31],[27,35],[31,44],[34,52]].map(x=>x.map(y=>y*.77/2));
@@ -37,8 +37,26 @@ for(let l=0;l<N;l++)g.q[l][M-1]=null;
 ok(tryRefill(g),'refill enters from bottom');const slot=g.refill!.lane;while(g.refill)tick(g);
 ok(g.q[slot][M-1]&&certificate(g.q),'completed refill still admits full egress');
 const d=create();for(let i=0;i<4;i++)d.bays[i]={...d.q[0][0]!,c:1,state:'park'};
-d.crowd.forEach(p=>p.c=0);d.deck=[1];checkLoss(d);ok(d.stale===0,'matching wave not false loss');
-d.deck=[0];for(let i=0;i<PERIOD-1;i++)checkLoss(d);ok(!d.lost,'must wait full lap');checkLoss(d);ok(d.lost,'true deadlock');
+d.crowd.forEach(p=>p.c=0);d.line[0].c=1;checkLoss(d);ok(d.stale===0,'matching wave not false loss');
+d.line.forEach(p=>p.c=0);for(let i=0;i<PERIOD-1;i++)checkLoss(d);ok(!d.lost,'must wait full lap');checkLoss(d);ok(d.lost,'true deadlock');
 for(let i=0;i<=7;i++){g.departed=i*5;ok(colors(g)===i+3,'unlock all colors')}
 for(let i=0;i<6000;i++)tick(g);ok(g.crowd.length<=MAX,'bounded replenishment');
 console.log('PASS '+certificates+' full certificates, '+routes+' collision-checked road paths, directed blocking, exclusive road, matching boarding, departure, certified refill, delayed true loss and 3-10 colors');
+
+const queue=create(793);
+const original=queue.line.map(p=>({id:p.id,c:p.c,group:p.group}));
+let pos=0;
+for(let t=0;t<360&&pos<original.length;t++){
+ const before=queue.entryCount;const head=queue.line[0];moveQueue(queue);
+ if(queue.entryCount>before){const expected=original[pos++],actual=queue.crowd.at(-1)!;
+  ok(expected.id===head.id&&expected.id===actual.id&&expected.c===actual.c,'visible FIFO identity and color exact');
+ }
+}
+ok(pos>=24,'at least four visible groups replayed');
+const frozen=create(22);while(frozen.crowd.length<MAX){const p={...frozen.crowd[0],id:++frozen.index};frozen.crowd.push(p)}
+const startHead=frozen.line[0].id;
+for(let t=0;t<40;t++)moveQueue(frozen);
+ok(frozen.queueHeld&&frozen.line[0].id===startHead&&frozen.entryCount===0,'ring full: immutable front waits');
+frozen.crowd.pop();moveQueue(frozen);
+ok(frozen.entryCount===1&&frozen.crowd.at(-1)!.id===startHead&&frozen.crowd.length===MAX,'slot opens and same waiting person walks in');
+console.log('FIFO real-person identity/order/color, full-ring hold and same-front resumption PASS');
