@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#123f42">
+<meta name="description" content="Маджонг с лесными зверятами">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<link rel="stylesheet" href="./styles.css">
+<title>Маджонг · Зверята</title>
+</head>
+<body>
+<main id="app" class="app">
+  <header class="top">
+    <div class="brand"><span class="eyebrow">ИГРЫ ЗВЕРЯТ</span><h1>Маджонг</h1></div>
+    <div class="top-tools">
+      <button id="sound" class="icon-button" aria-label="Включить звуки" aria-pressed="false"></button>
+      <button id="music" class="icon-button" aria-label="Включить музыку" aria-pressed="false"></button>
+      <button id="help" class="icon-button" aria-label="Как играть">?</button>
+    </div>
+  </header>
+  <nav class="levels" aria-label="Сложность">
+    <button data-level="easy">Детский</button><button data-level="medium">Средний</button><button data-level="hard">Сложный</button>
+  </nav>
+  <section class="status" aria-label="Состояние игры">
+    <div><span class="status-label">Осталось</span> <strong id="remaining">20</strong></div>
+    <div class="pairs"><span class="status-label">Пар доступно</span> <strong id="pairs">0</strong></div>
+  </section>
+  <section class="table-wrap" aria-label="Игровое поле">
+    <div class="table" id="table">
+      <div class="table-caption" aria-hidden="true"><span>✦</span> Найди пару <span>✦</span></div>
+      <div class="table-ornament" aria-hidden="true">❧</div>
+      <div id="board" class="board" role="group" aria-label="Плитки животных"></div>
+    </div>
+  </section>
+  <footer class="actions">
+    <button id="hint" class="action"><span class="action-icon">✦</span><span>Подсказка</span></button>
+    <button id="shuffle" class="action"><span class="action-icon">⤨</span><span>Перемешать</span></button>
+    <button id="new" class="action primary"><span class="action-icon">↻</span><span>Новая игра</span></button>
+  </footer>
+  <div id="cat" aria-hidden="true" hidden><img alt=""></div>
+  <div id="announce" class="sr-only" role="status" aria-live="polite"></div>
+  <dialog id="dialog">
+    <div class="dialog-content">
+      <button id="close" class="close" aria-label="Закрыть">×</button>
+      <div class="dialog-art" aria-hidden="true"></div>
+      <h2 id="dialog-title"></h2><p id="dialog-copy"></p>
+      <div id="dialog-buttons" class="dialog-buttons"></div>
+    </div>
+  </dialog>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
