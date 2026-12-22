@@ -2,7 +2,7 @@ import {create,tick,launch,open,requests,freeBays,tryRefill,cap,PERIOD,type Game
 import {at,certificate,inward,arrival,outward} from './roads';
 import {liveBodies,intersects,safeRoute} from './traffic';
 function ok(v:unknown,m:string){if(!v)throw Error(m)}
-let max=0,checks=0,refills=0,departures=0,queuedCount=0;
+let max=0,checks=0,refills=0,departures=0,queuedCount=0,mixed=0,refillMixed=0;
 function sweepCheck(g:Game){
  // Validate the actual displayed interpolated positions using unpadded body
  // geometry. The planner reserves a conservative extra clearance.
@@ -14,6 +14,8 @@ function sweepCheck(g:Game){
  ok(new Set(rs.map(p=>p.id)).size===rs.length,'duplicate pending car');ok(rs.every(p=>!g.bays[p.bay]&&g.q[p.lane][p.row]?.id===p.id),'pending car and its reserved bay must exist');
  ok(g.bays.filter(Boolean).length+rs.length<=4,'parking capacity');
  max=Math.max(max,g.bays.filter(v=>v&&v.state!=='park').length);
+ if(g.bays.some(v=>v?.state==='drive')&&g.bays.some(v=>v?.state==='reverse'))mixed++;
+ if(g.refill&&g.bays.some(v=>v&&v.state!=='park'))refillMixed++;
 }
 const g=create(793);
 for(const [i,j] of [[0,0],[4,0],[5,0],[5,2]])ok(launch(g,i,j),'four eligible launch requests accepted');
@@ -37,8 +39,8 @@ for(let seed=0;seed<24;seed++){
  }
  ok(certificate(s.q),'refill/queue remains solvable');
 }
-ok(max>=3&&queuedCount>0&&departures>0&&refills>0,'observed real concurrent starts, conflict queue, departures, refill');
-console.log('PASS swept collision-free samples',checks,'max simultaneous bay routes',max,'queued requests',queuedCount,'departures',departures,'refills',refills);
+ok(max>=3&&queuedCount>0&&departures>0&&refills>0&&mixed>0&&refillMixed>0,'observed real concurrent starts, conflict queue, departures, refill');
+console.log('PASS swept collision-free samples',checks,'max simultaneous bay routes',max,'queued requests',queuedCount,'departures',departures,'refills',refills,'mixed drive/reverse ticks',mixed,'mixed refill/traffic ticks',refillMixed);
 let exact=0;const kinds=new Set<number>(),orientations=new Set<number>();
 for(let seed=0;seed<72;seed++){
  const s=create(seed),cert=certificate(s.q)!;
