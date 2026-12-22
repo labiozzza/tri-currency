@@ -1,0 +1,7 @@
+import {chromium} from 'playwright';import assert from 'node:assert/strict';
+const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+for(const [width,height] of [[390,844],[320,568],[568,320],[1280,800]]) {const ctx=await browser.newContext({viewport:{width,height}});const p=await ctx.newPage();await p.goto(process.env.URL||'http://127.0.0.1:42877/hidden-hunt/');await p.locator('.cat img').evaluate(async im=>await im.decode());const samples=[];
+for(const frame of ['idle-0','jump-0','jump-1','jump-2','jump-3']){const data=await p.locator('.cat img').evaluate(async (im,frame)=>{im.src='./assets/'+frame+'.png';await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height).data;let bottom=0;for(let yy=0;yy<c.height;yy++)for(let xx=0;xx<c.width;xx++)if(d[(yy*c.width+xx)*4+3]>0)bottom=Math.max(bottom,yy+1);const b=im.getBoundingClientRect(), scene=document.querySelector('.scene').getBoundingClientRect();const foot=b.top+b.height*bottom/c.height;return {frame,bottom,foot,error:Math.abs(scene.bottom-2-foot)};},frame);
+assert.ok(data.error<.25,JSON.stringify(data));samples.push(data.error)}
+console.log('ground-contact',width,height,'5 samples max px error',Math.max(...samples));await ctx.close()}
+await browser.close();
