@@ -153,7 +153,7 @@ function deadlock(){
 }
 $('#close').addEventListener('click',()=>dialog.close());
 $('#help').addEventListener('click',()=>message('Как играть',
-  'Найди двух одинаковых зверят. Плитка свободна, если сверху ничего нет и хотя бы один бок открыт. Нажми на две одинаковые свободные плитки. ✦ покажет пару.',
+  'Найди двух одинаковых зверят. Плитка свободна, если сверху ничего нет и хотя бы один бок открыт. Нажми на две одинаковые свободные плитки. ✦ покажет пару. В новых партиях встречаются зверята и герои.',
   [['Понятно',()=>{}]],'✦'));
 $('#hint').addEventListener('click',()=>{
   const p=hintPair(game);if(!p){deadlock();return;}
@@ -161,7 +161,7 @@ $('#hint').addEventListener('click',()=>{
 });
 $('#shuffle').addEventListener('click',()=>message('Перемешать?','Снятые пары сохранятся.',
   [['Перемешать',doShuffle],['Отмена',()=>{}]],'⤨'));
-$('#new').addEventListener('click',()=>message('Новая игра?','Текущая партия этого уровня начнётся заново.',
+$('#new').addEventListener('click',()=>message('Новая игра?','Текущая партия этого уровня начнётся заново. В новой раскладке будут зверята и герои.',
   [['Начать',fresh],['Отмена',()=>{}]],'↻'));
 document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>{
   const level=b.dataset.level;if(level===data.level)return;

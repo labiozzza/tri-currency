@@ -1,7 +1,7 @@
 const scope=new URL(self.registration.scope);
 const prefix='animal-mahjong:' + scope.pathname + ':';
-const name=prefix+'393b5cfd7a9fd3c6';
-const files=["./assets/cat/idle-0.png","./assets/cat/idle-1.png","./assets/cat/idle-2.png","./assets/cat/jump-0.png","./assets/cat/jump-1.png","./assets/cat/jump-2.png","./assets/cat/jump-3.png","./assets/cat/play-0.png","./assets/cat/play-1.png","./assets/cat/play-2.png","./assets/cat/play-3.png","./assets/cat/run-0.png","./assets/cat/run-1.png","./assets/cat/run-2.png","./assets/cat/run-3.png","./assets/cat/run-4.png","./assets/icon-192.png","./assets/icon-512.png","./assets/icon.svg","./index.html","./manifest.webmanifest","./src/animals.js","./src/audio.js","./src/cat.js","./src/game.js","./src/main.js","./styles.css"];
+const name=prefix+'231e924f45362952';
+const files=["./assets/cat/idle-0.png","./assets/cat/idle-1.png","./assets/cat/idle-2.png","./assets/cat/jump-0.png","./assets/cat/jump-1.png","./assets/cat/jump-2.png","./assets/cat/jump-3.png","./assets/cat/play-0.png","./assets/cat/play-1.png","./assets/cat/play-2.png","./assets/cat/play-3.png","./assets/cat/run-0.png","./assets/cat/run-1.png","./assets/cat/run-2.png","./assets/cat/run-3.png","./assets/cat/run-4.png","./assets/icon-192.png","./assets/icon-512.png","./assets/icon.svg","./index.html","./manifest.webmanifest","./src/animals.js","./src/audio.js","./src/cat.js","./src/catalog.js","./src/game.js","./src/heroes.js","./src/main.js","./styles.css"];
 const urls=new Set(files.map(f=>new URL(f,scope).href));
 const index=new URL('./index.html',scope).href;
 self.addEventListener('install',event=>{
