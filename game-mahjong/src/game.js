@@ -1,9 +1,10 @@
+import {ORIGINAL_COUNT,HERO_COUNT,FACE_COUNT} from './catalog.js';
+export {FACE_COUNT};
 export const LEVELS = Object.freeze({
   easy: { name:'Детский', layers:[[4,4],[2,2]], faces:5 },
   medium: { name:'Средний', layers:[[6,4],[4,4],[4,2]], faces:8 },
   hard: { name:'Сложный', layers:[[8,6],[6,4],[4,3],[2,2]], faces:12 }
 });
-export const FACE_COUNT = 12;
 export function randomSource(seed) {
   let s = seed >>> 0;
   return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ s >>> 15, 1 | s);
@@ -72,7 +73,12 @@ export function newGame(level='easy', seed=Date.now()) {
   const random=randomSource(seed), {slots}=layout(level);
   const witness=layerWitness(slots,slots.map(s=>s.id),random);
   if (!witness) throw new Error('Unsolvable layout');
-  const faces=Array.from({length:witness.length},(_,i)=>i%LEVELS[level].faces);
+  // Keep the children's set small while ensuring every new board includes heroes.
+  const heroCount={easy:3,medium:5,hard:8}[level];
+  const originals=shuffle(Array.from({length:ORIGINAL_COUNT},(_,i)=>i),random).slice(0,LEVELS[level].faces-heroCount);
+  const heroes=shuffle(Array.from({length:HERO_COUNT},(_,i)=>i+ORIGINAL_COUNT),random).slice(0,heroCount);
+  const pool=[...originals,...heroes];
+  const faces=Array.from({length:witness.length},(_,i)=>pool[i%pool.length]);
   return { version:1, level, seed:seed>>>0, round:0, tiles:assign(witness,faces,random), witness };
 }
 export function removePair(game, a, b) {
@@ -111,7 +117,7 @@ export function validGame(g) {
   const {slots}=layout(g.level), ids=new Set(), counts=new Map();
   for (const t of g.tiles) {
     if (!t || !Number.isInteger(t.id) || !slots[t.id] || ids.has(t.id) ||
-        !Number.isInteger(t.face) || t.face<0 || t.face>=LEVELS[g.level].faces) return false;
+        !Number.isInteger(t.face) || t.face<0 || t.face>=FACE_COUNT) return false;
     ids.add(t.id); counts.set(t.face,(counts.get(t.face)||0)+1);
   }
   if ([...counts.values()].some(n=>n%2)) return false;

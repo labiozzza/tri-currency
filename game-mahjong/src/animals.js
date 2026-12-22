@@ -1,6 +1,9 @@
+import {HERO_NAMES,HERO_PORTRAITS} from './heroes.js';
+import {ORIGINAL_COUNT} from './catalog.js';
 // Original vector animal portraits, drawn on a 64 × 64 canvas.
-export const NAMES=['Котёнок','Щенок','Поросёнок','Божья коровка','Медвежонок','Зайчонок',
+const ORIGINAL_NAMES=['Котёнок','Щенок','Поросёнок','Божья коровка','Медвежонок','Зайчонок',
   'Лисёнок','Лягушонок','Цыплёнок','Панда','Коала','Совёнок'];
+export const NAMES=[...ORIGINAL_NAMES,...HERO_NAMES];
 const stroke='stroke="#44354a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"';
 const path=(d,c)=>`<path d="${d}" fill="${c}" ${stroke}/>`;
 const ellipse=(x,y,rx,ry,c)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" ${stroke}/>`;
@@ -46,8 +49,9 @@ const portraits=[
  face('#bf9276')+ellipse(22,32,10,11,'#f5d4a0')+ellipse(42,32,10,11,'#f5d4a0')+
  dot(22,32,3.5)+dot(42,32,3.5)+path('M28 38 L36 38 L32 44Z','#e5963f')+line('M23 49 L26 46 L29 49 M35 49 L38 46 L41 49')
 ];
+if(portraits.length!==ORIGINAL_COUNT)throw new Error('Original portrait IDs changed');
 export function animalSprite() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="sprite-defs" aria-hidden="true">${portraits.map((p,i)=>
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="sprite-defs" aria-hidden="true">${[...portraits,...HERO_PORTRAITS].map((p,i)=>
     `<symbol id="animal-${i}" viewBox="0 0 64 64">${p}</symbol>`).join('')}</svg>`;
 }
 export function animalIcon(face) {

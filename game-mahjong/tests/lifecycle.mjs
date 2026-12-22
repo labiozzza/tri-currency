@@ -16,7 +16,7 @@ const saved=p=>p.evaluate('JSON.parse(localStorage.getItem('+JSON.stringify(key)
 async function tap(p,selector,mobile){
   const {x,y}=await p.evaluate(expr(sel=>{
     const el=document.querySelector(sel);if(!el)throw Error('Missing '+sel);
-    const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};
+    const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;const hit=document.elementFromPoint(x,y)?.closest('.tile');if(el.classList.contains('tile')&&hit!==el)throw Error('Obscured tile '+el.dataset.id+' by '+hit?.dataset.id);return {x,y};
   },selector));
   if(mobile){
     await p.cmd('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
@@ -58,14 +58,14 @@ try{
         });
     },base)});
     await p.activate();await p.cmd('Page.navigate',{url:base});
-    await poll(()=>p.evaluate("!!document.querySelector('.tile') && !!navigator.serviceWorker.controller"),'initial control');
+    await poll(()=>p.evaluate("!!document.querySelector('.tile') && !!navigator.serviceWorker.controller && !document.hidden && document.hasFocus()"),'initial control');
     const time=await p.evaluate('performance.timeOrigin');
     await p.evaluate("caches.open('unrelated-lifecycle-qa').then(()=>true)");
-    await pair(p,mobile);
+    console.log('visible before pair',mobile,await p.evaluate('({hidden:document.hidden,focus:document.hasFocus(),life:window.__life})'));await pair(p,mobile);
     const before=await saved(p);
     const awayTab=await b.target('about:blank',id);await awayTab.activate();
     await poll(()=>p.evaluate('document.hidden'),'hidden');
-    await p.cmd('Page.setWebLifecycleState',{state:'frozen'});await sleep(mobile?90000:30000);
+    await p.cmd('Page.setWebLifecycleState',{state:'frozen'});await sleep(Number(process.env.MAHJONG_FREEZE_MS)||(mobile?90000:30000));
     await p.cmd('Page.setWebLifecycleState',{state:'active'});await p.activate();
     await poll(()=>p.evaluate("!document.hidden && !document.querySelector('.tile-ghost')"),'resumed');
     assert.equal(await p.evaluate('performance.timeOrigin'),time);
@@ -85,7 +85,7 @@ try{
     assert.ok(bf,'BFCache not used '+JSON.stringify(bfReasons));
     assert.equal(history.time,time);assert.deepEqual(await saved(p),preBack);
     await offline(p,true);await p.cmd('Page.reload');
-    await poll(()=>p.evaluate("!!document.querySelector('.tile') && !!navigator.serviceWorker.controller"),'offline reload');
+    await poll(()=>p.evaluate("!!document.querySelector('.tile') && !!navigator.serviceWorker.controller && !document.hidden && document.hasFocus()"),'offline reload');
     assert.deepEqual(await saved(p),preBack);await pair(p,mobile);
     await offline(p,false);const final=await saved(p);
     const cat=await p.evaluate(expr(async()=>{
@@ -107,7 +107,7 @@ try{
     await poll(()=>reopened.evaluate("!!document.querySelector('.tile')"),'offline reopen');
     assert.deepEqual(await saved(reopened),final);
     const keys=await reopened.evaluate('caches.keys()');assert.ok(keys.includes('unrelated-lifecycle-qa'));
-    console.log('PASS',mobile?'mobile':'desktop',{freezeSeconds:mobile?90:30,bfcache:bf,cat,offlineReopen:true});
+    console.log('PASS',mobile?'mobile':'desktop',{freezeSeconds:(Number(process.env.MAHJONG_FREEZE_MS)||(mobile?90000:30000))/1000,bfcache:bf,cat,offlineReopen:true});
     await b.send('Target.disposeBrowserContext',{browserContextId:id});
   }
   assert.deepEqual(errors,[]);

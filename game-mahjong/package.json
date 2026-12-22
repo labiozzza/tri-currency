@@ -8,7 +8,8 @@
     "start": "node build.mjs && node serve.mjs",
     "test:browser": "npm run build && node tests/browser.mjs",
     "test:lifecycle": "npm run build && node tests/lifecycle.mjs",
-    "test:collection": "node tests/collection.mjs"
+    "test:collection": "node tests/collection.mjs",
+    "test:migration": "npm run build && node tests/migration.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.0"
