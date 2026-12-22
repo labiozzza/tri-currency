@@ -15,16 +15,44 @@ export function shuffle(items, random = Math.random) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i],a[j]] = [a[j],a[i]]; }
   return a;
 }
-export function layout(level) {
+export const LAYOUT_VERSION=2;
+// v1 is the exact original geometry, retained for any legacy board whose
+// remaining matching witness cannot be certified on the staggered layout.
+// v2 gives each layer a different half-grid phase in both axes. Adjacent
+// levels are shifted by 1/4–1/2 tile; resulting overlap is real geometry.
+const phaseX=[0,1,.5,1.5],phaseY=[0,.5,1.5,1];
+function stagger(center,phase){
+ let delta=(phase-center%2+2)%2;
+ if(delta>1)delta-=2;
+ return center+delta;
+}
+export function layout(level,layoutVersion=LAYOUT_VERSION) {
   const spec = LEVELS[level];
   if (!spec) throw new Error('Unknown level');
+  if(layoutVersion!==1&&layoutVersion!==2)throw new Error('Unknown layout version');
   const [w,h] = spec.layers[0], slots = [];
   spec.layers.forEach(([cols,rows],z) => {
+    const ox=layoutVersion===1?w-cols+(z&&w>cols?1:0):stagger(w-cols,phaseX[z]);
+    const oy=layoutVersion===1?h-rows+(z&&h>rows&&(h-rows)%2===0?1:0):stagger(h-rows,phaseY[z]);
     for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) {
-      slots.push({ id:slots.length, x:w-cols+(z && w>cols ? 1 : 0)+2*x, y:h-rows+(z && h>rows && (h-rows)%2===0 ? 1 : 0)+2*y, z });
+      slots.push({id:slots.length,x:ox+2*x,y:oy+2*y,z});
     }
   });
-  return { width:w, height:h, slots };
+  if(layoutVersion===1)return {width:w,height:h,slots,layoutVersion};
+  // A same-height layer in medium can overhang one edge by a quarter tile.
+  // Include its real full footprint in fit(), never clip the stack.
+  const minX=Math.min(0,...slots.map(s=>s.x)),minY=Math.min(0,...slots.map(s=>s.y));
+  const maxX=Math.max(2*w,...slots.map(s=>s.x+2)),maxY=Math.max(2*h,...slots.map(s=>s.y+2));
+  return {width:(maxX-minX)/2,height:(maxY-minY)/2,minX,minY,slots,layoutVersion};
+}
+export function layoutFor(game){return layout(game.level,game.layoutVersion??1)}
+// Preserve exact tile IDs/faces/progress. Adapt a legacy board only when an
+// existing complete matching witness is still legal on v2; otherwise continue
+// the old geometry unchanged until the player explicitly starts a new game.
+export function adaptLayout(game){
+ if(game.layoutVersion!==undefined||!Array.isArray(game.witness))return game;
+ const candidate={...game,layoutVersion:LAYOUT_VERSION};
+ return validGame(candidate)?candidate:game;
 }
 const overlaps = (a,b) => Math.abs(a.x-b.x)<2 && Math.abs(a.y-b.y)<2;
 export function isFree(slot, slots, remaining) {
@@ -80,17 +108,17 @@ export function newGame(level='easy', seed=Date.now()) {
   const pool=[...take(0,ORIGINAL_COUNT,groups[0]),...take(ORIGINAL_COUNT,HERO_COUNT,groups[1]),
     ...take(ORIGINAL_COUNT+HERO_COUNT,FRIEND_COUNT,groups[2])];
   const faces=Array.from({length:witness.length},(_,i)=>pool[i%pool.length]);
-  return { version:1, level, seed:seed>>>0, round:0, tiles:assign(witness,faces,random), witness };
+  return { version:1, layoutVersion:LAYOUT_VERSION, level, seed:seed>>>0, round:0, tiles:assign(witness,faces,random), witness };
 }
 export function removePair(game, a, b) {
-  if (a===b || !matchingPairs(layout(game.level).slots,game.tiles).some(p=>p.includes(a)&&p.includes(b))) return game;
+  if (a===b || !matchingPairs(layoutFor(game).slots,game.tiles).some(p=>p.includes(a)&&p.includes(b))) return game;
   const witness=game.witness?.find(p=>p.includes(a)&&p.includes(b));
   return { ...game, tiles:game.tiles.filter(t=>t.id!==a&&t.id!==b),
     witness:witness ? game.witness.filter(p=>p!==witness) : null };
 }
 export function reshuffle(game) {
   if (!game.tiles.length) return game;
-  const {slots}=layout(game.level), round=game.round+1, random=randomSource(game.seed+Math.imul(round,2654435761));
+  const {slots}=layoutFor(game), round=game.round+1, random=randomSource(game.seed+Math.imul(round,2654435761));
   const faces=[];
   const counts=new Map();
   for (const t of game.tiles) counts.set(t.face,(counts.get(t.face)||0)+1);
@@ -109,13 +137,13 @@ export function reshuffle(game) {
   return { ...game, round, witness, tiles:assign(witness,faces,random) };
 }
 export function hintPair(game) {
-  const pairs=matchingPairs(layout(game.level).slots,game.tiles);
+  const pairs=matchingPairs(layoutFor(game).slots,game.tiles);
   return pairs.find(p=>game.witness?.some(w=>w.includes(p[0])&&w.includes(p[1]))) || pairs[0] || null;
 }
 export function validGame(g) {
-  if (!g || g.version!==1 || !Object.hasOwn(LEVELS,g.level) || !Number.isInteger(g.seed) ||
+  if (!g || g.version!==1 || (g.layoutVersion!==undefined&&g.layoutVersion!==1&&g.layoutVersion!==2) || !Object.hasOwn(LEVELS,g.level) || !Number.isInteger(g.seed) ||
       !Number.isInteger(g.round) || g.round<0 || !Array.isArray(g.tiles) || g.tiles.length%2) return false;
-  const {slots}=layout(g.level), ids=new Set(), counts=new Map();
+  const {slots}=layoutFor(g), ids=new Set(), counts=new Map();
   for (const t of g.tiles) {
     if (!t || !Number.isInteger(t.id) || !slots[t.id] || ids.has(t.id) ||
         !Number.isInteger(t.face) || t.face<0 || t.face>=FACE_COUNT) return false;
