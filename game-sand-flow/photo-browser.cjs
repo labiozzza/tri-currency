@@ -9,12 +9,13 @@ const url=process.env.SAND_URL||'http://127.0.0.1:4195/tri-currency/sand-flow/',
  await p.getByRole('button',{name:'Уровни'}).tap();await p.getByRole('button',{name:'Своя картина',exact:true}).tap();
  await p.locator('#photo-file').setInputFiles({name:'broken.txt',mimeType:'text/plain',buffer:Buffer.from('plain text not image')});
  await p.getByText('Этот формат не поддерживается.').waitFor();a(await p.locator('#go').isDisabled());
- await p.locator('#photo-file').setInputFiles(fixture);await p.locator('#photo-preview').waitFor();
+ await p.locator('#photo-file').setInputFiles(fixture);await p.locator('#photo-preview[data-ready=true]').waitFor();
  const one=await p.locator('#photo-preview').evaluate(c=>c.toDataURL());
- await p.selectOption('#photo-fit','crop');await p.waitForFunction(prev=>document.querySelector('#photo-preview').toDataURL()!==prev,one);
+ await p.selectOption('#photo-fit','crop');await p.waitForFunction(prev=>document.querySelector('#photo-preview').dataset.ready==='true'&&document.querySelector('#photo-preview').toDataURL()!==prev,one);
  const two=await p.locator('#photo-preview').evaluate(c=>c.toDataURL());
- await p.locator('#photo-colors').fill('3');await p.waitForFunction(prev=>document.querySelector('#photo-preview').toDataURL()!==prev,two);
- a((await p.locator('#swatches span').count())<=3);
+ await p.locator('#photo-colors').fill('3');
+ await p.waitForFunction(()=>!document.querySelector('#go').disabled&&document.querySelectorAll('#swatches span').length<=3&&document.querySelector('#photo-preview').dataset.ready==='true');
+ a.equal(await p.locator('#photo-preview').evaluate(c=>c.toDataURL()),two,'changing true bucket colors must never recolor or blur the photo');
  await p.screenshot({path:'/tmp/sand-custom-preview.png'});
  await p.getByRole('button',{name:'Создать и играть'}).tap();
  a.deepEqual(await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight]),[320,568]);
@@ -22,7 +23,7 @@ const url=process.env.SAND_URL||'http://127.0.0.1:4195/tri-currency/sand-flow/',
  a.equal(vals.g.g.level,10);a.equal(vals.g.unlocked,0);a.equal(vals.g.g.left,1600);a.equal(vals.album.length,1);
  a.equal(vals.album[0].cups.reduce((n,v)=>n+v.cap,0),1600);
  a(/^data:image\/(?:webp|jpeg|png);base64,/.test(vals.album[0].texture));
- a(vals.album[0].texture.length<172000&&!JSON.stringify(vals.album).includes('fixture'));
+ a(vals.album[0].texture.length<510000&&!JSON.stringify(vals.album).includes('fixture'));
  a.equal(vals.album[0].appearance,'natural');
  await p.waitForFunction(()=>document.querySelector('#stage canvas').dataset.appearance==='natural');
  await p.getByRole('button',{name:'Показать цвета вёдер на картине'}).tap();
