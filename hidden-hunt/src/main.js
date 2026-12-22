@@ -1,4 +1,4 @@
-import {items,levels,KEY,hydrate,find,complete} from './model.js?v=6b0fefdc84e602a7';
+import {items,levels,KEY,hydrate,find,complete} from './model.js?v=1b3c9c94c7da809b';
 const el=id=>document.getElementById(id);
 let state=hydrate(localStorage.getItem(KEY)), scale=1,x=0,y=0, drag=null,hinted=null,hintTimer=0, audio,catTimer=0;
 const art=el('art'),scene=el('scene'),objects=el('objects'),targetList=el('targets'),picker=el('picker');
@@ -20,6 +20,20 @@ function loadLevel(l){state.level=Math.min(levels.length-1,Math.max(0,l));render
 let pickerPage=0;function drawPicker(){const list=el('level-list');list.replaceChildren();levels.forEach((l,i)=>{if(Math.floor(i/10)!==pickerPage)return;const card=document.createElement('button');card.className='level-card'+(state.level===i?' current':'');const image=document.createElement('img');image.src=l.art;image.alt='';const text=document.createElement('span');text.textContent=(i+1)+'. '+l.title;const status=document.createElement('small');status.textContent=complete(state,i)?'✓ Найдено всё':state.found[i].length+' / '+l.targets.length;text.append(status);card.append(image,text);card.onclick=()=>loadLevel(i);list.append(card)});for(const [i,btn] of ['page-1','page-2'].entries())el(btn).setAttribute('aria-pressed',String(i===pickerPage));list.scrollTop=0;}function openPicker(){pickerPage=Math.floor(state.level/10);drawPicker();picker.showModal()}el('page-1').onclick=()=>{pickerPage=0;drawPicker()};el('page-2').onclick=()=>{pickerPage=1;drawPicker()};
 el('levels').onclick=openPicker;el('close-picker').onclick=()=>picker.close();el('mute').onclick=()=>{state.muted=!state.muted;save();update()};el('zoom-out').onclick=()=>zoom(scale-.5);el('zoom-in').onclick=()=>zoom(scale+.5);el('reset-view').onclick=resetView;el('prev').onclick=()=>loadLevel(state.level-1);el('forward').onclick=()=>loadLevel(state.level+1);el('next').onclick=()=>{if(state.level===levels.length-1){el('complete').hidden=true;openPicker()}else loadLevel(state.level+1)};el('review').onclick=()=>el('complete').hidden=true;el('replay').onclick=()=>{state.found[state.level]=[];save();render()};
 el('hint').onclick=()=>{clearHint();const t=levels[state.level].targets.find(t=>!state.found[state.level].includes(t.id));if(!t)return;hinted=t.id;if(scale>1){x=scene.clientWidth*(.5-t.x/100)*scale;y=scene.clientHeight*(.5-t.y/100)*scale;clamp()}objects.querySelector('[data-id="'+t.id+'"]').classList.add('hinted');hintTimer=setTimeout(clearHint,2500)};
+// Suppress page zoom without interfering with ordinary keys or picker scrolling.
+window.addEventListener('keydown', e => {
+  const editable = e.target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+  if (!editable && (e.ctrlKey || e.metaKey) && ['+', '=', '-', '0'].includes(e.key)) e.preventDefault();
+}, { capture:true });
+// Translate modifier-wheel/trackpad zoom to illustration zoom only. Never
+// magnify the page, even when the pointer is over the header or item list.
+window.addEventListener('wheel', e => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  if (!scene.contains(e.target) || e.target.closest('.complete') || picker.open || !e.deltaY) return;
+  const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? scene.clientHeight : 1);
+  zoom(scale * Math.exp(-Math.max(-500, Math.min(500, pixels)) * .002));
+}, { capture:true, passive:false });
 const pointers=new Map();let pinch=null;
 function clearGesture(){const ids=[...pointers.keys()];pointers.clear();drag=null;pinch=null;for(const id of ids){try{if(scene.hasPointerCapture(id))scene.releasePointerCapture(id)}catch{}}}
 document.addEventListener('visibilitychange',clearGesture);for(const event of ['pagehide','pageshow','blur'])window.addEventListener(event,clearGesture);for(const event of ['freeze','resume'])document.addEventListener(event,clearGesture);

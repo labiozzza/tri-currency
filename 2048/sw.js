@@ -1,9 +1,34 @@
 const PREFIX = 'moneyflip-2048-' + new URL(self.registration.scope).pathname + '-';
-const CACHE = PREFIX + '5c268fe515fbc990';
-const FILES = ["./assets/icon-192.png","./assets/icon-512.png","./assets/icon.svg","./assets/idle-0.png","./assets/idle-1.png","./assets/idle-2.png","./assets/jump-0.png","./assets/jump-1.png","./assets/jump-2.png","./assets/jump-3.png","./assets/play-0.png","./assets/play-1.png","./assets/play-2.png","./assets/play-3.png","./assets/run-0.png","./assets/run-1.png","./assets/run-2.png","./assets/run-3.png","./assets/run-4.png","./index.html","./manifest.webmanifest","./src/animation.js?v=5c268fe515fbc990","./src/audio.js?v=5c268fe515fbc990","./src/cat.js?v=5c268fe515fbc990","./src/game.js?v=5c268fe515fbc990","./src/main.js?v=5c268fe515fbc990","./styles.css?v=5c268fe515fbc990"];
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
-});
+const VERSION = '44a61c66fa91fa10';
+const CACHE = PREFIX + VERSION;
+const FILES = [{"url":"./assets/icon-192.png","sha256":"04ffd4585f3a3e3ac401d1dfe43c8d75243578585fd739f247fe5571c1e57b99"},{"url":"./assets/icon-512.png","sha256":"c7b5305d14b2edf735e135870bf14a791e8cce0c9258a244daf14195a7d0b770"},{"url":"./assets/icon.svg","sha256":"b7ab6c8b721cb236b0dc1051a4829d4cf3062e7579dc3e332597c0a33d43ad75"},{"url":"./assets/idle-0.png","sha256":"a07d2b4b84335b4df9dc7f99b8f7a74dbf5b4f33d1d557b83ee41e57c8097be3"},{"url":"./assets/idle-1.png","sha256":"a6fd33f9212edaa1f307fae9d63132b7b4bc965d7eb22f1fbfe502f186bd4f01"},{"url":"./assets/idle-2.png","sha256":"133ca6d73dfeb6f36648ffa2380f5d2a1457eb531cb32189fbc57a722115f27b"},{"url":"./assets/jump-0.png","sha256":"48cce12203ff1aefff537103a17e5cf7bcaeff7321e6c015051614edb66ae1e2"},{"url":"./assets/jump-1.png","sha256":"bcfbca1c0036e81316977dc67677e85c57681e8b5bf7aea49c28089eee2af8b1"},{"url":"./assets/jump-2.png","sha256":"f10104d19c1eb5a6cd02e3bb17d17e756dcf9eb6dde959f371eb31ee962ae919"},{"url":"./assets/jump-3.png","sha256":"2bf4b4b340cc6d044c8bd4979b4857bb96d40112c04b61d4efa69c0cbc4ff683"},{"url":"./assets/play-0.png","sha256":"0a102e7426b22e937d687bb544bae2affbf402f69a354aee3f20d3ba069a7bc5"},{"url":"./assets/play-1.png","sha256":"54fa6306bafdb6a01ad21f25ee38f2a1a4a4c1e98fff042e98aa12946ef30dab"},{"url":"./assets/play-2.png","sha256":"d9bda14a61f979ba2c929d0e0a50010f265039c3312e6a88b6ee87f7dbddedb8"},{"url":"./assets/play-3.png","sha256":"81ac0ce84ed004a3875ddcd7dd3ec66d43a441d84fb66f9161a57b998ec4e8e7"},{"url":"./assets/run-0.png","sha256":"f7056828224abcdfda019ddb21c710104aa79a4874200b5df5c8bd13c3e37f0b"},{"url":"./assets/run-1.png","sha256":"e5b3961f263d03efe0be8869adf2417dc68cf34c88ebaa778589260ba755653d"},{"url":"./assets/run-2.png","sha256":"231876f7cbaa069dd80dd5f8e7ea0d2cb3d35d486a4a8a5528455d3e440acddb"},{"url":"./assets/run-3.png","sha256":"6fb5405a1b5192e5a2d96dec2fa6c17cf729609d4fb637eba434d7a122d82de6"},{"url":"./assets/run-4.png","sha256":"c62446354f0427b11f91ba9c9d3a43c68611610eaa406f73e09a4cbd8fab4121"},{"url":"./index.html","sha256":"c7216f64e4a0015c535d55b54e69f1ff81a8ec9d9ded69bc5eb07b42d5bd4c0b"},{"url":"./manifest.webmanifest","sha256":"0119608c868b0011dc3f4e4eb8d891524ed9efc94779089c9cf766379d0e7bb7"},{"url":"./src/animation.js?v=44a61c66fa91fa10","sha256":"43c027f0288bb34d57f38488b666fc216fbf03dc060853df77f94f3104ec8103"},{"url":"./src/audio.js?v=44a61c66fa91fa10","sha256":"5491244337a54600055f972004ef3799d30cd8f5ad913c25e6bb8459d1e7f676"},{"url":"./src/cat.js?v=44a61c66fa91fa10","sha256":"2c58ac6b47f23a89d5136da998ff093fb9240a2eb12a6452634282c05f021f4c"},{"url":"./src/game.js?v=44a61c66fa91fa10","sha256":"2021bd761408cecab32dd73a890c5d9b63042c9facdb48709174285a86e9e467"},{"url":"./src/main.js?v=44a61c66fa91fa10","sha256":"63637ac889b83e8c760b518c6461783460417aa8cf9d229d2701deb966555cab"},{"url":"./styles.css?v=44a61c66fa91fa10","sha256":"d7ceddb8b7b8e2b5f47c9135cdd96c99eb74adc43406c927c04be0aabeb69ae5"}];
+async function installCoherentRelease() {
+  const cache = await caches.open(CACHE);
+  try {
+    // CDN propagation may temporarily mix releases even for revisioned URLs.
+    // Verify every asset before activation; a failed candidate never displaces
+    // the previous working offline release.
+    for (let i=0; i<FILES.length; i+=6) {
+      await Promise.all(FILES.slice(i,i+6).map(async entry => {
+        const canonical = new URL(entry.url, self.registration.scope);
+        const network = new URL(canonical);
+        network.searchParams.set('v', VERSION);
+        const response = await fetch(network, {cache:'reload'});
+        if (!response.ok || response.type === 'opaque') throw new Error('Incomplete release: '+entry.url);
+        const bytes = await response.clone().arrayBuffer();
+        const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
+          .map(byte=>byte.toString(16).padStart(2,'0')).join('');
+        if (hash !== entry.sha256) throw new Error('Mixed release: '+entry.url);
+        await cache.put(canonical, response);
+      }));
+    }
+    await self.skipWaiting();
+  } catch(error) {
+    await caches.delete(CACHE);
+    throw error;
+  }
+}
+self.addEventListener('install', event => event.waitUntil(installCoherentRelease()));
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
     .filter(key => key.startsWith(PREFIX) && key !== CACHE).map(key => caches.delete(key))))
@@ -14,11 +39,12 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
   if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).catch(() => caches.open(CACHE).then(cache => cache.match('./index.html', { ignoreVary: true }))));
+    event.respondWith(caches.open(CACHE).then(async cache =>
+      (await cache.match('./index.html', {ignoreVary:true})) || fetch(req)));
     return;
   }
   event.respondWith(caches.open(CACHE).then(async cache => {
-    const cached = await cache.match(req, { ignoreVary: true });
+    const cached = await cache.match(req, {ignoreVary:true});
     return cached || fetch(req);
   }));
 });

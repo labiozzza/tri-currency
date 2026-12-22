@@ -1,7 +1,7 @@
-import { MODES, MODE_KEY, modeKey, restoreGame, newGame, moveGame, canMove, canThaw } from './game.js?v=5c268fe515fbc990';
-import { startCat } from './cat.js?v=5c268fe515fbc990';
-import { createTileMotion } from './animation.js?v=5c268fe515fbc990';
-import { createSounds } from './audio.js?v=5c268fe515fbc990';
+import { MODES, MODE_KEY, modeKey, restoreGame, newGame, moveGame, canMove, canThaw } from './game.js?v=44a61c66fa91fa10';
+import { startCat } from './cat.js?v=44a61c66fa91fa10';
+import { createTileMotion } from './animation.js?v=44a61c66fa91fa10';
+import { createSounds } from './audio.js?v=44a61c66fa91fa10';
 
 const THEME_KEY = 'moneyflip-2048-theme-v1';
 const SOUND_KEY = 'moneyflip-2048-sound-v1';
@@ -180,6 +180,12 @@ board.addEventListener('pointerup', e => {
   move(Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 'right' : 'left' : dy > 0 ? 'down' : 'up');
 });
 board.addEventListener('pointercancel', () => { touch = null; });
+// Keep browser zoom shortcuts from changing the fixed game viewport.
+window.addEventListener('keydown', e => {
+  const editable = e.target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+  if (!editable && (e.ctrlKey || e.metaKey) && ['+', '=', '-', '0'].includes(e.key)) e.preventDefault();
+}, { capture:true });
+
 // Limit browser gestures to this installed game surface.
 for (const type of ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu', 'wheel']) {
   shell.addEventListener(type, e => e.preventDefault(), { passive:false });
