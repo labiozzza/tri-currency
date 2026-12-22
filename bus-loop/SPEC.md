@@ -34,3 +34,8 @@ node bus-loop/stadium-browser.cjs
 - Keep page viewport fitted: native touch board gestures plus DOM-delivered modifier-wheel and browser zoom key combinations are canceled, while ordinary taps and keys remain available.
 
 - Service-worker v11 uses cache reload and exact SHA-256 fingerprints of both shell URLs and the versioned app bundle; partial or stale CDN shell installs are deleted, keeping the previous cache active until a coherent release is available. Navigations use only a matching shell or the validated offline copy.
+
+### Obstructions (v12)
+- Static grid blocker: the chosen vehicle eases forward along its arrow to the conservative body clearance, taps the brakes with a brief thud and backs into its exact origin. Its source cell remains occupied the entire time. The other vehicle stays still. No parking bay or score changes. When safe movement has no room, only feedback is played.
+- Moving traffic: prefer an immediately safe full route. Otherwise reserve a safe prefix, a stopped hold, and the remaining trajectory to the same unique bay. The waiting car shows II and continues without another tap. If no safe prefix/hold is available, keep the original bay reservation and wait at the grid cell. Both time-indexed routes and refilling/reversing cars see the stop.
+- Feedback changes only the canvas drawing (not the pointer surface); reduced motion removes the shake, mute removes the sound. Probe and hold timelines persist with the existing save.

@@ -1,5 +1,5 @@
 import {PERIOD,palette,marks,cap,waitingFor,type Game,type Vehicle} from './endless';
-import {N,M,col,row,bay,at,open,arrows,gateY,exitY} from './roads';
+import {N,M,col,row,bay,at,holding,open,arrows,gateY,exitY} from './roads';
 export {col,row,bay} from './roads';
 export const W=432,H=690;
 import {refillPose} from './traffic';
@@ -84,9 +84,12 @@ export function draw(c:CanvasRenderingContext2D,g:Game,visual:number,motion:bool
   const p=v.state==='park'||!v.route?{x:bay(i),y:gateY,a:0}:at(v.route,v.age+u);
   const open=g.crowd.some(t=>t.state==='board'&&t.bay===i);
   bus(c,v,p.x,p.y,p.a,open,false,v.state==='park');
+  if(v.state==='drive'&&v.route&&holding(v.route,v.age+u)){dot(c,p.x+17,p.y-17,7,7,'#ffd16c');word(c,'Ⅱ',p.x+17,p.y-14,8,'#4d3f28')}
  }
  for(const [i,lane] of g.q.entries())for(const [j,v] of lane.entries())if(v){
   const x=col(i),y=row(j),pending=waitingFor(g,i,j),free=open(g.q,i,j);
+  const probe=g.probes?.find(p=>p.id===v.id);
+  if(probe){const p=at(probe.route,probe.age+u);bus(c,v,p.x,p.y,p.a);continue;}
   bus(c,v,x,y,[-Math.PI/2,0,Math.PI/2][v.dir],false,!free);
   dot(c,x+17,y-16,6.8,6.8,pending?'#ffd16c':free?'#e0edd6':'#35475d');word(c,pending?'Ⅱ':arrows[v.dir],x+17,y-13,8,pending?'#4d3f28':free?'#22475a':'#edf3ff');
  }

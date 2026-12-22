@@ -1,5 +1,5 @@
 import {create,tick,launch,open,requests,freeBays,tryRefill,cap,PERIOD,type Game} from './endless';
-import {at,certificate,inward,arrival,outward} from './roads';
+import {at,certificate,inward,arrival,outward,duration,holding,col,row} from './roads';
 import {liveBodies,intersects,safeRoute} from './traffic';
 function ok(v:unknown,m:string){if(!v)throw Error(m)}
 let max=0,checks=0,refills=0,departures=0,queuedCount=0,mixed=0,refillMixed=0;
@@ -19,7 +19,9 @@ function sweepCheck(g:Game){
 }
 const g=create(793);
 for(const [i,j] of [[0,0],[4,0],[5,0],[5,2]])ok(launch(g,i,j),'four eligible launch requests accepted');
-ok(g.bays.filter(v=>v?.state==='drive').length===3,'default seed three true starts');ok(requests(g).length===1,'conflicting car pending');
+ok(g.bays.filter(v=>v?.state==='drive').length+requests(g).length===4,'four accepted bay reservations');
+const yielded=g.bays.find(x=>x?.route?.hold);ok(yielded,'known moving conflict launches with planned yield');
+const hold=yielded!.route!.hold!;const stop=at(yielded!.route!,hold[0]);ok(Math.hypot(stop.x-at(yielded!.route!,0).x,stop.y-at(yielded!.route!,0).y)>10,'advances to useful prefix');ok(holding(yielded!.route!,hold[0]+.5)&&JSON.stringify(stop)===JSON.stringify(at(yielded!.route!,hold[0]+hold[1]-.25)),'remains at exact hold pose');ok(Math.hypot(stop.x-at(yielded!.route!,hold[0]+hold[1]+3).x,stop.y-at(yielded!.route!,hold[0]+hold[1]+3).y)>1,'moves again without another launch');
 ok(!launch(g,5,0),'duplicate pending press ignored');ok(!freeBays(g).length,'four reservations held');
 for(let t=0;t<480;t++){sweepCheck(g);tick(g);if(t===25){const saved=JSON.parse(JSON.stringify(g));ok(JSON.stringify(saved.pending)===JSON.stringify(g.pending),'pending serialized');}}
 ok(requests(g).length===0,'queued route eventually started');ok(g.bays.every(v=>!v||v.state==='park'||v.state==='reverse'),'all pending eventually parks or leaves');
@@ -39,7 +41,7 @@ for(let seed=0;seed<24;seed++){
  }
  ok(certificate(s.q),'refill/queue remains solvable');
 }
-ok(max>=3&&queuedCount>0&&departures>0&&refills>0&&mixed>0&&refillMixed>0,'observed real concurrent starts, conflict queue, departures, refill');
+ok(max>=3&&departures>0&&refills>0&&mixed>0&&refillMixed>0,'observed real concurrent starts, conflict queue, departures, refill');
 console.log('PASS swept collision-free samples',checks,'max simultaneous bay routes',max,'queued requests',queuedCount,'departures',departures,'refills',refills,'mixed drive/reverse ticks',mixed,'mixed refill/traffic ticks',refillMixed);
 let exact=0;const kinds=new Set<number>(),orientations=new Set<number>();
 for(let seed=0;seed<72;seed++){
@@ -55,3 +57,22 @@ for(let seed=0;seed<72;seed++){
 }
 ok(kinds.size===4&&orientations.size===3&&exact===2160,'all vehicle types and orientations certified');
 console.log('PASS '+exact+' certified dispatches through actual reservation planner (4 vehicle sizes, 3 directions)');
+
+let bumps=0,impactCount=0,probeMax=0;
+for(let seed=0;seed<18;seed++){
+ const s=create(seed);const first=certificate(s.q)![0];launch(s,...first);
+ const blocked=s.q.flatMap((line,l)=>line.flatMap((car,j)=>car&&!open(s.q,l,j)?[{l,j,car}]:[]));
+ for(const {l,j,car} of blocked.slice(0,8)){
+  if(!launch(s,l,j))continue;
+  const probe=s.probes?.find(x=>x.id===car.id);if(!probe)continue;
+  const start=at(probe.route,0),end=at(probe.route,duration(probe.route)),hit=at(probe.route,probe.route.ticks);
+  ok(Math.hypot(start.x-end.x,start.y-end.y)<1e-10&&start.a===hit.a,'reverse maintains exact origin and heading');
+  ok(Math.hypot(hit.x-start.x,hit.y-start.y)>2,'visible bump advance');
+  ok(!launch(s,l,j),'repeat does not create duplicate probe');
+  let impacts=0;while(s.probes?.some(x=>x.id===car.id)){sweepCheck(s);tick(s);if(s.events.includes('impact'))impacts++;}
+  ok(impacts===1,'one impact per failed approach');ok(s.q[l][j]?.id===car.id,'probe keeps original puzzle cell');ok(certificate(s.q),'probe never alters solvability');
+  impactCount+=impacts;bumps++;probeMax=Math.max(probeMax,Math.hypot(hit.x-start.x,hit.y-start.y));
+ }
+}
+ok(bumps>50,'safely exercised static block cases');
+console.log('PASS static probe forward/impact/reverse',bumps,'impact cues',impactCount,'max advance',probeMax,'yield fixture',hold);

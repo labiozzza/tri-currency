@@ -6,7 +6,7 @@ export const exitY=363,gateY=319;
 export const dirs=[[-1,0],[0,-1],[1,0]] as const;
 export const arrows=['←','↑','→'];
 export type Way=[number,number];
-export type Route={points:Way[],ticks:number,back?:boolean};
+export type Route={points:Way[],ticks:number,back?:boolean,hold?:[number,number],bump?:true};
 export type Cell={dir:number};
 export type Grid=(Cell|null)[][];
 export function open(q:Grid,i:number,j:number){
@@ -36,7 +36,23 @@ export function inward(i:number,j:number,dir:number,k:number){
 }
 export function outward(k:number){const b=bay(k);return route([[b,gateY],[b,exitY],[416,exitY],[416,181]],true)}
 export function arrival(i:number){return route([[col(i),720],[col(i),row(M-1)]])}
+export const duration=(r:Route)=>r.bump?2*r.ticks+5:r.ticks+(r.hold?.[1]||0);
+export const holding=(r:Route,t:number)=>!!r.hold&&t>=r.hold[0]&&t<r.hold[0]+r.hold[1];
+export function probeRoute(i:number,j:number,dir:number,dist:number):Route{
+ const x=col(i),y=row(j),[dx,dy]=dirs[dir];
+ return {points:[[x,y],[x+dx*dist,y+dy*dist]],ticks:Math.max(8,Math.ceil(dist/2)),bump:true};
+}
 export function at(r:Route,t:number){
+ if(r.bump){
+  const u=Math.max(0,Math.min(1,t<=r.ticks?t/r.ticks:t<=r.ticks+5?1:1-(t-r.ticks-5)/r.ticks));
+  t=u*u*(3-2*u)*r.ticks;
+ }else if(r.hold){
+  const [p,d]=r.hold,e=4;
+  if(t>=p&&t<=p+d)t=p;
+  else if(t>p-e&&t<p){const x=(t-p+e)/e;t=p-e+e*x*(1+x-x*x)}
+  else if(t>p+d&&t<p+d+e){const x=(t-p-d)/e;t=p+e*x*x*(2-x)}
+  else if(t>p+d)t-=d;
+ }
  const lens:number[]=[];let total=0;
  for(let i=1;i<r.points.length;i++){const a=r.points[i-1],b=r.points[i];let d=Math.hypot(b[0]-a[0],b[1]-a[1]);lens.push(d);total+=d}
  let remaining=Math.max(0,Math.min(1,t/r.ticks))*total;

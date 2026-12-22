@@ -1,6 +1,6 @@
-import {safeRoute} from './traffic';
+import {safeRoute,blockedProbe,yieldingRoute} from './traffic';
 import {feederLength} from './feeder';
-import {N,M,open,certificate,inward,outward,arrival,type Route} from './roads';
+import {N,M,open,certificate,inward,outward,arrival,duration,type Route} from './roads';
 export {N,M,open,certificate} from './roads';
 export const palette=['#ee6469','#5798f5','#54c495','#ffd16c','#b58df4','#ff995e','#4bc0cf','#ee90be','#8f9ba7','#a5c95b'];
 export const marks=['●','■','▲','◆','✚','⬟','✦','♥','☰','◎'];
@@ -11,7 +11,8 @@ export type Person={id:number,c:number,p:number,state:'walk'|'board',age:number,
 export type Queued={id:number,c:number,p:number,group:number};
 export const GROUP=6,QUEUE_GAP=8,GROUP_GAP=16;
 export type Pending={id:number,lane:number,row:number,bay:number};
-export type Game={t:number,score:number,departed:number,seed:number,index:number,stale:number,lost:boolean,spawnColor:number,deck:number[],line:Queued[],entryCount:number,queueHeld:boolean,q:(Vehicle|null)[][],pending?:Pending[],refill:{lane:number,v:Vehicle,age:number}|null,bays:(Vehicle|null)[],crowd:Person[],events:string[]};
+export type Probe={id:number,lane:number,row:number,route:Route,age:number};
+export type Game={t:number,score:number,departed:number,seed:number,index:number,stale:number,lost:boolean,spawnColor:number,deck:number[],line:Queued[],entryCount:number,queueHeld:boolean,q:(Vehicle|null)[][],pending?:Pending[],probes?:Probe[],refill:{lane:number,v:Vehicle,age:number}|null,bays:(Vehicle|null)[],crowd:Person[],events:string[]};
 export const colors=(g:Game)=>Math.min(10,3+Math.floor(g.departed/5));
 function rng(g:Game){g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0;return g.seed/4294967296}
 const rand=(g:Game,n:number)=>Math.floor(rng(g)*n);
@@ -34,17 +35,25 @@ export const requests=(g:Game)=>g.pending??(g.pending=[]);
 export const reserved=(g:Game,k:number)=>!!g.bays[k]||requests(g).some(p=>p.bay===k);
 export const waitingFor=(g:Game,lane:number,row:number)=>requests(g).some(p=>p.lane===lane&&p.row===row);
 export const freeBays=(g:Game)=>g.bays.map((_,i)=>i).filter(i=>!reserved(g,i));
-function dispatch(g:Game,p:Pending){
- const v=g.q[p.lane]?.[p.row];if(!v||v.id!==p.id||g.bays[p.bay]||!open(g.q,p.lane,p.row))return false;
- const r=inward(p.lane,p.row,v.dir,p.bay);if(!safeRoute(g,v,r,'park'))return false;
+function dispatch(g:Game,p:Pending,allowYield=true){
+ const v=g.q[p.lane]?.[p.row];if(!v||v.id!==p.id||g.probes?.some(a=>a.id===p.id)||g.bays[p.bay]||!open(g.q,p.lane,p.row))return false;
+ const direct=inward(p.lane,p.row,v.dir,p.bay);
+ const r=allowYield?yieldingRoute(g,v,direct):safeRoute(g,v,direct,'park')?direct:null;if(!r)return false;
  g.q[p.lane][p.row]=null;g.bays[p.bay]=v;v.state='drive';v.age=0;v.route=r;
  g.events.push('start');g.stale=0;return true;
 }
 export function launch(g:Game,lane:number,row:number){
- if(g.lost||waitingFor(g,lane,row)||!open(g.q,lane,row)){g.events.push('blocked');return false}
- const v=g.q[lane][row]!,slots=freeBays(g).sort((a,b)=>inward(lane,row,v.dir,a).ticks-inward(lane,row,v.dir,b).ticks||a-b);
+ const v=g.q[lane]?.[row];
+ if(g.lost||!v||waitingFor(g,lane,row)||g.probes?.some(p=>p.id===v.id)){g.events.push('blocked');return false}
+ if(!open(g.q,lane,row)){
+  const route=blockedProbe(g,v,lane,row);
+  if(!route){g.events.push('impact');return false}
+  (g.probes??=[]).push({id:v.id,lane,row,route,age:0});
+  g.events.push('probe');return true;
+ }
+ const slots=freeBays(g).sort((a,b)=>inward(lane,row,v.dir,a).ticks-inward(lane,row,v.dir,b).ticks||a-b);
  if(!slots.length){g.events.push('blocked');return false}
- for(const k of slots)if(dispatch(g,{id:v.id,lane,row,bay:k}))return true;
+ for(const allowYield of [false,true])for(const k of slots)if(dispatch(g,{id:v.id,lane,row,bay:k},allowYield))return true;
  requests(g).push({id:v.id,lane,row,bay:slots[0]});g.events.push('queued');g.stale=0;return true;
 }
 export function tryPending(g:Game){
@@ -102,11 +111,14 @@ export function checkLoss(g:Game){
 export function tick(g:Game){
  if(g.lost)return;
  g.events.length=0;g.t++;
+ for(const p of g.probes||[])if(++p.age===p.route.ticks)g.events.push('impact');
+ if(g.probes?.length)g.probes=g.probes.filter(p=>p.age<duration(p.route));
  if(g.refill&&++g.refill.age>=(g.refill.v.route?.ticks||1)){const r=g.refill;g.q[r.lane][M-1]=r.v;g.refill=null;}
  
  for(const [i,b] of g.bays.entries())if(b){
   b.age++;
-  if(b.state==='drive'&&b.age>=(b.route?.ticks||1)){b.state='park';b.age=0;g.events.push('brake')}
+  if(b.state==='drive'&&b.route?.hold){const [at,wait]=b.route.hold;if(b.age===at)g.events.push('yield');else if(b.age===at+wait)g.events.push('resume-drive')}
+  if(b.state==='drive'&&b.age>=(b.route?duration(b.route):1)){b.state='park';b.age=0;g.events.push('brake')}
   if(b.state==='reverse'&&b.age>=(b.route?.ticks||1)){g.bays[i]=null;g.departed++;g.events.push('departed')}
  }
  // Advance all existing motions to the same simulation instant before making

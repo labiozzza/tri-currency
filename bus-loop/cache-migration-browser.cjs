@@ -1,8 +1,8 @@
 const {chromium}=require(process.env.PLAYWRIGHT_REQUIRE||'playwright');const assert=require('node:assert/strict');const http=require('node:http');const {readFile,mkdtemp,rm}=require('node:fs/promises');const {execFileSync}=require('node:child_process');const path=require('node:path'),os=require('node:os');
-const now=__dirname,key='bus-loop-stadium-v3-run-v5',refs={8:'174589d108e8960554a4a831af12ff7fda4dd09f',10:'ade71c0118a0085ccb50289652a17c7f633009c5'};
+const now=__dirname,key='bus-loop-stadium-v3-run-v5',refs={8:'174589d108e8960554a4a831af12ff7fda4dd09f',10:'ade71c0118a0085ccb50289652a17c7f633009c5',11:'7ceed424c910ed3cbd5bdd825578bd368d691f73'};
 const mime={'.js':'text/javascript','.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 (async()=>{const dir=await mkdtemp(path.join(os.tmpdir(),'bus-cache-migrate-'));const b=await chromium.launch({channel:'chrome'});try{
-for(const oldVersion of [8,10]){
+for(const oldVersion of [8,10,11]){
  const tmp=path.join(dir,String(oldVersion));await require('node:fs/promises').mkdir(tmp);const archive=execFileSync('git',['archive',refs[oldVersion],'bus-loop'],{cwd:path.dirname(now),maxBuffer:20e6});execFileSync('tar',['-x','-C',tmp],{input:archive});const old=path.join(tmp,'bus-loop');let stage='old',staleHits=0;
  const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost'),rel=u.pathname.replace('/bus-loop/','')||'index.html';let root=stage==='old'?old:now;
   // New worker script becomes visible while CDN serves old cached shell:
@@ -19,19 +19,19 @@ for(const oldVersion of [8,10]){
  assert.deepEqual(await cachesNow(),[oldCache]);assert.equal(saved.bays.filter(Boolean).length+(saved.pending||[]).length,moves.length);
  await p.evaluate(async()=>{await caches.open('unrelated-app-migration-qa')});
  console.log('old save seeded');stage='stale-install';await p.evaluate(async()=>{await (await navigator.serviceWorker.ready).update().catch(()=>{});});
- for(let n=0;n<100&&staleHits===0;n++)await new Promise(r=>setTimeout(r,50));assert(staleHits>0,'new worker actually requested stale HTML');console.log('stale CDN hits',staleHits);await p.waitForFunction(async expected=>{const r=await navigator.serviceWorker.getRegistration(),keys=await caches.keys();return !r.installing&&!r.waiting&&keys.includes(expected)&&!keys.includes('bus-loop-pwa-v11')},oldCache);assert(staleHits>0,'worker actually requested stale CDN shell');assert.deepEqual(await cachesNow(),[oldCache]);assert.equal(await p.evaluate(()=>performance.timeOrigin),times);assert.deepEqual(await read(),saved);
+ for(let n=0;n<100&&staleHits===0;n++)await new Promise(r=>setTimeout(r,50));assert(staleHits>0,'new worker actually requested stale HTML');console.log('stale CDN hits',staleHits);await p.waitForTimeout(350);await p.waitForFunction(async expected=>{const r=await navigator.serviceWorker.getRegistration(),keys=await caches.keys();return !r.installing&&!r.waiting&&keys.includes(expected)&&!keys.includes('bus-loop-pwa-v12')},oldCache);assert(staleHits>0,'worker actually requested stale CDN shell');assert.deepEqual(await cachesNow(),[oldCache]);assert.equal(await p.evaluate(()=>performance.timeOrigin),times);assert.deepEqual(await read(),saved);
  console.log('PASS v'+oldVersion+' rejected deliberately stale CDN shell; kept old active cache and saved run');
  // Retry once coherent bytes are available. Failed install can be retried by
  // the same worker URL once its prior installing worker becomes redundant.
- stage='new';for(let i=0;i<12;i++){await p.evaluate(async()=>await (await navigator.serviceWorker.ready).update().catch(()=>{}));if(JSON.stringify(await cachesNow())===JSON.stringify(['bus-loop-pwa-v11']))break;await new Promise(r=>setTimeout(r,350))}
- await p.waitForFunction(async()=>{const keys=await caches.keys(),r=await navigator.serviceWorker.getRegistration();return keys.includes('bus-loop-pwa-v11')&&!keys.some(k=>k.startsWith('bus-loop-pwa-')&&k!=='bus-loop-pwa-v11')&&!r.installing&&!r.waiting});
- assert.deepEqual(await cachesNow(),['bus-loop-pwa-v11']);assert.equal(await p.evaluate(()=>performance.timeOrigin),times);assert.deepEqual(await read(),saved);assert((await p.evaluate(()=>caches.keys())).includes('unrelated-app-migration-qa'));
- const markers=await p.evaluate(async()=>{const cc=await caches.open('bus-loop-pwa-v11');return Promise.all(['./','./index.html'].map(async u=>(await (await cc.match(u)).text()).includes('./app.js?v=11')))});assert.deepEqual(markers,[true,true]);
+ stage='new';for(let i=0;i<12;i++){await p.evaluate(async()=>await (await navigator.serviceWorker.ready).update().catch(()=>{}));if(JSON.stringify(await cachesNow())===JSON.stringify(['bus-loop-pwa-v12']))break;await new Promise(r=>setTimeout(r,350))}
+ await p.waitForFunction(async()=>{const keys=await caches.keys(),r=await navigator.serviceWorker.getRegistration();return keys.includes('bus-loop-pwa-v12')&&!keys.some(k=>k.startsWith('bus-loop-pwa-')&&k!=='bus-loop-pwa-v12')&&!r.installing&&!r.waiting});
+ assert.deepEqual(await cachesNow(),['bus-loop-pwa-v12']);assert.equal(await p.evaluate(()=>performance.timeOrigin),times);assert.deepEqual(await read(),saved);assert((await p.evaluate(()=>caches.keys())).includes('unrelated-app-migration-qa'));
+ const markers=await p.evaluate(async()=>{const cc=await caches.open('bus-loop-pwa-v12');return Promise.all(['./','./index.html'].map(async u=>(await (await cc.match(u)).text()).includes('./app.js?v=12')))});assert.deepEqual(markers,[true,true]);
  await p.addInitScript(k=>{window.__initialRun=JSON.parse(localStorage.getItem(k))?.run},key);
  // A stale CDN navigation after activation must also use validated shell.
  stage='stale-nav';await p.reload();await p.waitForFunction(()=>document.querySelector('canvas')?.dataset.moving!==undefined);assert.deepEqual(await p.evaluate(()=>window.__initialRun),saved);assert.equal(await p.getByRole('button',{name:'Звук',exact:true}).getAttribute('aria-pressed'),'true');
  await p.getByRole('button',{name:'Пауза',exact:true}).click();const paused=await read();await c.setOffline(true);await p.reload();await p.waitForFunction(()=>document.querySelector('canvas')?.dataset.moving!==undefined);assert.deepEqual(await p.evaluate(()=>window.__initialRun),paused);assert.equal(await p.getByRole('button',{name:'Звук',exact:true}).getAttribute('aria-pressed'),'true');
- console.log('PASS v'+oldVersion+'→v11 atomic coherent upgrade, stale navigation fallback, exact initial saved run, no forced refresh, unrelated cache, offline restart');
+ console.log('PASS v'+oldVersion+'→v12 atomic coherent upgrade, stale navigation fallback, exact initial saved run, no forced refresh, unrelated cache, offline restart');
  }finally{await c.close();await new Promise(r=>server.close(r))}
 }
 }finally{await b.close();await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:200})}})().catch(e=>{console.error(e);process.exit(1)});

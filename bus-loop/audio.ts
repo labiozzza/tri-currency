@@ -1,6 +1,6 @@
 let ctx:AudioContext|undefined,noise:AudioBuffer|undefined,motor:{a:OscillatorNode,b:OscillatorNode,g:GainNode}|undefined;
 export let enabled=false;
-export type Cue='start'|'steps'|'door'|'brake'|'blocked'|'victory';
+export type Cue='start'|'steps'|'door'|'brake'|'impact'|'blocked'|'victory';
 function audio(){
  if(!enabled)return;
  try{
@@ -30,6 +30,7 @@ export function cue(key:Cue){
  else if(key==='steps'){for(let i=0;i<3;i++){hiss(a,t+i*.045,.042,.044,820+i*120);tone(a,t+i*.045,160,76,.044,.018)}}
  else if(key==='door'){hiss(a,t,.14,.053,1200);tone(a,t+.07,520,610,.094,.026);tone(a,t+.16,234,132,.08,.027)}
  else if(key==='brake'){hiss(a,t,.23,.092,1850);tone(a,t,89,39,.24,.05,'triangle')}
+ else if(key==='impact'){hiss(a,t,.095,.14,340);tone(a,t,119,47,.17,.14,'triangle')}
  else if(key==='blocked'){tone(a,t,207,146,.13,.042,'triangle');tone(a,t+.1,171,121,.11,.027)}
  else{[440,554,659,880].forEach((f,i)=>tone(a,t+.105*i,f,f,.34,.052,'triangle'))}
 }
