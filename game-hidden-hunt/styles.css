@@ -6,3 +6,13 @@
 .brand{display:none}
 @media(orientation:portrait) and (max-width:680px) and (min-height:700px){.brand{position:absolute;display:flex;align-items:center;gap:7px;top:max(12px,calc((100dvh - (100vw + 205px))/2 - 58px));left:50%;transform:translateX(-50%);font-weight:900;font-size:20px;white-space:nowrap;color:#694833;text-align:left;line-height:1.1}.brand img{height:44px;width:44px;border-radius:12px}.brand small{display:block;font-size:11px;color:#8a654c;font-weight:700;margin-top:3px}}
 .complete>div{padding:11px 12px}.complete button{margin-top:6px;min-height:38px}.complete .stars{font-size:23px}.complete h2{margin:3px 0 4px}
+
+.level-pages{display:flex;gap:8px;margin:0 0 10px}
+.level-pages button{flex:1;box-shadow:none;min-height:44px}
+.level-pages button[aria-pressed=true]{border:2px solid var(--accent);color:#a23b23;background:#fbe5ab}
+#picker{overflow:hidden;max-height:min(90dvh,650px)}
+#picker[open]{display:flex;flex-direction:column}
+#level-list{overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y}
+.level-card span{min-width:0;overflow-wrap:anywhere}
+.level-card img{flex:none}
+@media(max-width:360px){.level-card{gap:5px;padding:5px}.level-card img{width:38px}.level-card span{font-size:11px}}

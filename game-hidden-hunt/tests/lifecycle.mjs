@@ -1,0 +1,22 @@
+import {chromium} from 'playwright';import assert from 'node:assert/strict';
+const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,ignoreDefaultArgs:['--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling']});
+const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true});const p=await ctx.newPage();const base=process.env.URL||'http://127.0.0.1:42877/hidden-hunt/';
+await p.goto(base);await p.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}))});await ctx.setOffline(true);const cdp=await ctx.newCDPSession(p);let log=[];const other=await ctx.newPage();await p.bringToFront();
+await p.evaluate(()=>{window.events=[];for(const e of ['pointerdown','pointerup','pointercancel','lostpointercapture'])document.querySelector('#scene').addEventListener(e,event=>events.push([e,event.pointerId]),true);for(const e of ['freeze','resume','visibilitychange'])document.addEventListener(e,()=>events.push([e,document.visibilityState]));for(const e of ['pagehide','pageshow','blur'])window.addEventListener(e,()=>events.push([e,document.visibilityState]));});
+const touch=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y,id])=>({x,y,id}))});const r=await p.locator('#scene').boundingBox(),cx=r.x+r.width/2,cy=r.y+r.height/2;
+for(const kind of ['pan','pinch']){
+ await p.locator('#reset-view').tap();await p.locator('#zoom-in').tap();
+ if(kind==='pan'){await touch('touchStart',[[cx,cy,1]]);await touch('touchMove',[[cx-27,cy+24,1]])}else{await touch('touchStart',[[cx-20,cy,1],[cx+20,cy,2]]);await touch('touchMove',[[cx-48,cy,1],[cx+48,cy,2]])}
+ const before=await p.locator('#art').evaluate(n=>n.style.transform);const progress=await p.locator('.target.found').count();const prior=await p.evaluate(()=>events.slice());
+ // Deliberately suspend before any pointer-up / touch-end.
+ await other.bringToFront();await cdp.send('Page.setWebLifecycleState',{state:'frozen'});await new Promise(r=>setTimeout(r,350));await cdp.send('Page.setWebLifecycleState',{state:'active'});await p.bringToFront();await new Promise(r=>setTimeout(r,150));
+ let after=await p.evaluate(()=>events.slice());const native=after.slice(prior.length).some(e=>['freeze','resume','visibilitychange','blur','pagehide','pageshow'].includes(e[0]));if(!native){/* Headless CDP freezes scheduling but does not dispatch DOM lifecycle events. Exercise those event handlers with the physical touch still down. */await p.evaluate(()=>{window.dispatchEvent(new PageTransitionEvent('pagehide'));document.dispatchEvent(new Event('freeze'));document.dispatchEvent(new Event('resume'));window.dispatchEvent(new PageTransitionEvent('pageshow'))});after=await p.evaluate(()=>events.slice());}const activeIDs=prior.filter(e=>e[0]==='pointerdown').map(e=>e[1]);assert.equal(await p.evaluate(ids=>ids.some(id=>document.querySelector('#scene').hasPointerCapture(id)),activeIDs),false,'all captured stale touch IDs released at lifecycle transition');
+ assert.equal(await p.locator('#art').evaluate(n=>n.style.transform),before,'lifecycle must not reset zoom/pan');
+ assert.equal(await p.locator('.target.found').count(),progress,'no false hits while suspended');
+ // Simulate the OS releasing the stale contact after app resumed; it may deliver
+ // delayed up/cancel. The very first new target tap must work.
+ await touch('touchCancel',[]);await p.locator('#hint').tap();await p.locator('.object.hinted').tap();assert.equal(await p.locator('.target.found').count(),progress+1);
+ log.push({kind,nativeLifecycleEvent:native,lifecycle:after.slice(prior.length),afterFirstTap:progress+1});
+}
+await p.reload();assert.equal(await p.locator('.target.found').count(),2);await p.locator('#levels').tap();await p.locator('#page-2').tap();assert.equal(await p.locator('.level-card').count(),10);assert.equal(await p.locator('.level-card').last().locator('span').innerText().then(t=>t.split('\n')[0]),'20. Чайный сад');await p.locator('.level-card').last().tap();assert.equal(await p.locator('#number').textContent(),'20');
+console.log('interrupted pan and pinch, offline resume, first tap, saved progress, pack 2 selector PASS',JSON.stringify(log));await b.close()
