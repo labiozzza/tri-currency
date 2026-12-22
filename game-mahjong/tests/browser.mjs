@@ -73,7 +73,7 @@ try{
       await fit(p);
       await click(p,'#help',mobile);assert.ok(await p.locator('dialog').evaluate(d=>d.open));
       await click(p,'#dialog-buttons button',mobile);
-      await click(p,'#sound',mobile);await click(p,'#music',mobile);
+      if(await p.locator('#sound').getAttribute('aria-pressed')==='false')await click(p,'#sound',mobile);await click(p,'#music',mobile);
       assert.equal(await p.locator('#sound').getAttribute('aria-pressed'),'true');
       assert.equal(await p.locator('#music').getAttribute('aria-pressed'),'true');
       await click(p,'#music',mobile);await click(p,'#sound',mobile);
@@ -106,8 +106,8 @@ try{
             assert.equal(JSON.stringify(await read(p)),saved,'offline reload lost progress');
           }
         }
-        assert.ok(await p.locator('dialog').evaluate(d=>d.open),'victory dialog');
-        await click(p,'#dialog-buttons button:last-child',mobile);
+        await p.locator('dialog.win[open]').waitFor({state:'visible'});
+        await click(p,'#close',mobile);
       }
       const saved=await read(p);
       await p.close();
@@ -140,7 +140,7 @@ try{
     let p=ctx.pages()[0]||await ctx.newPage();await p.goto(base);
     await p.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)
       await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));});
-    await click(p,'[data-level=medium]',true);await click(p,'#sound',true);
+    await click(p,'[data-level=medium]',true);if(await p.locator('#sound').getAttribute('aria-pressed')==='false')await click(p,'#sound',true);
     const before=await read(p),[a,b]=before.games.medium.witness[0];
     await tapTile(p,a,true);await tapTile(p,b,true);const saved=await read(p);
     await ctx.close();ctx=null;

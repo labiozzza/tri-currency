@@ -22,11 +22,16 @@
     </div>
   </header>
   <nav class="levels" aria-label="Сложность">
-    <button data-level="easy">Детский</button><button data-level="medium">Средний</button><button data-level="hard">Сложный</button>
+    <button data-level="easy"><span class="level-num">01</span><span>Детский</span><small>20 плиток · 2 слоя</small></button>
+    <button data-level="medium"><span class="level-num">02</span><span>Средний</span><small>48 плиток · 3 слоя</small></button>
+    <button data-level="hard"><span class="level-num">03</span><span>Сложный</span><small>88 плиток · 4 слоя</small></button>
   </nav>
   <section class="status" aria-label="Состояние игры">
-    <div><span class="status-label">Осталось</span> <strong id="remaining">20</strong></div>
-    <div class="pairs"><span class="status-label">Пар доступно</span> <strong id="pairs">0</strong></div>
+    <div class="mode-status"><strong id="session">Новая партия</strong><span id="mode-detail">Детский · 2 слоя</span></div>
+    <div class="counts">
+      <div><span class="status-label">Осталось</span> <strong id="remaining">20</strong><span id="total"> / 20</span></div>
+      <div class="pairs"><span class="status-label">Пар доступно</span> <strong id="pairs">0</strong></div>
+    </div>
   </section>
   <section class="table-wrap" aria-label="Игровое поле">
     <div class="table" id="table">
@@ -45,7 +50,7 @@
   <dialog id="dialog">
     <div class="dialog-content">
       <button id="close" class="close" aria-label="Закрыть">×</button>
-      <div class="dialog-art" aria-hidden="true"></div>
+      <div class="celebration" aria-hidden="true"></div><div class="dialog-art" aria-hidden="true"></div>
       <h2 id="dialog-title"></h2><p id="dialog-copy"></p>
       <div id="dialog-buttons" class="dialog-buttons"></div>
     </div>

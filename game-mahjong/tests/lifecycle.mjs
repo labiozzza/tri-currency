@@ -85,7 +85,7 @@ try{
     assert.ok(bf,'BFCache not used '+JSON.stringify(bfReasons));
     assert.equal(history.time,time);assert.deepEqual(await saved(p),preBack);
     await offline(p,true);await p.cmd('Page.reload');
-    await poll(()=>p.evaluate("!!document.querySelector('.tile') && !!navigator.serviceWorker.controller && !document.hidden && document.hasFocus()"),'offline reload');
+    await poll(()=>p.evaluate('performance.timeOrigin!=='+JSON.stringify(time)+" && !!document.querySelector('.tile') && !!navigator.serviceWorker.controller && !document.hidden && document.hasFocus() && window.__life.some(x=>x.type==='pageshow')"),'offline reload');
     assert.deepEqual(await saved(p),preBack);await pair(p,mobile);
     await offline(p,false);const final=await saved(p);
     const cat=await p.evaluate(expr(async()=>{

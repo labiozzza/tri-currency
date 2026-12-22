@@ -1,9 +1,10 @@
 import {HERO_NAMES,HERO_PORTRAITS} from './heroes.js';
+import {FRIEND_NAMES,FRIEND_PORTRAITS} from './friends.js';
 import {ORIGINAL_COUNT} from './catalog.js';
 // Original vector animal portraits, drawn on a 64 × 64 canvas.
 const ORIGINAL_NAMES=['Котёнок','Щенок','Поросёнок','Божья коровка','Медвежонок','Зайчонок',
   'Лисёнок','Лягушонок','Цыплёнок','Панда','Коала','Совёнок'];
-export const NAMES=[...ORIGINAL_NAMES,...HERO_NAMES];
+export const NAMES=[...ORIGINAL_NAMES,...HERO_NAMES,...FRIEND_NAMES];
 const stroke='stroke="#44354a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"';
 const path=(d,c)=>`<path d="${d}" fill="${c}" ${stroke}/>`;
 const ellipse=(x,y,rx,ry,c)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" ${stroke}/>`;
@@ -51,7 +52,7 @@ const portraits=[
 ];
 if(portraits.length!==ORIGINAL_COUNT)throw new Error('Original portrait IDs changed');
 export function animalSprite() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="sprite-defs" aria-hidden="true">${[...portraits,...HERO_PORTRAITS].map((p,i)=>
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="sprite-defs" aria-hidden="true">${[...portraits,...HERO_PORTRAITS,...FRIEND_PORTRAITS].map((p,i)=>
     `<symbol id="animal-${i}" viewBox="0 0 64 64">${p}</symbol>`).join('')}</svg>`;
 }
 export function animalIcon(face) {
