@@ -1,8 +1,9 @@
 import {start,launch,step,hint,pos,COLUMNS,TRACK,plan} from './engine.js';
-import {mix,clamp,ease,belt,entering,exitDuration,exiting,queueAdvance,queuePose,settle} from './motion.js?v=sand-detail-6';
-import {samplePhoto,makePhoto,photoPreview,safeTexture,decodedPhoto,forgetPhoto} from './photo.js?v=sand-detail-6';
+import {mix,clamp,ease,belt,entering,exitDuration,exiting,queueAdvance,queuePose,settle} from './motion.js?v=sand-detail-7';
+import {samplePhoto,makePhoto,photoPreview,safeTexture,decodedPhoto,forgetPhoto} from './photo.js?v=sand-detail-7';
 const $=id=>document.getElementById(id), stage=$('stage'),d=document.querySelector('dialog'), canvas=document.querySelector('canvas');let c=canvas.getContext('2d');
 const W=440,H=650, size=7.5, X=70,Y=41, baseY=Y+COLUMNS*size, r=window.devicePixelRatio||1;canvas.width=W*Math.min(r,3);canvas.height=H*Math.min(r,3);c.scale(Math.min(r,3),Math.min(r,3));
+const BUILD='7 · HD';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const key='sand-flow-v1',read=()=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{return{}}}, old=read();
 let guide=false,texture=null,activeRaster=null,appearance='mosaic';
@@ -111,6 +112,8 @@ function picture(f){
  if(boardLevel!==level||boardRaster!==raster||boardGuide!==guide){
   boardLevel=level;boardRaster=raster;boardGuide=guide;boardSig='';
   canvas.dataset.appearance=guide?'colors':raster?appearance:'mosaic';
+  canvas.dataset.photoResolution=raster?String(raster.width):guide||texture?'40':'';
+  $('colors').title=raster?'Показать сетку цветов вёдер (40 × 40)':'Вернуть обработанное фото';
   if(!exact){
   if(raster){gc.imageSmoothingEnabled=true;gc.imageSmoothingQuality='high';gc.drawImage(raster,0,0,600,600)}
   const px=raster?gc.getImageData(0,0,600,600):gc.createImageData(600,600),d=px.data,rgb=pal.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
@@ -230,7 +233,7 @@ function personalList(){
 }
 function clearDraft(){pending=draft=null;samples.clear();revision++;$('photo-file').value='';$('photo-settings').hidden=true}
 function openImport(){
- clearDraft();$('photo-colors').value='5';$('photo-count').value='5';$('photo-fit').value='fit';$('photo-look').value='natural';$('photo-status').textContent='Оригинал не отправляется и не сохраняется. Останется только обработанная игровая картинка.';
+ clearDraft();$('photo-colors').value='5';$('photo-count').value='5';$('photo-fit').value='fit';$('photo-look').value='natural';$('photo-status').textContent='«Почти фото» до 960 × 960. Старые загрузки не увеличатся: выбери исходное фото ещё раз. Оригинал остаётся на устройстве.';
  modal('upload');
 }
 async function importPreview(){
@@ -242,7 +245,9 @@ async function importPreview(){
   const result=await makePhoto(pixels,amount,$('photo-look').value);if(id!==revision)return;
   draft=result;$('photo-settings').hidden=false;photoPreview($('photo-preview'),draft);
   $('swatches').replaceChildren(...draft.pal.map(c=>{const e=document.createElement('span');e.style.background=c;return e}));
-  $('photo-status').textContent='В результате цветов: '+draft.pal.length+'. Только на этом устройстве.';
+  const raster=await decodedPhoto(result.texture);if(id!==revision)return;
+  const px=raster?.width??40;
+  $('photo-status').textContent=px+' × '+px+' · цветов вёдер: '+result.pal.length+'. Фото остаётся на устройстве.';
   $('go').disabled=false;
  }catch(e){if(id!==revision)return;$('photo-settings').hidden=true;$('photo-status').textContent=e.message||'Не удалось открыть картинку.'}
 }
@@ -266,6 +271,13 @@ function removePhoto(){
 function modal(reason){
  mode=reason;last=acc=0;
  const prompts={intro:['Песочный поток','Нажимай верхние вёдра. На ленте мало мест: ведро забирает только свой цвет и уходит, когда наполнится. Очисти картину целиком.','Играть'],pause:['Пауза','Партия сохранена на этом устройстве.','Продолжить'],reset:['Начать заново?','Сбросится только текущая картина.','Заново'],blocked:['Лента перегружена','Ни одно ведро не подходит к песку на нижнем крае. При новом запуске начни с открытого цвета.','Заново'],win:[level===9?'Все картины очищены!':'Картина очищена!',name,level>=9?'К уровням':'Дальше'],choose:['Галерея','Выбери готовую или создай свою.','Закрыть'],upload:['Своя картина','Сделай головоломку из фото.','Создать и играть'],delete:['Удалить картину?','Мозаика и её партия будут удалены с устройства.','Удалить']};
+ const build=$('build-info');build.hidden=!['intro','pause'].includes(reason);$('version').textContent='Версия '+BUILD;
+ const detail=$('current-photo-detail');detail.hidden=reason!=='pause'||level<10;
+ if(!detail.hidden){
+  const px=activeRaster?.width??40;
+  detail.textContent=guide?'Включена сетка цветов 40 × 40. Выключи ▧ для просмотра фото.'
+   :'Эта картина: '+px+' × '+px+'. Старые загрузки не увеличиваются автоматически.';
+ }
  const v=prompts[reason];$('back').hidden=!['reset','upload','delete'].includes(reason);$('go').disabled=reason==='upload'&&!draft;d.querySelector('h1').textContent=v[0];d.querySelector('p').textContent=v[1];$('go').textContent=v[2];$('choices').replaceChildren();
  $('personal').hidden=reason!=='choose';$('importer').hidden=reason!=='upload';
  if(reason==='choose'){
@@ -341,4 +353,4 @@ const previousLevel=Number(old.g?.level),resumeIndex=Number.isInteger(previousLe
 if(safeTexture(levels[resumeIndex].texture))await decodedPhoto(levels[resumeIndex].texture);
 load(resumeIndex,true);
 if(!old.g)modal('intro');else if(g.status!=='play')result();else play();
-arm();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
+arm();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(console.error);
