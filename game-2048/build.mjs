@@ -38,7 +38,10 @@ for (const name of list.filter(n=>n.startsWith('src/')&&n.endsWith('.js'))) {
   await writeFile(file,source.replace(/(from ['"])(\.\/[^'"]+\.js)(['"])/g,
     (_,a,url,b)=>a+url+revision+b));
 }
-const precache=list.map(name=>'./'+name+(/\.(js|css)$/.test(name)?revision:''));
+const precache=await Promise.all(list.map(async name=>({
+  url:'./'+name+(/\.(js|css)$/.test(name)?revision:''),
+  sha256:createHash('sha256').update(await readFile(path.join(out,name))).digest('hex')
+})));
 const sw=(await readFile(path.join(root,'sw.js'),'utf8'))
   .replace('__CACHE_VERSION__',version).replace('__PRECACHE__',JSON.stringify(precache));
 await writeFile(path.join(out,'sw.js'),sw);
