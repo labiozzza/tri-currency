@@ -23,7 +23,7 @@ export function createTileMotion(board, tiles) {
     for (const t of moving) {
       const from = rects[t.from], to = rects[t.to];
       const ghost = document.createElement('div');
-      ghost.className = 'tile-ghost'; ghost.dataset.value = String(t.value); ghost.textContent = t.value;
+      ghost.className = 'tile-ghost' + (t.value > 2048 ? ' high' : ''); ghost.dataset.value = String(t.value); ghost.textContent = t.value;
       Object.assign(ghost.style, { left: (from.left - origin.left) + 'px', top: (from.top - origin.top) + 'px',
         width: from.width + 'px', height: from.height + 'px' });
       layer.append(ghost);
@@ -45,5 +45,11 @@ export function createTileMotion(board, tiles) {
   reduced.addEventListener('change', onChange);
   window.addEventListener('resize', clear);
   window.visualViewport?.addEventListener('resize', clear);
-  return { animate, clear };
+  function destroy() {
+    clear();
+    reduced.removeEventListener('change', onChange);
+    window.removeEventListener('resize', clear);
+    window.visualViewport?.removeEventListener('resize', clear);
+  }
+  return { animate, clear, destroy };
 }

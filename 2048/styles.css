@@ -134,3 +134,63 @@ dialog p { margin:0 0 16px; color:var(--muted); line-height:1.4; }
   *, *::before, *::after { scroll-behavior:auto !important; }
   button:active { transform:none; }
 }
+
+/* Difficulty is a bottom control, not a second page. The board remains square. */
+.shell {
+  grid-template-rows:auto auto auto auto;
+  grid-template-columns:min(100%,510px,max(148px,calc(var(--view-height,100dvh) - 204px)));
+}
+.board {
+  grid-template-columns:repeat(var(--size,4),minmax(0,1fr));
+  grid-template-rows:repeat(var(--size,4),minmax(0,1fr));
+  gap:clamp(3px,calc(7.2cqw / var(--size,4)),11px);
+}
+.tile, .tile-ghost {
+  position:relative;
+  font-size:clamp(.95rem,calc(32cqw / var(--size,4)),3rem);
+  border-radius:clamp(4px,calc(9.6cqw / var(--size,4)),15px);
+}
+.tile-ghost { position:absolute; }
+.tile[data-value="1024"], .tile[data-value="2048"], .tile-ghost[data-value="1024"],
+.tile-ghost[data-value="2048"], .high {
+  font-size:clamp(.72rem,calc(24cqw / var(--size,4)),2.2rem);
+}
+.tile.frozen {
+  background:linear-gradient(145deg,#f1fcff 10%,#b9e7fa 52%,#87c8ee 100%);
+  color:#143854; box-shadow:inset 0 0 0 1.5px #4599cb,inset 0 -3px #8cc8e8;
+  padding-top:clamp(6px,1.4cqw,10px);
+}
+.ice-badge {
+  position:absolute; top:2px; right:3px; font-size:clamp(.52rem,2.5cqw,.75rem);
+  line-height:1; font-weight:800; color:#174d79; font-variant-numeric:tabular-nums;
+}
+.mode-picker {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; min-width:0;
+}
+.mode-picker button {
+  min-height:44px; padding:4px 2px; display:grid; align-content:center; gap:2px;
+  line-height:1.05; text-align:center; font-size:clamp(.65rem,3vmin,.875rem);
+}
+.mode-picker button strong { white-space:nowrap; font-weight:750; }
+.mode-picker button small { font-size:clamp(.59rem,2.6vmin,.75rem); color:var(--muted); white-space:nowrap; }
+.mode-picker button[aria-pressed="true"] { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+.mode-picker button[aria-pressed="true"] small { color:var(--on-accent); }
+dialog { overflow:auto; touch-action:pan-y; }
+@media (orientation:landscape) and (min-width:360px) {
+  .shell {
+    grid-template-columns:minmax(0,1.45fr) minmax(148px,.75fr);
+    grid-template-rows:minmax(0,1fr) auto minmax(44px,1fr);
+    align-content:stretch;
+  }
+  .arena-space { grid-column:1; grid-row:1 / 4; }
+  .hud { grid-column:2; grid-row:1; align-self:end; }
+  .controls { grid-column:2; grid-row:2; align-self:center; }
+  .mode-picker { grid-column:2; grid-row:3; align-self:start; gap:4px; }
+  .mode-picker button { font-size:clamp(.62rem,2.75vmin,.83rem); padding-inline:1px; }
+  .mode-picker button small { font-size:clamp(.55rem,2.4vmin,.72rem); }
+}
+@media (max-width:350px) {
+  .shell { gap:8px; }
+  .tools { gap:4px; }
+  .controls #restart { padding-inline:8px; }
+}
