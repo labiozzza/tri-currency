@@ -24,7 +24,7 @@ node bus-loop/stadium-browser.cjs
 Каждый пешеход целиком одного цвета: единые пропорции, объёмные голова и конечности, без отдельно окрашенной кожи, одежды и волос. Лёгкие направляющие подчёркивают соседние полосы кольца. Одинаковые группы идут упорядоченным шагом, на входе сохраняются порядок и движение фактических участников V5, у посадки ускоряется только соответствующий пассажир.
 Оригинальные векторные формы растеризуются в локальный атлас 3× и переиспользуются каждый кадр. Для мопеда, автомобиля, минивэна и автобуса — отдельные читаемые силуэты, колёса, бамперы, стёкла и кузов без смены габаритов; положение берётся из прежнего непрерывного маршрута. Повторяемая фактура асфальта и размеченные бордюры отрисовываются в статический слой; внешних изображений и сети на игровом кадре нет.
 
-### Concurrent traffic reservations (v10)
+### Concurrent traffic reservations (v11)
 - No global traffic lock for incoming, exiting or refilling transport. Up to four independently reserved parking spaces, including pending requests.
 - A tap reserves a unique bay. When the directed route is clear of occupied cells and the swept, time-indexed body envelopes of all active routes, the car begins immediately; otherwise it remains in its original cell with a yellow II marker until the route can run safely. Duplicate taps cannot reserve another bay.
 - Full parked transport takes departure priority after boarding finishes; it can reverse concurrently with other separate routes. Refill retains the geometric evacuation certificate and cannot obstruct a selected pending route.
@@ -32,3 +32,5 @@ node bus-loop/stadium-browser.cjs
 - Existing saves with no pending list are migrated in place. Each pending request and bay reservation is persisted in the original run key; pause/visibility lifecycle and the service-worker scope remain isolated.
 
 - Keep page viewport fitted: native touch board gestures plus DOM-delivered modifier-wheel and browser zoom key combinations are canceled, while ordinary taps and keys remain available.
+
+- Service-worker v11 uses cache reload and exact SHA-256 fingerprints of both shell URLs and the versioned app bundle; partial or stale CDN shell installs are deleted, keeping the previous cache active until a coherent release is available. Navigations use only a matching shell or the validated offline copy.
