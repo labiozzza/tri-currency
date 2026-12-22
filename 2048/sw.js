@@ -1,6 +1,6 @@
 const PREFIX = 'moneyflip-2048-' + new URL(self.registration.scope).pathname + '-';
-const CACHE = PREFIX + 'ca48e182bc1d23ee';
-const FILES = ["./assets/icon-192.png","./assets/icon-512.png","./assets/icon.svg","./assets/idle-0.png","./assets/idle-1.png","./assets/idle-2.png","./assets/jump-0.png","./assets/jump-1.png","./assets/jump-2.png","./assets/jump-3.png","./assets/play-0.png","./assets/play-1.png","./assets/play-2.png","./assets/play-3.png","./assets/run-0.png","./assets/run-1.png","./assets/run-2.png","./assets/run-3.png","./assets/run-4.png","./index.html","./manifest.webmanifest","./src/animation.js?v=ca48e182bc1d23ee","./src/audio.js?v=ca48e182bc1d23ee","./src/cat.js?v=ca48e182bc1d23ee","./src/game.js?v=ca48e182bc1d23ee","./src/main.js?v=ca48e182bc1d23ee","./styles.css?v=ca48e182bc1d23ee"];
+const CACHE = PREFIX + '286d97e075b5888c';
+const FILES = ["./assets/icon-192.png","./assets/icon-512.png","./assets/icon.svg","./assets/idle-0.png","./assets/idle-1.png","./assets/idle-2.png","./assets/jump-0.png","./assets/jump-1.png","./assets/jump-2.png","./assets/jump-3.png","./assets/play-0.png","./assets/play-1.png","./assets/play-2.png","./assets/play-3.png","./assets/run-0.png","./assets/run-1.png","./assets/run-2.png","./assets/run-3.png","./assets/run-4.png","./index.html","./manifest.webmanifest","./src/animation.js?v=286d97e075b5888c","./src/audio.js?v=286d97e075b5888c","./src/cat.js?v=286d97e075b5888c","./src/game.js?v=286d97e075b5888c","./src/main.js?v=286d97e075b5888c","./styles.css?v=286d97e075b5888c"];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
 });
