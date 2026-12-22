@@ -40,7 +40,9 @@ const base=process.env.BUS_URL||'http://127.0.0.1:4193/tri-currency/bus-loop/';
    const score=await p.locator('#score').textContent(),sound=await p.evaluate(()=>motorStarts);
    await p.waitForTimeout(280);assert.equal(score,await p.locator('#score').textContent());assert.equal(sound,await p.evaluate(()=>motorStarts));
    await p.getByRole('button',{name:'Продолжить',exact:true}).click();
-   await p.getByRole('button',{name:'Звук',exact:true}).click();await tap(Math.floor(good/5),good%5);await p.waitForTimeout(190);assert.equal(sound,await p.evaluate(()=>motorStarts));
+   await p.getByRole('button',{name:'Звук',exact:true}).click();
+   const muted=await p.evaluate(()=>motorStarts); // Resume can legitimately play audio before mute.
+   await tap(Math.floor(good/5),good%5);await p.waitForTimeout(190);assert.equal(muted,await p.evaluate(()=>motorStarts));
    await p.screenshot({path:'/tmp/bus-stadium-'+label+'.png'});
    await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
    await c.setOffline(true);await p.reload();await p.locator('canvas').waitFor();assert(Number(await p.locator('#best').textContent())>0);
