@@ -120,32 +120,36 @@
         ],
         "attack": [
           {
-            "file": "art/atlases/guard.webp",
-            "rect": [
-              522,
-              2,
-              256,
-              256
-            ],
+            "path": "animations/guard/windup-1.png",
             "anchor": [
               0.5,
-              0.9296875
-            ]
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/guard/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
           }
         ],
         "defeat": [
           {
-            "file": "art/atlases/guard.webp",
-            "rect": [
-              782,
-              2,
-              256,
-              256
-            ],
+            "path": "animations/guard/defeat-1.png",
             "anchor": [
               0.5,
-              0.9296875
-            ]
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
           }
         ],
         "walk-cycle": [
@@ -257,6 +261,54 @@
               0.9296875
             ]
           }
+        ],
+        "windup": [
+          {
+            "path": "animations/guard/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/guard/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/guard/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/guard/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
         ]
       }
     },
@@ -265,14 +317,182 @@
       "anchor": [
         0.5,
         0.99
-      ]
+      ],
+      "states": {
+        "windup": [
+          {
+            "path": "animations/hound/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/hound/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/hound/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/hound/defeat-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/hound/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/hound/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/hound/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ]
+      }
     },
     "wisp": {
       "file": "art/units/wisp.webp",
       "anchor": [
         0.5,
         0.99
-      ]
+      ],
+      "states": {
+        "windup": [
+          {
+            "path": "animations/wisp/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/wisp/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/wisp/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/wisp/defeat-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/wisp/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/wisp/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/wisp/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ]
+      }
     },
     "cat": {
       "file": "art/units/cat.webp",
@@ -320,32 +540,36 @@
         ],
         "attack": [
           {
-            "file": "art/atlases/goblin.webp",
-            "rect": [
-              522,
-              2,
-              256,
-              256
-            ],
+            "path": "animations/goblin/windup-1.png",
             "anchor": [
               0.5,
-              0.9296875
-            ]
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/goblin/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
           }
         ],
         "defeat": [
           {
-            "file": "art/atlases/goblin.webp",
-            "rect": [
-              782,
-              2,
-              256,
-              256
-            ],
+            "path": "animations/goblin/defeat-1.png",
             "anchor": [
               0.5,
-              0.9296875
-            ]
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
           }
         ],
         "walk-cycle": [
@@ -457,6 +681,54 @@
               0.9296875
             ]
           }
+        ],
+        "windup": [
+          {
+            "path": "animations/goblin/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/goblin/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/goblin/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/goblin/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
         ]
       }
     },
@@ -465,28 +737,364 @@
       "anchor": [
         0.5,
         0.99
-      ]
+      ],
+      "states": {
+        "windup": [
+          {
+            "path": "animations/bat/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/bat/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/bat/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/bat/defeat-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/bat/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/bat/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/bat/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ]
+      }
     },
     "slime": {
       "file": "art/units/slime.webp",
       "anchor": [
         0.5,
         0.99
-      ]
+      ],
+      "states": {
+        "windup": [
+          {
+            "path": "animations/slime/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/slime/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/slime/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/slime/defeat-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/slime/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/slime/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/slime/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ]
+      }
     },
     "golem": {
       "file": "art/units/golem.webp",
       "anchor": [
         0.5,
         0.99
-      ]
+      ],
+      "states": {
+        "windup": [
+          {
+            "path": "animations/golem/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/golem/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/golem/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/golem/defeat-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/golem/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/golem/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/golem/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ]
+      }
     },
     "witch": {
       "file": "art/units/witch.webp",
       "anchor": [
         0.5,
         0.99
-      ]
+      ],
+      "states": {
+        "windup": [
+          {
+            "path": "animations/witch/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/witch/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/witch/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/witch/defeat-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/witch/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/witch/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/witch/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ]
+      }
     },
     "boss": {
       "file": "art/units/boss.webp",
@@ -527,32 +1135,84 @@
         ],
         "attack": [
           {
-            "file": "art/atlases/boss.webp",
-            "rect": [
-              522,
-              2,
-              256,
-              256
-            ],
+            "path": "animations/boss/windup-1.png",
             "anchor": [
               0.5,
-              0.9296875
-            ]
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/boss/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
           }
         ],
         "defeat": [
           {
-            "file": "art/atlases/boss.webp",
-            "rect": [
-              782,
-              2,
-              256,
-              256
-            ],
+            "path": "animations/boss/defeat-1.png",
             "anchor": [
               0.5,
-              0.9296875
-            ]
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          }
+        ],
+        "windup": [
+          {
+            "path": "animations/boss/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/boss/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/boss/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/boss/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
           }
         ]
       }
@@ -562,28 +1222,364 @@
       "anchor": [
         0.5,
         0.99
-      ]
+      ],
+      "states": {
+        "windup": [
+          {
+            "path": "animations/frost-imp/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/frost-imp/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/frost-imp/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/frost-imp/defeat-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/frost-imp/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/frost-imp/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/frost-imp/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ]
+      }
     },
     "ember-salamander": {
       "file": "art/units/ember-salamander.webp",
       "anchor": [
         0.5,
         0.99
-      ]
+      ],
+      "states": {
+        "windup": [
+          {
+            "path": "animations/ember-salamander/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/ember-salamander/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/ember-salamander/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/ember-salamander/defeat-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/ember-salamander/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/ember-salamander/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/ember-salamander/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ]
+      }
     },
     "castle-construct": {
       "file": "art/units/castle-construct.webp",
       "anchor": [
         0.5,
         0.99
-      ]
+      ],
+      "states": {
+        "windup": [
+          {
+            "path": "animations/castle-construct/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/castle-construct/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/castle-construct/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/castle-construct/defeat-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/castle-construct/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/castle-construct/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/castle-construct/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ]
+      }
     },
     "skeleton": {
       "file": "art/units/skeleton.webp",
       "anchor": [
         0.5,
         0.99
-      ]
+      ],
+      "states": {
+        "windup": [
+          {
+            "path": "animations/skeleton/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/skeleton/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/skeleton/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/skeleton/defeat-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/skeleton/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/skeleton/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/skeleton/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ]
+      }
     },
     "kisa": {
       "file": "art/units/kisa.webp",
@@ -1086,6 +2082,546 @@
           }
         ]
       }
+    },
+    "warden": {
+      "path": "animations/warden/idle-1.png",
+      "anchor": [
+        0.5,
+        0.9297
+      ],
+      "width": 256,
+      "height": 256,
+      "states": {
+        "idle": [
+          {
+            "path": "animations/warden/idle-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 140
+          }
+        ],
+        "walk": [
+          {
+            "path": "animations/warden/walk-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 110
+          },
+          {
+            "path": "animations/warden/walk-2.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 110
+          },
+          {
+            "path": "animations/warden/walk-3.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 110
+          },
+          {
+            "path": "animations/warden/walk-4.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 110
+          }
+        ],
+        "windup": [
+          {
+            "path": "animations/warden/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/warden/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/warden/recover-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 95
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/warden/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "idle-alt": [
+          {
+            "path": "animations/warden/idle-alt-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 140
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/warden/defeat-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          },
+          {
+            "path": "animations/warden/defeat-2.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/warden/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/warden/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          },
+          {
+            "path": "animations/warden/recover-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 95
+          }
+        ]
+      },
+      "generatedSource": "warden.png"
+    },
+    "ranger": {
+      "path": "animations/ranger/idle-1.png",
+      "anchor": [
+        0.5,
+        0.9297
+      ],
+      "width": 256,
+      "height": 256,
+      "states": {
+        "idle": [
+          {
+            "path": "animations/ranger/idle-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 140
+          }
+        ],
+        "walk": [
+          {
+            "path": "animations/ranger/walk-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 110
+          },
+          {
+            "path": "animations/ranger/walk-2.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 110
+          },
+          {
+            "path": "animations/ranger/walk-3.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 110
+          },
+          {
+            "path": "animations/ranger/walk-4.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 110
+          }
+        ],
+        "windup": [
+          {
+            "path": "animations/ranger/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/ranger/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/ranger/recover-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 95
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/ranger/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "idle-alt": [
+          {
+            "path": "animations/ranger/idle-alt-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 140
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/ranger/defeat-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          },
+          {
+            "path": "animations/ranger/defeat-2.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/ranger/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/ranger/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          },
+          {
+            "path": "animations/ranger/recover-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 95
+          }
+        ]
+      },
+      "generatedSource": "ranger.png"
+    },
+    "mystic": {
+      "path": "animations/mystic/idle-1.png",
+      "anchor": [
+        0.5,
+        0.9297
+      ],
+      "width": 256,
+      "height": 256,
+      "states": {
+        "idle": [
+          {
+            "path": "animations/mystic/idle-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 140
+          }
+        ],
+        "walk": [
+          {
+            "path": "animations/mystic/walk-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 110
+          },
+          {
+            "path": "animations/mystic/walk-2.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 110
+          },
+          {
+            "path": "animations/mystic/walk-3.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 110
+          },
+          {
+            "path": "animations/mystic/walk-4.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 110
+          }
+        ],
+        "windup": [
+          {
+            "path": "animations/mystic/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          }
+        ],
+        "strike": [
+          {
+            "path": "animations/mystic/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          }
+        ],
+        "recover": [
+          {
+            "path": "animations/mystic/recover-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 95
+          }
+        ],
+        "hit": [
+          {
+            "path": "animations/mystic/hit-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 125
+          }
+        ],
+        "idle-alt": [
+          {
+            "path": "animations/mystic/idle-alt-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 140
+          }
+        ],
+        "defeat": [
+          {
+            "path": "animations/mystic/defeat-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          },
+          {
+            "path": "animations/mystic/defeat-2.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 170
+          }
+        ],
+        "attack": [
+          {
+            "path": "animations/mystic/windup-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 150
+          },
+          {
+            "path": "animations/mystic/strike-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 100
+          },
+          {
+            "path": "animations/mystic/recover-1.png",
+            "anchor": [
+              0.5,
+              0.9297
+            ],
+            "width": 256,
+            "height": 256,
+            "durationMs": 95
+          }
+        ]
+      },
+      "generatedSource": "mystic.png"
     }
   },
   "effects": {
@@ -1149,6 +2685,7 @@
     "additional_animation_sources": [
       "guardcycle.png",
       "goblincycle.png"
-    ]
+    ],
+    "combat": "88 original generated transparent action and hero-cycle frames; no external asset source. Existing idle/walk and campaign imagery preserved."
   }
 }

@@ -1,0 +1,209 @@
+{
+  "select": {
+    "duration_source": 0.2,
+    "peak_dbfs": -4.73,
+    "rms_dbfs": -19.11,
+    "bytes": 4137,
+    "sha256": "5f701ab2fd931b8bffc5caf74720599f0016a3cbf93894198eeaa2b8fbc9055c",
+    "decoded_peak_dbfs": -4.7,
+    "decoded_rms_dbfs": -19.11
+  },
+  "menu": {
+    "duration_source": 0.5,
+    "peak_dbfs": -3.61,
+    "rms_dbfs": -20.13,
+    "bytes": 10843,
+    "sha256": "85bf8cc36672859697f7fe47c6bf3fbb3453636c446366c4b60315a85c3e52e5",
+    "decoded_peak_dbfs": -3.49,
+    "decoded_rms_dbfs": -20.15
+  },
+  "close": {
+    "duration_source": 0.31,
+    "peak_dbfs": -4.73,
+    "rms_dbfs": -20.22,
+    "bytes": 5598,
+    "sha256": "595509e1082d34240c359f8e6aabe3d01f200e8460d9baa55f98fe97a2cb5a7c",
+    "decoded_peak_dbfs": -4.7,
+    "decoded_rms_dbfs": -20.27
+  },
+  "clear": {
+    "duration_source": 0.43,
+    "peak_dbfs": -4.15,
+    "rms_dbfs": -21.47,
+    "bytes": 8598,
+    "sha256": "3def43cbee7b42902b071dddabf90fa5ae247439d4e731410aaf28fb4da72301",
+    "decoded_peak_dbfs": -4.12,
+    "decoded_rms_dbfs": -21.46
+  },
+  "pause": {
+    "duration_source": 0.32,
+    "peak_dbfs": -4.73,
+    "rms_dbfs": -19.85,
+    "bytes": 6093,
+    "sha256": "a557fd55ea3cb00216b70c1feb25030f0e77ff81506b79ceb9453819e99eb844",
+    "decoded_peak_dbfs": -4.64,
+    "decoded_rms_dbfs": -19.84
+  },
+  "resume": {
+    "duration_source": 0.35,
+    "peak_dbfs": -4.58,
+    "rms_dbfs": -17.23,
+    "bytes": 6927,
+    "sha256": "a7b6fa562b1565b5be577c81a9d6f94b459d7c9752bc7a89ca32c4cb5385306d",
+    "decoded_peak_dbfs": -4.58,
+    "decoded_rms_dbfs": -17.22
+  },
+  "build": {
+    "duration_source": 0.63,
+    "peak_dbfs": -3.22,
+    "rms_dbfs": -16.82,
+    "bytes": 11099,
+    "sha256": "ec098f5ad58aba05e46e497054dd9f99994122c8887ea9014a6cfdce13f8d24d",
+    "decoded_peak_dbfs": -3.25,
+    "decoded_rms_dbfs": -16.81
+  },
+  "deploy": {
+    "duration_source": 0.59,
+    "peak_dbfs": -3.74,
+    "rms_dbfs": -17.85,
+    "bytes": 11519,
+    "sha256": "7dc617c217e56065dcdfc78bec132625911943ba5f4ed95b56969e244400257e",
+    "decoded_peak_dbfs": -3.73,
+    "decoded_rms_dbfs": -17.85
+  },
+  "spawn": {
+    "duration_source": 0.54,
+    "peak_dbfs": -3.35,
+    "rms_dbfs": -18.31,
+    "bytes": 10031,
+    "sha256": "ac050caeeec4fbd7b8b96621a11342a6c7af681f33fafd90fcc6e43b7c02f961",
+    "decoded_peak_dbfs": -3.37,
+    "decoded_rms_dbfs": -18.31
+  },
+  "upgrade": {
+    "duration_source": 0.95,
+    "peak_dbfs": -3.1,
+    "rms_dbfs": -16.75,
+    "bytes": 12738,
+    "sha256": "7be693b4e00b963ef3f7b8313dd0ad424eb04a6f6f9e76bbca42ab1977f0f3db",
+    "decoded_peak_dbfs": -3.2,
+    "decoded_rms_dbfs": -16.75
+  },
+  "sell": {
+    "duration_source": 0.54,
+    "peak_dbfs": -3.61,
+    "rms_dbfs": -18.88,
+    "bytes": 9168,
+    "sha256": "64c868c642205149d087abb423348311a9737f9bdd128d7ddb4ea8385d77ddd9",
+    "decoded_peak_dbfs": -3.65,
+    "decoded_rms_dbfs": -18.87
+  },
+  "skill": {
+    "duration_source": 1.05,
+    "peak_dbfs": -2.73,
+    "rms_dbfs": -16.24,
+    "bytes": 18345,
+    "sha256": "f55b17df64ef31a7ec86d8c8409c9ab49495f481278e1a1cb08fc7e2a29208ab",
+    "decoded_peak_dbfs": -2.74,
+    "decoded_rms_dbfs": -16.24
+  },
+  "levelup": {
+    "duration_source": 1.4,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -16.45,
+    "bytes": 20902,
+    "sha256": "8bdf64eccdaeca9765eea391b41f2803f2e07a0e7c246b49de7d5cbafb7e65f1",
+    "decoded_peak_dbfs": -2.51,
+    "decoded_rms_dbfs": -16.45
+  },
+  "swing": {
+    "duration_source": 0.41,
+    "peak_dbfs": -3.61,
+    "rms_dbfs": -20.93,
+    "bytes": 8808,
+    "sha256": "65acae537704cfeca0a62fdd66ea12577a46a0c6169289c55c0fc616b8fa0c47",
+    "decoded_peak_dbfs": -3.77,
+    "decoded_rms_dbfs": -20.94
+  },
+  "guard": {
+    "duration_source": 0.45,
+    "peak_dbfs": -3.61,
+    "rms_dbfs": -20.36,
+    "bytes": 9642,
+    "sha256": "196c2c8bffaf83e07a700307a444da1e772458814bdb94d7c8592323c1a8bfc8",
+    "decoded_peak_dbfs": -3.55,
+    "decoded_rms_dbfs": -20.35
+  },
+  "hound": {
+    "duration_source": 0.44,
+    "peak_dbfs": -4.01,
+    "rms_dbfs": -19.79,
+    "bytes": 8623,
+    "sha256": "a246afa48ed5392ed8a963c8e41841df9e047d0627beaa01a2e6cac50686dfa1",
+    "decoded_peak_dbfs": -3.99,
+    "decoded_rms_dbfs": -19.78
+  },
+  "wisp": {
+    "duration_source": 0.77,
+    "peak_dbfs": -3.48,
+    "rms_dbfs": -18.39,
+    "bytes": 16475,
+    "sha256": "9985d199f486a96045c6343fe1a2c0d9779423f31f5d4a04c9679a5703bb5218",
+    "decoded_peak_dbfs": -3.43,
+    "decoded_rms_dbfs": -18.39
+  },
+  "hit": {
+    "duration_source": 0.39,
+    "peak_dbfs": -2.97,
+    "rms_dbfs": -18.53,
+    "bytes": 6092,
+    "sha256": "fba94d95630131ea439647700b3dd9dd6d482076eee1cc9339208fbee16292df",
+    "decoded_peak_dbfs": -2.99,
+    "decoded_rms_dbfs": -18.53
+  },
+  "damage": {
+    "duration_source": 0.43,
+    "peak_dbfs": -3.48,
+    "rms_dbfs": -18.5,
+    "bytes": 6406,
+    "sha256": "70cefb9879cabb2c54ecbde7ea10c5c21e97cdb3175a0efc70da3fdf41b42511",
+    "decoded_peak_dbfs": -3.51,
+    "decoded_rms_dbfs": -18.5
+  },
+  "wave": {
+    "duration_source": 1.35,
+    "peak_dbfs": -2.38,
+    "rms_dbfs": -14.83,
+    "bytes": 23724,
+    "sha256": "8f1470cc883824a04e5385b3a72cb76e8e4c1bc8c7de0c6f8a9639911cfc1f1c",
+    "decoded_peak_dbfs": -2.37,
+    "decoded_rms_dbfs": -14.83
+  },
+  "survival": {
+    "duration_source": 1.92,
+    "peak_dbfs": -2.38,
+    "rms_dbfs": -15.55,
+    "bytes": 31176,
+    "sha256": "1016c62cf9d57dcc531c5093b514c921e280e41d4de869d5e57eacf4d370ec8c",
+    "decoded_peak_dbfs": -2.42,
+    "decoded_rms_dbfs": -15.55
+  },
+  "victory": {
+    "duration_source": 2.4,
+    "peak_dbfs": -2.05,
+    "rms_dbfs": -14.57,
+    "bytes": 37122,
+    "sha256": "efdea85ccf31cdedf479a75f1633589e4c0f649407f4e656e312909c44b09fa0",
+    "decoded_peak_dbfs": -2.03,
+    "decoded_rms_dbfs": -14.57
+  },
+  "defeat": {
+    "duration_source": 2.15,
+    "peak_dbfs": -2.73,
+    "rms_dbfs": -14.08,
+    "bytes": 27281,
+    "sha256": "ee593d388bf8a0131adabf9ab95ef3d4be271b59058aa6b3b3087a06bdad01e8",
+    "decoded_peak_dbfs": -2.74,
+    "decoded_rms_dbfs": -14.07
+  }
+}

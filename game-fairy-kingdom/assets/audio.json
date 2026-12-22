@@ -17,6 +17,21 @@
     "damage": "audio/damage.mp3",
     "wave": "audio/wave.mp3",
     "victory": "audio/victory.mp3",
-    "defeat": "audio/defeat.mp3"
+    "defeat": "audio/defeat.mp3",
+    "menu": "audio/menu.mp3",
+    "close": "audio/close.mp3",
+    "clear": "audio/clear.mp3",
+    "pause": "audio/pause.mp3",
+    "resume": "audio/resume.mp3",
+    "deploy": "audio/deploy.mp3",
+    "upgrade": "audio/upgrade.mp3",
+    "sell": "audio/sell.mp3",
+    "skill": "audio/skill.mp3",
+    "levelup": "audio/levelup.mp3",
+    "guard": "audio/guard.mp3",
+    "hound": "audio/hound.mp3",
+    "wisp": "audio/wisp.mp3",
+    "hit": "audio/hit.mp3",
+    "survival": "audio/survival.mp3"
   }
 }

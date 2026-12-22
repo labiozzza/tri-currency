@@ -28,3 +28,14 @@ python3 -m http.server 4371 --bind 127.0.0.1
 - `PLAYWRIGHT_MODULE=/path/to/playwright node tests/smoke-browser.cjs` проверяет Chrome и реальные клики по полю/кнопкам. `GAME_URL` задаёт адрес, `ARTIFACTS` каталог кадров. Отдельная визуальная проверка требуется при изменении спрайтов или оформления.
 
 Новый уровень = запись кампании + путь/волны + проверка баланса. Новый тип — запись с числовой механикой в движке и соответствующий ключ изображений; очистка кэша или SDK не нужны.
+
+## Immersive game UI / RPG and survival update
+
+- Full-screen title, campaign trail, battlefield HUD, contextual pad actions and warrior barracks. Portrait / landscape share one deterministic simulation; the rendered world uses a single continuous biome background.
+- Three named starter classes (Руна, Тис, Ива), up to three deployments per battle, up to twelve persistent roster members, experience and three independent skill ranks. Deploy from the pad panel (a hero may share one tower pad). Earn XP as a deployed warrior by surviving waves; renown recruits new warriors.
+- Five survival stages, each with its own ordinary/hard records; each endlessly generates progressively more difficult waves. Campaign and survival keep separate run saves. Confirm switching to a different active arena or campaign level; accumulated medals, roster and records are not wiped.
+- Real 60 Hz windup, release, flight, impact and recovery events (not cosmetic health drains); hit sparks and damage text align with actual HP reduction. Original arrow/magic tracks preserved, redesigned organic UI and melee audio.
+- Existing `fairy-kingdom-save-v1` is retained; old runs get a validated campaign-mode metadata migration without new rewards for old completed waves. Atomic localStorage stores both mode sessions and ledger; idempotent rewards prevent duplicate XP or renown after reload. All art/audio/assets/module bytes are hash-validated before service worker activation.
+- Validation: `node tests/balance.mjs` (50 old campaign maps with no RPG advantage), `node tests/rpg-engine.mjs` (exact strike/HP and save, roster and all 5 survival maps), `node precache.mjs` before local browser tests and release. Browser test requires a localhost/HTTPS static root and Playwright with actual Chrome.
+
+Browser regression: `GAME_URL=http://127.0.0.1:43060/game-fairy-kingdom/ PLAYWRIGHT_MODULE=playwright node tests/rpg-browser.cjs` exercises actual UI campaigns, roster progression, survival, pause and offline. `BASELINE_DIR=/path/to/old/game-fairy-kingdom node tests/cache-migration-browser.cjs` verifies stale CDN rejection and exact old live save migration in private Chrome. `node tests/assets.mjs` validates every referenced frame, audio and manifest digest. See AUDIO-PROVENANCE.md and render-foley.py for source foley.
