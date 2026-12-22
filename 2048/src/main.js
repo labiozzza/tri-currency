@@ -1,7 +1,7 @@
-import { MODES, MODE_KEY, modeKey, restoreGame, newGame, moveGame, canMove, canThaw } from './game.js?v=41e4dd10d6f152b9';
-import { startCat } from './cat.js?v=41e4dd10d6f152b9';
-import { createTileMotion } from './animation.js?v=41e4dd10d6f152b9';
-import { createSounds } from './audio.js?v=41e4dd10d6f152b9';
+import { MODES, MODE_KEY, modeKey, restoreGame, newGame, moveGame, canMove, canThaw } from './game.js?v=5c268fe515fbc990';
+import { startCat } from './cat.js?v=5c268fe515fbc990';
+import { createTileMotion } from './animation.js?v=5c268fe515fbc990';
+import { createSounds } from './audio.js?v=5c268fe515fbc990';
 
 const THEME_KEY = 'moneyflip-2048-theme-v1';
 const SOUND_KEY = 'moneyflip-2048-sound-v1';

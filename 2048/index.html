@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=41e4dd10d6f152b9">
+  <link rel="stylesheet" href="./styles.css?v=5c268fe515fbc990">
   <title>2048</title>
 </head>
 <body>
@@ -23,6 +23,7 @@
     <section class="arena-space" aria-label="Игра 2048">
       <div class="board" id="board" data-perch="board" role="grid" aria-label="Поле 4 на 4" tabindex="0"></div>
     </section>
+    <div class="actions">
     <nav class="controls" aria-label="Управление игрой">
       <button id="restart" class="primary" type="button" data-perch="restart">Новая игра</button>
       <div class="tools">
@@ -42,6 +43,7 @@
       <button type="button" data-mode="super" aria-pressed="false" aria-label="Суперсложность: поле 5 на 5, цель 4096"><strong>Супер</strong><small>5×5 · 4096</small></button>
       <button type="button" data-mode="hyper" aria-pressed="false" aria-label="Гиперсложность: поле 6 на 6, цель 8192, замороженные плитки"><strong>Гипер</strong><small>6×6 · лёд</small></button>
     </nav>
+    </div>
     <dialog id="result" aria-labelledby="result-title">
       <h2 id="result-title"></h2><p id="result-copy"></p>
       <div class="dialog-actions">
@@ -59,6 +61,6 @@
     <p id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
     <div id="cat" class="cat" aria-hidden="true" hidden><img alt="" draggable="false"></div>
   </main>
-  <script type="module" src="./src/main.js?v=41e4dd10d6f152b9"></script>
+  <script type="module" src="./src/main.js?v=5c268fe515fbc990"></script>
 </body>
 </html>
