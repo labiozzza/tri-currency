@@ -11,7 +11,7 @@ export type Person={id:number,c:number,p:number,state:'walk'|'board',age:number,
 export type Queued={id:number,c:number,p:number,group:number};
 export const GROUP=6,QUEUE_GAP=8,GROUP_GAP=16;
 export type Pending={id:number,lane:number,row:number,bay:number};
-export type Probe={id:number,lane:number,row:number,route:Route,age:number};
+export type Probe={id:number,lane:number,row:number,route:Route,age:number,blocker?:{id:number,lane:number,row:number}};
 export type Game={t:number,score:number,departed:number,seed:number,index:number,stale:number,lost:boolean,spawnColor:number,deck:number[],line:Queued[],entryCount:number,queueHeld:boolean,q:(Vehicle|null)[][],pending?:Pending[],probes?:Probe[],refill:{lane:number,v:Vehicle,age:number}|null,bays:(Vehicle|null)[],crowd:Person[],events:string[]};
 export const colors=(g:Game)=>Math.min(10,3+Math.floor(g.departed/5));
 function rng(g:Game){g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0;return g.seed/4294967296}
@@ -36,7 +36,7 @@ export const reserved=(g:Game,k:number)=>!!g.bays[k]||requests(g).some(p=>p.bay=
 export const waitingFor=(g:Game,lane:number,row:number)=>requests(g).some(p=>p.lane===lane&&p.row===row);
 export const freeBays=(g:Game)=>g.bays.map((_,i)=>i).filter(i=>!reserved(g,i));
 function dispatch(g:Game,p:Pending,allowYield=true){
- const v=g.q[p.lane]?.[p.row];if(!v||v.id!==p.id||g.probes?.some(a=>a.id===p.id)||g.bays[p.bay]||!open(g.q,p.lane,p.row))return false;
+ const v=g.q[p.lane]?.[p.row];if(!v||v.id!==p.id||g.probes?.some(a=>a.id===p.id||(a.blocker?.id===p.id&&a.age<=a.route.ticks+12))||g.bays[p.bay]||!open(g.q,p.lane,p.row))return false;
  const direct=inward(p.lane,p.row,v.dir,p.bay);
  const r=allowYield?yieldingRoute(g,v,direct):safeRoute(g,v,direct,'park')?direct:null;if(!r)return false;
  g.q[p.lane][p.row]=null;g.bays[p.bay]=v;v.state='drive';v.age=0;v.route=r;
@@ -46,9 +46,10 @@ export function launch(g:Game,lane:number,row:number){
  const v=g.q[lane]?.[row];
  if(g.lost||!v||waitingFor(g,lane,row)||g.probes?.some(p=>p.id===v.id)){g.events.push('blocked');return false}
  if(!open(g.q,lane,row)){
-  const route=blockedProbe(g,v,lane,row);
-  if(!route){g.events.push('impact');return false}
-  (g.probes??=[]).push({id:v.id,lane,row,route,age:0});
+  if(g.probes?.some(p=>p.blocker?.id===v.id&&p.age<=p.route.ticks+12)){g.events.push('blocked');return false}
+  const contact=blockedProbe(g,v,lane,row);
+  if(!contact){g.events.push('impact');return false}
+  (g.probes??=[]).push({id:v.id,lane,row,...contact,age:0});
   g.events.push('probe');return true;
  }
  const slots=freeBays(g).sort((a,b)=>inward(lane,row,v.dir,a).ticks-inward(lane,row,v.dir,b).ticks||a-b);

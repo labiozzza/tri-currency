@@ -1,3 +1,4 @@
+import {vehicleDimensions,vehicleScale} from './roads';
 // Locally rasterized original artwork. Geometry stays in logical scene units;
  // each frame is cached at 3×, so 180 animated figures do not rebuild gradients.
 type C=CanvasRenderingContext2D;
@@ -35,7 +36,7 @@ export function pedestrian(c:C,x:number,y:number,color:string,step:number,face:n
 }
 export function transport(c:C,k:number,color:string,mark:string,x:number,y:number,angle:number,opened:boolean,dim:boolean){
  const image=sprite('vehicle'+k+color+opened,58,74,29,37,q=>{
-  const [w,h]=[[17,31],[27,35],[31,44],[34,52]][k],a=w/2,b=h/2,rad=k===1?6.8:k===0?4:4.6;
+  const [w,h]=vehicleDimensions[k],a=w/2,b=h/2,rad=k===1?6.8:k===0?4:4.6;
   const dark=blend(color,5,.40),light=blend(color,255,.45),edge=blend(color,4,.62);
   oval(q,1.8,4,a+2.9,b+1.3,'#101e304a');oval(q,1.2,2,a+.7,b+1,'#101e3027');
   for(const side of [-1,1])for(const yy of [-h*.27,h*.265]){
@@ -70,7 +71,7 @@ export function transport(c:C,k:number,color:string,mark:string,x:number,y:numbe
   if(opened){round(q,a-4,-3,7,9,1.3,'#203a4a');line(q,[[a-.5,-1.2],[a-.5,4.3]],.8,'#ffd58b');line(q,[[a+2,-1.2],[a+2,4.3]],.8,'#ffd58b');}
   q.font='900 '+(k===0?5.8:7.4)+'px system-ui';q.textAlign='center';q.fillStyle=k===0?'#eff9e8':edge;q.fillText(mark,0,k===0?4.3:k===1?5.8:6.4);
  });
- c.save();c.translate(x,y);c.rotate(angle);c.scale(.77,.77);if(dim)c.globalAlpha=.87;c.drawImage(image,-29,-37,58,74);c.restore();
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(vehicleScale,vehicleScale);if(dim)c.globalAlpha=.87;c.drawImage(image,-29,-37,58,74);c.restore();
 }
 const surface=new Map<string,CanvasPattern>();
 export function asphalt(c:C,base:string){

@@ -5,6 +5,8 @@ export const bay=(i:number)=>72+i*96;
 export const exitY=363,gateY=319;
 export const dirs=[[-1,0],[0,-1],[1,0]] as const;
 export const arrows=['←','↑','→'];
+export const vehicleDimensions=[[17,31],[27,35],[31,44],[34,52]] as const;
+export const vehicleScale=.77;
 export type Way=[number,number];
 export type Route={points:Way[],ticks:number,back?:boolean,hold?:[number,number],bump?:true};
 export type Cell={dir:number};

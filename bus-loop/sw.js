@@ -1,6 +1,6 @@
-const prefix='bus-loop-pwa-',name=prefix+'v12',base=new URL('./',self.location.href);
-const files=['./','./index.html','./style.css','./app.js?v=12','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',"./cat/idle-0.png","./cat/idle-1.png","./cat/idle-2.png","./cat/jump-0.png","./cat/jump-1.png","./cat/jump-2.png","./cat/jump-3.png","./cat/play-0.png","./cat/play-1.png","./cat/play-2.png","./cat/play-3.png","./cat/run-0.png","./cat/run-1.png","./cat/run-2.png","./cat/run-3.png","./cat/run-4.png"];
-const indexHash='e12afab108017e25b5a9e7a94c9ce4e1421b3b23ebda564b1dca87be7e4e9c5a',appHash='eebdf7c3199373d9f530ced9e3518284a9ce61ef41d2e50e367bf6b37d53d8a4';
+const prefix='bus-loop-pwa-',name=prefix+'v13',base=new URL('./',self.location.href);
+const files=['./','./index.html','./style.css','./app.js?v=13','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',"./cat/idle-0.png","./cat/idle-1.png","./cat/idle-2.png","./cat/jump-0.png","./cat/jump-1.png","./cat/jump-2.png","./cat/jump-3.png","./cat/play-0.png","./cat/play-1.png","./cat/play-2.png","./cat/play-3.png","./cat/run-0.png","./cat/run-1.png","./cat/run-2.png","./cat/run-3.png","./cat/run-4.png"];
+const indexHash='25cf6f1340ab2d45847d78724ef22cddb8b4517fae8595933170b4148ee99ebe',appHash='582d5a3bd62754012f440416ad0c0e6eed767b4a57a3fa9eabbe1d471950582a';
 async function matches(response,expected){
  if(!response?.ok)return false;
  const digest=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer());
@@ -9,7 +9,7 @@ async function matches(response,expected){
 async function coherent(cache){
  return await matches(await cache.match('./'),indexHash)&&
    await matches(await cache.match('./index.html'),indexHash)&&
-   await matches(await cache.match('./app.js?v=12'),appHash);
+   await matches(await cache.match('./app.js?v=13'),appHash);
 }
 // Cache.addAll's default fetch mode may reuse the prior HTTP-cached HTML.
 // Explicit reload + exact shell/runtime fingerprints prevent a mixed release

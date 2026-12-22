@@ -1,4 +1,5 @@
 import {freeBays,waitingFor,requests} from './endless';
+import {contactVisual} from './contact';
 import {liveBodies} from './traffic';
 import {arrows,holding,duration} from './roads';
 import {create,tick,launch,N,M,colors,palette,marks,cap,open,type Game,type Probe} from './endless';
@@ -70,7 +71,7 @@ function catFrame(t:number){
 }
 function toast(s:string){n=s;noticeTime=performance.now()+2600}
 const yielding=()=>g.bays.filter(v=>v?.state==='drive'&&v.route&&holding(v.route,v.age)).length;
-function impact(){impactMs=visual;cue('impact');toast('Путь перекрыт · машина сдаёт назад')}
+function impact(){impactMs=visual;cue('impact');toast('Столкновение · машина сдаёт назад')}
 function tap(i:number,j:number){
  if(pause||g.lost||modal.open)return;
  unlock();
@@ -103,7 +104,7 @@ function update(){
  const cc=colors(g);
  if(cc!==lc){$('legend').innerHTML=palette.slice(0,cc).map((cl,i)=>'<span style="background:'+cl+'">'+marks[i]+'</span>').join('');lc=cc}
  const waiting=freeBays(g).length,queued=requests(g).length+yielding(),active=g.bays.filter(v=>v&&v.state!=='park').length-yielding();
- const warning=performance.now()<noticeTime&&/^(Путь|Нет|Эта|Машина пробует|Пропускает)/.test(n);
+ const warning=performance.now()<noticeTime&&/^(Путь|Столкновение|Нет|Эта|Машина пробует|Пропускает)/.test(n);
  hud.textContent=!warning&&(queued||active>1)?'Едут: '+active+(queued?' · ждут: '+queued:' · места: '+waiting):performance.now()<noticeTime?n:g.queueHeld?'Очередь ждёт: круг заполнен':waiting?'Очередь движется · места: '+waiting:'Очередь движется · все места заняты';
  for(const [idx,b] of keyboard.entries()){const i=Math.floor(idx/M),j=idx%M,v=g.q[i][j];b.tabIndex=v?0:-1;if(v)b.ariaLabel=[marks[v.c],['Мопед','Легковая машина','Микроавтобус','Автобус'][v.k],cap[v.k]+' мест',arrows[v.dir],waitingFor(g,i,j)?'Выезд запрошен, ждёт':open(g.q,i,j)?'Свободный выезд':'Путь перекрыт',i+1].join(' ')}
 }
@@ -147,7 +148,7 @@ function loop(t:number){
  setMotor(!pause&&!g.lost&&!document.hidden&&((g.probes?.length||0)>0||g.bays.some(v=>v&&v.state!=='park'&&(!v.route||!holding(v.route,v.age)))));
  last=t;canvas.dataset.tick=String(g.t);canvas.dataset.entry=String(g.entryCount);canvas.dataset.queued=String(g.line.length);canvas.dataset.queueHeld=String(g.queueHeld);canvas.dataset.traffic=g.bays.find(b=>b&&b.state!=='park')?.state??(g.refill?'refill':'idle');const moving=liveBodies(g,pause?0:acc/(1000/60)).filter(v=>v.moving);canvas.dataset.moving=String(moving.length);canvas.dataset.pending=String(requests(g).length);canvas.dataset.motion=JSON.stringify(moving);canvas.dataset.yielding=String(yielding());canvas.dataset.probe=String(g.probes?.length||0);
  const dt=visual-impactMs,shake=!pause&&!motion.matches&&dt<185?(1-dt/185)*Math.sin(dt/8)*2.7:0;
- canvas.dataset.impact=String(!pause&&dt<185);canvas.dataset.shake=String(shake);
+ canvas.dataset.impact=String(!pause&&dt<185);canvas.dataset.shake=String(shake);canvas.dataset.contact=JSON.stringify(contactVisual(g,pause?0:acc/(1000/60),!pause&&!motion.matches));
  c.save();if(shake){c.fillStyle='#262239';c.fillRect(0,0,W,H);c.translate(shake,-shake*.35)}
  draw(c,g,visual,!pause&&!motion.matches,pause?0:acc/(1000/60));c.restore();catFrame(visual);requestLoop();
 }

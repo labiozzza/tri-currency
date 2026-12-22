@@ -2,6 +2,7 @@ import {PERIOD,palette,marks,cap,waitingFor,type Game,type Vehicle} from './endl
 import {N,M,col,row,bay,at,holding,open,arrows,gateY,exitY} from './roads';
 export {col,row,bay} from './roads';
 export const W=432,H=690;
+import {contactVisual} from './contact';
 import {refillPose} from './traffic';
 import {pedestrian,transport,asphalt} from './art';
 import {feederPoints,feederAt} from './feeder';
@@ -86,12 +87,32 @@ export function draw(c:CanvasRenderingContext2D,g:Game,visual:number,motion:bool
   bus(c,v,p.x,p.y,p.a,open,false,v.state==='park');
   if(v.state==='drive'&&v.route&&holding(v.route,v.age+u)){dot(c,p.x+17,p.y-17,7,7,'#ffd16c');word(c,'Ⅱ',p.x+17,p.y-14,8,'#4d3f28')}
  }
+ const contacts=contactVisual(g,u,motion);
  for(const [i,lane] of g.q.entries())for(const [j,v] of lane.entries())if(v){
   const x=col(i),y=row(j),pending=waitingFor(g,i,j),free=open(g.q,i,j);
   const probe=g.probes?.find(p=>p.id===v.id);
-  if(probe){const p=at(probe.route,probe.age+u);bus(c,v,p.x,p.y,p.a);continue;}
-  bus(c,v,x,y,[-Math.PI/2,0,Math.PI/2][v.dir],false,!free);
+  if(probe){
+   const p=at(probe.route,probe.age+u),hit=contacts.find(a=>a.id===v.id);
+   bus(c,v,p.x+(hit?.driver||0)*(hit?.dx||0),p.y+(hit?.driver||0)*(hit?.dy||0),p.a);continue;
+  }
+  const hit=contacts.find(a=>a.blockedId===v.id);
+  bus(c,v,x+(hit?.obstacle||0)*(hit?.dx||0),y+(hit?.obstacle||0)*(hit?.dy||0),[-Math.PI/2,0,Math.PI/2][v.dir],false,!free);
   dot(c,x+17,y-16,6.8,6.8,pending?'#ffd16c':free?'#e0edd6':'#35475d');word(c,pending?'Ⅱ':arrows[v.dir],x+17,y-13,8,pending?'#4d3f28':free?'#22475a':'#edf3ff');
+ }
+ for(const hit of contacts)if(hit.t>=0&&hit.t<16){
+  const f=hit.t/16,alpha=motion?1-f:.7, r=motion?10+f*11:9;
+  c.save();c.translate(hit.x,hit.y);c.globalAlpha=alpha;
+  c.strokeStyle='#fff0a0';c.lineWidth=1.7;
+  if(motion)for(let i=0;i<6;i++){
+   const a=i*Math.PI/3+.22,k=r+2+(i%2)*3;
+   c.beginPath();c.moveTo(Math.cos(a)*r*.78,Math.sin(a)*r*.78);c.lineTo(Math.cos(a)*k,Math.sin(a)*k);c.stroke();
+  }
+  c.beginPath();for(let i=0;i<12;i++){
+   const a=i*Math.PI/6,rad=(i%2?.34:1)*r*.78,x=Math.cos(a)*rad,y=Math.sin(a)*rad;
+   if(i===0)c.moveTo(x,y);else c.lineTo(x,y);
+  }
+  c.closePath();c.fillStyle='#ffe284';c.fill();c.strokeStyle='#b85a32';c.lineWidth=1;c.stroke();
+  dot(c,0,0,2.6,2.6,'#fff7d2');c.restore();
  }
  if(g.refill&&g.refill.v.route){
   const {x,y,a}=refillPose(g.refill.v,g.refill.age+u);bus(c,g.refill.v,x,y,a);

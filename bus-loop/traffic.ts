@@ -1,10 +1,11 @@
-import {at,bay,gateY,col,row,duration,dirs,probeRoute,type Route} from './roads';
+import {bodyEdge} from './contact';
+import {at,bay,gateY,col,row,duration,dirs,probeRoute,vehicleDimensions,vehicleScale,type Route} from './roads';
 import type {Game,Vehicle} from './endless';
 
 export type Pose={x:number,y:number,a:number};
 type Motion={v:Vehicle,route:Route,age:number,end:'park'|'exit'|'refill'|'probe',lane?:number};
-type Standing={v:Vehicle,p:Pose};
-const half=[[17,31],[27,35],[31,44],[34,52]].map(([w,l])=>[w*.77/2,l*.77/2]);
+type Standing={v:Vehicle,p:Pose,slot?:{lane:number,row:number}};
+const half=vehicleDimensions.map(([w,l])=>[w*vehicleScale/2,l*vehicleScale/2]);
 const sample=.125,padding=.8;
 export function gridPose(i:number,j:number,v:Vehicle):Pose{return {x:col(i),y:row(j),a:[-Math.PI/2,0,Math.PI/2][v.dir]}}
 export function bayPose(i:number):Pose{return {x:bay(i),y:gateY,a:0}}
@@ -41,7 +42,7 @@ function moving(g:Game,ignore:number):Motion[]{
 function stationary(g:Game,ignore:number):Standing[]{
  const out:Standing[]=[];
  for(const [i,v] of g.bays.entries())if(v&&v.id!==ignore&&v.state==='park')out.push({v,p:bayPose(i)});
- for(const [i,line] of g.q.entries())for(const [j,v] of line.entries())if(v&&v.id!==ignore)out.push({v,p:gridPose(i,j,v)});
+ for(const [i,line] of g.q.entries())for(const [j,v] of line.entries())if(v&&v.id!==ignore)out.push({v,p:gridPose(i,j,v),slot:{lane:i,row:j}});
  return out;
 }
 // A route reserves its complete swept timeline, including a destination where
@@ -73,11 +74,11 @@ export function yieldingRoute(g:Game,v:Vehicle,r:Route):Route|null{
  }
  return null;
 }
-export function blockedProbe(g:Game,v:Vehicle,i:number,j:number):Route|null{
+export function blockedProbe(g:Game,v:Vehicle,i:number,j:number){
  const p=gridPose(i,j,v),[dx,dy]=dirs[v.dir],fixed=stationary(g,v.id);
- const blocker=fixed.filter(o=>dx?(Math.sign(o.p.x-p.x)===dx&&o.p.y===p.y):
-  (Math.sign(o.p.y-p.y)===dy&&o.p.x===p.x)).sort((a,b)=>Math.hypot(a.p.x-p.x,a.p.y-p.y)-Math.hypot(b.p.x-p.x,b.p.y-p.y))[0];
- if(!blocker)return null;
+ const blocker=fixed.filter(o=>o.slot&&(dx?(Math.sign(o.p.x-p.x)===dx&&o.p.y===p.y):
+  (Math.sign(o.p.y-p.y)===dy&&o.p.x===p.x))).sort((a,b)=>Math.hypot(a.p.x-p.x,a.p.y-p.y)-Math.hypot(b.p.x-p.x,b.p.y-p.y))[0];
+ if(!blocker?.slot||g.probes?.some(z=>z.id===blocker.v.id||z.blocker?.id===blocker.v.id))return null;
  const span=Math.hypot(blocker.p.x-p.x,blocker.p.y-p.y);
  let dist=0;
  for(let d=.25;d<span;d+=.25){
@@ -85,8 +86,9 @@ export function blockedProbe(g:Game,v:Vehicle,i:number,j:number):Route|null{
   dist=d;
  }
  // Feedback only if approaching fixed traffic is itself unsafe right now.
+ dist=Math.min(dist,span-bodyEdge(v,dx,dy)-bodyEdge(blocker.v,-dx,-dy)-.35);
  const r=probeRoute(i,j,v.dir,dist);
- return dist>=2&&safeRoute(g,v,r,'probe')?r:null;
+ return dist>=2&&safeRoute(g,v,r,'probe')?{route:r,blocker:{...blocker.slot,id:blocker.v.id}}:null;
 }
 export function liveBodies(g:Game,u=0){
  const out=stationary(g,-1).filter(({v})=>!(g.probes||[]).some(p=>p.id===v.id)).map(({v,p})=>({id:v.id,k:v.k,...p,moving:false}));
