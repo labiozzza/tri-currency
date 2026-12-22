@@ -26,7 +26,7 @@ try{
  }
  const desktop=await browser.newContext({viewport:{width:1280,height:820}});
  await desktop.addInitScript(()=>{
-  const stats=window.__effectsProbe={contexts:0,starts:0,peak:0,winPeak:0,frames:0,keys:[],audioStates:[]};
+  const stats=window.__effectsProbe={contexts:0,starts:0,peak:0,winPeak:0,frames:0,keys:[],wheels:[],audioStates:[]};
   const AC=window.AudioContext,originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
   window.AudioContext=class extends AC{constructor(...args){super(...args);stats.contexts++;}};
   const taps=[];
@@ -39,6 +39,7 @@ try{
    return result;
   };
   OscillatorNode.prototype.start=function(...args){stats.starts++;return originalStart.apply(this,args);};
+  addEventListener('wheel',e=>stats.wheels.push({x:e.clientX,ctrl:e.ctrlKey,meta:e.metaKey,cancel:e.defaultPrevented,trusted:e.isTrusted}));
   addEventListener('keydown',e=>stats.keys.push({key:e.key,cancel:e.defaultPrevented,trusted:e.isTrusted}));
   function sample(){
     const won=!!document.querySelector('dialog.win[open]');
@@ -98,6 +99,13 @@ try{
  assert(keys.filter(x=>['=','-','0'].includes(x.key)).length===6);
  assert(keys.filter(x=>['=','-','0'].includes(x.key)).every(x=>x.cancel&&x.trusted));
  assert(keys.some(x=>x.key==='ArrowRight'&&!x.cancel&&x.trusted));
+ const wheelCDP=await desktop.newCDPSession(page);
+ for(const x of [5,640])for(const modifiers of [2,4])await wheelCDP.send('Input.dispatchMouseEvent',{type:'mouseWheel',x,y:400,deltaX:0,deltaY:-100,modifiers});
+ await wheelCDP.send('Input.dispatchMouseEvent',{type:'mouseWheel',x:5,y:400,deltaX:0,deltaY:-100,modifiers:0});
+ const wheels=await page.evaluate(()=>__effectsProbe.wheels);
+ assert.equal(wheels.filter(e=>e.ctrl||e.meta).length,4);assert(wheels.filter(e=>e.ctrl||e.meta).every(e=>e.cancel&&e.trusted),JSON.stringify(wheels));assert(wheels.some(e=>!e.ctrl&&!e.meta&&!e.cancel&&e.trusted));
+ assert.equal(await page.evaluate(()=>visualViewport.scale),1);
+
  await page.locator('#sound').click();
  let victoryPeak=0;
  const endGame=(await read(page)).games.easy;

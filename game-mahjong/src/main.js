@@ -223,11 +223,13 @@ function switchLevel(level){
 document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>switchLevel(b.dataset.level)));
 for(const type of ['gesturestart','gesturechange','dblclick','contextmenu','wheel'])
   app.addEventListener(type,e=>e.preventDefault(),{passive:false});
-document.addEventListener('keydown',e=>{
+// Capture DOM zoom combinations on the entire page, including desktop margins.
+window.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)e.preventDefault()},{capture:true,passive:false});
+window.addEventListener('keydown',e=>{
   if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
-  if(['+','-','=','0'].includes(e.key)||['Equal','Minus','Digit0','NumpadAdd','NumpadSubtract','Numpad0'].includes(e.code))
+  if(['+','-','=','_','0'].includes(e.key)||['Equal','Minus','Digit0','NumpadAdd','NumpadSubtract','Numpad0'].includes(e.code))
     e.preventDefault();
-},{capture:true});
+},{capture:true,passive:false});
 if(!game.tiles.length)session='Уровень пройден';
 save();render();syncPause();
 if(!game.tiles.length)showWin();
