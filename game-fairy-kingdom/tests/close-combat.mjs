@@ -3,7 +3,7 @@ import * as E from './legacy-fixture.mjs';
 const pos=g=>E.levelInfo(g).pads.find(p=>!p.allowed);
 function begin(g){g.status='wave';g.wave=1;g.queue=[{at:30000,type:'goblin'}];return g}
 function makeEnemy(g,d,kind='goblin',hp=2000){const [x,y]=E.pointOnPath(g.level,d);return {id:++g.serial,type:kind,x,y,d,hp,maxHp:hp,slow:0,held:false,pose:'run',hitUntil:0}}
-function stand(u,g,d){[u.x,u.y]=E.pointOnPath(g.level,d)}
+function stand(u,g,d){[u.x,u.y]=E.pointOnPath(g.level,d);delete u.rallyMoving;}
 function point(g,pad){
  let best=Infinity,result=0;
  for(let d=80;d<E.pathLength(g.level)-90;d+=2){const [x,y]=E.pointOnPath(g.level,d),q=Math.hypot(pad.x-x,pad.y-y);if(q<best){best=q;result=d}}
@@ -34,7 +34,7 @@ for(const [tower,path,troop] of [['barracks','shield','shieldguard'],['archerBar
   while(wait-->0&&g.enemies.some(e=>e.id===held.id)&&!g.combat.some(v=>v.kind==='release'&&v.type===troop))E.step(g);
   A(g.combat.some(v=>v.kind==='release'&&v.type===troop));
  }
- g.enemies=[held];u.hp=0;
+ g.enemies=[held];for(const w of g.units)if(w.id!==u.id)w.rallyMoving=true;u.hp=0;
  const before=held.d;E.step(g);A(held.d>before,'corpse may not pin');A.equal(held.engagedWith,undefined);
 }
 for(const role of ['ranger','mystic','warden','kisa']){

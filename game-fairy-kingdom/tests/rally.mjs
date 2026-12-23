@@ -24,7 +24,7 @@ for(const type of spawners)for(const branch of [null,...Object.keys(E.TOWER_BRAN
  assert(!a.custom&&a.x===a.defaultX&&a.y===a.defaultY);
  assert(!E.setRally(g,p.id,0,0));assert(!E.setRally(g,p.id,NaN,80));assert(!E.setRally(g,p.id,q.x,q.y));
  assert(!E.canRally(g,p.id,a.originX+a.range+1,a.originY));
- stage(g);E.step(g);
+ stage(g);E.step(g,180);
  const unit=g.units.find(u=>u.owner===g.towers[0].id),sib=g.units.find(u=>u.owner===g.towers[1].id),x=unit.x,y=unit.y;
  assert(E.setRally(g,p.id,dest.x,dest.y));assert.equal(unit.x,x);assert.equal(unit.y,y);
  assert.equal(unit.pose,'run');assert(!sib.rallyMoving);
@@ -36,17 +36,18 @@ for(const type of spawners)for(const branch of [null,...Object.keys(E.TOWER_BRAN
  // Rank increases keep the position. Neither disengagement nor cooldown
  // placing/resetting can manufacture a second unit.
  if(branch){assert(E.upgrade(g,p.id));assert.equal(E.rallyInfo(g,p.id).x,dest.x);}
- const cooldown=g.towers[0].cd,id=unit.id;
- assert(E.resetRally(g,p.id));assert.equal(g.towers[0].cd,cooldown);assert.equal(unit.id,id);
+ const cooldown=[...g.towers[0].squad],id=unit.id,owner=g.towers[0].id;
+ assert(E.resetRally(g,p.id));assert.deepEqual(g.towers[0].squad,cooldown);assert.equal(unit.id,id);
  assert(unit.rallyMoving);assert(!E.rallyInfo(g,p.id).custom);assert(!E.resetRally(g,p.id));
  until(g,()=>!unit.rallyMoving);
  assert(dist(unit,{x:a.defaultX,y:a.defaultY})<.035);
  assert(E.setRally(g,p.id,dest.x,dest.y));unit.hp=0;E.step(g);
- assert(g.units.every(u=>u.id!==id));const before=g.towers[0].cd;
- if(before>1){E.step(g,before-1);assert(!g.units.some(u=>u.owner===g.towers[0].id),'rally skips normal respawn delay')}
- until(g,()=>g.units.some(u=>u.owner===g.towers[0].id),before+2);
- const born=g.units.find(u=>u.owner===g.towers[0].id);assert.notEqual(born.id,id);assert(born.rallyMoving);assert(dist(born,{x:p.x,y:p.y})<6);
+ assert(g.units.every(u=>u.id!==id));const before=g.towers[0].squad[0]-g.ticks;
+ if(before>1){E.step(g,before-1);assert(!g.units.some(u=>u.owner===owner&&u.slot===0),'rally skips normal respawn delay')}
+ until(g,()=>g.units.some(u=>u.owner===owner&&u.slot===0),before+2);
+ const born=g.units.find(u=>u.owner===owner&&u.slot===0);assert.notEqual(born.id,id);assert(born.rallyMoving);assert(dist(born,{x:p.x,y:p.y})<6);
  until(g,()=>!born.rallyMoving);assert(dist(born,dest)<.035);
+ assert.equal(g.units.filter(u=>u.owner===owner).length,3);
 }
 {
  const g=create(),p=positions(g)[0];assert(E.buy(g,p.id,'archer'));
@@ -69,7 +70,8 @@ if(original)for(const type of [...spawners,'archer','sun','crystal']){
   const old=create(original),p=positions(old)[0];
   assert(original.buy(old,p.id,type));if(branch)assert(original.upgrade(old,p.id,branch));assert(original.startWave(old));
   const migrated=E.restore(JSON.stringify(old));assert.deepEqual(migrated,old);
-  for(let i=0;i<25;i++){E.step(migrated,43);original.step(old,43);assert.deepEqual(migrated,old,'untouched fixture must behave exactly as original');}
+  if(E.TOWERS[type].unit){E.step(migrated,45);const m=migrated.units.filter(u=>u.owner===migrated.towers[0].id);assert(!migrated.towers[0].rally);assert.equal(m.length,3);assert.equal(new Set(m.map(u=>u.slot)).size,3);}
+  else for(let i=0;i<25;i++){E.step(migrated,43);original.step(old,43);assert.deepEqual(migrated,old,'untouched shooting fixture must behave exactly as original');}
  }
 }
-console.log('PASS all 15 summon archetypes, live/new/reset/independent/custom engagement, exact cooldown/rank and save/restore; untouched original battles identical');
+console.log('PASS all 15 summon archetypes, live/new/reset/independent/custom engagement, exact cooldown/rank and save/restore; untouched shooting battles identical; original summoning saves expand on the schedule');

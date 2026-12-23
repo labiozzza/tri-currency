@@ -90,3 +90,5 @@ html,body{touch-action:pan-x pan-y}.hero-select{display:grid;grid-template-rows:
 #rally-mode[data-edge=bottom]{top:auto;bottom:8px}
 
 #rally-mode[data-edge=side]{top:8px;bottom:auto;left:8px;transform:none;width:var(--rally-side-width,180px);max-width:var(--rally-side-width,180px);box-sizing:border-box}
+
+#command-menu .squad-strength{display:flex;gap:5px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:5px 7px;border:1px solid #84ad80;border-radius:7px;background:#284b34;color:#d5f5bd;margin:4px 0}#command-menu .squad-strength b{font:bold .78rem Georgia}#command-menu .squad-strength small{font:.62rem system-ui;color:#d5e0ba}

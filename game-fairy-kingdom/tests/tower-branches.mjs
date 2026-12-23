@@ -66,8 +66,15 @@ if(O)for(const type of Object.keys(E.TOWERS))for(const rank of [1,2,3]){
  const old=O.newGame(49),pad=p(old,type);delete old.branchRules;old.gold=2000;
  assert(O.buy(old,pad.id,type));for(let i=1;i<rank;i++)assert(O.upgrade(old,pad.id));
  O.startWave(old);O.step(old,115);
- const migrated=E.restore(JSON.stringify(old));assert.deepEqual(migrated,old,'no saved legacy stats/units/IDs changed');
- for(let t=0;t<18;t++){E.step(migrated,35);O.step(old,35);assert.deepEqual(migrated,old,'exact legacy wave state and timing');}
+ const migrated=E.restore(JSON.stringify(old));
+ if(E.TOWERS[type].unit){
+  const first=old.units.find(u=>u.owner===old.towers[0].id);
+  if(first){const actual=migrated.units.find(u=>u.id===first.id);assert(actual);assert.deepEqual(actual,{...first,slot:0});}
+  E.step(migrated,32);assert.equal(migrated.units.filter(u=>u.owner===migrated.towers[0].id).length,3);
+ }else{
+  assert.deepEqual(migrated,old,'no saved legacy stats/units/IDs changed');
+  for(let t=0;t<18;t++){E.step(migrated,35);O.step(old,35);assert.deepEqual(migrated,old,'exact legacy wave state and timing');}
+ }
  if(rank===2&&migrated.status==='wave'){
   const preview=E.previewUpgrade(migrated,pad.id);assert.equal(preview.choices.length,3);assert(preview.choices.some(c=>c.id==='legacy'));
   assert(E.upgrade(migrated,pad.id,'legacy'));

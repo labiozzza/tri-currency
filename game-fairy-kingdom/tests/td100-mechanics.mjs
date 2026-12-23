@@ -60,18 +60,18 @@ assert.equal(E.unlocks(7).heroSlots,1);assert.equal(E.unlocks(15).heroSlots,2);a
  const monkPad=E.levelInfo(g).pads.find(v=>!v.allowed),near=E.levelInfo(g).pads.find(v=>!v.allowed&&v.id!==monkPad.id&&Math.hypot(monkPad.x-v.x,monkPad.y-v.y)<145);
  const second=E.levelInfo(g).pads.find(v=>!v.allowed&&v.id!==monkPad.id&&v.id!==near.id);
  assert(second);assert(E.buy(g,monkPad.id,'monkBarracks'));assert(E.buy(g,near.id,'barracks'));assert(E.buy(g,second.id,'monkBarracks'));
- staged(g);E.step(g);
- const monk=g.units.find(u=>u.type==='monk'),ally=g.units.find(u=>u.type==='guard');const other=g.units.find(u=>u.type==="monk"&&u.id!==monk.id);other.x=monk.x-8;other.y=monk.y+10;ally.x=monk.x+24;ally.y=monk.y;ally.hp=40;
+ staged(g);E.step(g,180);
+ const monk=g.units.find(u=>u.type==='monk'),ally=g.units.find(u=>u.type==='guard');const other=g.units.find(u=>u.type==="monk"&&u.id!==monk.id);other.x=monk.x-8;other.y=monk.y+10;ally.x=monk.x+24;ally.y=monk.y;ally.hp=ally.maxHp*.20;
  g.enemies.push(foe(g,monkPad));
  until(g,()=>g.shots.some(s=>s.type==='monk-heal'));
  const shot=g.shots.find(s=>s.type==='monk-heal');assert.equal(g.shots.filter(s=>s.type==='monk-heal'&&s.targetId===ally.id).length,1);assert.equal(shot.targetId,ally.id);assert(!event(g,'heal','monk-heal'));
  const saved=E.restore(snapshot(g));assert.deepEqual(saved,g);
  const n=shot.hit-g.ticks;E.step(g,n);E.step(saved,n);assert.deepEqual(saved,g);
- const healed=event(g,'heal','monk-heal');assert(healed&&healed.healing>0&&healed.healing<=17);assert.equal(healed.hit,g.ticks);assert(g.events.includes('heal'));assert(ally.hp<=ally.maxHp);assert.equal(ally.healedUntil,g.ticks+84);
+ const healed=event(g,'heal','monk-heal');assert(healed&&healed.healing>0&&healed.healing<=E.towerStats('monkBarracks',1).heal);assert.equal(healed.hit,g.ticks);assert(g.events.includes('heal'));assert(ally.hp<=ally.maxHp);assert.equal(ally.healedUntil,g.ticks+84);
  ally.hp=ally.maxHp;until(g,()=>!!event(g,'release','monk'),700);
 }
 {
- const g=E.newGame(29),p1=E.levelInfo(g).pads.find(v=>!v.allowed);assert(E.buy(g,p1.id,'archerBarracks'));staged(g);
+ const g=E.newGame(29),p1=E.levelInfo(g).pads.find(v=>!v.allowed);assert(E.buy(g,p1.id,'archerBarracks'));staged(g);E.step(g,180);
  g.enemies=[foe(g,p1,'bat')];
  until(g,()=>!!event(g,'impact','archer-recruit'));assert(event(g,'release','archer-recruit'));
 }
