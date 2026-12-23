@@ -216,7 +216,7 @@ const built=(g,pad)=>g.towers.find(t=>t.pad===pad);
 const signal=(g,e)=>{g.eventSeq=(g.eventSeq||0)+1;if(g.events.length>=20)g.events.shift();g.events.push(e)};
 export function buy(g,pad,type){
  const m=Object.hasOwn(TOWERS,type)?TOWERS[type]:null,p=padOf(g,pad);
- if(!playing(g)||!m||!p||built(g,pad)||g.gold<m.cost||!unlocks(g).towers.includes(type)||p.allowed&&!p.allowed.includes(type)||g.towers.length>=BUILD_LIMIT)return false;
+ if(!playing(g)||!m||!p||built(g,pad)||g.gold<m.cost||!unlocks(g).towers.includes(type)||p.heroOnly||p.allowed&&!p.allowed.includes(type)||g.towers.length>=BUILD_LIMIT)return false;
  if((isV2(g)||p.dynamic)&&!canBuildAt(g,p.x,p.y,type))return false;
  const [ax,ay]=anchor(g,p.x,p.y);g.gold-=m.cost;
  g.towers.push({id:++g.serial,pad,type,rank:1,target:'first',cd:0,spent:m.cost,x:p.x,y:p.y,ax,ay});
@@ -235,9 +235,12 @@ const towerPenetration=(m,type,b)=>b?.pen??(m.form==='splash'?.98:type==='sun'?.
 const unitRange=(m,rank,b)=>m.range+(rank-1)*12+(b?.range??0);
 const unitPower=(u,rank)=>u.damage*[1,1.62,2.43][rank-1];
 const unitCycle=(u,type)=>u.cycle??(type==='hound'?22:type==='wisp'?30:28);
-const unitHP=(t,m)=>m.hp*[1,1.54,2.25][t.rank-1];
+export const SQUAD_SIZE=3, SQUAD_STAGGER=12;
+const SQUAD_HP=.43, SQUAD_DAMAGE=.345, SQUAD_HEAL=.43;
+const unitHP=(t,m)=>m.hp*[1,1.54,2.25][t.rank-1]*SQUAD_HP;
 const unitRespawn=(u,rank)=>u.respawn-(rank-1)*23;
 const monkHeal=(rank,u)=>u?.heal?.[rank-1]??[17,25,36][rank-1];
+const squadHeal=(rank,u)=>Math.max(1,Math.round(monkHeal(rank,u)*SQUAD_HEAL));
 const HEAL_INTERVAL=96,HEAL_RECIPIENT=84;
 const unitSlow=(u,type)=>u.slow??(type==='wisp'?31:type==='hound'?21:0);
 const unitArea=(u,type)=>u.area??(type==='wisp'?29:0);
@@ -252,8 +255,8 @@ export function towerStats(type,rank,branchId='legacy'){
  if(!u)return {...base,range:towerRange(m,rank,b),damage:towerPower(m,rank,b),interval:towerInterval(m,rank,b),area:towerArea(m,rank,b),slow:towerSlow(m,b),
   airMultiplier:towerAir(type),penetration:towerPenetration(m,type,b),targetAir:true};
  const interval=unitCycle(u,troop),power=unitPower(u,rank);
- return {...base,range:unitRange(m,rank,b),damage:u.ranged?power:power*interval*TICK,interval,troop,unitSprite:troop,hp:unitHP({rank},u),
-  respawn:unitRespawn(u,rank),heal:u.healer?monkHeal(rank,u):null,healInterval:u.healer?(u.healInterval??HEAL_INTERVAL):null,
+ return {...base,range:unitRange(m,rank,b),damage:(u.ranged?power:power*interval*TICK)*SQUAD_DAMAGE,interval,squadSize:SQUAD_SIZE,spawnStagger:SQUAD_STAGGER,troop,unitSprite:troop,hp:unitHP({rank},u),
+  respawn:unitRespawn(u,rank),heal:u.healer?squadHeal(rank,u):null,healInterval:u.healer?(u.healInterval??HEAL_INTERVAL):null,
   healRange:u.healer?(u.healRange??133):null,reach:u.reach,speed:u.speed,area:unitArea(u,troop),slow:unitSlow(u,troop),penetration:unitPen(u,troop),
   targetAir:!!u.flying,ranged:!!u.ranged,block:!!u.block};
 }
@@ -279,11 +282,10 @@ export function upgrade(g,pad,branchId){
  const n=upgradeCost(t.type,t.rank);if(g.gold<n)return false;
  g.gold-=n;t.spent+=n;t.rank++;
  if(b)t.branch=b.id;
- const ally=g.units.find(u=>u.owner===t.id&&u.hp>0);
- if(ally){
+ for(const ally of g.units.filter(u=>u.owner===t.id&&u.hp>0)){
   if(b?.unit&&b.unit!==ally.type){
    const fraction=Math.max(0,Math.min(1,ally.hp/ally.maxHp));ally.type=b.unit;ally.maxHp=unitHP(t,UNITS[ally.type]);
-   ally.hp=ally.maxHp*fraction;ally.anim=null;ally.pose='idle';
+   ally.hp=ally.maxHp*fraction;ally.anim=null;ally.pose=ally.rallyMoving?'run':'idle';
   }else{ally.maxHp=unitHP(t,UNITS[ally.type]);ally.hp=Math.min(ally.maxHp,ally.hp*1.2);}
  }
  signal(g,'upgrade');return true;
@@ -297,6 +299,26 @@ export function sell(g,pad){
 const rallyRadius=t=>Math.min(130,Math.round(unitRange(TOWERS[t.type],t.rank,spec(t.type,t.branch))*.88));
 const spawnTower=t=>Boolean(t&&TOWERS[t.type]?.form==='summon');
 const rallyAnchor=t=>t.rally??{x:t.ax,y:t.ay};
+function squadPost(g,t,slot=0){
+ const a=rallyAnchor(t);if(slot===0)return a;
+ const angle=Math.atan2(a.y-t.y,a.x-t.x),side=slot===1?-1:1;
+ const occupied=slot===1?[a]:[a,squadPost(g,t,1)];
+ const valid=(x,y)=>x>=8&&x<=W-8&&y>=8&&y<=H-8&&occupied.every(p=>D(p.x,p.y,x,y)>=16**2)&&
+  !obstruction(g,x,y,7)&&!g.towers.some(v=>v!==t&&D(v.x,v.y,x,y)<17**2);
+ const ideal=angle+side*Math.PI*.62;
+ for(const radius of [25,32,42,53,70,89,106]){
+  for(const turn of [0,.32,-.32,.65,-.65,1,-1,1.35,-1.35,1.8,-1.8,2.2,-2.2,2.7,-2.7,Math.PI]){
+   const x=a.x+Math.cos(ideal+turn)*radius,y=a.y+Math.sin(ideal+turn)*radius;
+   if(valid(x,y))return {x,y};
+  }
+ }
+ // Keep a distinct safe-world point even for deliberately malformed arena data.
+ return {x:Math.max(8,Math.min(W-8,a.x+(a.x<W*.5?1:-1)*slot*18)),y:Math.max(8,Math.min(H-8,a.y))};
+}
+export function squadPosts(g,pad){
+ const t=g?.towers?.find(t=>t.pad===pad);
+ return !spawnTower(t)?[]:Array.from({length:SQUAD_SIZE},(_,slot)=>({slot,...squadPost(g,t,slot)}));
+}
 function allowedRally(g,t,x,y){
  if(!spawnTower(t)||!Number.isFinite(x)||!Number.isFinite(y)||x<14||x>W-14||y<14||y>H-14||D(x,y,t.x,t.y)>rallyRadius(t)**2)return false;
  return !obstruction(g,x,y,10)&&!map(g).pads.some(p=>p.id!==t.pad&&D(x,y,p.x,p.y)<18**2);
@@ -310,8 +332,8 @@ export function canRally(g,pad,x,y){
  const t=g?.towers?.find(v=>v.pad===pad);return !!t&&playing(g)&&allowedRally(g,t,x,y);
 }
 function rallyOrder(g,t){
- const a=rallyAnchor(t);
  for(const u of g.units)if(u.owner===t.id&&!u.heroId&&u.hp>0){
+  const a=squadPost(g,t,u.slot??0);
   u.anim=null;
   if(D(u.x,u.y,a.x,a.y)>.01){u.rallyMoving=true;u.pose='run';}
   else{delete u.rallyMoving;u.pose='idle';}
@@ -344,8 +366,32 @@ export function summonKisa(g,pad){
 const REDEPLOY=360,ORDER_PAUSE=210;
 function deployedUnit(g,id){return g.units.find(u=>u.heroId===id&&u.hp>0)}
 function pointOrder(g,d,p){
- const [ax,ay]=anchor(g,p.x,p.y);
+ const [ax,ay]=p.heroOnly?[p.x,p.y]:anchor(g,p.x,p.y);
  Object.assign(d,{pad:p.id,x:p.x,y:p.y,ax,ay});
+}
+const heroTerrain=(g,x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=18&&x<=W-18&&y>=18&&y<=H-18&&!obstruction(g,x,y,13);
+export function canHeroAt(g,id,x,y){
+ if(!g||!playing(g)||typeof id!=='string'||!heroTerrain(g,x,y))return false;
+ return !g.towers.some(t=>D(x,y,t.x,t.y)<30**2)&&
+  !g.heroDeploys.some(d=>d.id!==id&&D(x,y,d.x,d.y)<27**2)&&
+  !g.units.some(u=>u.hp>0&&u.heroId!==id&&D(x,y,u.x,u.y)<23**2)&&
+  !g.enemies.some(e=>e.hp>0&&D(x,y,e.x,e.y)<21**2);
+}
+function atHeroSite(g,id,x,y,act){
+ if(!canHeroAt(g,id,x,y))return false;
+ x=Math.round(x*10)/10;y=Math.round(y*10)/10;
+ if(!canHeroAt(g,id,x,y))return false;
+ const old=g.buildSites,n=(g.plotSerial??0)+1,site='plot-'+n;
+ g.buildSites=[...(old??[]),{id:site,x,y,dynamic:true,heroOnly:true}];
+ if(!act(site)){if(old)g.buildSites=old;else delete g.buildSites;return false;}
+ g.plotSerial=n;return site;
+}
+export function deployWarriorAt(g,roster,id,x,y){
+ return atHeroSite(g,id,x,y,pad=>deployWarrior(g,roster,id,pad));
+}
+export function moveWarriorAt(g,id,x,y){
+ const d=g?.heroDeploys?.find(d=>d.id===id);
+ return d&&D(d.x,d.y,x,y)>=1?atHeroSite(g,id,x,y,pad=>moveWarrior(g,id,pad,true)):false;
 }
 export function deployWarrior(g,roster,id,pad){
  const gate=unlocks(g);
@@ -362,11 +408,11 @@ function materialize(g,d){
  const m=WARRIORS[d.type];
  g.units.push({id:++g.serial,owner:0,heroId:d.id,heroClass:d.type,heroName:d.name,heroLevel:d.level,type:m.sprite,x:d.x,y:d.y,hp:d.stats.hp,maxHp:d.stats.hp,pose:'idle'});
 }
-export function moveWarrior(g,id,pad){
+export function moveWarrior(g,id,pad,queueMarch=false){
  const d=g.heroDeploys.find(h=>h.id===id),p=padOf(g,pad),u=deployedUnit(g,id);
  if(!playing(g)||!d||!p||!u||d.pad===pad||d.order||g.heroDeploys.some(v=>v.pad===pad)||g.ticks<(d.readyAt||0))return false;
  pointOrder(g,d,p);pruneSites(g);u.anim=null;
- if(g.status==='ready'){u.x=p.x;u.y=p.y;u.pose='idle'}
+ if(g.status==='ready'&&!queueMarch){u.x=p.x;u.y=p.y;u.pose='idle'}
  else{d.order='move';u.pose='run'}
  signal(g,'hero-move');return true;
 }
@@ -548,12 +594,25 @@ function shoot(g,t,m,index,reserved){
  reserved.set(e.id,(reserved.get(e.id)||0)+damageValue(e,power,data.pen));
  t.cd=towerInterval(m,t.rank,b);
 }
+function ensureSquad(g,t){
+ if(t.squad)return;
+ const occupants=g.units.filter(u=>u.owner===t.id&&!u.heroId&&!u.temp&&u.hp>0);
+ const slots=[g.ticks+Math.max(0,t.cd??0),g.ticks+SQUAD_STAGGER,g.ticks+2*SQUAD_STAGGER];
+ for(const [i,u] of occupants.slice(0,SQUAD_SIZE).entries()){u.slot=i;slots[i]=null;}
+ t.squad=slots;
+}
 function summon(g,t,m){
- const ally=g.units.find(a=>a.owner===t.id&&a.hp>0);
- if(ally)return;if(t.cd>0){t.cd--;return}
+ ensureSquad(g,t);
  const troop=spec(t.type,t.branch)?.unit??m.unit,kind=UNITS[troop],hp=unitHP(t,kind);
- g.units.push({id:++g.serial,owner:t.id,type:troop,x:t.x,y:t.y,hp,maxHp:hp,pose:t.rally?'run':'idle',armorUnit:true,...(t.rally?{rallyMoving:true}:{})});
- t.cd=unitRespawn(kind,t.rank);signal(g,'summon');
+ const occupied=new Set(g.units.filter(a=>a.owner===t.id&&a.hp>0&&!a.heroId&&!a.temp).map(a=>a.slot));
+ for(let slot=0;slot<SQUAD_SIZE;slot++){
+  if(occupied.has(slot))continue;
+  if(t.squad[slot]===null){t.squad[slot]=g.ticks+unitRespawn(kind,t.rank);continue;}
+  if(t.squad[slot]>g.ticks)continue;
+  const spread=(slot===1?-1:slot===2?1:0)*7;
+  g.units.push({id:++g.serial,owner:t.id,slot,type:troop,x:t.x+spread,y:t.y,hp,maxHp:hp,pose:'run',armorUnit:true,rallyMoving:true});
+  t.squad[slot]=null;signal(g,'summon');
+ }
 }
 function moveUnit(u,x,y,speed){
  const dx=x-u.x,dy=y-u.y,len=Math.hypot(dx,dy),n=Math.min(len,speed*TICK);
@@ -607,7 +666,7 @@ function allies(g,index){
    }
    continue;
   }
-  const post=hero||u.temp?null:t.rally;
+  const post=hero||u.temp?null:squadPost(g,t,u.slot??0);
   const postX=post?.x??t.ax,postY=post?.y??t.ay;
   if(u.rallyMoving&&!hero&&!u.temp){
    u.pose='run';moveUnit(u,postX,postY,speed);
@@ -615,7 +674,7 @@ function allies(g,index){
    continue;
   }
   if(u.ultUntil>g.ticks){u.pose='ultimate';continue}
-  const range=u.temp?65:(hero?m.range:unitRange(m,t.rank,spec(t.type,t.branch))),power=hero?hero.stats.damage:unitPower(kind,t.rank)*(u.temp?.52:1);
+  const range=u.temp?65:(hero?m.range:unitRange(m,t.rank,spec(t.type,t.branch))),power=hero?hero.stats.damage:unitPower(kind,t.rank)*(u.temp?.52:SQUAD_DAMAGE);
   const reach=kind.reach,cycle=hero?hero.stats.cycle:unitCycle(kind,u.type);
   const wind=hero?hero.stats.wind:kind.wind??(u.type==='hound'?8:u.type==='wisp'?12:11);
   const ranged=!!kind.ranged,air=hero?!!m.flyingTarget:!!kind.flying;
@@ -650,7 +709,7 @@ function allies(g,index){
   if(!u.anim&&kind.healer&&g.ticks>=(u.healAt||0)){
    const wounded=cast();
    if(wounded){
-    const strength=monkHeal(t.rank,kind),healWind=kind.healWind??14,healTravel=kind.healTravel??10;
+    const strength=squadHeal(t.rank,kind),healWind=kind.healWind??14,healTravel=kind.healTravel??10;
     begin(g,u,wounded,'unit',u.type+'-heal',healWind,healTravel,cycle-healWind,{power:0,pen:0,slow:0,splash:0,healing:strength});
     u.healAt=g.ticks+(kind.healInterval??HEAL_INTERVAL);continue;
    }
@@ -787,19 +846,19 @@ export function restore(raw){
  if(g.mode!=null&&!['campaign','survival'].includes(g.mode))return null;
  if(g.mode==='survival'&&(!SURVIVAL_MAPS[g.survival]||SURVIVAL_MAPS[g.survival].level!==g.level||!Object.hasOwn(DIFFICULTIES,g.difficulty)||g.status==='won'))return null;
  if(![g.gold,g.lives,g.wave,g.ticks,g.waveTick,g.cursor,g.serial].every(x=>Number.isSafeInteger(x)&&x>=0)||g.mode!=='survival'&&g.wave>baseInfo(g).waves.length)return null;
- if(![g.towers,g.units,g.enemies,g.shots,g.events,g.queue].every(Array.isArray)||g.towers.length>BUILD_LIMIT||g.units.length>BUILD_LIMIT+10||g.enemies.length>260||g.queue.length>260)return null;
+ if(![g.towers,g.units,g.enemies,g.shots,g.events,g.queue].every(Array.isArray)||g.towers.length>BUILD_LIMIT||g.units.length>BUILD_LIMIT*SQUAD_SIZE+10||g.enemies.length>260||g.queue.length>260)return null;
  if(g.layoutVersion!=null&&g.layoutVersion!==1&&!isV2(g))return null;
  if(g.buildSites!=null){
   if(!Array.isArray(g.buildSites)||g.buildSites.length>BUILD_LIMIT+3||!Number.isSafeInteger(g.plotSerial)||g.plotSerial<0)return null;
   const ids=new Set();
   for(const p of g.buildSites){
-   if(!(p?.dynamic===true)||typeof p.id!=='string'||!/^plot-[1-9][0-9]*$/.test(p.id)||Number(p.id.slice(5))>g.plotSerial||ids.has(p.id)||terrainReason(g,p.x,p.y))return null;
+   if(!(p?.dynamic===true)||typeof p.id!=='string'||!/^plot-[1-9][0-9]*$/.test(p.id)||Number(p.id.slice(5))>g.plotSerial||ids.has(p.id)||(p.heroOnly?!heroTerrain(g,p.x,p.y):terrainReason(g,p.x,p.y)))return null;
    ids.add(p.id);
   }
  }
  const validRoute=v=>v==null||Number.isInteger(v)&&v>=0&&v<routeCount(g);
  if(g.towers.some(t=>!Object.hasOwn(TOWERS,t.type)||!padOf(g,t.pad)||
-    (!!padOf(g,t.pad).dynamic&&(t.x!==padOf(g,t.pad).x||t.y!==padOf(g,t.pad).y))||!Number.isInteger(t.rank)||t.rank<1||t.rank>3||(t.branch!=null&&(t.rank===1||!spec(t.type,t.branch))))
+    (!!padOf(g,t.pad).dynamic&&(padOf(g,t.pad).heroOnly||t.x!==padOf(g,t.pad).x||t.y!==padOf(g,t.pad).y))||!Number.isInteger(t.rank)||t.rank<1||t.rank>3||(t.branch!=null&&(t.rank===1||!spec(t.type,t.branch))))
    ||g.enemies.some(e=>!Object.hasOwn(ENEMIES,e.type)||!validRoute(e.route)||(e.routeDistance!=null&&e.routeDistance!==pathLength(g,e.route??0))||![e.x,e.y,e.d,e.hp,e.maxHp].every(Number.isFinite))
    ||g.units.some(u=>!Object.hasOwn(UNITS,u.type)||![u.x,u.y,u.hp,u.maxHp].every(Number.isFinite))
    ||g.queue.some(v=>!Object.hasOwn(ENEMIES,v.type)||!validRoute(v.route)||!Number.isSafeInteger(v.at)||v.at<0)
@@ -813,6 +872,19 @@ export function restore(raw){
  // Legacy saves never receive a rally property; valid optional orders round-trip.
  for(const t of game.towers)if(t.rally!=null&&!allowedRally(game,t,t.rally.x,t.rally.y))delete t.rally;
  for(const u of game.units)if(Object.hasOwn(u,'rallyMoving')&&(u.rallyMoving!==true||u.heroId||u.temp||!game.towers.some(t=>t.id===u.owner&&spawnTower(t))))delete u.rallyMoving;
+ for(const t of game.towers){
+  if(!spawnTower(t))continue;
+  const owned=game.units.filter(u=>u.owner===t.id&&!u.heroId&&!u.temp&&u.hp>0);
+  if(owned.length>SQUAD_SIZE)return null;
+  if(t.squad!=null){
+   if(!Array.isArray(t.squad)||t.squad.length!==SQUAD_SIZE||t.squad.some(n=>n!==null&&(!Number.isSafeInteger(n)||n<0)))return null;
+   const slots=new Set();
+   for(const u of owned){
+    if(!Number.isInteger(u.slot)||u.slot<0||u.slot>=SQUAD_SIZE||slots.has(u.slot)||t.squad[u.slot]!==null)return null;
+    slots.add(u.slot);
+   }
+  }else if(owned.length){ensureSquad(game,t);}
+ }
  game.heroDeploys??=[];pruneSites(game);
  game.ruleset??=1;
  for(const d of game.heroDeploys)if(d.type==='warden'&&/^Руна(?: [0-9]+)?$/.test(d.name))d.name=d.name.replace('Руна','Свят');

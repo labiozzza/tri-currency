@@ -82,8 +82,8 @@ export function boardPainter(canvas,art,branches={}){
  canvas.dataset.routes=String(paths.length);
  aim=level.pads.map(p=>({id:p.id,x:p.x,y:p.y}));
  const markedIds=new Set(g.towers.map(t=>t.pad));for(const d of g.heroDeploys??[])markedIds.add(d.pad);
- if(version>=2&&!rallyHero){const guides=aim.filter(p=>!markedIds.has(p.id)&&!p.id.startsWith('plot-')),chosen=[];if(guides.length){chosen.push([...guides].sort((a,b)=>Math.hypot(a.x-300,a.y-320)-Math.hypot(b.x-300,b.y-320))[0]);while(chosen.length<Math.min(6,guides.length)){const remaining=guides.filter(x=>!chosen.includes(x));remaining.sort((a,b)=>Math.min(...chosen.map(p=>Math.hypot(p.x-b.x,p.y-b.y)))-Math.min(...chosen.map(p=>Math.hypot(p.x-a.x,p.y-a.y))));chosen.push(remaining[0]);}}for(const q of chosen)markedIds.add(q.id);if(id&&id!=='$free')markedIds.add(id);}
- else for(const p of aim)markedIds.add(p.id);
+ // No reserved plus-point list: legacy, survival and V2 all use free terrain taps.
+ if(id&&id!=='$free')markedIds.add(id);
  visibleAim=aim.filter(p=>markedIds.has(p.id));
  const choose=freePoint??aim.find(p=>p.id===id);if(choose&&!rallyOrder){const radius=index??40;c.beginPath();c.arc(choose.x,choose.y,radius,0,Math.PI*2);c.fillStyle='#fbe3a313';c.fill();stroke(c,'#fbe3a3a6',2);}
  // A rally flag is a real world anchor, not a HUD overlay. Order radius applies only to the selected troop tower.
@@ -125,13 +125,14 @@ export function boardPainter(canvas,art,branches={}){
  ellipse(c,q.x,q.y,Math.min(q.h*.36,22),q.h*.12,'#0b141a78');
  if(opponent&&q.type==='enemy'){c.save();c.beginPath();c.ellipse(q.x,q.y,Math.min(24,q.h*.42),7,0,0,Math.PI*2);stroke(c,'#ffba888f',2);c.restore();}
  if(o.heroId){c.beginPath();c.ellipse(q.x,q.y,o.heroId===selectedHero?25:18,o.heroId===selectedHero?9:6,0,0,Math.PI*2);stroke(c,o.heroId===selectedHero?'#fff0a0':'#eddb89',o.heroId===selectedHero?3:1.8);if(o.heroId===selectedHero){c.beginPath();c.ellipse(q.x,q.y,29,12,0,0,Math.PI*2);stroke(c,'#9debe88c',2);}}
- if(sprite){drawn[q.type]++;if(q.type==='unit')unitFrames.push({id:o.id,key:q.key,state,url:sprite.url});const width=q.h*ratio(sprite);c.save();if(o.hitUntil>g.ticks)c.filter='brightness(1.28) saturate(.84)';
+ if(sprite){drawn[q.type]++;if(q.type==='unit')unitFrames.push({id:o.id,owner:o.owner,slot:o.slot,key:q.key,state,url:sprite.url});const width=q.h*ratio(sprite);c.save();if(o.hitUntil>g.ticks)c.filter='brightness(1.28) saturate(.84)';
  if(moving&&direction<0){c.translate(q.x+offsetX,0);c.scale(-1,1);draw(c,sprite,0,py,width,q.h);}else draw(c,sprite,q.x+offsetX,py,width,q.h);
  c.restore();}else throw Error('Required world sprite missing: '+q.key);
  if(o.protectedUntil>g.ticks){const f=art.frame('kisa-ward','idle',time);c.save();c.globalAlpha=Math.min(.48,(o.protectedUntil-g.ticks)/36);if(f)draw(c,f,q.x,py-q.h*.3,q.h*.92,q.h*.8);c.beginPath();c.ellipse(q.x,py-q.h*.3,q.h*.29,q.h*.38,0,0,Math.PI*2);stroke(c,'#c2e6ff',1.9);c.restore();}
  if(q.type==='tower'&&active){const r=state==='windup'?5+5*(fraction??0):state==='strike'?12:3;const tint=o.type==='sun'?'#ffe491':o.type==='crystal'?'#b2f5ff':'#f5e1a1';c.save();c.shadowColor=tint;c.shadowBlur=10;dot(c,q.x,py-q.h*.67,r,tint+'90');c.restore();}
  if(o.hp<o.maxHp){const hw=q.h*.48;c.fillStyle='#172428';c.fillRect(q.x-hw/2,py-q.h*.9,hw,5);c.fillStyle=q.type==='enemy'?'#ef9778':'#9ad9ad';c.fillRect(q.x-hw/2,py-q.h*.9,hw*Math.max(0,o.hp/o.maxHp),5);}
  if(o.heroId){c.font='bold 11px system-ui';c.textAlign='center';c.lineWidth=2.5;c.strokeStyle='#1a291f';c.strokeText(o.heroName??'Герой',q.x,q.y+11);c.fillStyle='#ffecaa';c.fillText(o.heroName??'Герой',q.x,q.y+11);}
+ if(q.type==='tower'&&Array.isArray(o.squad)){const live=new Set(g.units.filter(u=>u.owner===o.id&&u.hp>0).map(u=>u.slot));for(let j=0;j<o.squad.length;j++){const x=q.x+(j-(o.squad.length-1)/2)*8,y=q.y+8;dot(c,x,y,3.6,'#27362cee');dot(c,x,y,2.4,live.has(j)?'#94edaa':'#7f8874');}}
  if(q.o.rank>1){c.font='bold 15px system-ui';c.textAlign='center';c.fillStyle='#ffe7ac';c.fillText('★'.repeat(q.o.rank-1),q.x,q.y+17);}
  }
   if(canvas.dataset.sprites!==JSON.stringify(drawn))canvas.dataset.sprites=JSON.stringify(drawn);const unitFrameJSON=JSON.stringify(unitFrames);if(canvas.dataset.unitFrames!==unitFrameJSON)canvas.dataset.unitFrames=unitFrameJSON;
