@@ -1,5 +1,5 @@
 {
-  "release": "3f2e35195d78be99",
+  "release": "34318a662b402dc9",
   "files": {
     "index.html": "c6d50cfc29b206893fdb87d90142e48ca1fd5a72a07f07fbcd1380536279f345",
     "style.css": "c09cd5ac5a8dde8d6b382db03911198ebfeefa0007321fa5b671a10280c4b940",
@@ -17,7 +17,7 @@
     "assets/archer.webp": "3b4b9deb1d36608c21786179cd474714dc904fe03279c98b09fda603ce28070b",
     "assets/arena-forest.webp": "efedca81ee7b09703647f6d27e6defea1ea0d3ef98c1b33081389bfca3afb384",
     "assets/arena.webp": "78d0e4e903991175a10ff0faee4398a8fc1771ba830457a62b3ffef58b587d3a",
-    "assets/art.json": "ee52f8caf34355c77517cb23c755653504a2f19c2182e001a8f1bff06e0896cf",
+    "assets/art.json": "80a74f3c16f822d83c394e9e936a7c6732a439eb497de0a609d5df0bdb455e10",
     "assets/assassin-combat.webp": "7293fb0396f8f2a5de61d76902a3f619c16dcc20d5e60e2f4271d7d7a2679e99",
     "assets/assassin-dodge.webp": "5a7adba7b0b1005644a877d4ddb01759ffb78f68399b0fa147e067e6962a73dd",
     "assets/assassin-portrait.webp": "affbbbd26f6d41d5b46308ddc7f4bc9aa8fef22ce3444217257143223e81ab7c",
@@ -113,6 +113,7 @@
     "assets/icon-512.png": "e3278fe0f4137cb4ed7cc8c4f912e83360b73ae18fb24ba8c6e20ba8246679ab",
     "assets/mage-combat.webp": "086612a8ffc7f6763d69450784efb9f667d580f9827c1e60ddbcf6eb045b1b3c",
     "assets/mage-dodge.webp": "c57ed86d9646593a0efb82bf9e22a1eca683521697bf3b587948a82267d72417",
+    "assets/mage-motion.webp": "86d66818615fc414c85c700bb61a31f4bf539bc169c33abcf05a54ca5bda5720",
     "assets/mage-portrait.webp": "f6aaadeaf183ec7ed307e7ddbd5f099a5991f1e841804583ee124aeb0d726c91",
     "assets/mage.webp": "4873cb795177bb30f66965b4d1a4489bda6322bdb0cbe9ee5090c0833d1e6443",
     "assets/magic-archer-combat.webp": "cfb57a6142f69a9e03fc58e6558cfb6bb4f30906da97a1b8cefda2b17a2296c8",
@@ -211,6 +212,7 @@
     "assets/temple-shooter.webp": "7242ce1320c2dca1fe2bd4cbaf4d89af4827a5f335a6ca9c68f75ddc44091b51",
     "assets/veteran-combat.webp": "b6da54151553d4369091bcf0e2523828ebe0e1b003eed73f0bb3103c70bfbd6a",
     "assets/veteran-dodge.webp": "0e8deb9ee08500b305b3c153002851923a091c7a67594dbea575d814bfc7d3aa",
+    "assets/veteran-motion.webp": "df9d270b8fc7d22aa56feaf19123e67f3ee13de42e92307eff540b4d502200d7",
     "assets/veteran-portrait.webp": "d421ef26b6a97451a272b24d4aba77c95134a9d8203b02841ad5019108359a2f",
     "assets/veteran.webp": "1ac8724bf3f25363919119b2ec25963b002ee473479504bd8e42181c7ac6add3",
     "assets/war-priest-combat.webp": "1d87e20193a4b989005158e1ae4303652cca4e9405ce8a035e88a8b19e012cfc",

@@ -2196,6 +2196,99 @@
         ]
       ],
       "sha256": "086612a8ffc7f6763d69450784efb9f667d580f9827c1e60ddbcf6eb045b1b3c"
+    },
+    "motion": {
+      "family": "mage",
+      "frameSize": [
+        256,
+        256
+      ],
+      "columns": 4,
+      "rows": 2,
+      "anchor": [
+        128,
+        212
+      ],
+      "frames": [
+        {
+          "frame": 36,
+          "height": 192,
+          "footY": 212
+        },
+        {
+          "frame": 37,
+          "height": 190,
+          "footY": 212
+        },
+        {
+          "frame": 38,
+          "height": 188,
+          "footY": 212
+        },
+        {
+          "frame": 39,
+          "height": 190,
+          "footY": 212
+        },
+        {
+          "frame": 40,
+          "height": 195,
+          "footY": 212
+        },
+        {
+          "frame": 41,
+          "height": 197,
+          "footY": 212
+        },
+        {
+          "frame": 42,
+          "height": 197,
+          "footY": 212
+        },
+        {
+          "frame": 43,
+          "height": 195,
+          "footY": 212
+        }
+      ],
+      "source": "ImageGen redrawn from matching original atlas reference; positional normalization only",
+      "originalSha256": "2c09775b68655e08f1e8352d001dc31e82869daffca9c72625fbc519fe1028ef",
+      "cell": 256,
+      "file": "mage-motion.webp",
+      "sourceSha256": "6f87ddd6b179158cdf89cdae1ceb704ba2c343baad9d13e5f83b9bb6c3951022",
+      "sha256": "86d66818615fc414c85c700bb61a31f4bf539bc169c33abcf05a54ca5bda5720",
+      "walkSequence": [
+        2,
+        36,
+        3,
+        39,
+        4,
+        5,
+        37,
+        38
+      ],
+      "idleSequence": [
+        0,
+        42,
+        41,
+        1,
+        40,
+        43
+      ],
+      "alignment": {
+        "perFrameXShift": [
+          -7,
+          0,
+          -5,
+          -9,
+          -3,
+          -3,
+          -3,
+          -3
+        ],
+        "yShift": -1,
+        "method": "whole-frame same-scale anchoring, no interpolation, no clipping"
+      }
     }
   },
   "assassin": {
@@ -4213,6 +4306,99 @@
         ]
       ],
       "sha256": "b6da54151553d4369091bcf0e2523828ebe0e1b003eed73f0bb3103c70bfbd6a"
+    },
+    "motion": {
+      "family": "veteran",
+      "frameSize": [
+        256,
+        256
+      ],
+      "columns": 4,
+      "rows": 2,
+      "anchor": [
+        128,
+        212
+      ],
+      "frames": [
+        {
+          "frame": 36,
+          "height": 178,
+          "footY": 212
+        },
+        {
+          "frame": 37,
+          "height": 178,
+          "footY": 212
+        },
+        {
+          "frame": 38,
+          "height": 177,
+          "footY": 212
+        },
+        {
+          "frame": 39,
+          "height": 179,
+          "footY": 212
+        },
+        {
+          "frame": 40,
+          "height": 182,
+          "footY": 212
+        },
+        {
+          "frame": 41,
+          "height": 183,
+          "footY": 212
+        },
+        {
+          "frame": 42,
+          "height": 182,
+          "footY": 212
+        },
+        {
+          "frame": 43,
+          "height": 181,
+          "footY": 212
+        }
+      ],
+      "source": "ImageGen redrawn from matching original atlas reference; positional normalization only",
+      "originalSha256": "d04e865a800b3ff554083c7feb3569cb4aacf472afb3130e56166ac126b63e0e",
+      "cell": 256,
+      "file": "veteran-motion.webp",
+      "sourceSha256": "a04bce98d16e6ff12bb382838b505e4fe6389075f577b57f4da365687e4f8690",
+      "sha256": "df9d270b8fc7d22aa56feaf19123e67f3ee13de42e92307eff540b4d502200d7",
+      "walkSequence": [
+        2,
+        36,
+        3,
+        37,
+        4,
+        39,
+        5,
+        38
+      ],
+      "idleSequence": [
+        0,
+        40,
+        42,
+        1,
+        41,
+        43
+      ],
+      "alignment": {
+        "perFrameXShift": [
+          11,
+          11,
+          11,
+          11,
+          6,
+          8,
+          6,
+          7
+        ],
+        "yShift": -1,
+        "method": "whole-frame same-scale anchoring, no interpolation, no clipping"
+      }
     }
   },
   "effects-v3": {
