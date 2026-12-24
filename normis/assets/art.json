@@ -370,6 +370,84 @@
         ]
       ],
       "sha256": "32d774eb995d39fecade0bfa05870a07e5bb55416a687bc82844d09b2777a0b1"
+    },
+    "motion": {
+      "family": "peasant",
+      "frameSize": [
+        256,
+        256
+      ],
+      "columns": 4,
+      "rows": 2,
+      "anchor": [
+        128,
+        212
+      ],
+      "frames": [
+        {
+          "frame": 36,
+          "height": 187,
+          "footY": 212
+        },
+        {
+          "frame": 37,
+          "height": 186,
+          "footY": 212
+        },
+        {
+          "frame": 38,
+          "height": 184,
+          "footY": 212
+        },
+        {
+          "frame": 39,
+          "height": 183,
+          "footY": 212
+        },
+        {
+          "frame": 40,
+          "height": 191,
+          "footY": 212
+        },
+        {
+          "frame": 41,
+          "height": 194,
+          "footY": 212
+        },
+        {
+          "frame": 42,
+          "height": 190,
+          "footY": 212
+        },
+        {
+          "frame": 43,
+          "height": 191,
+          "footY": 212
+        }
+      ],
+      "source": "ImageGen redrawn from matching original atlas reference; positional normalization only",
+      "walkSequence": [
+        2,
+        37,
+        3,
+        36,
+        4,
+        39,
+        5,
+        38
+      ],
+      "idleSequence": [
+        0,
+        40,
+        41,
+        1,
+        42,
+        43
+      ],
+      "sourceSha256": "eb51b6bd137c86068de6093c2967f010e27f46d30dd96aef19f64443e0b5c630",
+      "cell": 256,
+      "file": "peasant-motion.webp",
+      "sha256": "f11421f06b686a7350bc5b51432d5a5e10a94829c89b94899de187dbf408f20a"
     }
   },
   "sword": {
@@ -743,6 +821,84 @@
         ]
       ],
       "sha256": "c94e0c8be7cfb30c6db612880dcd0fdaacd0edf862f364481fb50be0e2992080"
+    },
+    "motion": {
+      "family": "sword",
+      "frameSize": [
+        256,
+        256
+      ],
+      "columns": 4,
+      "rows": 2,
+      "anchor": [
+        128,
+        212
+      ],
+      "frames": [
+        {
+          "frame": 36,
+          "height": 158,
+          "footY": 212
+        },
+        {
+          "frame": 37,
+          "height": 159,
+          "footY": 212
+        },
+        {
+          "frame": 38,
+          "height": 155,
+          "footY": 212
+        },
+        {
+          "frame": 39,
+          "height": 156,
+          "footY": 212
+        },
+        {
+          "frame": 40,
+          "height": 162,
+          "footY": 212
+        },
+        {
+          "frame": 41,
+          "height": 164,
+          "footY": 212
+        },
+        {
+          "frame": 42,
+          "height": 162,
+          "footY": 212
+        },
+        {
+          "frame": 43,
+          "height": 162,
+          "footY": 212
+        }
+      ],
+      "source": "ImageGen redrawn from matching original atlas reference; positional normalization only",
+      "walkSequence": [
+        2,
+        38,
+        3,
+        39,
+        4,
+        36,
+        5,
+        37
+      ],
+      "idleSequence": [
+        0,
+        40,
+        41,
+        1,
+        42,
+        43
+      ],
+      "sourceSha256": "379ed6f923dc2c2b16c639137bcb6aebb3a960f83229255ab6b0ef3ec3cc3408",
+      "cell": 256,
+      "file": "sword-motion.webp",
+      "sha256": "9e23c62415da709bddbeeb50b87f457c228fdbc96409fa93831b4108412f354d"
     }
   },
   "shield": {
