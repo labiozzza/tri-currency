@@ -31,3 +31,9 @@ dialog { touch-action:pan-y; overscroll-behavior:contain; }
 .timer-choices button[aria-pressed="true"]{background:#654876;color:#ffe39e;border-color:#ae8a70}
 #mode-info{font-size:11px;line-height:1.35;letter-spacing:normal;color:#dfcfe1;margin:5px 0 0}
 @media(max-height:500px) and (orientation:landscape){#timer-hud{flex:1 1 100%;text-align:center}}
+
+@supports not (width:1cqw){
+ #stage-slot{overflow:hidden}
+ #stage{width:100%;height:auto;max-height:100%;aspect-ratio:440/650}
+ #cat{top:62.72%}
+}

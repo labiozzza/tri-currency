@@ -27,3 +27,11 @@ header .eyebrow,header h1{overflow:hidden;text-overflow:ellipsis;white-space:now
 header #offline-ready{flex:0 0 auto;min-width:44px;max-width:76px;padding:0 5px}
 @media(orientation:portrait){.app{grid-template-columns:minmax(0,1fr);max-width:100%}}
 @media(max-width:420px){header #levels span{display:none}}
+
+@supports not (width:1cqw){
+ .play-area{min-width:0;overflow:hidden}
+ .scene{width:100%;height:auto;max-height:100%;aspect-ratio:1}
+}
+.image-retry{position:absolute;inset:auto 10% 12%;z-index:9;white-space:normal;padding:10px;font-size:13px}
+.image-retry[hidden]{display:none}
+.image-failed #objects{pointer-events:none}

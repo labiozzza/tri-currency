@@ -1,9 +1,19 @@
 import {start,launch,step,hint,pos,COLUMNS,TRACK,plan} from './engine.js';
-import {mix,clamp,ease,belt,entering,exitDuration,exiting,queueAdvance,queuePose,settle} from './motion.js?v=sand-detail-8';
-import {samplePhoto,makePhoto,photoPreview,safeTexture,decodedPhoto,forgetPhoto} from './photo.js?v=sand-detail-8';
+import {mix,clamp,ease,belt,entering,exitDuration,exiting,queueAdvance,queuePose,settle} from './motion.js?v=sand-detail-9';
+import {samplePhoto,makePhoto,photoPreview,safeTexture,decodedPhoto,forgetPhoto} from './photo.js?v=sand-detail-9';
 const $=id=>document.getElementById(id), stage=$('stage'),d=document.querySelector('dialog'), canvas=document.querySelector('canvas');let c=canvas.getContext('2d');
 const W=440,H=650, size=7.5, X=70,Y=41, baseY=Y+COLUMNS*size, r=window.devicePixelRatio||1;canvas.width=W*Math.min(r,3);canvas.height=H*Math.min(r,3);c.scale(Math.min(r,3),Math.min(r,3));
-const BUILD='8 · HD';
+
+// Safari <16 lacks container-relative units: measure the real game slot.
+if(!window.CSS||!CSS.supports('width','1cqw')){
+ const slot=document.querySelector('#stage-slot'),surface=document.querySelector('#stage');
+ const fitLegacy=()=>{const w=slot.clientWidth,h=slot.clientHeight;if(!w||!h)return;const width=Math.floor(Math.min(w,h*(440/650),Infinity));if(width<1)return;surface.style.width=width+'px';surface.style.height=(width/(440/650))+'px';};
+ if(typeof ResizeObserver==='function')new ResizeObserver(fitLegacy).observe(slot);
+ window.addEventListener('resize',fitLegacy);window.addEventListener('orientationchange',fitLegacy);window.addEventListener('pageshow',fitLegacy);
+ window.visualViewport?.addEventListener('resize',fitLegacy);fitLegacy();
+}
+
+const BUILD='9 · HD';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const key='sand-flow-v1', timedKey='sand-flow-timed-v1', modeKey='sand-flow-game-mode-v1';
 const read=(k=key)=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}};
@@ -51,7 +61,14 @@ function load(i,restore=false){
 }
 const colorCache=new Map();
 const color=(k,t=0)=>{const h=pal[k], id=h+':'+t; if(colorCache.has(id))return colorCache.get(id); const val= '#'+[1,3,5].map(i=>{const q=parseInt(h.slice(i,i+2),16);return Math.round(t<0?q*(1+t):q+(255-q)*t).toString(16).padStart(2,'0')}).join('');if(colorCache.size<10000)colorCache.set(id,val);return val};
-function box(x,y,w,h,r,fill){c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function legacyRoundRect(ctx,x,y,w,h,r){
+ if(typeof ctx.roundRect==='function'){ctx.roundRect(x,y,w,h,r);return;}
+ const x2=x+w,y2=y+h,l=Math.min(x,x2),t=Math.min(y,y2),right=Math.max(x,x2),bottom=Math.max(y,y2);
+ r=Math.max(0,Math.min(Number(r)||0,(right-l)/2,(bottom-t)/2));
+ if(!r){ctx.rect(l,t,right-l,bottom-t);return;}
+ ctx.moveTo(l+r,t);ctx.arcTo(right,t,right,bottom,r);ctx.arcTo(right,bottom,l,bottom,r);ctx.arcTo(l,bottom,l,t,r);ctx.arcTo(l,t,right,t,r);ctx.closePath();
+}
+function box(x,y,w,h,r,fill){c.fillStyle=fill;c.beginPath();legacyRoundRect(c,x,y,w,h,r);c.fill()}
 function oval(x,y,rx,ry,fill){c.fillStyle=fill;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()}
 function word(s,x,y,z,fill='#fff5e6'){c.font=`900 ${z}px system-ui`;c.textAlign='center';c.fillStyle=fill;c.fillText(s,x,y)}
 function grad(x,y,xx,yy,a,b){const l=c.createLinearGradient(x,y,xx,yy);l.addColorStop(0,a);l.addColorStop(1,b);return l}

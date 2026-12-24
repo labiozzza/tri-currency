@@ -201,3 +201,12 @@ dialog { overflow:auto; touch-action:pan-y; }
   .tools { gap:4px; }
   .controls #restart { padding-inline:8px; }
 }
+
+@supports not (width:1cqw){
+ .arena-space{--legacy-cqw:3px;overflow:hidden}
+ .board{gap:clamp(3px,calc(7.2 * var(--legacy-cqw) / var(--size,4)),11px);padding:clamp(7px,calc(2.2 * var(--legacy-cqw)),14px);border-radius:clamp(12px,calc(4 * var(--legacy-cqw)),24px)}
+ .tile,.tile-ghost{font-size:clamp(.95rem,calc(32 * var(--legacy-cqw) / var(--size,4)),3rem);border-radius:clamp(4px,calc(9.6 * var(--legacy-cqw) / var(--size,4)),15px)}
+ .tile[data-value="1024"],.tile[data-value="2048"],.tile-ghost[data-value="1024"],.tile-ghost[data-value="2048"],.high{font-size:clamp(.72rem,calc(24 * var(--legacy-cqw) / var(--size,4)),2.2rem)}
+ .tile.frozen{padding-top:clamp(6px,calc(1.4 * var(--legacy-cqw)),10px)}
+ .ice-badge{font-size:clamp(.52rem,calc(2.5 * var(--legacy-cqw)),.75rem)}
+}

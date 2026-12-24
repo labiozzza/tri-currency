@@ -1,7 +1,7 @@
-import { MODES, MODE_KEY, modeKey, restoreGame, newGame, moveGame, canMove, canThaw } from './game.js?v=0e00dc6b38953a46';
-import { startCat } from './cat.js?v=0e00dc6b38953a46';
-import { createTileMotion } from './animation.js?v=0e00dc6b38953a46';
-import { createSounds } from './audio.js?v=0e00dc6b38953a46';
+import { MODES, MODE_KEY, modeKey, restoreGame, newGame, moveGame, canMove, canThaw } from './game.js?v=16d86c72f8ae5583';
+import { startCat } from './cat.js?v=16d86c72f8ae5583';
+import { createTileMotion } from './animation.js?v=16d86c72f8ae5583';
+import { createSounds } from './audio.js?v=16d86c72f8ae5583';
 
 const THEME_KEY = 'moneyflip-2048-theme-v1';
 const SOUND_KEY = 'moneyflip-2048-sound-v1';
@@ -190,6 +190,16 @@ window.addEventListener('keydown', e => {
 for (const type of ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu', 'wheel']) {
   shell.addEventListener(type, e => e.preventDefault(), { passive:false });
 }
+
+// Safari <16 lacks container-relative units: measure the real game slot.
+if(!window.CSS||!CSS.supports('width','1cqw')){
+ const slot=document.querySelector('.arena-space'),surface=document.querySelector('.board');
+ const fitLegacy=()=>{const w=slot.clientWidth,h=slot.clientHeight;if(!w||!h)return;const width=Math.floor(Math.min(w,h*1,510));if(width<1)return;surface.style.width=width+'px';surface.style.height=(width/1)+'px';slot.style.setProperty("--legacy-cqw",(w/100)+"px");};
+ if(typeof ResizeObserver==='function')new ResizeObserver(fitLegacy).observe(slot);
+ window.addEventListener('resize',fitLegacy);window.addEventListener('orientationchange',fitLegacy);window.addEventListener('pageshow',fitLegacy);
+ window.visualViewport?.addEventListener('resize',fitLegacy);fitLegacy();
+}
+
 function fitViewport() {
   const vv = window.visualViewport;
   const height = vv && Math.abs(vv.scale - 1) < .01 ? Math.min(window.innerHeight, vv.height) : window.innerHeight;
