@@ -92,6 +92,66 @@
       "sha256": "f95bfcf04531d085c844d1ed9854dde5b69a3305ed37b41cbe730e78b1544a0d",
       "source": "OpenAI Sound original supplied voice batch 02",
       "peakDbFS": -5.0
+    },
+    "normis_spell_01_fire_comet.wav": {
+      "duration": 2.15,
+      "sha256": "77966520f0c55cbd01df953f16830f0694c6add56c5dc4c6c87ec4ea94195ccd",
+      "source": "OpenAI Sound original supplied spell batch 01",
+      "peakDbTP": -5.43,
+      "castMs": 120,
+      "impactMs": 705,
+      "libraryFileId": "libfile_d79de192a1d48191b80abe7c330ea0c7",
+      "impactType": "contact"
+    },
+    "normis_spell_02_frost_orb.wav": {
+      "duration": 1.45,
+      "sha256": "4c3765733f5a1a0504e07d336695986884570ab288553f0a65fbbd538a3354ae",
+      "source": "OpenAI Sound original supplied spell batch 01",
+      "peakDbTP": -4.92,
+      "castMs": 105,
+      "impactMs": 500,
+      "libraryFileId": "libfile_86087f6b703881918b66eeb1b854b184",
+      "impactType": "contact"
+    },
+    "normis_spell_03_lightning_spear.wav": {
+      "duration": 1.5,
+      "sha256": "2d14106e574435e019567bff6ccb21f49a7f31289c1b3c2071fe34225c94327d",
+      "source": "OpenAI Sound original supplied spell batch 01",
+      "peakDbTP": -5.92,
+      "castMs": 50,
+      "impactMs": 630,
+      "libraryFileId": "libfile_7263c62ef5488191b5a3cab4a49da5c7",
+      "impactType": "contact"
+    },
+    "normis_spell_04_heal.wav": {
+      "duration": 1.15,
+      "sha256": "1cb5cc5484aab26c7956b764a816ba9b4889a768c0d21a2d1930e028fe28915e",
+      "source": "OpenAI Sound original supplied spell batch 01",
+      "peakDbTP": -9.49,
+      "castMs": 30,
+      "impactMs": 185,
+      "libraryFileId": "libfile_b402cc2b26008191adbe9b51358f8c9f",
+      "impactType": "activation"
+    },
+    "normis_spell_05_cleanse.wav": {
+      "duration": 1.05,
+      "sha256": "26ff1d5f6e47cef87861f39766c38e8262cbbf5c54d3b70c36eeeb0bf7202e39",
+      "source": "OpenAI Sound original supplied spell batch 01",
+      "peakDbTP": -4.48,
+      "castMs": 65,
+      "impactMs": 350,
+      "libraryFileId": "libfile_b6a21769ccc0819181c99c1e2a602243",
+      "impactType": "activation"
+    },
+    "normis_spell_06_bless.wav": {
+      "duration": 1.7,
+      "sha256": "8f045302b76614dc27ca278b3887e94d14987579278ae629de4cdb49f72fc07e",
+      "source": "OpenAI Sound original supplied spell batch 01",
+      "peakDbTP": -6.61,
+      "castMs": 60,
+      "impactMs": 290,
+      "libraryFileId": "libfile_16ed5ba7bef481919f5bc9adeefc698d",
+      "impactType": "activation"
     }
   }
 }
