@@ -1,10 +1,10 @@
 {
-  "release": "d13afe48dc9ba617",
+  "release": "5ff90d1c9bebaa87",
   "files": {
     "index.html": "7ad86c4898aaa60683ff6b7ff6b97e4315f0e6ac5bbfd99b818784a8bf490377",
     "style.css": "053daf2c600bbbc4fe30d3fa67530315f8b7404b5e084321a3565c8184832bd7",
-    "app.js": "207074ba2892e4e439ad6eb9a729ae7b03a688bcf15051ea73bb0889c7d9e9c8",
-    "engine.js": "c476fc85f789a9ab72402d98d26d3859ffb3480b5018706de3a2809fb85cab9e",
+    "app.js": "22be0cbe0c595e5ef564ba71d7dd49a358193fefae191768164d33fd5bbd363e",
+    "engine.js": "03074a22aa7c549d5211be46fb39f821654072daff75bf3a6d13c0d9f9c7aa19",
     "manifest.webmanifest": "c89889426ff5a073a9f33f7cd753d89941e711aaa05d54fafcdcd181afb01c74",
     "assets/archer-combat.webp": "cccce489b48d53af86a2e1126ea8286a2a64c2e01ae37bfd957d8efd2a7ead98",
     "assets/archer-dodge.webp": "401790ddfff836e056ffd3679f1cea3acd2c6c537dc93a9ab87ff775e40f4067",

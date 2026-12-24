@@ -169,6 +169,13 @@ export function beginBattle(state,rng=Math.random){
  const b={units,arena:rng()<.5?'arena':'arena-forest',cover:[axial(4,1),axial(6,4)],round:1,turns:[],cursor:0,phase:'playing',log:['Войска заняли позиции. Выберите гекс или действие.'],nextSummon:0,result:null};
  orderRound(b);state.battle=b;return b;
 }
+// Transaction-local random stream. Replaying an interrupted uncommitted animation
+// produces the same rolls; commit advances the saved stream together with damage.
+export function battleRandom(b){
+ let seed=b.rngState;
+ if(!Number.isInteger(seed)){seed=2166136261;for(const c of JSON.stringify(b.units.map(u=>[u.id,u.stats,u.skills,u.hp])))seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0}
+ return {next(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296},commit(){b.rngState=seed}}
+}
 export const living=b=>b.units.filter(u=>u.hp>0);
 export function orderRound(b){
  b.turns=living(b).sort((a,z)=>stats(z).init-stats(a).init||a.side-z.side||a.id.localeCompare(z.id)).map(u=>u.id);b.cursor=0;
