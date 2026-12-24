@@ -56,6 +56,42 @@
     "normis_ranged_06_temple_crossbow.wav": {
       "duration": 0.7,
       "sha256": "4a96508df3e3e2b250f72c0eac393175466447c0c10e36c2859739242a78e301"
+    },
+    "normis_voice_01_effort_sharp.wav": {
+      "duration": 0.49,
+      "sha256": "d7b982066917961c8467fddd605195756b0cbf494231b240fb535c2a8b50ec74",
+      "source": "OpenAI Sound original supplied voice batch 02",
+      "peakDbFS": -5.0
+    },
+    "normis_voice_02_effort_low.wav": {
+      "duration": 0.48,
+      "sha256": "d71559bf18ea7e6f69c5a5b6d2605c125dd313d8b6411ffd77fa8c9564f3508d",
+      "source": "OpenAI Sound original supplied voice batch 02",
+      "peakDbFS": -7.0
+    },
+    "normis_voice_03_effort_breath.wav": {
+      "duration": 0.67,
+      "sha256": "add78585ba5b602dc2bf65fa8d6889c79137e4ae5c0cc491fdec3cd0021e836f",
+      "source": "OpenAI Sound original supplied voice batch 02",
+      "peakDbFS": -12.0
+    },
+    "normis_voice_04_hurt_light.wav": {
+      "duration": 0.44,
+      "sha256": "b44bcea287f6c56dc269aab86013c8a1e1cc5c12c72aacd95462e31cfb444fd5",
+      "source": "OpenAI Sound original supplied voice batch 02",
+      "peakDbFS": -9.0
+    },
+    "normis_voice_05_hurt_mid.wav": {
+      "duration": 0.61,
+      "sha256": "6decd84ed937e6f8d699c7780503c17cae8eaaf8331bd797e082fea59708d730",
+      "source": "OpenAI Sound original supplied voice batch 02",
+      "peakDbFS": -6.0
+    },
+    "normis_voice_06_hurt_heavy.wav": {
+      "duration": 0.58,
+      "sha256": "f95bfcf04531d085c844d1ed9854dde5b69a3305ed37b41cbe730e78b1544a0d",
+      "source": "OpenAI Sound original supplied voice batch 02",
+      "peakDbFS": -5.0
     }
   }
 }

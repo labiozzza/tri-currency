@@ -1272,6 +1272,84 @@
         ]
       ],
       "sha256": "7dc6c8007d3c52640ea9a3689302273fa8b5eed26f722434d58298b24208d1cb"
+    },
+    "motion": {
+      "family": "shield",
+      "frameSize": [
+        256,
+        256
+      ],
+      "columns": 4,
+      "rows": 2,
+      "anchor": [
+        128,
+        212
+      ],
+      "frames": [
+        {
+          "frame": 36,
+          "height": 173,
+          "footY": 212
+        },
+        {
+          "frame": 37,
+          "height": 176,
+          "footY": 212
+        },
+        {
+          "frame": 38,
+          "height": 175,
+          "footY": 212
+        },
+        {
+          "frame": 39,
+          "height": 175,
+          "footY": 212
+        },
+        {
+          "frame": 40,
+          "height": 180,
+          "footY": 212
+        },
+        {
+          "frame": 41,
+          "height": 182,
+          "footY": 212
+        },
+        {
+          "frame": 42,
+          "height": 182,
+          "footY": 212
+        },
+        {
+          "frame": 43,
+          "height": 180,
+          "footY": 212
+        }
+      ],
+      "source": "ImageGen redrawn from matching original atlas reference; positional normalization only",
+      "walkSequence": [
+        2,
+        39,
+        3,
+        37,
+        4,
+        36,
+        5,
+        38
+      ],
+      "idleSequence": [
+        0,
+        40,
+        41,
+        1,
+        42,
+        43
+      ],
+      "sourceSha256": "4df4d5352e3ec85ef79e485c7b5880eab2b8098206a4ccc49c21367a399e0e13",
+      "cell": 256,
+      "file": "shield-motion.webp",
+      "sha256": "f03bb6d6a6a97bc79685d3efe97a668812667693f56ffb1fc2ff8ae88af13a06"
     }
   },
   "archer": {
