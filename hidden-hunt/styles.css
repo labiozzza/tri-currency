@@ -16,3 +16,14 @@
 .level-card span{min-width:0;overflow-wrap:anywhere}
 .level-card img{flex:none}
 @media(max-width:360px){.level-card{gap:5px;padding:5px}.level-card img{width:38px}.level-card span{font-size:11px}}
+
+/* The offline badge participates in the header. Constrain grid and flex
+   min-content so every game control stays on-screen on narrow phones. */
+body{grid-template-columns:minmax(0,1fr)}
+.app{min-width:0}
+header{min-width:0}
+header>div{min-width:0;overflow:hidden}
+header .eyebrow,header h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header #offline-ready{flex:0 0 auto;min-width:44px;max-width:76px;padding:0 5px}
+@media(orientation:portrait){.app{grid-template-columns:minmax(0,1fr);max-width:100%}}
+@media(max-width:420px){header #levels span{display:none}}
