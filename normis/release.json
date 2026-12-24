@@ -1,9 +1,9 @@
 {
-  "release": "b3bf01246b829782",
+  "release": "83d5131ae141d1f6",
   "files": {
     "index.html": "c6d50cfc29b206893fdb87d90142e48ca1fd5a72a07f07fbcd1380536279f345",
     "style.css": "c09cd5ac5a8dde8d6b382db03911198ebfeefa0007321fa5b671a10280c4b940",
-    "app.js": "fffab39b2428cb1b5af59ad8d5c1e67db3f250b4f28d3e25fa0d99a265e49e73",
+    "app.js": "12c2424d6d26ecb788d336ea4e43c0274cfd57de80d69577594fb68c6a9d04b3",
     "engine.js": "b8efe73fead5e82f1b64c88e28db8ec6273abc4595074df4536b780d49e10bff",
     "manifest.webmanifest": "c89889426ff5a073a9f33f7cd753d89941e711aaa05d54fafcdcd181afb01c74",
     "assets/arch-necromancer-combat.webp": "aee205668413a69d353823bd2c3a8b456e22bee4efdf1d5a5ff291d80d1b3dd9",

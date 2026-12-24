@@ -9,7 +9,7 @@
 <p class="version" id="version"></p>
 <button id="retry" type="button" disabled>Повторить проверку</button>
 <a id="open" href="./normis/" hidden>Открыть игру →</a>
-<p class="hint">Не закрывайте страницу до зелёного подтверждения. Состав отряда, опыт и незаконченный бой сохраняются. Ничего удалять или переустанавливать не нужно.</p>
+<p class="hint">Обновляйтесь в той же вкладке; закройте другие окна игры до начала новой партии. Не закрывайте эту страницу до зелёного подтверждения. Отряд, опыт и бой сохраняются. Удалять игру не нужно.</p>
 </main><script>
 (function(){
 "use strict";
@@ -30,18 +30,19 @@ async function run(){
   var count=Object.keys(m.files).length;version.textContent='Версия '+m.release+' · '+count+' файлов';
   show('Проверяю целостность и загружаю игровые файлы…');
   var swURL=new URL('sw.js',scope);swURL.searchParams.set('release',m.release);
-  var registration=await limit(navigator.serviceWorker.register(swURL.href,{scope:scope.href,updateViaCache:'none'}),30000);
-  var end=Date.now()+240000,lastError='',repair=false;
+  var registration=await navigator.serviceWorker.getRegistration(scope.href),existing=registration&&(registration.installing||registration.waiting||registration.active);if(!existing||existing.scriptURL!==swURL.href)registration=await limit(navigator.serviceWorker.register(swURL.href,{scope:scope.href,updateViaCache:'none'}),30000);
+  var end=Date.now()+600000,lastError='',repair=false,tracked=registration.installing,settled=0;
   while(Date.now()<end){
-   var worker=registration.active;
+   var worker=registration.active,installing=registration.installing||registration.waiting;
+   if(installing){tracked=installing;settled=0;try{var cacheName='normis:'+scope.href+m.release,keys=await caches.keys(),done=keys.indexOf(cacheName)>=0?(await (await caches.open(cacheName)).keys()).length:0;show((worker?'Обновление · старая версия сохранена · ':'Подготовка · ')+Math.min(done,count)+' / '+count+' файлов');}catch(e){show('Загружаю и проверяю файлы…')}await delay(1100);continue;}
    if(worker){try{var r=await ask(worker,'CHECK');if(r&&r.release===m.release&&r.ready===true&&r.count===count&&Array.isArray(r.missing)&&r.missing.length===0&&worker.state==='activated'){show('✓ Обновление установлено. Игра готова офлайн.','ready');open.hidden=false;retry.disabled=false;active=false;return}
     if(r&&r.release===m.release&&!r.ready&&!repair){repair=true;try{await limit(ask(worker,'REPAIR'),4000)}catch(e){}}
     if(r&&r.release&&r.release!==m.release)show('Подготавливается новая версия. Старая сохранена до завершения…');
    }catch(e){lastError=String(e)}}
-   if(registration.installing&&registration.installing.state==='redundant')throw Error('Загрузка файлов прервана. Попробуйте ещё раз.');
+   if(tracked&&tracked.state==='redundant'&&++settled>=4)throw Error('Загрузка файлов прервана. Старая версия сохранена. Попробуйте ещё раз.');
    await delay(1100);
   }
-  throw Error('Подготовка заняла больше 4 минут. Старая версия сохранена; повторите при устойчивом интернете.');
+  if(registration.installing||registration.waiting){show('Загрузка продолжается. Нажмите «Повторить проверку», чтобы следить за ней; старая версия сохранена.');retry.disabled=false;active=false;return;}throw Error('Не удалось подтвердить готовность за 10 минут. Старая версия сохранена; повторите при устойчивом интернете.');
  }catch(e){show('Не удалось завершить обновление. '+(e.message||'Проверьте интернет и повторите.'),'fail');retry.disabled=false;active=false}
 }
 retry.addEventListener('click',run);run();
