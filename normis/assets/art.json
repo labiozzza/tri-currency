@@ -1426,7 +1426,7 @@
       {
         "state": "walk C",
         "bbox": [
-          50,
+          70,
           33,
           112,
           179
@@ -1729,6 +1729,100 @@
         ]
       ],
       "sha256": "cccce489b48d53af86a2e1126ea8286a2a64c2e01ae37bfd957d8efd2a7ead98"
+    },
+    "motion": {
+      "family": "archer",
+      "frameSize": [
+        256,
+        256
+      ],
+      "columns": 4,
+      "rows": 2,
+      "anchor": [
+        128,
+        212
+      ],
+      "frames": [
+        {
+          "frame": 36,
+          "height": 182,
+          "footY": 212
+        },
+        {
+          "frame": 37,
+          "height": 182,
+          "footY": 212
+        },
+        {
+          "frame": 38,
+          "height": 178,
+          "footY": 212
+        },
+        {
+          "frame": 39,
+          "height": 181,
+          "footY": 212
+        },
+        {
+          "frame": 40,
+          "height": 188,
+          "footY": 212
+        },
+        {
+          "frame": 41,
+          "height": 190,
+          "footY": 212
+        },
+        {
+          "frame": 42,
+          "height": 191,
+          "footY": 212
+        },
+        {
+          "frame": 43,
+          "height": 187,
+          "footY": 212
+        }
+      ],
+      "source": "ImageGen redrawn from matching original atlas reference; positional normalization only",
+      "originalSha256": "5c7182248ad707b51da2faa6f2a3ded5244f295f056a6d56cb1783665230bcf5",
+      "cell": 256,
+      "file": "archer-motion.webp",
+      "sourceSha256": "cce61f597cb6c5122d2e8102543da3c0816fb5fcc0f6e0edd42cb2e6f06b1a76",
+      "sha256": "4d8ea73e08fe7272b77d2145074c28a45c5da5209271eee5d2cb28f9300093eb",
+      "walkSequence": [
+        2,
+        36,
+        3,
+        38,
+        4,
+        37,
+        5,
+        39
+      ],
+      "idleSequence": [
+        0,
+        40,
+        42,
+        1,
+        43,
+        41
+      ],
+      "alignment": {
+        "walkShift": [
+          4,
+          -1
+        ],
+        "idleShift": [
+          5,
+          -1
+        ],
+        "originalWalkCShift": [
+          20,
+          0
+        ],
+        "method": "same-scale whole-frame translation to match original family body center and foot line; old walk C corrected by 20 px, no other base frame changed; no re-drawing, interpolation or scaling"
+      }
     }
   },
   "mage": {
@@ -5285,6 +5379,96 @@
         ]
       ],
       "sha256": "3d2f0c111a028e111bb1999d0fab0fc6fd61fcc06f0e50d17b2bf91ad88eb535"
+    },
+    "motion": {
+      "family": "crossbowman",
+      "frameSize": [
+        256,
+        256
+      ],
+      "columns": 4,
+      "rows": 2,
+      "anchor": [
+        128,
+        212
+      ],
+      "frames": [
+        {
+          "frame": 36,
+          "height": 193,
+          "footY": 212
+        },
+        {
+          "frame": 37,
+          "height": 192,
+          "footY": 212
+        },
+        {
+          "frame": 38,
+          "height": 190,
+          "footY": 212
+        },
+        {
+          "frame": 39,
+          "height": 189,
+          "footY": 212
+        },
+        {
+          "frame": 40,
+          "height": 194,
+          "footY": 212
+        },
+        {
+          "frame": 41,
+          "height": 196,
+          "footY": 212
+        },
+        {
+          "frame": 42,
+          "height": 194,
+          "footY": 212
+        },
+        {
+          "frame": 43,
+          "height": 194,
+          "footY": 212
+        }
+      ],
+      "source": "ImageGen redrawn from matching original atlas reference; positional normalization only",
+      "originalSha256": "58174d99dddc915b27fa70ad375ae11eaf8e1f57e5d3da5969b5c19b3e15fd83",
+      "cell": 256,
+      "file": "crossbowman-motion.webp",
+      "sourceSha256": "58d9eab9747828256905e8bbae5acad0ff5cee46d4b22e9952f72b6880d1501a",
+      "sha256": "ba0f1150bdb1a2f3613920759a0cc5ed0420c0175dad028ce1b84f50db37e18a",
+      "walkSequence": [
+        2,
+        37,
+        3,
+        39,
+        4,
+        38,
+        5,
+        36
+      ],
+      "idleSequence": [
+        0,
+        40,
+        41,
+        1,
+        43,
+        42
+      ],
+      "alignment": {
+        "walkShift": [
+          14,
+          -1
+        ],
+        "idleShift": [
+          8,
+          -1
+        ],
+        "method": "same-scale whole-frame translation to match original family body center and foot line; no re-drawing, interpolation or scaling"
+      }
     }
   },
   "marksman": {
