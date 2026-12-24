@@ -32,6 +32,30 @@
     "normis_08_skeleton_collapse.wav": {
       "duration": 2.32,
       "sha256": "3b6ebfc560f334c7ef0d85465bfe3bbd9d3d836d1e8b838bdc9593c0410e44c0"
+    },
+    "normis_ranged_01_hunting_shortbow.wav": {
+      "duration": 0.45,
+      "sha256": "bc77b0e7ed92aaa4f2f58ce3210362e1447a847186906922d46b422925563015"
+    },
+    "normis_ranged_02_english_longbow.wav": {
+      "duration": 0.77,
+      "sha256": "f276940080f11f530eda1bdad5c39820f579b2d2c220822715cf2392ec86236d"
+    },
+    "normis_ranged_03_mechanical_crossbow.wav": {
+      "duration": 0.33,
+      "sha256": "77eabbe4906307125327fa82c2039269870f0b6817adb371d97e53402f2c4900"
+    },
+    "normis_ranged_04_shield_crossbow.wav": {
+      "duration": 0.51,
+      "sha256": "3e26e27617f811395d1faba2cca985472bdda07ddf3d71c180c2388eaee62c60"
+    },
+    "normis_ranged_05_runic_bow.wav": {
+      "duration": 0.84,
+      "sha256": "04f7f06235cc3111927ef64db436037f9d18fa560a7ec30e7feb12880a13e534"
+    },
+    "normis_ranged_06_temple_crossbow.wav": {
+      "duration": 0.7,
+      "sha256": "4a96508df3e3e2b250f72c0eac393175466447c0c10e36c2859739242a78e301"
     }
   }
 }
