@@ -1,10 +1,10 @@
 {
-  "release": "c85bc8d75c72c984",
+  "release": "5d6f73e684f4f9a6",
   "files": {
     "index.html": "a825f02548c6c10539cde79fe8e38d427032ed495374d334eced90355c872b95",
-    "style.css": "388bd255edd88331bf4412c523f80f2bb0de0330af24711156010a8bbef6c7f0",
-    "app.js": "09542f8e21c06ee664d34688b9c2daab69713928a011249560bd4ca112525334",
-    "engine.js": "48386e7173a6ba990d1a74a624e49681148981de70c1b7b77f402adbdb04a9f5",
+    "style.css": "e2a7bb23ad53341f9d305cb0136f942834126538e76d02ea3e2e015af781e99b",
+    "app.js": "5bf389fb8ab6e5bd4440df0a5d43bb52d573ac6a0d2be9288b4f53f96e26da36",
+    "engine.js": "b8efe73fead5e82f1b64c88e28db8ec6273abc4595074df4536b780d49e10bff",
     "manifest.webmanifest": "c89889426ff5a073a9f33f7cd753d89941e711aaa05d54fafcdcd181afb01c74",
     "assets/arch-necromancer-combat.webp": "aee205668413a69d353823bd2c3a8b456e22bee4efdf1d5a5ff291d80d1b3dd9",
     "assets/arch-necromancer-dodge.webp": "6c44aab33cc096e461e30ce2986c46bdbea21dc329d072f41d5741dd1aa3d4ac",

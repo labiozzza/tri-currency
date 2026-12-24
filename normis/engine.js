@@ -1,5 +1,5 @@
 /* Normis: mechanics independent of browser / art. */
-export const SAVE_VERSION=1;
+export const SAVE_VERSION=1,TACTICS_VERSION=1;
 export const COLS=11, ROWS=7, MAX_LEVEL=6, XP_STEP=100;
 export const TREES=[
  {id:'melee',title:'Ближний бой',icon:'⚔',color:'#d49a57',skills:[
@@ -30,7 +30,7 @@ export const TREES=[
 const NAME=['Алёша','Богдан','Варфоломей','Глеб','Добрыня','Елисей','Захар','Илья','Клим','Лев','Мирон','Никита','Олег','Павел','Родион','Свят','Тихон','Устин','Фёдор','Ярослав','Арсений','Борис','Вадим','Григорий','Данила','Емельян','Игнат','Кирилл','Лука','Максим','Назар','Пётр','Роман','Савва','Тимофей','Филипп','Ян','Влас','Демьян','Ипат','Кузьма','Марк','Нестор','Остап','Прохор','Ратмир','Семён','Степан','Тарас','Юрий'];
 const SURN=['из Дубравы','Тихий','из Вязов','Ясный','из Ключей','из Речной','Рыжий','Длинный'];
 export const TRAITS={wise:['Умный','Опыт ×1,25'],fast:['Быстрый','+1 гекс к движению, +2 инициативы'],tough:['Выносливый','+10 HP, +3 HP за уровень']};
-export const ACTIONS={melee:['Удар','⚔'],shot:['Выстрел','➶'],curse:['Проклятие','✶'],fire:['Стихия','✷'],summon:['Призыв','◈'],raise:['Поднять скелета','☠'],reanimate:['Воскресить нежить','✵'],throw:['Бросок','✧'],heal:['Лечение','✚'],cleanse:['Очищение','✦'],bless:['Благословение','☀'],guard:['Защита','⬟'],wait:['Подождать','◷'],end:['Закончить ход','⌛']};
+export const ACTIONS={melee:['Удар','⚔'],shot:['Выстрел','➶'],curse:['Проклятие','✶'],fire:['Стихия','✷'],summon:['Призыв','◈'],raise:['Поднять скелета','☠'],reanimate:['Воскресить нежить','✵'],throw:['Бросок','✧'],heal:['Лечение','✚'],cleanse:['Очищение','✦'],bless:['Благословение','☀'],guard:['Защита','⬟'],wait:['Подождать','◷'],sweep:['Круговой удар','⟳'],cover:['Прикрытие','⛨'],disengage:['Безопасный отход','↤'],flee:['Бегство','⇤'],end:['Закончить ход','⌛']};
 export const XP=x=>Math.min(MAX_LEVEL,Math.floor(Math.max(0,x)/XP_STEP));
 export const totalSkills=u=>TREES.reduce((n,t)=>n+(u.skills[t.id]||0),0);
 export const rnd=(a,b,rng=Math.random)=>a+Math.floor(rng()*(b-a+1));
@@ -117,12 +117,12 @@ export const bondLevel=n=>BOND_LEVELS.find(l=>(n||0)>=l.min);
 export function friendships(state,u){return Object.entries(state.bonds??{}).filter(([k,n])=>n>0&&k.split('|').includes(u.id)).map(([k,n])=>{const id=k.split('|').find(id=>id!==u.id),friend=state.roster.find(x=>x.id===id);return friend?{id,name:friend.name,dead:!!friend.dead,count:n,...bondLevel(n)}:null}).filter(Boolean).map(x=>({...x,rank:bondLevel(x.count).name,name:state.roster.find(u=>u.id===x.id).name})).sort((a,z)=>z.count-a.count||a.id.localeCompare(z.id))}
 export function campMoraleTeam(team){return [...team,...team.flatMap(u=>!u.dead&&necroRank(u)>=2?retainedMinions(u).map((minion,i)=>({...minion,id:'retained-'+u.id+'-'+i,undead:minion.undead??'skeleton',summoned:true})):[])]}
 export function matureBonds(state,b){
- const ids=b.units.filter(u=>u.side===0&&!u.summoned&&!u.undead&&u.hp>0&&state.roster.some(x=>x.id===u.id&&!x.dead)).map(u=>u.id).sort();
+ const ids=b.units.filter(u=>u.side===0&&!u.summoned&&!u.undead&&!u.retreated&&u.hp>0&&state.roster.some(x=>x.id===u.id&&!x.dead)).map(u=>u.id).sort();
  state.bonds??={};for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){let k=bondKey(ids[i],ids[j]);state.bonds[k]=(state.bonds[k]??0)+1;}
 }
 const clampMorale=x=>Math.max(MORALE_RULES.min,Math.min(MORALE_RULES.max,x));
 export function moraleProfile(u,b=null,team=null,bonds=null){
- const a=alignment(u),R=MORALE_RULES,group=(team??b?.units??[u]).filter(x=>!x.dead&&(x.hp===undefined||x.hp>0)&&!x.wild&&(!b||x.side===u.side));
+ const a=alignment(u),R=MORALE_RULES,group=(team??b?.units??[u]).filter(x=>!x.dead&&!x.retreated&&(x.hp===undefined||x.hp>0)&&!x.wild&&(!b||x.side===u.side));
  const counts={white:0,grey:0,black:0};for(const x of group)counts[alignment(x)]++;
  if(!group.some(x=>x.id===u.id)&&!u.wild)counts[a]++;
  if(a==='black')return {alignment:a,score:0,damage:1,hit:0,cohesion:0,momentum:0,counts,causes:['Не зависит от морали']};
@@ -207,7 +207,7 @@ function enemyFor(u,i,rng){
  for(let j=0;j<n;j++)e.skills[plan[j]]++;
  return e;
 }
-export function beginBattle(state,rng=Math.random){
+export function beginBattle(state,rng=Math.random,options={}){
  let selected=state.team.map(id=>state.roster.find(u=>u.id===id)).filter(u=>u&&!u.dead&&!u.training).slice(0,5);
  if(!selected.length)return null;
  const units=[];
@@ -217,10 +217,10 @@ export function beginBattle(state,rng=Math.random){
  });
  const b={units,arena:rng()<.5?'arena':'arena-forest',cover:[axial(4,1),axial(6,4)],round:1,turns:[],cursor:0,phase:'playing',log:['Войска заняли позиции. Выберите гекс или действие.'],nextSummon:0,result:null};
  if(NECRO_PERSIST)for(const owner of units.filter(x=>x.side===0&&necroRank(x)>=2)){const roster=selected.find(x=>x.id===owner.id);for(const saved of retainedMinions(roster).slice(0,NECRO_CAP)){
-  const spots=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},(_,c)=>axial(c,r))).flat().filter(p=>!occupied(b,p)).sort((a,z)=>dist(owner,a)-dist(owner,z)||a.r-z.r||a.q-z.q);if(!spots.length)break;
+  const spots=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},(_,c)=>axial(c,r))).flat().filter(p=>!occupied(b,p)&&(!options.deploy||offset(p.q,p.r).c<3)).sort((a,z)=>dist(owner,a)-dist(owner,z)||a.r-z.r||a.q-z.q);if(!spots.length)break;
   let v=battleUnit(saved,0,spots[0]);v.hp=Math.max(1,Math.min(saved.hp,saved.maxHp));v.maxHp=saved.maxHp;v.id='undead-'+b.nextSummon;v.raisedOrder=b.nextSummon++;v.undead=saved.undead||'skeleton';v.ownerId=owner.id;v.summoned=true;v.heals=0;units.push(v);
  }}
- b.moraleMomentum={0:0,1:0};b.bonds=Object.fromEntries(Object.entries(state.bonds??{}).filter(([k])=>k.split('|').every(id=>selected.some(u=>u.id===id))));b.grief={};b.moraleDeaths=[];orderRound(b);state.battle=b;return b;
+ if(options.deploy||options.tactics)b.tacticsVersion=TACTICS_VERSION;b.moraleMomentum={0:0,1:0};b.bonds=Object.fromEntries(Object.entries(state.bonds??{}).filter(([k])=>k.split('|').every(id=>selected.some(u=>u.id===id))));b.grief={};b.moraleDeaths=[];orderRound(b);if(options.deploy){b.phase='deploy';b.deploySelected=selected[0]?.id;b.log=['Расставьте отряд в трёх левых колонках.'];}state.battle=b;return b;
 }
 // Transaction-local random stream. Replaying an interrupted uncommitted animation
 // produces the same rolls; commit advances the saved stream together with damage.
@@ -229,11 +229,11 @@ export function battleRandom(b){
  if(!Number.isInteger(seed)){seed=2166136261;for(const c of JSON.stringify(b.units.map(u=>[u.id,u.stats,u.skills,u.hp])))seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0}
  return {next(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296},commit(){b.rngState=seed}}
 }
-export const living=b=>b.units.filter(u=>u.hp>0);
+export const living=b=>b.units.filter(u=>u.hp>0&&!u.retreated);
 export const hostile=(u,t)=>u.id!==t.id&&(u.wild||t.wild||u.side!==t.side);
 export function orderRound(b){
  b.turns=living(b).sort((a,z)=>stats(z).init-stats(a).init||a.side-z.side||a.id.localeCompare(z.id)).map(u=>u.id);b.cursor=0;b.waitPhase=false;b.waitQueue=[];
- for(const u of b.units){u.moved=false;u.actions=0;u.reactionUsed=false;u.counterUsed=false;u.waited=false;} 
+ for(const u of b.units){u.moved=false;u.actions=0;u.reactionUsed=false;u.counterUsed=false;u.waited=false;delete u.sweepTargets;} 
  }
 export const current=b=>b.units.find(u=>u.id===b.turns[b.cursor]);
 export function canWait(b,u){if(!Array.isArray(b?.turns))return false;u??=current(b);return !!(b?.phase==='playing'&&u&&u===current(b)&&u.hp>0&&!u.moved&&!u.actions&&!u.waited&&!b.waitPhase)}
@@ -246,11 +246,11 @@ function advanceTurn(b){
  for(;;){
   b.cursor++;
   if(b.cursor>=b.turns.length){
-   const queue=(b.waitQueue??[]).slice().reverse().filter(id=>b.units.some(u=>u.id===id&&u.hp>0));
+   const queue=(b.waitQueue??[]).slice().reverse().filter(id=>b.units.some(u=>u.id===id&&u.hp>0&&!u.retreated));
    if(!b.waitPhase&&queue.length){b.waitPhase=true;b.waitQueue=[];b.turns.push(...queue);addLog(b,'Началась фаза ожидания: выждавшие действуют в обратном порядке.')}
    else {b.round++;if(b.round>60){b.phase='done';b.result='draw';addLog(b,'Войска разошлись после 60 раундов. Ничья.');return}orderRound(b)}
   }
-  const next=current(b);if(next?.hp>0){next.defending=false;return}
+  const next=current(b);if(next?.hp>0&&!next.retreated){next.defending=false;delete next.coverTarget;return}
  }
 }
 
@@ -270,31 +270,63 @@ export const LONG_RANGE=['shot','fire','throw'];
 export const range=(a,u)=>({melee:1,shot:COLS+ROWS,curse:4,fire:COLS+ROWS,heal:3,cleanse:3,bless:3,throw:COLS+ROWS,summon:1,raise:NECRO_RANGE,reanimate:NECRO_RANGE}[a]||0);
 function cubeRound(q,r){let x=Math.round(q),z=Math.round(r),y=Math.round(-q-r);let dx=Math.abs(x-q),dz=Math.abs(z-r),dy=Math.abs(y+q+r);if(dx>dy&&dx>dz)x=-y-z;else if(dz>dy)z=-x-y;return {q:x,r:z}}
 export function lineCells(u,t){const d=dist(u,t);if(d<2)return [];const cells=new Map();for(let i=1;i<d;i++){let f=i/d;for(let off of [-.000001,.000001]){let p=cubeRound(u.q+(t.q-u.q)*f+off,u.r+(t.r-u.r)*f+off);if(valid(p)&&!same(p,u)&&!same(p,t))cells.set(key(p),p)}}return [...cells.values()]}
-export function shotProfile(b,u,a,t){const distance=dist(u,t),cells=LONG_RANGE.includes(a)?lineCells(u,t):[],terrain=cells.filter(p=>terrainBlocked(b,p)).length,units=cells.filter(p=>(b?.units||[]).some(v=>v.hp>0&&v.id!==u.id&&v.id!==t.id&&same(v,p))).length;
+export function shotProfile(b,u,a,t){const distance=dist(u,t),cells=LONG_RANGE.includes(a)?lineCells(u,t):[],terrain=cells.filter(p=>terrainBlocked(b,p)).length,units=cells.filter(p=>(b?.units||[]).some(v=>v.hp>0&&!v.retreated&&v.id!==u.id&&v.id!==t.id&&same(v,p))).length;
  const n=u.skills.ranged||0,ass=u.skills.assassin||0,arc=u.skills.arcane||0;
  const falloff=a==='shot'?[0,.06,.04,.025][n]||.06:a==='throw'?(ass>=3?.07:.09):a==='fire'?(arc>=3?.025:.04):0,ideal=a==='shot'?2+n:a==='throw'?3:4;
  const distancePenalty=LONG_RANGE.includes(a)?Math.max(0,distance-ideal)*falloff:0,coverPenalty=a==='shot'?Math.min(.45,terrain*.17+units*.10):a==='throw'?Math.min(.45,terrain*.20+units*.12):a==='fire'?Math.min(.35,terrain*.12+units*.05):0;
  return {distance,cells,terrain,units,distancePenalty,coverPenalty};}
 const FRIEND=['heal','cleanse','bless'];
 export function canTarget(b,u,a,t){
- if(!u||!t||t.hp<=0||u.hp<=0||u.actions||!available(u).includes(a))return false;
+ if(b?.phase==='deploy'||!u||!t||t.hp<=0||u.hp<=0||u.retreated||t.retreated||u.actions||!available(u).includes(a))return false;
  if(['summon','raise','reanimate'].includes(a))return false;
  if(FRIEND.includes(a)){if(hostile(u,t))return false;if(a==='heal'&&(u.undead||t.undead||t.hp>=t.maxHp))return false;if(a==='cleanse'&&!t.status.curse&&!t.status.poison)return false}
  else if(!hostile(u,t))return false;
  return dist(u,t)<=range(a,u);
 }
 export function opportunityDefenders(b,u,from,to){
- if(!u||u.hp<=0||dist(from,to)!==1)return [];
+ if(!u||u.hp<=0||u.retreated||u.disengaging||dist(from,to)!==1)return [];
  return living(b).filter(d=>hostile(d,u)&&d.skills.melee>=2&&!d.reactionUsed&&dist(d,from)===1&&dist(d,to)>1).sort((a,z)=>stats(z).init-stats(a).init||a.id.localeCompare(z.id))
 }
 export function opportunityRisk(b,u,path){let from=u,seen=new Set(),expected=0,defenders=[];for(const to of path){for(const d of opportunityDefenders(b,u,from,to)){if(seen.has(d.id))continue;seen.add(d.id);defenders.push(d.id);expected+=predict(d,'melee',{...u,...from},b).expectedDamage}from=to}return {count:seen.size,expected,defenders}}
-export function validPath(b,u,path){if(u.moved||!u.hp||!path?.length||path.length>stats(u).move)return false;let prev=u;for(const p of path){if(!valid(p)||occupied(b,p,u.id)||dist(prev,p)!==1)return false;prev=p}return true}
+export function validPath(b,u,path){if(b?.phase==='deploy'||u.moved||!u.hp||u.retreated||!path?.length||path.length>stats(u).move)return false;let prev=u;for(const p of path){if(!valid(p)||occupied(b,p,u.id)||dist(prev,p)!==1)return false;prev=p}return true}
 export function resolveOpportunity(b,d,u,to,rng=Math.random){if(!opportunityDefenders(b,u,u,to).includes(d))return null;return resolve(b,d,'melee',u,rng,{reaction:true});}
-export function moveStep(b,u,to){if(u.hp<=0||!valid(to)||occupied(b,to,u.id)||dist(u,to)!==1)return false;u.facing=angleDirection(u,to);Object.assign(u,to);return true}
-export function moveUnit(b,u,path,rng=Math.random){
- if(!validPath(b,u,path))return false;u.moved=true;
- for(const to of path){for(const d of opportunityDefenders(b,u,u,to)){resolveOpportunity(b,d,u,to,rng);if(u.hp<=0||b.phase==='done'){if(u.hp<=0&&b.phase==='playing'&&b.turns&&current(b)===u)turnEnd(b);return true}}if(!moveStep(b,u,to))break}return true
+export function moveStep(b,u,to){if(u.hp<=0||u.retreated||!valid(to)||occupied(b,to,u.id)||dist(u,to)!==1)return false;u.facing=angleDirection(u,to);Object.assign(u,to);return true}
+export function moveUnit(b,u,path,rng=Math.random,options={}){
+ if(!validPath(b,u,path))return false;if(options.disengage&&!beginDisengage(b,u))return false;u.moved=true;
+ for(const to of path){for(const d of opportunityDefenders(b,u,u,to)){resolveOpportunity(b,d,u,to,rng);if(u.hp<=0||b.phase==='done'){if(u.hp<=0&&b.phase==='playing'&&b.turns&&current(b)===u)turnEnd(b);delete u.disengaging;return true}}if(!moveStep(b,u,to))break}delete u.disengaging;if(options.disengage&&b.phase==='playing'&&current(b)===u)turnEnd(b);return true
 }
+export const DAMAGE_TYPES={slash:'Рубящий',blunt:'Дробящий',pierce:'Колющий',fire:'Огонь',ice:'Лёд',lightning:'Молния',poison:'Яд'};
+export function damageType(u,a,b){if(a==='fire')return ['fire','ice','lightning'][((b?.round??1)+u.id.length)%3];if(a==='shot'||a==='throw')return a==='shot'&&family(u)==='peasant'?'blunt':'pierce';return ['peasant','guardian','war-priest'].includes(family(u))?'blunt':'slash'}
+export function resistance(u,type){const d=u.skills?.defense||0,arc=u.skills?.arcane||0,s=u.skills?.support||0;let v=0;
+ if(type==='poison')return u.undead?1:0;
+ if(type==='slash')v=[0,.03,.07,.12][d];
+ if(type==='pierce')v=[0,.02,.05,.10][d];
+ if(type==='blunt')v=[0,.01,.03,.04][d];
+ if(['fire','ice','lightning'].includes(type))v=arc>=2?.08+(arc===3?.04:0):s>=2?.05:0;
+ if(u.undead==='skeleton'){if(type==='pierce')v+=.30;if(type==='slash')v+=.10;if(type==='blunt')v-=.22;if(type==='fire')v-=.10;}
+ else if(u.undead==='warrior'){if(type==='ice')v+=.12;if(type==='fire')v-=.10;}
+ return Math.max(-.25,Math.min(.5,v));
+}
+export function resistanceProfile(u){return Object.fromEntries(Object.keys(DAMAGE_TYPES).map(t=>[t,resistance(u,t)]))}
+export const SPECIALS={sweep:{label:'Круговой удар',desc:'Ближний бой III · все соседние враги, 65% обычного урона; расходует действие, восстановление 2 раунда.'},cover:{label:'Прикрытие',desc:'Защита II + Исцеление I · соседний союзник перенаправляет 40% получаемого урона вам до вашего следующего хода; действие, восстановление 3 раунда.'},disengage:{label:'Безопасный отход',desc:'Путь убийцы II · одно перемещение без перехвата; расходует движение и действие, восстановление 3 раунда.'}};
+export function specialUnlock(u,a){const s=u.skills||{};return a==='sweep'?s.melee>=3:a==='cover'?s.defense>=2&&s.support>=1&&!u.wild:a==='disengage'?s.assassin>=2:false}
+export function specialCooldown(b,u,a){return Math.max(0,(u.specialReady?.[a]??0)-(b?.round??1))}
+export function specialReady(b,u,a){return b?.phase==='playing'&&u.hp>0&&!u.retreated&&!u.actions&&specialUnlock(u,a)&&!specialCooldown(b,u,a)&&(a!=='disengage'||!u.moved)}
+function spendSpecial(b,u,a,rounds){u.specialReady??={};u.specialReady[a]=b.round+rounds}
+export function sweepTargets(b,u){return living(b).filter(t=>hostile(u,t)&&dist(u,t)===1).sort((a,z)=>angleDirection(u,a)-angleDirection(u,z)||a.id.localeCompare(z.id))}
+export function startSweep(b,u){if(!specialReady(b,u,'sweep')||sweepTargets(b,u).length<2)return false;u.actions++;u.sweepTargets=sweepTargets(b,u).map(t=>t.id);spendSpecial(b,u,'sweep',2);addLog(b,u.name+' выполняет круговой удар.');return true}
+export function canCover(b,u,t){return !!t&&specialReady(b,u,'cover')&&u.id!==t.id&&!hostile(u,t)&&t.hp>0&&!t.retreated&&dist(u,t)===1}
+export function coverAlly(b,u,t){if(!canCover(b,u,t))return false;u.actions++;u.coverTarget=t.id;spendSpecial(b,u,'cover',3);addLog(b,u.name+' прикрывает '+t.name+' до своего следующего хода.');return true}
+export function protector(b,t){return (b?.units||[]).filter(u=>u.hp>0&&!u.retreated&&!hostile(u,t)&&u.coverTarget===t.id&&dist(u,t)===1).sort((a,z)=>a.id.localeCompare(z.id))[0]}
+export function beginDisengage(b,u){if(!specialReady(b,u,'disengage'))return false;u.disengaging=true;u.actions++;spendSpecial(b,u,'disengage',3);addLog(b,u.name+' выходит из зоны удержания без перехвата.');return true}
+export function deployZone(p,side=0){return valid(p)&&(side===0?offset(p.q,p.r).c<3:offset(p.q,p.r).c>=COLS-3)}
+export function deploySelect(b,u){if(b.phase!=='deploy'||!u||u.side!==0||u.hp<=0)return false;b.deploySelected=u.id;return true}
+export function deployMove(b,u,p){if(b.phase!=='deploy'||u?.side!==0||u.hp<=0||!deployZone(p)||terrainBlocked(b,p))return false;const t=living(b).find(x=>x.id!==u.id&&same(x,p));if(t?.side===1)return false;if(t)Object.assign(t,{q:u.q,r:u.r});Object.assign(u,p);b.deploySelected=u.id;return true}
+export function commitDeployment(b){if(b.phase!=='deploy'||living(b).some(u=>u.side===0&&!deployZone(u)))return false;b.phase='playing';delete b.deploySelected;addLog(b,'Расстановка завершена. Бой начался.');orderRound(b);return true}
+export const FLEE_RADIUS=2,FLEE_MORALE=-28;
+export function fleeReason(b,u,p=u){if(b.phase!=='playing'||u.hp<=0||u.retreated||u.summoned||u.undead||u.wild||u.actions)return 'Бегство недоступно';const c=offset(p.q,p.r).c;if(c!==(u.side===0?0:COLS-1))return 'Подойдите к своему краю поля';if(living(b).some(t=>hostile(u,t)&&dist(p,t)<=FLEE_RADIUS))return 'Враг на расстоянии 2 гексов или ближе';return ''}
+export function canFlee(b,u){return !fleeReason(b,u)}
+export function fleeUnit(b,u){if(!canFlee(b,u)||current(b)!==u)return false;u.retreated=true;u.actions++;delete u.coverTarget;delete u.disengaging;const old=b.moraleMomentum?.[u.side]??0;b.moraleMomentum??={};b.moraleMomentum[u.side]=clampMorale(old+FLEE_MORALE);addLog(b,u.name+' покидает поле боя; мораль отряда '+(b.moraleMomentum[u.side]-old)+'.');advanceTurn(b);return true}
 export function predict(u,a,t,battle=null){
  const s=stats(u),v=stats(t),f=flank(u,t),m=u.skills,b=t.skills,morale=moraleProfile(u,battle);
  const profile=shotProfile(battle,u,a,t),floor=LONG_RANGE.includes(a)?.05:.20;const raw=s.hit+morale.hit-(u.status.curse?.15:0)+(a==='shot'?m.ranged*.025:0)+(a==='fire'?.10:0)-(a==='shot'&&dist(u,t)===1?.14:0)-profile.distancePenalty-profile.coverPenalty;const aim=Math.max(floor,Math.min(.96,raw)),hit=Math.max(floor,Math.min(.96,raw-v.dodge));
@@ -302,7 +334,7 @@ export function predict(u,a,t,battle=null){
  if(u.status.curse)base*=.75;if(u.status.bless)base*=1.20;base*=morale.damage;
  const mult=['melee','throw','shot'].includes(a)?f.mult:1;
  let defense=(a==='fire'?v.def*.20:v.def)+(t.status.bless?3:0)+(t.defending?3:0)+(b.defense>=2&&f.name==='спереди'?3:0);
- let damage=Math.max(2,Math.round(base*mult-defense));
+ const type=damageType(u,a,battle),resist=resistance(t,type);let damage=Math.max(2,Math.round((base*mult-defense)*(1-resist)));
  if(t.defending)damage=Math.max(1,Math.round(damage*.70));
  const evadeChance=a==='melee'?1-hit:Math.max(0,aim-hit);
  const physical=['melee','shot','throw'].includes(a),facing=f.name==='спереди'?1:f.name==='сбоку'?.55:f.name==='сзади сбоку'?.18:0;
@@ -311,14 +343,14 @@ export function predict(u,a,t,battle=null){
  const partialBlock=hit*(physical?facing*Math.min(.30,[0,.055,.12,.18][armor]+guard*.06):Math.min(.10,armor*.018+guard*.02));
  const glanceEvade=evadeChance*(a==='melee'?.26:.32);
  const solidHit=Math.max(0,hit-fullBlock-partialBlock),fullEvade=Math.max(0,evadeChance-glanceEvade),aimMiss=Math.max(0,1-hit-evadeChance),damageChance=solidHit+partialBlock+glanceEvade;
- return {hit,aim,evadeChance,damage,flank:f,mult,morale,...profile,solidHit,fullBlock,partialBlock,glanceEvade,fullEvade,aimMiss,damageChance,expectedDamage:damage*(solidHit+partialBlock*.44+glanceEvade*.36)}
+ return {hit,aim,evadeChance,damage,type,resistance:resist,protector:protector(battle,t)?.id,flank:f,mult,morale,...profile,solidHit,fullBlock,partialBlock,glanceEvade,fullEvade,aimMiss,damageChance,expectedDamage:damage*(solidHit+partialBlock*.44+glanceEvade*.36)}
 }
 export function attackOutcome(u,a,t,b,roll){const p=predict(u,a,t,b);
  if(roll<p.fullBlock)return 'block';if(roll<p.fullBlock+p.partialBlock)return 'glance-block';if(roll<=p.hit)return 'hit';
  if(roll<=p.hit+p.glanceEvade)return 'glance-evade';if(roll<=p.hit+p.evadeChance)return 'evade';return 'miss'}
 export function attackVariant(u,a,t,b){return ((u.id.length+t.id.length+(b?.round||1)+u.q+u.r+1000)%2===0)?'overhead':'thrust'}
 export function addLog(b,msg){b.log.push(msg);if(b.log.length>90)b.log.shift();}
-export function ownerAlive(b,u){return b.units.some(x=>x.id===u.ownerId&&x.hp>0&&!x.undead)}
+export function ownerAlive(b,u){return b.units.some(x=>x.id===u.ownerId&&x.hp>0&&!x.retreated&&!x.undead)}
 export function releaseOrphans(b){for(const x of b.units)if(x.undead&&!x.dissolved&&!x.wild&&x.ownerId&&!ownerAlive(b,x)){x.side=2;x.wild=true;x.formerOwner=x.ownerId;delete x.ownerId;if(x.hp>0)addLog(b,x.name+' вышел из-под контроля и атакует всех!');}}
 export function markResult(b){releaseOrphans(b);
  const players=living(b).some(u=>u.side===0&&!u.summoned),enemies=living(b).some(u=>u.wild||u.side===1&&!u.summoned);
@@ -326,25 +358,25 @@ export function markResult(b){releaseOrphans(b);
  b.phase='done';b.result=players?'victory':'defeat';return true;
 }
 function xpFor(u,n){if(u.side===0&&!u.summoned&&!u.undead)u.earned=(u.earned||0)+n;}
-export function counterEligible(b,attacker,defender,event){return !!event&&event.a==='melee'&&!event.reaction&&!event.counter&&b.phase!=='done'&&attacker.hp>0&&defender.hp>0&&hostile(defender,attacker)&&defender.skills.melee>=3&&!defender.counterUsed&&dist(attacker,defender)===1}
+export function counterEligible(b,attacker,defender,event){return !!event&&event.a==='melee'&&!event.reaction&&!event.counter&&!event.special&&b.phase!=='done'&&attacker.hp>0&&defender.hp>0&&!attacker.retreated&&!defender.retreated&&hostile(defender,attacker)&&defender.skills.melee>=3&&!defender.counterUsed&&dist(attacker,defender)===1}
 export function counterRisk(b,u,a,t){if(a!=='melee'||t.skills.melee<3||t.counterUsed||t.hp<=0||dist(u,t)!==1)return {ready:false,expected:0};let own=predict(u,a,t,b),back=predict(t,'melee',u,b),survives=own.damage>=t.hp?1-own.solidHit:1;return {ready:true,expected:back.expectedDamage*Math.max(0,survives)}}
 export function resolveCounter(b,attacker,defender,event,rng=Math.random){if(!counterEligible(b,attacker,defender,event))return null;return resolve(b,defender,'melee',attacker,rng,{counter:true,deferCounter:true})}
 export function resolve(b,u,a,t,rng=Math.random,opts={}){
- const reaction=!!opts.reaction,counter=!!opts.counter;
- if(counter){if(a!=='melee'||u.hp<=0||t.hp<=0||!hostile(u,t)||u.skills.melee<3||u.counterUsed||dist(u,t)!==1)return null;u.counterUsed=true;addLog(b,u.name+' отвечает контратакой по '+t.name+'.')}
- else if(reaction){if(a!=='melee'||u.hp<=0||t.hp<=0||!hostile(u,t)||u.skills.melee<2||u.reactionUsed||dist(u,t)!==1)return null;u.reactionUsed=true;addLog(b,u.name+' перехватывает отход '+t.name+'.')}else{if(!canTarget(b,u,a,t))return null;u.actions++;}u.facing=same(u,t)?u.facing:angleDirection(u,t);let e={a,actor:u.id,target:t.id,reaction,counter,damage:0,heal:0,miss:false,kill:false};
+ const reaction=!!opts.reaction,counter=!!opts.counter,special=opts.special;
+ if(special==='sweep'){if(a!=='melee'||u.hp<=0||u.retreated||!u.actions||!u.sweepTargets?.includes(t.id)||!hostile(u,t)||t.hp<=0||t.retreated||dist(u,t)!==1)return null;u.sweepTargets=u.sweepTargets.filter(id=>id!==t.id);}else if(counter){if(a!=='melee'||u.hp<=0||t.hp<=0||!hostile(u,t)||u.skills.melee<3||u.counterUsed||dist(u,t)!==1)return null;u.counterUsed=true;addLog(b,u.name+' отвечает контратакой по '+t.name+'.')}
+ else if(reaction){if(a!=='melee'||u.hp<=0||t.hp<=0||!hostile(u,t)||u.skills.melee<2||u.reactionUsed||dist(u,t)!==1)return null;u.reactionUsed=true;addLog(b,u.name+' перехватывает отход '+t.name+'.')}else{if(!canTarget(b,u,a,t))return null;u.actions++;}u.facing=same(u,t)?u.facing:angleDirection(u,t);let e={a,actor:u.id,target:t.id,reaction,counter,special,damage:0,heal:0,miss:false,kill:false};
  if(a==='heal'){
   u.heals=(u.heals??2+u.skills.support)-1;e.heal=Math.min(t.maxHp-t.hp,Math.round((8+stats(u).int*.60+u.skills.support*2)*moraleProfile(u,b).damage));t.hp+=e.heal;xpFor(u,12);addLog(b,`${u.name}: лечит ${t.name} на ${e.heal} HP.`);
  }else if(a==='cleanse'){delete t.status.curse;delete t.status.poison;delete t.status.poisonSource;xpFor(u,12);addLog(b,`${u.name}: очищает ${t.name}.`)}
  else if(a==='bless'){t.status.bless=u.id===t.id?3:2;xpFor(u,12);addLog(b,`${u.name}: благословляет ${t.name}.`)}
  else if(a==='curse'){t.status.curse=2;xpFor(u,12);addLog(b,`${u.name}: проклинает ${t.name}.`)}
  else {
-  const p=predict(u,a,t,b);e.flank=p.flank.name;e.hitChance=p.hit;
+  const p=predict(u,a,t,b);e.flank=p.flank.name;e.hitChance=p.hit;e.damageType=p.type;e.resistance=p.resistance;
   const outcome=attackOutcome(u,a,t,b,rng());e.outcome=outcome;e.variant=attackVariant(u,a,t,b);e.evade=outcome==='evade'||outcome==='glance-evade';e.block=outcome==='block'||outcome==='glance-block';e.partial=outcome.startsWith('glance-');
   if(['miss','evade','block'].includes(outcome)){e.miss=true;xpFor(u,5);addLog(b,e.block?t.name+' полностью блокирует атаку '+u.name+'.':e.evade?t.name+' уклоняется от атаки '+u.name+'.':u.name+': промах по '+t.name+'.')}
-  else {e.damage=Math.min(t.hp,Math.max(1,Math.round(p.damage*(.9+rng()*.2)*(outcome==='glance-block'?.44:outcome==='glance-evade'?.36:1))));t.hp-=e.damage;xpFor(u,12+Math.round(e.damage/4));
+  else {let raw=Math.max(1,Math.round(p.damage*(.9+rng()*.2)*(outcome==='glance-block'?.44:outcome==='glance-evade'?.36:1)*(special==='sweep'?.65:1)));const guard=protector(b,t);if(guard){const share=Math.min(guard.hp,Math.floor(raw*.40));if(share){guard.hp-=share;raw-=share;e.cover={id:guard.id,damage:share,kill:guard.hp<=0};addLog(b,guard.name+' принимает '+share+' урона вместо '+t.name+'.');if(guard.hp<=0){xpFor(u,42);recordMoraleKill(b,u,guard);addLog(b,guard.name+' погибает, прикрывая союзника.')}}}e.damage=Math.min(t.hp,Math.max(1,raw));t.hp-=e.damage;xpFor(u,12+Math.round((e.damage+(e.cover?.damage||0))/4));
    if(t.hp<=0){e.kill=true;xpFor(u,42);recordMoraleKill(b,u,t);addLog(b,`${u.name} наносит ${e.damage} (${e.flank}); ${t.name} погибает.`)}
-   else {addLog(b,`${u.name}: ${e.damage} урона по ${t.name} (${e.flank}).`);if(u.skills.assassin>=3&&['melee','throw'].includes(a)){t.status.poison=2;t.status.poisonSource=u.id;}}
+   else {addLog(b,`${u.name}: ${e.damage} урона по ${t.name} (${e.flank}).`);if(u.skills.assassin>=3&&['melee','throw'].includes(a)&&resistance(t,'poison')<1){t.status.poison=2;t.status.poisonSource=u.id;}}
   }
  }
  markResult(b);if(!opts.deferCounter&&counterEligible(b,u,t,e))e.counterEvent=resolveCounter(b,u,t,e,rng);return e;
@@ -358,7 +390,7 @@ export function summon(b,u,p){
 // A corpse is the exact dead entity in the battle journal; one use per death.
 export function necroMinions(b,u){return living(b).filter(x=>x.undead&&x.ownerId===u.id).sort((a,z)=>(a.raisedOrder??0)-(z.raisedOrder??0))}
 export function corpseCandidate(b,u,c,action='raise'){
- const nr=necroRank(u);if(!nr||u.hp<=0||u.actions||b.phase!=='playing'||!c||c.hp>0||c.corpseConsumed||c.dissolved||c.undead==='skeleton'||c.summoned&&!c.undead||c.undead==='warrior'&&(action!=='reanimate'||!c.wild&&(c.ownerId!==u.id||!ownerAlive(b,c))))return false;
+ const nr=necroRank(u);if(!nr||u.hp<=0||u.retreated||u.actions||b.phase!=='playing'||!c||c.hp>0||c.retreated||c.corpseConsumed||c.dissolved||c.undead==='skeleton'||c.summoned&&!c.undead||c.undead==='warrior'&&(action!=='reanimate'||!c.wild&&(c.ownerId!==u.id||!ownerAlive(b,c))))return false;
  if(action==='reanimate'&&nr<3)return false;
  return ['raise','reanimate'].includes(action)&&!occupied(b,c);
 }
@@ -373,7 +405,7 @@ export function necroRaise(b,u,c,action='raise'){
  }else{
   const e=makeUnit(seq,()=>.5,'skeleton');e.name='Скелет';e.xp=0;e.traits=[];e.skills=emptySkills();e.skills.melee=1;e.stats={hp:25,str:8,dex:8,def:3,int:0};v=battleUnit(e,u.side,{q:c.q,r:c.r});v.undead='skeleton';v.maxHp=v.hp=25;if(nr===1)v.status.expires=NECRO_EXPIRES;
  }
- delete v.corpseConsumed;delete v.dissolved;delete v.wild;delete v.formerOwner;delete v.dead;delete v.training;v.id='undead-'+seq;v.ownerId=u.id;v.raisedOrder=seq;v.summoned=true;v.moved=false;v.actions=0;v.reactionUsed=false;v.counterUsed=false;v.facing=u.facing;
+ delete v.corpseConsumed;delete v.dissolved;delete v.retreated;delete v.specialReady;delete v.sweepTargets;delete v.coverTarget;delete v.disengaging;delete v.wild;delete v.formerOwner;delete v.dead;delete v.training;v.id='undead-'+seq;v.ownerId=u.id;v.raisedOrder=seq;v.summoned=true;v.moved=false;v.actions=0;v.reactionUsed=false;v.counterUsed=false;v.facing=u.facing;
  const replace=action==='reanimate'?active:active.some(x=>x.undead==='warrior')?active:active.length>=NECRO_CAP?[active[0]]:[];
  for(let old of replace){old.hp=0;old.dissolved=true;addLog(b,old.name+' распадается: призвана новая нежить.')}
  c.corpseConsumed=true;b.units.push(v);u.actions++;xpFor(u,15);addLog(b,u.name+' поднимает '+(v.undead==='skeleton'?'скелета из тела '+(c.originalName||c.name):v.originalName+' как нежить')+'.');return v;
@@ -381,25 +413,28 @@ export function necroRaise(b,u,c,action='raise'){
 export function turnEnd(b){
  if(b.phase==='done')return;
  let u=current(b);if(u){for(let s of ['curse','bless'])if(u.status[s]&&!--u.status[s])delete u.status[s];
- if(u.status.poison){if(u.hp>0){let dmg=Math.min(5,u.hp);u.hp-=dmg;addLog(b,`${u.name}: яд −${dmg} HP.`);if(u.hp===0){let source=b.units.find(x=>x.id===u.status.poisonSource);if(source)xpFor(source,42);recordMoraleKill(b,source,u);addLog(b,`${u.name} погибает от яда.`)}}if(!--u.status.poison){delete u.status.poison;delete u.status.poisonSource;}}
+ if(u.status.poison){if(u.hp>0&&resistance(u,'poison')<1){let dmg=Math.min(5,u.hp);u.hp-=dmg;addLog(b,`${u.name}: яд −${dmg} HP.`);if(u.hp===0){let source=b.units.find(x=>x.id===u.status.poisonSource);if(source)xpFor(source,42);recordMoraleKill(b,source,u);addLog(b,`${u.name} погибает от яда.`)}}if(!--u.status.poison){delete u.status.poison;delete u.status.poisonSource;}}
  if(u.status.expires&&!--u.status.expires){u.hp=0;addLog(b,`${u.name} исчезает.`)}}
  advanceTurn(b)
 }
 export function finishBattle(state){
  const b=state.battle;if(!b||b.phase!=='done')return null;
- const result={result:b.result,round:b.round,fallen:[],experience:0,at:Date.now()};matureBonds(state,b);
+ const result={result:b.result,round:b.round,fallen:[],retreated:[],experience:0,at:Date.now()};matureBonds(state,b);
  for(const v of b.units.filter(u=>u.side===0&&!u.summoned)){
   const u=state.roster.find(x=>x.id===v.id);if(!u)continue;
   if(v.hp<=0){u.dead=true;u.training=null;delete u.boundSkeletons;delete u.boundMinions;result.fallen.push(u.name);continue;}
   if(NECRO_PERSIST&&necroRank(v)>=2){delete u.boundSkeletons;u.boundMinions=necroMinions(b,v).filter(x=>!x.wild).map(x=>({name:x.name,traits:clone(x.traits),stats:clone(x.stats),skills:clone(x.skills),xp:x.xp,hp:x.hp,maxHp:x.maxHp,undead:x.undead,...(x.undead==='warrior'?{originalClass:x.originalClass,originalFamily:x.originalFamily,originalName:x.originalName}:{})}));}
-  result.experience+=awardXP(u,(v.earned||0)+(b.result==='victory'?55:b.result==='draw'?35:20));
+  if(v.retreated){result.retreated.push(u.name);result.experience+=awardXP(u,v.earned||0);}else result.experience+=awardXP(u,(v.earned||0)+(b.result==='victory'?55:b.result==='draw'?35:20));
  }
  state.team=state.team.filter(id=>!state.roster.find(u=>u.id===id)?.dead);
  state.battle=null;state.history.unshift(result);return result;
 }
 export function aiAction(b,u,rng=Math.random){
  const allies=living(b).filter(t=>!hostile(u,t)),opponents=living(b).filter(t=>hostile(u,t)),closest=u.wild?[...opponents].sort((a,z)=>dist(u,a)-dist(u,z)||a.id.localeCompare(z.id))[0]:null,enemies=u.wild?(closest?[closest]:[]):opponents;
- if(!enemies.length||u.hp<=0)return {action:'end'};
+ if(!enemies.length||u.hp<=0||u.retreated)return {action:'end'};
+ if(b.tacticsVersion===TACTICS_VERSION&&!u.summoned&&!u.undead&&!u.wild&&u.hp/u.maxHp<.15){if(canFlee(b,u))return {action:'flee'};if(!u.moved&&enemies.every(t=>dist(u,t)>FLEE_RADIUS)){const c=offset(u.q,u.r).c;let escape=[...paths(b,u).values()].filter(path=>path.length&&enemies.every(t=>dist(path.at(-1),t)>FLEE_RADIUS)&&Math.abs(offset(path.at(-1).q,path.at(-1).r).c-(u.side===0?0:COLS-1))<Math.abs(c-(u.side===0?0:COLS-1))).sort((a,z)=>Math.abs(offset(a.at(-1).q,a.at(-1).r).c-(u.side===0?0:COLS-1))-Math.abs(offset(z.at(-1).q,z.at(-1).r).c-(u.side===0?0:COLS-1))||a.length-z.length)[0];if(escape)return {action:'move',path:escape};}}
+ if(b.tacticsVersion===TACTICS_VERSION&&specialReady(b,u,'sweep')&&sweepTargets(b,u).length>=2){const targets=sweepTargets(b,u),sum=targets.reduce((n,t)=>n+predict(u,'melee',t,b).expectedDamage*.65,0);if(sum>Math.max(...targets.map(t=>predict(u,'melee',t,b).expectedDamage))*1.15)return {action:'sweep'};}
+ if(b.tacticsVersion===TACTICS_VERSION&&specialReady(b,u,'cover')&&u.hp>u.maxHp*.55){const target=allies.filter(t=>canCover(b,u,t)&&!protector(b,t)&&t.hp<t.maxHp*.32&&enemies.some(e=>dist(e,t)<=2)).sort((a,z)=>a.hp/a.maxHp-z.hp/z.maxHp)[0];if(target)return {action:'cover',target};}
  const all=available(u).filter(a=>!u.wild||!['heal','cleanse','bless','summon','raise','reanimate'].includes(a));
  if(necroRank(u)&&!u.actions&&necroMinions(b,u).length<(necroRank(u)>=3?1:NECRO_CAP)){
   const action=necroRank(u)>=3?'reanimate':'raise',candidates=b.units.filter(t=>corpseCandidate(b,u,t,action)).sort((a,z)=>z.maxHp-a.maxHp||dist(u,a)-dist(u,z)||a.id.localeCompare(z.id)),c=candidates.find(t=>corpseEligible(b,u,t,action));if(c)return {action,target:c};
@@ -420,7 +455,7 @@ export function aiAction(b,u,rng=Math.random){
    let upgrade=null;for(const path of paths(b,u).values()){if(!path.length)continue;const p=path.at(-1),v={...u,...p};
     const z=predict(v,best.action,best.target,b),gain=z.expectedDamage-base-path.length*.4-opportunityRisk(b,u,path).expected*.9;
     if(gain>4&&(!upgrade||gain>upgrade.gain))upgrade={action:'move',path,gain};}
-   if(upgrade)return upgrade;
+   if(upgrade)return {...upgrade,disengage:b.tacticsVersion===TACTICS_VERSION&&specialReady(b,u,'disengage')&&opportunityRisk(b,u,upgrade.path).count>0};
   }
   return best;
  }
@@ -432,7 +467,7 @@ export function aiAction(b,u,rng=Math.random){
    for(const t of enemies){const d=dist(p,t);let candidate=-d+(d<=preferred?8:0)+(d===1&&preferred===1?4:0);if(d===1){let tmp={...u,...p};candidate+=flank(tmp,t).mult*2};if(preferred>1&&d===1)candidate-=2;score=Math.max(score,candidate)}
    score-=path.length*.08+opportunityRisk(b,u,path).expected*.32;if(!bestPath||score>bestPath.score)bestPath={action:'move',path,score}
   }
-  if(bestPath)return bestPath;
+  if(bestPath)return {...bestPath,disengage:b.tacticsVersion===TACTICS_VERSION&&specialReady(b,u,'disengage')&&opportunityRisk(b,u,bestPath.path).count>0};
  }
  if(all.includes('bless')){const t=allies.find(t=>canTarget(b,u,'bless',t)&&!t.status.bless);if(t)return {action:'bless',target:t}}
  return {action:'guard'}
