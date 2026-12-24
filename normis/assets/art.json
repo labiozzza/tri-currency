@@ -10394,5 +10394,1369 @@
       ],
       "sha256": "11e44fe2c33592043f4729b581b540a7acc354a2b3248f833260c10e3e984f1e"
     }
+  },
+  "arch-necromancer": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "arch-necromancer.png",
+    "scale": 0.6909090909090909,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          68,
+          23,
+          120,
+          189
+        ]
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          67,
+          22,
+          122,
+          190
+        ]
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          68,
+          23,
+          120,
+          189
+        ]
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          64,
+          23,
+          127,
+          189
+        ]
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          60,
+          23,
+          136,
+          189
+        ]
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          67,
+          21,
+          121,
+          191
+        ]
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          55,
+          16,
+          146,
+          196
+        ]
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          32,
+          36,
+          192,
+          176
+        ]
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          38,
+          30,
+          179,
+          182
+        ]
+      },
+      {
+        "state": "release",
+        "bbox": [
+          49,
+          22,
+          158,
+          190
+        ]
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          56,
+          17,
+          143,
+          195
+        ]
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          49,
+          21,
+          158,
+          191
+        ]
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          64,
+          23,
+          128,
+          189
+        ]
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          52,
+          48,
+          151,
+          164
+        ]
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          22,
+          134,
+          211,
+          78
+        ]
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          58,
+          19,
+          140,
+          193
+        ]
+      }
+    ],
+    "combat": {
+      "file": "arch-necromancer-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "arch-necromancer-combat.png",
+      "boxes": [
+        [
+          67,
+          23,
+          122,
+          189
+        ],
+        [
+          66,
+          23,
+          123,
+          189
+        ],
+        [
+          51,
+          17,
+          154,
+          195
+        ],
+        [
+          41,
+          18,
+          173,
+          194
+        ],
+        [
+          51,
+          33,
+          154,
+          179
+        ],
+        [
+          32,
+          41,
+          191,
+          171
+        ],
+        [
+          34,
+          34,
+          188,
+          178
+        ],
+        [
+          47,
+          75,
+          162,
+          137
+        ],
+        [
+          42,
+          30,
+          171,
+          182
+        ],
+        [
+          56,
+          58,
+          143,
+          154
+        ],
+        [
+          52,
+          22,
+          152,
+          190
+        ],
+        [
+          61,
+          24,
+          133,
+          188
+        ],
+        [
+          53,
+          22,
+          149,
+          190
+        ],
+        [
+          57,
+          20,
+          141,
+          192
+        ],
+        [
+          53,
+          20,
+          150,
+          192
+        ],
+        [
+          62,
+          20,
+          131,
+          192
+        ]
+      ],
+      "sha256": "aee205668413a69d353823bd2c3a8b456e22bee4efdf1d5a5ff291d80d1b3dd9"
+    },
+    "dodge": {
+      "file": "arch-necromancer-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "arch-necromancer-combat.png",
+      "boxes": [
+        [
+          47,
+          75,
+          162,
+          137
+        ],
+        [
+          42,
+          30,
+          171,
+          182
+        ],
+        [
+          56,
+          58,
+          143,
+          154
+        ],
+        [
+          61,
+          24,
+          133,
+          188
+        ]
+      ],
+      "sha256": "6c44aab33cc096e461e30ce2986c46bdbea21dc329d072f41d5741dd1aa3d4ac"
+    }
+  },
+  "skeleton": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "skeleton.png",
+    "scale": 0.6859205776173285,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          75,
+          22,
+          106,
+          190
+        ]
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          75,
+          22,
+          106,
+          190
+        ]
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          74,
+          27,
+          108,
+          185
+        ]
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          74,
+          28,
+          107,
+          184
+        ]
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          68,
+          28,
+          120,
+          184
+        ]
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          85,
+          27,
+          85,
+          185
+        ]
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          58,
+          16,
+          139,
+          196
+        ]
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          48,
+          42,
+          160,
+          170
+        ]
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          54,
+          43,
+          147,
+          169
+        ]
+      },
+      {
+        "state": "release",
+        "bbox": [
+          26,
+          55,
+          204,
+          157
+        ]
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          62,
+          47,
+          131,
+          165
+        ]
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          63,
+          43,
+          130,
+          169
+        ]
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          80,
+          57,
+          96,
+          155
+        ]
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          54,
+          81,
+          148,
+          131
+        ]
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          34,
+          141,
+          188,
+          71
+        ]
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          62,
+          16,
+          132,
+          196
+        ]
+      }
+    ],
+    "combat": {
+      "file": "skeleton-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "skeleton-combat.png",
+      "boxes": [
+        [
+          73,
+          22,
+          109,
+          190
+        ],
+        [
+          74,
+          22,
+          108,
+          190
+        ],
+        [
+          67,
+          20,
+          122,
+          192
+        ],
+        [
+          52,
+          50,
+          152,
+          162
+        ],
+        [
+          69,
+          40,
+          118,
+          172
+        ],
+        [
+          32,
+          49,
+          191,
+          163
+        ],
+        [
+          27,
+          50,
+          202,
+          162
+        ],
+        [
+          65,
+          80,
+          126,
+          132
+        ],
+        [
+          38,
+          37,
+          179,
+          175
+        ],
+        [
+          63,
+          91,
+          129,
+          121
+        ],
+        [
+          57,
+          40,
+          142,
+          172
+        ],
+        [
+          69,
+          50,
+          118,
+          162
+        ],
+        [
+          58,
+          32,
+          140,
+          180
+        ],
+        [
+          57,
+          38,
+          141,
+          174
+        ],
+        [
+          53,
+          30,
+          150,
+          182
+        ],
+        [
+          68,
+          28,
+          120,
+          184
+        ]
+      ],
+      "sha256": "e26e9e0182919783a26cf8cf8f45f4d4b35c4a7725ff0f472b286e46fb50a62e"
+    },
+    "dodge": {
+      "file": "skeleton-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "skeleton-combat.png",
+      "boxes": [
+        [
+          65,
+          80,
+          126,
+          132
+        ],
+        [
+          38,
+          37,
+          179,
+          175
+        ],
+        [
+          63,
+          91,
+          129,
+          121
+        ],
+        [
+          69,
+          50,
+          118,
+          162
+        ]
+      ],
+      "sha256": "e540b429474965cfb2b6d5b112cf1592351732d86315a8a168bd770719e34a9a"
+    }
+  },
+  "necromancer": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "necromancer.png",
+    "scale": 0.6761565836298933,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          83,
+          22,
+          89,
+          190
+        ]
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          83,
+          23,
+          89,
+          189
+        ]
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          80,
+          29,
+          96,
+          183
+        ]
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          73,
+          29,
+          110,
+          183
+        ]
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          72,
+          34,
+          111,
+          178
+        ]
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          85,
+          31,
+          85,
+          181
+        ]
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          65,
+          15,
+          125,
+          197
+        ]
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          37,
+          42,
+          181,
+          170
+        ]
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          54,
+          35,
+          147,
+          177
+        ]
+      },
+      {
+        "state": "release",
+        "bbox": [
+          64,
+          31,
+          128,
+          181
+        ]
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          77,
+          23,
+          102,
+          189
+        ]
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          63,
+          29,
+          130,
+          183
+        ]
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          77,
+          40,
+          101,
+          172
+        ]
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          63,
+          58,
+          130,
+          154
+        ]
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          36,
+          153,
+          183,
+          59
+        ]
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          82,
+          19,
+          92,
+          193
+        ]
+      }
+    ],
+    "combat": {
+      "file": "necromancer-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "necromancer-combat.png",
+      "boxes": [
+        [
+          81,
+          22,
+          93,
+          190
+        ],
+        [
+          80,
+          22,
+          96,
+          190
+        ],
+        [
+          63,
+          14,
+          129,
+          198
+        ],
+        [
+          52,
+          26,
+          151,
+          186
+        ],
+        [
+          58,
+          40,
+          140,
+          172
+        ],
+        [
+          37,
+          49,
+          181,
+          163
+        ],
+        [
+          48,
+          41,
+          159,
+          171
+        ],
+        [
+          55,
+          80,
+          145,
+          132
+        ],
+        [
+          49,
+          29,
+          158,
+          183
+        ],
+        [
+          56,
+          63,
+          143,
+          149
+        ],
+        [
+          59,
+          32,
+          137,
+          180
+        ],
+        [
+          77,
+          27,
+          101,
+          185
+        ],
+        [
+          65,
+          29,
+          126,
+          183
+        ],
+        [
+          65,
+          27,
+          126,
+          185
+        ],
+        [
+          68,
+          29,
+          120,
+          183
+        ],
+        [
+          80,
+          26,
+          95,
+          186
+        ]
+      ],
+      "sha256": "e81d21677288965d84b32af1cb5eb079a0b68fcbec9102e400f1b5c896cb3dc1"
+    },
+    "dodge": {
+      "file": "necromancer-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "necromancer-combat.png",
+      "boxes": [
+        [
+          55,
+          80,
+          145,
+          132
+        ],
+        [
+          49,
+          29,
+          158,
+          183
+        ],
+        [
+          56,
+          63,
+          143,
+          149
+        ],
+        [
+          77,
+          27,
+          101,
+          185
+        ]
+      ],
+      "sha256": "f7aecf8c639805c87474f9fe9a981e686357ec423728058a81ca640b3d3fee20"
+    }
+  },
+  "death-lord": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "death-lord.png",
+    "scale": 0.657439446366782,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          75,
+          22,
+          105,
+          190
+        ]
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          75,
+          22,
+          105,
+          190
+        ]
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          72,
+          23,
+          112,
+          189
+        ]
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          69,
+          23,
+          117,
+          189
+        ]
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          72,
+          21,
+          112,
+          191
+        ]
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          75,
+          22,
+          105,
+          190
+        ]
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          60,
+          17,
+          136,
+          195
+        ]
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          33,
+          24,
+          189,
+          188
+        ]
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          41,
+          25,
+          174,
+          187
+        ]
+      },
+      {
+        "state": "release",
+        "bbox": [
+          55,
+          25,
+          146,
+          187
+        ]
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          59,
+          21,
+          137,
+          191
+        ]
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          60,
+          23,
+          135,
+          189
+        ]
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          64,
+          27,
+          128,
+          185
+        ]
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          52,
+          23,
+          151,
+          189
+        ]
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          29,
+          138,
+          197,
+          74
+        ]
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          69,
+          21,
+          117,
+          191
+        ]
+      }
+    ],
+    "combat": {
+      "file": "death-lord-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "death-lord-combat.png",
+      "boxes": [
+        [
+          73,
+          23,
+          110,
+          189
+        ],
+        [
+          72,
+          22,
+          112,
+          190
+        ],
+        [
+          58,
+          15,
+          140,
+          197
+        ],
+        [
+          43,
+          19,
+          170,
+          193
+        ],
+        [
+          49,
+          40,
+          158,
+          172
+        ],
+        [
+          32,
+          49,
+          192,
+          163
+        ],
+        [
+          42,
+          37,
+          171,
+          175
+        ],
+        [
+          51,
+          43,
+          154,
+          169
+        ],
+        [
+          47,
+          21,
+          162,
+          191
+        ],
+        [
+          52,
+          42,
+          152,
+          170
+        ],
+        [
+          57,
+          25,
+          142,
+          187
+        ],
+        [
+          57,
+          17,
+          142,
+          195
+        ],
+        [
+          52,
+          30,
+          152,
+          182
+        ],
+        [
+          52,
+          23,
+          152,
+          189
+        ],
+        [
+          59,
+          22,
+          138,
+          190
+        ],
+        [
+          67,
+          23,
+          121,
+          189
+        ]
+      ],
+      "sha256": "ce67de47563ef16bf8a1497e2ee202bc6a8680418e243983be0adfe46dd10632"
+    },
+    "dodge": {
+      "file": "death-lord-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "death-lord-combat.png",
+      "boxes": [
+        [
+          51,
+          43,
+          154,
+          169
+        ],
+        [
+          47,
+          21,
+          162,
+          191
+        ],
+        [
+          52,
+          42,
+          152,
+          170
+        ],
+        [
+          57,
+          17,
+          142,
+          195
+        ]
+      ],
+      "sha256": "7c187564f0bd86677760bdeec1e65963541a9fbc843cbe6d32f94b545e59290d"
+    }
   }
 }

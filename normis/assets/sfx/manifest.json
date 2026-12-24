@@ -1,0 +1,37 @@
+{
+  "source": "OpenAI Sound original assets supplied by user-approved Work task",
+  "files": {
+    "normis_01_sword_swing.wav": {
+      "duration": 0.52,
+      "sha256": "276af85975c164f76f8157ac4202f23975a340ee8d29c1481f135ecef6188b2d"
+    },
+    "normis_02_sword_shield.wav": {
+      "duration": 0.51,
+      "sha256": "06fd707d753073fb0c196257ed55790b2780ed6119fef430829f93f3ff96ac27"
+    },
+    "normis_03_armor_glance.wav": {
+      "duration": 0.52,
+      "sha256": "0f715a01affd73b744ee91e24b1b158367bf499fc8446173a68fe656ef29e6df"
+    },
+    "normis_04_dodge_step.wav": {
+      "duration": 0.65,
+      "sha256": "55f02fd744cdab419614a7f713a68aaae05024ffd05e410d06eee3591c3cd8ff"
+    },
+    "normis_05_bow_release.wav": {
+      "duration": 1.28,
+      "sha256": "17581b9b3533d62b1f61e8511c7d245e373ee9e493868f6130d0cf92e0efced3"
+    },
+    "normis_06_dark_curse.wav": {
+      "duration": 1.04,
+      "sha256": "1a977dd0b21d73efae94fcf0862e8286e284d99bdf9a642b2c240aa642e5900b"
+    },
+    "normis_07_skeleton_rise.wav": {
+      "duration": 2.0,
+      "sha256": "6eded902da225829169212e172bc4d269d179459882447696fde500de7ffdd6a"
+    },
+    "normis_08_skeleton_collapse.wav": {
+      "duration": 2.32,
+      "sha256": "3b6ebfc560f334c7ef0d85465bfe3bbd9d3d836d1e8b838bdc9593c0410e44c0"
+    }
+  }
+}

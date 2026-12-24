@@ -44,3 +44,7 @@ dialog{margin:auto;padding:0;max-width:min(92vw,540px);width:100%;border:1px sol
  .battlebottom .action .symbol{font-size:11px;margin-right:1px}
  .battlebottom .action.end{grid-column:1/-1}
 }
+
+.initiative-unit.wild{border-color:#b880de;background:#34243e}.initiative-unit.wild.current{border-color:#e7adff}
+
+#soundVolume{width:64px;min-width:40px;height:30px;padding:0;accent-color:#c8b87f;background:transparent}@media(max-width:600px){#soundVolume{width:44px}}
