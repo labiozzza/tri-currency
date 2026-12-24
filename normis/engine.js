@@ -1,0 +1,329 @@
+/* Normis: mechanics independent of browser / art. */
+export const SAVE_VERSION=1;
+export const COLS=11, ROWS=7, MAX_LEVEL=6, XP_STEP=100;
+export const TREES=[
+ {id:'melee',title:'Ближний бой',icon:'⚔',color:'#d49a57',skills:[
+ ['Боевые искусства I','Мечник: +5 к ближнему урону, +5% к попаданию.'],
+ ['Боевые искусства II','Продвинутый удар: +5 к урону, +5% к попаданию; один перехват отходящего врага за раунд.'],
+ ['Боевые искусства III','Мастер клинка: +6 к урону, +5% к попаданию; один ответный удар после ближней атаки за раунд.']]},
+ {id:'ranged',title:'Дальний бой',icon:'➶',color:'#73b886',skills:[
+ ['Дальнобойное оружие I','Лук по всей карте; после 3 гексов точность −6 п.п./гекс, за укрытиями ниже.'],
+ ['Дальнобойное оружие II','Арбалет по всей карте; после 4 гексов −4 п.п./гекс, сильнее выстрел.'],
+ ['Дальнобойное оружие III','Мастерский выстрел по всей карте; после 5 гексов −2,5 п.п./гекс.']]},
+ {id:'arcane',title:'Магия атаки',icon:'✶',color:'#b09ae7',skills:[
+ ['Простые проклятия','Ослабляет врага на 2 хода: −25% урона и −15% попадания.'],
+ ['Магия стихий','Стихийный снаряд по всей карте (огонь, лёд, молния), зависит от интеллекта.'],
+ ['Магия призыва','Один призрачный страж на свободном соседнем гексе; исчезает через 3 хода.']]},
+ {id:'defense',title:'Защита',icon:'⬟',color:'#a0c6d7',skills:[
+ ['Основы защиты','+8% уклонения, +2 брони; частичный и полный парирующий блок.'],
+ ['Искусство боя со щитом','+4 брони. Спереди щит: 9,5% полного и 12% частичного блока от направленных попаданий.'],
+ ['Тяжёлые доспехи','+7 брони, +10 HP; −1 передвижение; спереди 15% полного и 18% частичного блока от направленных попаданий.']]},
+ {id:'assassin',title:'Путь убийцы',icon:'✧',color:'#b97985',skills:[
+ ['Подлые атаки','Сбоку ×1.20, сзади сбоку ×1.60, в спину ×2.00.'],
+ ['Метательное оружие','Бросок ножа по всей карте (точность резко падает вдали), зависит от ловкости.'],
+ ['Отравленное оружие','Успешный удар или бросок отравляет на два хода.']]},
+ {id:'support',title:'Защитная магия',icon:'✚',color:'#e6d28f',skills:[
+ ['Целебная магия','Лечит союзника в радиусе 3, сила от интеллекта. 3 заряда лечения за бой.'],
+ ['Снятие проклятий','Снимает проклятие и яд с союзника; 4 заряда лечения.'],
+ ['Благословение','На два хода усиливает урон и защиту союзника; 5 зарядов лечения.']]}
+];
+const NAME=['Алёша','Богдан','Варфоломей','Глеб','Добрыня','Елисей','Захар','Илья','Клим','Лев','Мирон','Никита','Олег','Павел','Родион','Свят','Тихон','Устин','Фёдор','Ярослав','Арсений','Борис','Вадим','Григорий','Данила','Емельян','Игнат','Кирилл','Лука','Максим','Назар','Пётр','Роман','Савва','Тимофей','Филипп','Ян','Влас','Демьян','Ипат','Кузьма','Марк','Нестор','Остап','Прохор','Ратмир','Семён','Степан','Тарас','Юрий'];
+const SURN=['из Дубравы','Тихий','из Вязов','Ясный','из Ключей','из Речной','Рыжий','Длинный'];
+export const TRAITS={wise:['Умный','Опыт ×1,25'],fast:['Быстрый','+1 гекс к движению, +2 инициативы'],tough:['Выносливый','+10 HP, +3 HP за уровень']};
+export const ACTIONS={melee:['Удар','⚔'],shot:['Выстрел','➶'],curse:['Проклятие','✶'],fire:['Стихия','✷'],summon:['Призыв','◈'],throw:['Бросок','✧'],heal:['Лечение','✚'],cleanse:['Очищение','✦'],bless:['Благословение','☀'],guard:['Защита','⬟'],end:['Закончить ход','⌛']};
+export const XP=x=>Math.min(MAX_LEVEL,Math.floor(Math.max(0,x)/XP_STEP));
+export const totalSkills=u=>TREES.reduce((n,t)=>n+(u.skills[t.id]||0),0);
+export const rnd=(a,b,rng=Math.random)=>a+Math.floor(rng()*(b-a+1));
+export const emptySkills=()=>Object.fromEntries(TREES.map(t=>[t.id,0]));
+export const clone=o=>JSON.parse(JSON.stringify(o));
+export function makeUnit(i=0,rng=Math.random,idPrefix='p'){
+ const keys=Object.keys(TRAITS);const a=rnd(0,keys.length-1,rng);let b=rnd(0,keys.length-2,rng);if(b>=a)b++;
+ const name=NAME[i%NAME.length]+(i>=NAME.length?' '+SURN[Math.floor(i/NAME.length-1)%SURN.length]:'');
+ return {id:idPrefix+'-'+i,name,traits:[keys[a],keys[b]],stats:{hp:rnd(33,43,rng),str:rnd(7,11,rng),dex:rnd(6,12,rng),def:rnd(1,4,rng),int:rnd(6,12,rng)},xp:0,skills:emptySkills(),dead:false,training:null};
+}
+export function newState(rng=Math.random){
+ let roster=Array.from({length:50},(_,i)=>makeUnit(i,rng));
+ return {version:SAVE_VERSION,roster,team:roster.slice(0,5).map(u=>u.id),next:50,battle:null,history:[],settings:{sound:true,pace:1}};
+}
+export function stats(u){
+ let s=u.skills,b=u.stats,l=XP(u.xp),t=u.traits;
+ let hp=b.hp+l*4+(t.includes('tough')?10+l*3:0)+(s.defense>=3?10:0);
+ return {hp,str:b.str+l*.6,dex:b.dex+(s.assassin||0),int:b.int+l*.7+(t.includes('keen')?2:0),
+  def:b.def+([0,2,6,13][s.defense||0])+(t.includes('resolute')?2:0),move:Math.max(2,3+(t.includes('fast')?1:0)-(s.defense>=3?1:0)),
+  init:b.dex+(t.includes('fast')?2:0)+s.assassin,hit:Math.min(.92,.72+b.dex*.008+s.melee*.05+(t.includes('precise')?.06:0)),
+  dodge:Math.min(.35,.035+b.dex*.006+(s.defense>=1?.08:0)+(s.assassin||0)*.02)};
+}
+/* Data-driven class graph; no class fields are stored in a save. */
+const SCHOOL_ORDER=['melee','ranged','arcane','defense','assassin','support'];
+const SCHOOL_LABEL={melee:'Клинок',ranged:'Стрельба',arcane:'Тайная магия',defense:'Защита',assassin:'Тень',support:'Свет'};
+const rows=s=>s.split('|').map(x=>x.split(':'));
+const SINGLE={
+ melee:rows('Мечник:sword|Дуэлянт:duelist|Ветеран меча:veteran'),ranged:rows('Лучник:archer|Арбалетчик:crossbowman|Мастер лука:marksman'),
+ arcane:rows('Чародей:mage|Маг стихий:elementalist|Призыватель:summoner'),defense:rows('Ополченец:peasant|Щитоносец:shield|Тяжёлый страж:guardian'),
+ assassin:rows('Лазутчик:assassin|Теневой клинок:shadowblade|Охотник ядов:poison-stalker'),support:rows('Целитель:cleric|Боевой жрец:war-priest|Верховный жрец:war-priest')
+};
+const PAIRS={
+ 'melee+ranged':rows('Стрелок-мечник:sword|Боевой рейнджер:battle-ranger|Оружейный мастер:battle-ranger'),
+ 'melee+arcane':rows('Рунный клинок:spellblade|Заклинатель меча:spellblade|Маг клинка:spellblade'),
+ 'melee+defense':rows('Мечник-охранник:shield|Мечник со щитом:shield|Бастион клинка:guardian'),
+ 'melee+assassin':rows('Кинжальщик:assassin|Теневой дуэлянт:shadowblade|Мастер теней:poison-stalker'),
+ 'melee+support':rows('Благословенный клинок:sword|Воин веры:war-priest|Священный меч:paladin'),
+ 'ranged+arcane':rows('Рунный лучник:archer|Магический лучник:magic-archer|Стихийный стрелок:magic-archer'),
+ 'ranged+defense':rows('Стрелок-охранник:archer|Щитовой арбалетчик:shield-crossbow|Крепостной стрелок:shield-crossbow'),
+ 'ranged+assassin':rows('Следопыт:archer|Ловчий теней:marksman|Снайпер ядов:poison-stalker'),
+ 'ranged+support':rows('Светлый стрелок:archer|Страж святыни:crossbowman|Небесный стрелок:marksman'),
+ 'arcane+defense':rows('Рунный защитник:mage|Маг щита:ward-knight|Обсидиановый страж:ward-knight'),
+ 'arcane+assassin':rows('Чародей теней:mage|Проклинатель:shadowblade|Тёмный алхимик:poison-stalker'),
+ 'arcane+support':rows('Мистик:cleric|Хранитель стихий:elementalist|Архиепископ:war-priest'),
+ 'defense+assassin':rows('Тихий страж:assassin|Бастион теней:shadowblade|Броненосный убийца:guardian'),
+ 'defense+support':rows('Храмовый страж:shield|Оруженосец веры:ward-knight|Рыцарь обета:paladin'),
+ 'assassin+support':rows('Травник:cleric|Сумеречный целитель:poison-stalker|Искупитель теней:war-priest')
+};
+const TRIADS=Object.fromEntries([
+ 'melee+ranged+arcane|Боевой арканист|spellblade','melee+ranged+defense|Страж арсенала|guardian','melee+ranged+assassin|Ловчий трёх оружий|shadowblade','melee+ranged+support|Храмовый рейнджер|marksman',
+ 'melee+arcane+defense|Рунный бастион|ward-knight','melee+arcane+assassin|Ночной арканист|spellblade','melee+arcane+support|Светоносный заклинатель|spellblade','melee+defense+assassin|Теневой бастион|guardian','melee+defense+support|Послушник|war-priest','melee+assassin+support|Клинок искупления|atonement-blade',
+ 'ranged+arcane+defense|Рунный бастион|ward-knight','ranged+arcane+assassin|Теневой заклинатель|shadow-caster','ranged+arcane+support|Светоносный заклинатель|elementalist','ranged+defense+assassin|Страж арсенала|crossbowman','ranged+defense+support|Храмовый стрелок|temple-shooter','ranged+assassin+support|Полевой алхимик|field-alchemist',
+ 'arcane+defense+assassin|Рунный пленитель|rune-captor','arcane+defense+support|Хранитель Завета|ward-knight','arcane+assassin+support|Сумеречный пророк|summoner','defense+assassin+support|Сумеречный рыцарь|war-priest'
+].map(x=>{const [key,n,f]=x.split('|');return [key,[n,f]]}));
+export const CLASS_SCHOOLS=SCHOOL_ORDER,CLASS_SCHOOL_LABELS=SCHOOL_LABEL;
+const familyData=(name,family,group,stage,schools)=>({id:name.toLowerCase().replaceAll(' ','-'),name,family,group,stage,schools,route:schools.map(s=>SCHOOL_LABEL[s]).join(' · ')});
+export function classFor(u){
+ const s=u.skills||{},keys=SCHOOL_ORDER.filter(k=>(s[k]||0)>0),n=keys.reduce((x,k)=>x+s[k],0);
+ if(!keys.length)return familyData('Крестьянин','peasant','base',0,[]);
+ if(keys.length===1){let k=keys[0],stage=s[k],[name,f]=SINGLE[k][stage-1];return familyData(name,f,'single',stage,keys)}
+ if(keys.length===2){let stage=n===2?1:n<=4?2:3,[name,f]=PAIRS[keys.join('+')][stage-1];return familyData(name,f,'pair',stage,keys)}
+ if(keys.length===3){let [name,f]=TRIADS[keys.join('+')];if(keys.join('+')==='melee+defense+support'&&s.defense>=3){name='Паладин';f='paladin'}return familyData(name,f,'triad',n-2,keys)}
+ if(keys.length===4)return familyData('Многоборец','veteran','multi',n-3,keys);if(keys.length===5)return familyData('Алхимик путей','spellblade','multi',n-4,keys);return familyData('Архонт','ward-knight','multi',1,keys)
+}
+export function unitClass(u){return classFor(u).name}
+export function family(u){return u.summoned?'summoner':classFor(u).family}
+export function classVectors(){const result=[];function enumerate(i,v,left){if(i===6){let skills=Object.fromEntries(SCHOOL_ORDER.map((s,j)=>[s,v[j]]));result.push({skills,...classFor({skills})});return}for(let r=0;r<=Math.min(3,left);r++)enumerate(i+1,[...v,r],left-r)}enumerate(0,[],6);return result}
+export function classCatalog(){const map=new Map();for(const v of classVectors()){let old=map.get(v.id);if(!old)map.set(v.id,{...v,variants:1,families:[v.family],routes:[v.route],examples:[v.skills]});else{old.variants++;if(!old.families.includes(v.family))old.families.push(v.family);if(!old.routes.includes(v.route))old.routes.push(v.route);if(old.examples.length<4)old.examples.push(v.skills)}}return [...map.values()].sort((a,b)=>['base','single','pair','triad','multi'].indexOf(a.group)-['base','single','pair','triad','multi'].indexOf(b.group)||a.schools.join('+').localeCompare(b.schools.join('+'))||a.stage-b.stage)}
+export function classNext(u){if(totalSkills(u)>=6)return [];return SCHOOL_ORDER.filter(k=>u.skills[k]<3).map(k=>({school:k,rank:u.skills[k]+1,...classFor({skills:{...u.skills,[k]:u.skills[k]+1}})}))}
+export function appearance(u){
+ const s=u.skills,f=family(u),wear=[];
+ if(s.melee)wear.push({slot:'blade',id:s.melee-1,tier:s.melee});
+ if(s.ranged)wear.push({slot:'bow',id:s.ranged===1?6:7,tier:s.ranged});
+ if(s.ranged>=3)wear.push({slot:'mark',id:14,tier:s.ranged});
+ if(s.arcane)wear.push({slot:'arcane',id:7+s.arcane,tier:s.arcane});
+ if(s.defense)wear.push({slot:'armor',id:s.defense===1?14:s.defense===2?4:15,tier:s.defense});
+ if(s.defense>=3)wear.push({slot:'shield',id:5,tier:3});
+ if(s.assassin)wear.push({slot:'assassin',id:s.assassin===1?11:s.assassin===2?12:11,tier:s.assassin});
+ if(s.assassin>=3)wear.push({slot:'venom',id:11,tier:3});
+ if(s.support)wear.push({slot:'support',id:s.support===1?8:s.support===2?13:13,tier:s.support});
+ if(s.support>=3)wear.push({slot:'holy',id:5,tier:3});
+ return {family:f,wear,tier:totalSkills(u)};
+}
+export function awardXP(u,amount){
+ const before=u.xp;u.xp=Math.min(600,before+Math.round(amount*(u.traits.includes('wise')?1.25:1)));
+ return u.xp-before;
+}
+export function learn(u,id){
+ if(u.dead||!TREES.some(t=>t.id===id)||totalSkills(u)>=6||totalSkills(u)>=XP(u.xp)||u.skills[id]>=3)return false;
+ u.skills[id]++;return true;
+}
+export function canTrain(u){return !u.dead&&u.xp<600&&!u.training}
+export function train(u,now=Date.now(),seconds=120){if(!canTrain(u))return false;u.training={started:now,ends:now+seconds*1000};return true;}
+export function collectTraining(u,now=Date.now()){
+ if(u.training&&now>=u.training.ends){u.training=null;return awardXP(u,100)}return 0;
+}
+export function settleTraining(state,now=Date.now()){let xp=0;for(const u of state.roster)if(!u.dead)xp+=collectTraining(u,now);return xp}
+export const at=(q,r)=>({q,r});
+export const key=p=>p.q+','+p.r;
+export const same=(a,b)=>a.q===b.q&&a.r===b.r;
+export const offset=(q,r)=>({c:q+((r-(r&1))/2),r});
+export const axial=(c,r)=>({q:c-((r-(r&1))/2),r});
+export const valid=p=>{let c=offset(p.q,p.r).c;return p.r>=0&&p.r<ROWS&&c>=0&&c<COLS}
+export const DIR=[{q:1,r:0},{q:0,r:1},{q:-1,r:1},{q:-1,r:0},{q:0,r:-1},{q:1,r:-1}];
+export const moveDir=(p,d)=>at(p.q+DIR[d].q,p.r+DIR[d].r);
+export const distance=(a,b)=>dist(a,b);
+export function dist(a,b){let q=a.q-b.q,r=a.r-b.r;return Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))}
+export function angleDirection(from,to){
+ let dx=to.q-from.q+(to.r-from.r)*.5,dy=(to.r-from.r)*Math.sqrt(3)*.5;
+ const a=Math.atan2(dy,dx);return (Math.round(a/(Math.PI/3))+6)%6;
+}
+export function flank(attacker,target){
+ const d=angleDirection(target,attacker),diff=Math.min((d-target.facing+6)%6,(target.facing-d+6)%6),ass=attacker.skills.assassin>=1;
+ return diff===0?{name:'спереди',mult:1}:diff===1?{name:'сбоку',mult:ass?1.2:1.1}:diff===2?{name:'сзади сбоку',mult:ass?1.6:1.3}:{name:'в спину',mult:ass?2:1.5}
+}
+export function battleUnit(u,side,p){
+ const v=clone(u);Object.assign(v,p,{side,facing:side===0?0:3,hp:stats(u).hp,maxHp:stats(u).hp,status:{},heals:2+(u.skills.support||0),moved:false,summoned:false,defending:false,actions:0});
+ return v;
+}
+function enemyFor(u,i,rng){
+ const e=makeUnit(i,rng,'e');e.name=['Северный наёмник','Бродячий клинок','Степной стрелок','Тёмный послушник','Лесной охотник'][i%5];
+ e.xp=XP(u.xp)*100;const n=totalSkills(u);
+ const plans=[['melee','defense','melee','defense','defense','melee'],['ranged','assassin','ranged','assassin','ranged','assassin'],['arcane','support','arcane','support','arcane','support'],['melee','assassin','defense','melee','assassin','defense'],['support','defense','support','ranged','defense','support']];
+ const plan=plans[(i+rnd(0,4,rng))%plans.length];
+ for(let j=0;j<n;j++)e.skills[plan[j]]++;
+ return e;
+}
+export function beginBattle(state,rng=Math.random){
+ let selected=state.team.map(id=>state.roster.find(u=>u.id===id)).filter(u=>u&&!u.dead&&!u.training).slice(0,5);
+ if(!selected.length)return null;
+ const units=[];
+ selected.forEach((u,i)=>{
+  let row=Math.floor((ROWS-selected.length)/2)+i;
+  units.push(battleUnit(u,0,axial(i%2,row)),battleUnit(enemyFor(u,i,rng),1,axial(COLS-1-i%2,row)));
+ });
+ const b={units,arena:rng()<.5?'arena':'arena-forest',cover:[axial(4,1),axial(6,4)],round:1,turns:[],cursor:0,phase:'playing',log:['Войска заняли позиции. Выберите гекс или действие.'],nextSummon:0,result:null};
+ orderRound(b);state.battle=b;return b;
+}
+export const living=b=>b.units.filter(u=>u.hp>0);
+export function orderRound(b){
+ b.turns=living(b).sort((a,z)=>stats(z).init-stats(a).init||a.side-z.side||a.id.localeCompare(z.id)).map(u=>u.id);b.cursor=0;
+ for(const u of b.units){u.moved=false;u.actions=0;u.reactionUsed=false;u.counterUsed=false;} 
+ }
+export const current=b=>b.units.find(u=>u.id===b.turns[b.cursor]);
+export function terrainBlocked(b,p){return (b?.cover||[]).some(c=>same(c,p))}
+export function occupied(b,p,except){return terrainBlocked(b,p)||living(b).some(u=>u.id!==except&&same(p,u))}
+export function paths(b,u,max=stats(u).move){
+ let start={q:u.q,r:u.r};let map=new Map([[key(start),[]]]),queue=[start];
+ while(queue.length){const p=queue.shift(),path=map.get(key(p));if(path.length>=max)continue;for(let d=0;d<6;d++){const n=moveDir(p,d);if(!valid(n)||occupied(b,n,u.id)||map.has(key(n)))continue;map.set(key(n),[...path,n]);queue.push(n)}}
+ return map;
+}
+export function available(u){
+ const s=u.skills,a=['melee'];
+ if(s.ranged)a.push('shot');if(s.arcane)a.push('curse');if(s.arcane>=2)a.push('fire');if(s.arcane>=3&&!u.status?.summoned)a.push('summon');
+ if(s.assassin>=2)a.push('throw');if(s.support&&(u.heals===undefined||u.heals>0))a.push('heal');if(s.support>=2)a.push('cleanse');if(s.support>=3)a.push('bless');a.push('guard','end');return a;
+}
+export const LONG_RANGE=['shot','fire','throw'];
+export const range=(a,u)=>({melee:1,shot:COLS+ROWS,curse:4,fire:COLS+ROWS,heal:3,cleanse:3,bless:3,throw:COLS+ROWS,summon:1}[a]||0);
+function cubeRound(q,r){let x=Math.round(q),z=Math.round(r),y=Math.round(-q-r);let dx=Math.abs(x-q),dz=Math.abs(z-r),dy=Math.abs(y+q+r);if(dx>dy&&dx>dz)x=-y-z;else if(dz>dy)z=-x-y;return {q:x,r:z}}
+export function lineCells(u,t){const d=dist(u,t);if(d<2)return [];const cells=new Map();for(let i=1;i<d;i++){let f=i/d;for(let off of [-.000001,.000001]){let p=cubeRound(u.q+(t.q-u.q)*f+off,u.r+(t.r-u.r)*f+off);if(valid(p)&&!same(p,u)&&!same(p,t))cells.set(key(p),p)}}return [...cells.values()]}
+export function shotProfile(b,u,a,t){const distance=dist(u,t),cells=LONG_RANGE.includes(a)?lineCells(u,t):[],terrain=cells.filter(p=>terrainBlocked(b,p)).length,units=cells.filter(p=>(b?.units||[]).some(v=>v.hp>0&&v.id!==u.id&&v.id!==t.id&&same(v,p))).length;
+ const n=u.skills.ranged||0,ass=u.skills.assassin||0,arc=u.skills.arcane||0;
+ const falloff=a==='shot'?[0,.06,.04,.025][n]||.06:a==='throw'?(ass>=3?.07:.09):a==='fire'?(arc>=3?.025:.04):0,ideal=a==='shot'?2+n:a==='throw'?3:4;
+ const distancePenalty=LONG_RANGE.includes(a)?Math.max(0,distance-ideal)*falloff:0,coverPenalty=a==='shot'?Math.min(.45,terrain*.17+units*.10):a==='throw'?Math.min(.45,terrain*.20+units*.12):a==='fire'?Math.min(.35,terrain*.12+units*.05):0;
+ return {distance,cells,terrain,units,distancePenalty,coverPenalty};}
+const FRIEND=['heal','cleanse','bless'];
+export function canTarget(b,u,a,t){
+ if(!u||!t||t.hp<=0||u.hp<=0||u.actions||!available(u).includes(a))return false;
+ if(a==='summon')return false;
+ if(FRIEND.includes(a)){if(t.side!==u.side)return false;if(a==='heal'&&t.hp>=t.maxHp)return false;if(a==='cleanse'&&!t.status.curse&&!t.status.poison)return false}
+ else if(t.side===u.side)return false;
+ return dist(u,t)<=range(a,u);
+}
+export function opportunityDefenders(b,u,from,to){
+ if(!u||u.hp<=0||dist(from,to)!==1)return [];
+ return living(b).filter(d=>d.side!==u.side&&d.skills.melee>=2&&!d.reactionUsed&&dist(d,from)===1&&dist(d,to)>1).sort((a,z)=>stats(z).init-stats(a).init||a.id.localeCompare(z.id))
+}
+export function opportunityRisk(b,u,path){let from=u,seen=new Set(),expected=0,defenders=[];for(const to of path){for(const d of opportunityDefenders(b,u,from,to)){if(seen.has(d.id))continue;seen.add(d.id);defenders.push(d.id);expected+=predict(d,'melee',{...u,...from},b).expectedDamage}from=to}return {count:seen.size,expected,defenders}}
+export function validPath(b,u,path){if(u.moved||!u.hp||!path?.length||path.length>stats(u).move)return false;let prev=u;for(const p of path){if(!valid(p)||occupied(b,p,u.id)||dist(prev,p)!==1)return false;prev=p}return true}
+export function resolveOpportunity(b,d,u,to,rng=Math.random){if(!opportunityDefenders(b,u,u,to).includes(d))return null;return resolve(b,d,'melee',u,rng,{reaction:true});}
+export function moveStep(b,u,to){if(u.hp<=0||!valid(to)||occupied(b,to,u.id)||dist(u,to)!==1)return false;u.facing=angleDirection(u,to);Object.assign(u,to);return true}
+export function moveUnit(b,u,path,rng=Math.random){
+ if(!validPath(b,u,path))return false;u.moved=true;
+ for(const to of path){for(const d of opportunityDefenders(b,u,u,to)){resolveOpportunity(b,d,u,to,rng);if(u.hp<=0||b.phase==='done'){if(u.hp<=0&&b.phase==='playing'&&b.turns&&current(b)===u)turnEnd(b);return true}}if(!moveStep(b,u,to))break}return true
+}
+export function predict(u,a,t,battle=null){
+ const s=stats(u),v=stats(t),f=flank(u,t),m=u.skills,b=t.skills;
+ const profile=shotProfile(battle,u,a,t),floor=LONG_RANGE.includes(a)?.05:.20;const raw=s.hit-(u.status.curse?.15:0)+(a==='shot'?m.ranged*.025:0)+(a==='fire'?.10:0)-(a==='shot'&&dist(u,t)===1?.14:0)-profile.distancePenalty-profile.coverPenalty;const aim=Math.max(floor,Math.min(.96,raw)),hit=Math.max(floor,Math.min(.96,raw-v.dodge));
+ let base=a==='melee'?s.str+[0,5,10,16][m.melee]:a==='shot'?s.dex*.65+8+5*m.ranged:a==='throw'?s.dex+6:a==='fire'?s.int+12+4*m.arcane:0;
+ if(u.status.curse)base*=.75;if(u.status.bless)base*=1.20;
+ const mult=['melee','throw','shot'].includes(a)?f.mult:1;
+ let defense=(a==='fire'?v.def*.20:v.def)+(t.status.bless?3:0)+(t.defending?3:0)+(b.defense>=2&&f.name==='спереди'?3:0);
+ let damage=Math.max(2,Math.round(base*mult-defense));
+ if(t.defending)damage=Math.max(1,Math.round(damage*.70));
+ const evadeChance=a==='melee'?1-hit:Math.max(0,aim-hit);
+ const physical=['melee','shot','throw'].includes(a),facing=f.name==='спереди'?1:f.name==='сбоку'?.55:f.name==='сзади сбоку'?.18:0;
+ const armor=b.defense||0,guard=t.defending?1:0;
+ const fullBlock=hit*(physical?facing*Math.min(.27,[0,.025,.095,.15][armor]+guard*.10):Math.min(.12,armor*.012+guard*.025));
+ const partialBlock=hit*(physical?facing*Math.min(.30,[0,.055,.12,.18][armor]+guard*.06):Math.min(.10,armor*.018+guard*.02));
+ const glanceEvade=evadeChance*(a==='melee'?.26:.32);
+ const solidHit=Math.max(0,hit-fullBlock-partialBlock),fullEvade=Math.max(0,evadeChance-glanceEvade),aimMiss=Math.max(0,1-hit-evadeChance),damageChance=solidHit+partialBlock+glanceEvade;
+ return {hit,aim,evadeChance,damage,flank:f,mult,...profile,solidHit,fullBlock,partialBlock,glanceEvade,fullEvade,aimMiss,damageChance,expectedDamage:damage*(solidHit+partialBlock*.44+glanceEvade*.36)}
+}
+export function attackOutcome(u,a,t,b,roll){const p=predict(u,a,t,b);
+ if(roll<p.fullBlock)return 'block';if(roll<p.fullBlock+p.partialBlock)return 'glance-block';if(roll<=p.hit)return 'hit';
+ if(roll<=p.hit+p.glanceEvade)return 'glance-evade';if(roll<=p.hit+p.evadeChance)return 'evade';return 'miss'}
+export function attackVariant(u,a,t,b){return ((u.id.length+t.id.length+(b?.round||1)+u.q+u.r+1000)%2===0)?'overhead':'thrust'}
+export function addLog(b,msg){b.log.push(msg);if(b.log.length>90)b.log.shift();}
+export function markResult(b){
+ const sides=[0,1].map(side=>living(b).some(u=>u.side===side&&!u.summoned));
+ if(sides[0]&&sides[1])return false;
+ b.phase='done';b.result=sides[0]?'victory':'defeat';return true;
+}
+function xpFor(u,n){if(u.side===0&&!u.summoned)u.earned=(u.earned||0)+n;}
+export function counterEligible(b,attacker,defender,event){return !!event&&event.a==='melee'&&!event.reaction&&!event.counter&&b.phase!=='done'&&attacker.hp>0&&defender.hp>0&&defender.side!==attacker.side&&defender.skills.melee>=3&&!defender.counterUsed&&dist(attacker,defender)===1}
+export function counterRisk(b,u,a,t){if(a!=='melee'||t.skills.melee<3||t.counterUsed||t.hp<=0||dist(u,t)!==1)return {ready:false,expected:0};let own=predict(u,a,t,b),back=predict(t,'melee',u,b),survives=own.damage>=t.hp?1-own.solidHit:1;return {ready:true,expected:back.expectedDamage*Math.max(0,survives)}}
+export function resolveCounter(b,attacker,defender,event,rng=Math.random){if(!counterEligible(b,attacker,defender,event))return null;return resolve(b,defender,'melee',attacker,rng,{counter:true,deferCounter:true})}
+export function resolve(b,u,a,t,rng=Math.random,opts={}){
+ const reaction=!!opts.reaction,counter=!!opts.counter;
+ if(counter){if(a!=='melee'||u.hp<=0||t.hp<=0||u.side===t.side||u.skills.melee<3||u.counterUsed||dist(u,t)!==1)return null;u.counterUsed=true;addLog(b,u.name+' отвечает контратакой по '+t.name+'.')}
+ else if(reaction){if(a!=='melee'||u.hp<=0||t.hp<=0||u.side===t.side||u.skills.melee<2||u.reactionUsed||dist(u,t)!==1)return null;u.reactionUsed=true;addLog(b,u.name+' перехватывает отход '+t.name+'.')}else{if(!canTarget(b,u,a,t))return null;u.actions++;}u.facing=same(u,t)?u.facing:angleDirection(u,t);let e={a,actor:u.id,target:t.id,reaction,counter,damage:0,heal:0,miss:false,kill:false};
+ if(a==='heal'){
+  u.heals=(u.heals??2+u.skills.support)-1;e.heal=Math.min(t.maxHp-t.hp,Math.round(8+stats(u).int*.60+u.skills.support*2));t.hp+=e.heal;xpFor(u,12);addLog(b,`${u.name}: лечит ${t.name} на ${e.heal} HP.`);
+ }else if(a==='cleanse'){delete t.status.curse;delete t.status.poison;delete t.status.poisonSource;xpFor(u,12);addLog(b,`${u.name}: очищает ${t.name}.`)}
+ else if(a==='bless'){t.status.bless=u.id===t.id?3:2;xpFor(u,12);addLog(b,`${u.name}: благословляет ${t.name}.`)}
+ else if(a==='curse'){t.status.curse=2;xpFor(u,12);addLog(b,`${u.name}: проклинает ${t.name}.`)}
+ else {
+  const p=predict(u,a,t,b);e.flank=p.flank.name;e.hitChance=p.hit;
+  const outcome=attackOutcome(u,a,t,b,rng());e.outcome=outcome;e.variant=attackVariant(u,a,t,b);e.evade=outcome==='evade'||outcome==='glance-evade';e.block=outcome==='block'||outcome==='glance-block';e.partial=outcome.startsWith('glance-');
+  if(['miss','evade','block'].includes(outcome)){e.miss=true;xpFor(u,5);addLog(b,e.block?t.name+' полностью блокирует атаку '+u.name+'.':e.evade?t.name+' уклоняется от атаки '+u.name+'.':u.name+': промах по '+t.name+'.')}
+  else {e.damage=Math.min(t.hp,Math.max(1,Math.round(p.damage*(.9+rng()*.2)*(outcome==='glance-block'?.44:outcome==='glance-evade'?.36:1))));t.hp-=e.damage;xpFor(u,12+Math.round(e.damage/4));
+   if(t.hp<=0){e.kill=true;xpFor(u,42);addLog(b,`${u.name} наносит ${e.damage} (${e.flank}); ${t.name} погибает.`)}
+   else {addLog(b,`${u.name}: ${e.damage} урона по ${t.name} (${e.flank}).`);if(u.skills.assassin>=3&&['melee','throw'].includes(a)){t.status.poison=2;t.status.poisonSource=u.id;}}
+  }
+ }
+ markResult(b);if(!opts.deferCounter&&counterEligible(b,u,t,e))e.counterEvent=resolveCounter(b,u,t,e,rng);return e;
+}
+export function summon(b,u,p){
+ if(u.actions||u.skills.arcane<3||u.status.summoned||!valid(p)||occupied(b,p)||dist(u,p)!==1)return null;
+ const e=makeUnit(b.nextSummon++,()=>.5,'s');e.name='Призванный дух';e.skills.melee=1;e.stats.hp=18;e.stats.str=7;
+ const v=battleUnit(e,u.side,p);v.summoned=true;v.maxHp=v.hp=22;v.status.expires=3;v.facing=u.facing;
+ b.units.push(v);u.status.summoned=true;u.actions++;xpFor(u,15);addLog(b,`${u.name} призывает стража.`);return v;
+}
+export function turnEnd(b){
+ if(b.phase==='done')return;
+ let u=current(b);if(u){for(let s of ['curse','bless'])if(u.status[s]&&!--u.status[s])delete u.status[s];
+ if(u.status.poison){if(u.hp>0){let dmg=Math.min(5,u.hp);u.hp-=dmg;addLog(b,`${u.name}: яд −${dmg} HP.`);if(u.hp===0){let source=b.units.find(x=>x.id===u.status.poisonSource);if(source)xpFor(source,42);addLog(b,`${u.name} погибает от яда.`)}}if(!--u.status.poison){delete u.status.poison;delete u.status.poisonSource;}}
+ if(u.status.expires&&!--u.status.expires){u.hp=0;addLog(b,`${u.name} исчезает.`)}}
+ if(markResult(b))return;
+ do{b.cursor++;if(b.cursor>=b.turns.length){b.round++;if(b.round>60){b.phase='done';b.result='draw';addLog(b,'Войска разошлись после 60 раундов. Ничья.');return;}orderRound(b);break}}while(!current(b)||current(b).hp<=0);
+ const next=current(b);if(next)next.defending=false;
+ if(!next||next.hp<=0)turnEnd(b)
+}
+export function finishBattle(state){
+ const b=state.battle;if(!b||b.phase!=='done')return null;
+ const result={result:b.result,round:b.round,fallen:[],experience:0,at:Date.now()};
+ for(const v of b.units.filter(u=>u.side===0&&!u.summoned)){
+  const u=state.roster.find(x=>x.id===v.id);if(!u)continue;
+  if(v.hp<=0){u.dead=true;u.training=null;result.fallen.push(u.name);continue;}
+  result.experience+=awardXP(u,(v.earned||0)+(b.result==='victory'?55:b.result==='draw'?35:20));
+ }
+ state.team=state.team.filter(id=>!state.roster.find(u=>u.id===id)?.dead);
+ state.battle=null;state.history.unshift(result);return result;
+}
+export function aiAction(b,u,rng=Math.random){
+ const allies=living(b).filter(t=>t.side===u.side),enemies=living(b).filter(t=>t.side!==u.side);
+ if(!enemies.length||u.hp<=0)return {action:'end'};
+ const all=available(u);
+ if(all.includes('heal')){const heal=allies.filter(t=>canTarget(b,u,'heal',t)&&t.hp<t.maxHp*.72).sort((a,z)=>a.hp/a.maxHp-z.hp/z.maxHp)[0];if(heal)return {action:'heal',target:heal}}
+ if(all.includes('cleanse')){const t=allies.find(t=>canTarget(b,u,'cleanse',t));if(t)return {action:'cleanse',target:t}}
+ const attacks=all.filter(a=>['melee','shot','throw','fire'].includes(a));
+ let best=null;for(const a of attacks)for(const t of enemies)if(canTarget(b,u,a,t)){let p=predict(u,a,t,b);let score=p.expectedDamage-counterRisk(b,u,a,t).expected*.80+(p.damage>=t.hp?15*p.solidHit:0)+(1-t.hp/t.maxHp)*10+(t.skills.support?4:0);if(!best||score>best.score)best={action:a,target:t,score}}
+ if(best){
+  if(!u.moved&&LONG_RANGE.includes(best.action)){
+   // Seek a firing hex only when its advantage beats the actual shot now.
+   const now=predict(u,best.action,best.target,b),base=now.expectedDamage;
+   let upgrade=null;for(const path of paths(b,u).values()){if(!path.length)continue;const p=path.at(-1),v={...u,...p};
+    const z=predict(v,best.action,best.target,b),gain=z.expectedDamage-base-path.length*.4-opportunityRisk(b,u,path).expected*.9;
+    if(gain>4&&(!upgrade||gain>upgrade.gain))upgrade={action:'move',path,gain};}
+   if(upgrade)return upgrade;
+  }
+  return best;
+ }
+ if(all.includes('summon')){const p=DIR.map((_,i)=>moveDir(u,i)).find(p=>valid(p)&&!occupied(b,p));if(p&&enemies.some(t=>dist(p,t)<=4))return {action:'summon',point:p}}
+ if(all.includes('curse')){const t=enemies.find(t=>canTarget(b,u,'curse',t)&&!t.status.curse);if(t)return {action:'curse',target:t}}
+ if(!u.moved){
+  let bestPath=null;const reachable=paths(b,u),preferred=Math.max(1,...attacks.map(a=>range(a,u)));
+  for(const path of reachable.values()){if(!path.length)continue;const p=path.at(-1);let score=-Infinity;
+   for(const t of enemies){const d=dist(p,t);let candidate=-d+(d<=preferred?8:0)+(d===1&&preferred===1?4:0);if(d===1){let tmp={...u,...p};candidate+=flank(tmp,t).mult*2};if(preferred>1&&d===1)candidate-=2;score=Math.max(score,candidate)}
+   score-=path.length*.08+opportunityRisk(b,u,path).expected*.32;if(!bestPath||score>bestPath.score)bestPath={action:'move',path,score}
+  }
+  if(bestPath)return bestPath;
+ }
+ if(all.includes('bless')){const t=allies.find(t=>canTarget(b,u,'bless',t)&&!t.status.bless);if(t)return {action:'bless',target:t}}
+ return {action:'guard'}
+}

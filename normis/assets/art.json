@@ -1,0 +1,10398 @@
+{
+  "peasant": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "raw-peasant.png",
+    "scale": 0.6772677888617668,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          88,
+          21,
+          84,
+          191
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21068
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          89,
+          18,
+          92,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21713
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          74,
+          24,
+          106,
+          188
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21661
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          78,
+          27,
+          102,
+          185
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18251
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          99,
+          27,
+          99,
+          185
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18634
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          72,
+          29,
+          115,
+          183
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18861
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          63,
+          20,
+          140,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24398
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          52,
+          30,
+          189,
+          182
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23877
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          65,
+          34,
+          157,
+          178
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24384
+      },
+      {
+        "state": "release",
+        "bbox": [
+          50,
+          41,
+          198,
+          171
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23882
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          64,
+          33,
+          125,
+          179
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22074
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          67,
+          23,
+          118,
+          189
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24913
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          62,
+          87,
+          131,
+          125
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20915
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          38,
+          105,
+          179,
+          107
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23125
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          26,
+          145,
+          203,
+          67
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18807
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          80,
+          23,
+          100,
+          189
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22092
+      }
+    ],
+    "combat": {
+      "file": "peasant-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "peasant-combat.png",
+      "boxes": [
+        [
+          80,
+          26,
+          96,
+          186
+        ],
+        [
+          76,
+          21,
+          104,
+          191
+        ],
+        [
+          56,
+          13,
+          144,
+          199
+        ],
+        [
+          49,
+          48,
+          157,
+          164
+        ],
+        [
+          67,
+          29,
+          122,
+          183
+        ],
+        [
+          35,
+          30,
+          185,
+          182
+        ],
+        [
+          42,
+          36,
+          171,
+          176
+        ],
+        [
+          60,
+          56,
+          135,
+          156
+        ],
+        [
+          68,
+          24,
+          120,
+          188
+        ],
+        [
+          56,
+          84,
+          144,
+          128
+        ],
+        [
+          66,
+          25,
+          124,
+          187
+        ],
+        [
+          58,
+          36,
+          139,
+          176
+        ],
+        [
+          65,
+          20,
+          126,
+          192
+        ],
+        [
+          62,
+          24,
+          132,
+          188
+        ],
+        [
+          60,
+          17,
+          136,
+          195
+        ],
+        [
+          67,
+          23,
+          121,
+          189
+        ]
+      ],
+      "sha256": "396a29f3845d41948b52b3ae711914983304e3be9280e218834a7352e9706734"
+    },
+    "dodge": {
+      "file": "peasant-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "peasant-dodge.png",
+      "boxes": [
+        [
+          69,
+          36,
+          117,
+          176
+        ],
+        [
+          58,
+          33,
+          140,
+          179
+        ],
+        [
+          42,
+          60,
+          172,
+          152
+        ],
+        [
+          71,
+          32,
+          114,
+          180
+        ]
+      ],
+      "sha256": "32d774eb995d39fecade0bfa05870a07e5bb55416a687bc82844d09b2777a0b1"
+    }
+  },
+  "sword": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "raw-sword.png",
+    "scale": 0.5619885026518833,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          85,
+          50,
+          84,
+          162
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23902
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          83,
+          49,
+          87,
+          163
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24318
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          80,
+          54,
+          93,
+          158
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21697
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          69,
+          55,
+          123,
+          157
+        ],
+        "originalComponents": 1,
+        "originalPixels": 19555
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          93,
+          55,
+          102,
+          157
+        ],
+        "originalComponents": 1,
+        "originalPixels": 17925
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          68,
+          57,
+          116,
+          155
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22240
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          77,
+          55,
+          115,
+          157
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24519
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          59,
+          57,
+          168,
+          155
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25038
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          66,
+          60,
+          146,
+          152
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23175
+      },
+      {
+        "state": "release",
+        "bbox": [
+          59,
+          66,
+          189,
+          146
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25726
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          70,
+          48,
+          115,
+          164
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24273
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          57,
+          58,
+          114,
+          154
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25203
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          72,
+          93,
+          112,
+          119
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23489
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          54,
+          123,
+          148,
+          89
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22150
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          47,
+          156,
+          162,
+          56
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18622
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          82,
+          50,
+          88,
+          162
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24540
+      }
+    ],
+    "combat": {
+      "file": "sword-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "sword-combat.png",
+      "boxes": [
+        [
+          81,
+          52,
+          94,
+          160
+        ],
+        [
+          79,
+          50,
+          97,
+          162
+        ],
+        [
+          66,
+          26,
+          123,
+          186
+        ],
+        [
+          42,
+          70,
+          172,
+          142
+        ],
+        [
+          69,
+          53,
+          117,
+          159
+        ],
+        [
+          16,
+          58,
+          224,
+          154
+        ],
+        [
+          36,
+          60,
+          183,
+          152
+        ],
+        [
+          65,
+          78,
+          125,
+          134
+        ],
+        [
+          72,
+          42,
+          112,
+          170
+        ],
+        [
+          55,
+          94,
+          145,
+          118
+        ],
+        [
+          69,
+          40,
+          118,
+          172
+        ],
+        [
+          66,
+          57,
+          123,
+          155
+        ],
+        [
+          69,
+          46,
+          117,
+          166
+        ],
+        [
+          60,
+          37,
+          135,
+          175
+        ],
+        [
+          65,
+          53,
+          125,
+          159
+        ],
+        [
+          71,
+          47,
+          114,
+          165
+        ]
+      ],
+      "sha256": "a2cdd9f039bc1ebea5dd7bc53d8df506891853af2a4d33014a2932efbf1e63be"
+    },
+    "dodge": {
+      "file": "sword-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "sword-dodge.png",
+      "boxes": [
+        [
+          80,
+          60,
+          95,
+          152
+        ],
+        [
+          69,
+          57,
+          117,
+          155
+        ],
+        [
+          68,
+          81,
+          119,
+          131
+        ],
+        [
+          77,
+          60,
+          101,
+          152
+        ]
+      ],
+      "sha256": "c94e0c8be7cfb30c6db612880dcd0fdaacd0edf862f364481fb50be0e2992080"
+    }
+  },
+  "shield": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "shield-knight.png",
+    "scale": 0.6688524590163935,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          79,
+          31,
+          98,
+          181
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24154
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          79,
+          30,
+          98,
+          182
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23861
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          73,
+          35,
+          103,
+          177
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23408
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          96,
+          41,
+          86,
+          171
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20990
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          73,
+          35,
+          112,
+          177
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21846
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          98,
+          39,
+          86,
+          173
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18821
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          64,
+          29,
+          128,
+          183
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25834
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          55,
+          49,
+          193,
+          163
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21651
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          57,
+          49,
+          161,
+          163
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22219
+      },
+      {
+        "state": "release",
+        "bbox": [
+          58,
+          44,
+          186,
+          168
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23650
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          66,
+          46,
+          126,
+          166
+        ],
+        "originalComponents": 1,
+        "originalPixels": 27470
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          53,
+          47,
+          136,
+          165
+        ],
+        "originalComponents": 1,
+        "originalPixels": 27922
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          65,
+          80,
+          126,
+          132
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23619
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          47,
+          104,
+          163,
+          108
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22971
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          33,
+          138,
+          189,
+          74
+        ],
+        "originalComponents": 1,
+        "originalPixels": 19227
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          77,
+          8,
+          108,
+          204
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24180
+      }
+    ],
+    "combat": {
+      "file": "shield-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "shield-combat.png",
+      "boxes": [
+        [
+          77,
+          31,
+          101,
+          181
+        ],
+        [
+          81,
+          32,
+          94,
+          180
+        ],
+        [
+          72,
+          15,
+          111,
+          197
+        ],
+        [
+          43,
+          55,
+          169,
+          157
+        ],
+        [
+          71,
+          35,
+          113,
+          177
+        ],
+        [
+          34,
+          40,
+          188,
+          172
+        ],
+        [
+          60,
+          51,
+          136,
+          161
+        ],
+        [
+          69,
+          63,
+          117,
+          149
+        ],
+        [
+          56,
+          34,
+          144,
+          178
+        ],
+        [
+          65,
+          77,
+          125,
+          135
+        ],
+        [
+          61,
+          68,
+          133,
+          144
+        ],
+        [
+          67,
+          47,
+          121,
+          165
+        ],
+        [
+          59,
+          36,
+          138,
+          176
+        ],
+        [
+          58,
+          36,
+          140,
+          176
+        ],
+        [
+          58,
+          36,
+          140,
+          176
+        ],
+        [
+          70,
+          32,
+          115,
+          180
+        ]
+      ],
+      "sha256": "9bc14a9644da43a4e52a565a55b1a7f6de67c4e651e90ca72e2d90d2b88f8b27"
+    },
+    "dodge": {
+      "file": "shield-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "shield-dodge.png",
+      "boxes": [
+        [
+          75,
+          42,
+          106,
+          170
+        ],
+        [
+          68,
+          47,
+          120,
+          165
+        ],
+        [
+          56,
+          64,
+          143,
+          148
+        ],
+        [
+          70,
+          46,
+          116,
+          166
+        ]
+      ],
+      "sha256": "7dc6c8007d3c52640ea9a3689302273fa8b5eed26f722434d58298b24208d1cb"
+    }
+  },
+  "archer": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "archer.png",
+    "scale": 0.6845637583892618,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          84,
+          23,
+          104,
+          189
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20359
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          85,
+          20,
+          101,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20375
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          84,
+          28,
+          102,
+          184
+        ],
+        "originalComponents": 1,
+        "originalPixels": 19438
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          83,
+          32,
+          100,
+          180
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18166
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          50,
+          33,
+          112,
+          179
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18247
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          97,
+          29,
+          87,
+          183
+        ],
+        "originalComponents": 1,
+        "originalPixels": 16025
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          70,
+          21,
+          118,
+          191
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20402
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          67,
+          11,
+          146,
+          201
+        ],
+        "originalComponents": 1,
+        "originalPixels": 19786
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          57,
+          10,
+          132,
+          202
+        ],
+        "originalComponents": 1,
+        "originalPixels": 19803
+      },
+      {
+        "state": "release",
+        "bbox": [
+          47,
+          8,
+          190,
+          204
+        ],
+        "originalComponents": 2,
+        "originalPixels": 20239
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          70,
+          57,
+          136,
+          155
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18888
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          56,
+          20,
+          133,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21656
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          61,
+          24,
+          133,
+          188
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23774
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          55,
+          76,
+          145,
+          136
+        ],
+        "originalComponents": 1,
+        "originalPixels": 19201
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          24,
+          137,
+          208,
+          75
+        ],
+        "originalComponents": 1,
+        "originalPixels": 17394
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          87,
+          18,
+          103,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21170
+      }
+    ],
+    "detachedProjectileChecked": [
+      {
+        "frame": 9,
+        "pixels": 188
+      }
+    ],
+    "dodge": {
+      "file": "archer-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "archer-dodge.png",
+      "boxes": [
+        [
+          81,
+          34,
+          94,
+          178
+        ],
+        [
+          72,
+          43,
+          111,
+          169
+        ],
+        [
+          40,
+          62,
+          176,
+          150
+        ],
+        [
+          71,
+          38,
+          114,
+          174
+        ]
+      ],
+      "sha256": "401790ddfff836e056ffd3679f1cea3acd2c6c537dc93a9ab87ff775e40f4067"
+    },
+    "combat": {
+      "file": "archer-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "archer-combat.png",
+      "boxes": [
+        [
+          86,
+          36,
+          84,
+          176
+        ],
+        [
+          85,
+          37,
+          86,
+          175
+        ],
+        [
+          74,
+          12,
+          107,
+          200
+        ],
+        [
+          66,
+          8,
+          123,
+          204
+        ],
+        [
+          65,
+          47,
+          126,
+          165
+        ],
+        [
+          57,
+          41,
+          141,
+          171
+        ],
+        [
+          63,
+          37,
+          130,
+          175
+        ],
+        [
+          64,
+          70,
+          128,
+          142
+        ],
+        [
+          63,
+          46,
+          130,
+          166
+        ],
+        [
+          44,
+          84,
+          168,
+          128
+        ],
+        [
+          68,
+          47,
+          120,
+          165
+        ],
+        [
+          71,
+          38,
+          113,
+          174
+        ],
+        [
+          66,
+          25,
+          124,
+          187
+        ],
+        [
+          63,
+          24,
+          130,
+          188
+        ],
+        [
+          65,
+          30,
+          126,
+          182
+        ],
+        [
+          76,
+          30,
+          103,
+          182
+        ]
+      ],
+      "sha256": "cccce489b48d53af86a2e1126ea8286a2a64c2e01ae37bfd957d8efd2a7ead98"
+    }
+  },
+  "mage": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "mage-raw.png",
+    "scale": 0.7024029574861368,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          81,
+          16,
+          92,
+          196
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24442
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          80,
+          14,
+          93,
+          198
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24457
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          76,
+          17,
+          94,
+          195
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22506
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          69,
+          20,
+          98,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21146
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          71,
+          25,
+          110,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21260
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          76,
+          24,
+          97,
+          188
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21160
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          39,
+          16,
+          156,
+          196
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28662
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          46,
+          37,
+          193,
+          175
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26439
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          43,
+          33,
+          197,
+          179
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26878
+      },
+      {
+        "state": "release",
+        "bbox": [
+          53,
+          18,
+          182,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 33953
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          64,
+          28,
+          132,
+          184
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26553
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          34,
+          28,
+          167,
+          184
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26764
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          67,
+          39,
+          122,
+          173
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24421
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          50,
+          63,
+          157,
+          149
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21897
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          20,
+          140,
+          216,
+          72
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18695
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          74,
+          15,
+          114,
+          197
+        ],
+        "originalComponents": 1,
+        "originalPixels": 27095
+      }
+    ],
+    "dodge": {
+      "file": "mage-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "mage-dodge.png",
+      "boxes": [
+        [
+          74,
+          28,
+          108,
+          184
+        ],
+        [
+          57,
+          33,
+          142,
+          179
+        ],
+        [
+          38,
+          40,
+          179,
+          172
+        ],
+        [
+          65,
+          35,
+          126,
+          177
+        ]
+      ],
+      "sha256": "c57ed86d9646593a0efb82bf9e22a1eca683521697bf3b587948a82267d72417"
+    },
+    "combat": {
+      "file": "mage-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "mage-combat.png",
+      "boxes": [
+        [
+          82,
+          20,
+          92,
+          192
+        ],
+        [
+          70,
+          16,
+          115,
+          196
+        ],
+        [
+          56,
+          8,
+          144,
+          204
+        ],
+        [
+          35,
+          40,
+          186,
+          172
+        ],
+        [
+          57,
+          43,
+          141,
+          169
+        ],
+        [
+          27,
+          39,
+          202,
+          173
+        ],
+        [
+          33,
+          41,
+          189,
+          171
+        ],
+        [
+          44,
+          60,
+          168,
+          152
+        ],
+        [
+          49,
+          21,
+          158,
+          191
+        ],
+        [
+          47,
+          53,
+          161,
+          159
+        ],
+        [
+          56,
+          27,
+          144,
+          185
+        ],
+        [
+          60,
+          21,
+          136,
+          191
+        ],
+        [
+          61,
+          33,
+          133,
+          179
+        ],
+        [
+          54,
+          14,
+          148,
+          198
+        ],
+        [
+          55,
+          29,
+          145,
+          183
+        ],
+        [
+          65,
+          13,
+          125,
+          199
+        ]
+      ],
+      "sha256": "086612a8ffc7f6763d69450784efb9f667d580f9827c1e60ddbcf6eb045b1b3c"
+    }
+  },
+  "assassin": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "assassin.png",
+    "scale": 0.6715352975740789,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          79,
+          22,
+          117,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21739
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          77,
+          19,
+          118,
+          193
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22130
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          63,
+          26,
+          134,
+          186
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21691
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          74,
+          27,
+          113,
+          185
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18443
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          72,
+          32,
+          112,
+          180
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18595
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          83,
+          23,
+          116,
+          189
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18319
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          64,
+          31,
+          127,
+          181
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24671
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          52,
+          35,
+          179,
+          177
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24468
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          52,
+          33,
+          169,
+          179
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24540
+      },
+      {
+        "state": "release",
+        "bbox": [
+          57,
+          30,
+          191,
+          182
+        ],
+        "originalComponents": 2,
+        "originalPixels": 24005
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          70,
+          33,
+          120,
+          179
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23042
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          51,
+          22,
+          151,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26312
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          55,
+          54,
+          146,
+          158
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24669
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          49,
+          90,
+          157,
+          122
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21796
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          26,
+          148,
+          203,
+          64
+        ],
+        "originalComponents": 1,
+        "originalPixels": 17827
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          67,
+          20,
+          138,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24887
+      }
+    ],
+    "detachedProjectileChecked": [
+      {
+        "frame": 9,
+        "pixels": 186
+      }
+    ],
+    "dodge": {
+      "file": "assassin-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "assassin-dodge.png",
+      "boxes": [
+        [
+          73,
+          33,
+          109,
+          179
+        ],
+        [
+          69,
+          43,
+          118,
+          169
+        ],
+        [
+          37,
+          68,
+          181,
+          144
+        ],
+        [
+          66,
+          38,
+          124,
+          174
+        ]
+      ],
+      "sha256": "5a7adba7b0b1005644a877d4ddb01759ffb78f68399b0fa147e067e6962a73dd"
+    },
+    "combat": {
+      "file": "assassin-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "assassin-combat.png",
+      "boxes": [
+        [
+          69,
+          22,
+          118,
+          190
+        ],
+        [
+          67,
+          23,
+          121,
+          189
+        ],
+        [
+          63,
+          13,
+          130,
+          199
+        ],
+        [
+          48,
+          50,
+          159,
+          162
+        ],
+        [
+          59,
+          38,
+          138,
+          174
+        ],
+        [
+          32,
+          57,
+          192,
+          155
+        ],
+        [
+          50,
+          48,
+          156,
+          164
+        ],
+        [
+          51,
+          76,
+          153,
+          136
+        ],
+        [
+          55,
+          45,
+          145,
+          167
+        ],
+        [
+          57,
+          87,
+          141,
+          125
+        ],
+        [
+          64,
+          35,
+          127,
+          177
+        ],
+        [
+          61,
+          34,
+          134,
+          178
+        ],
+        [
+          67,
+          23,
+          122,
+          189
+        ],
+        [
+          63,
+          29,
+          129,
+          183
+        ],
+        [
+          64,
+          30,
+          128,
+          182
+        ],
+        [
+          65,
+          23,
+          126,
+          189
+        ]
+      ],
+      "sha256": "7293fb0396f8f2a5de61d76902a3f619c16dcc20d5e60e2f4271d7d7a2679e99"
+    }
+  },
+  "cleric": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "cleric-raw.png",
+    "scale": 0.6495726495726496,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          84,
+          18,
+          84,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26441
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          86,
+          17,
+          85,
+          195
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26920
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          73,
+          27,
+          103,
+          185
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26567
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          70,
+          22,
+          100,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23968
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          68,
+          24,
+          115,
+          188
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26133
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          73,
+          22,
+          97,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25164
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          61,
+          20,
+          136,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 35285
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          54,
+          22,
+          174,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 35171
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          53,
+          24,
+          176,
+          188
+        ],
+        "originalComponents": 1,
+        "originalPixels": 35758
+      },
+      {
+        "state": "release",
+        "bbox": [
+          52,
+          21,
+          173,
+          191
+        ],
+        "originalComponents": 1,
+        "originalPixels": 41110
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          58,
+          29,
+          140,
+          183
+        ],
+        "originalComponents": 1,
+        "originalPixels": 40070
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          65,
+          25,
+          136,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 34042
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          53,
+          76,
+          150,
+          136
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24756
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          49,
+          100,
+          158,
+          112
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21431
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          30,
+          143,
+          196,
+          69
+        ],
+        "originalComponents": 1,
+        "originalPixels": 19469
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          82,
+          19,
+          93,
+          193
+        ],
+        "originalComponents": 1,
+        "originalPixels": 27101
+      }
+    ],
+    "dodge": {
+      "file": "cleric-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "cleric-dodge.png",
+      "boxes": [
+        [
+          75,
+          30,
+          105,
+          182
+        ],
+        [
+          63,
+          42,
+          130,
+          170
+        ],
+        [
+          45,
+          66,
+          166,
+          146
+        ],
+        [
+          77,
+          30,
+          102,
+          182
+        ]
+      ],
+      "sha256": "169c88376ab8b42f0dd680c54df40d557bd6d154ab8960d8c68c7cac5bc12fef"
+    },
+    "combat": {
+      "file": "cleric-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "cleric-combat.png",
+      "boxes": [
+        [
+          82,
+          19,
+          92,
+          193
+        ],
+        [
+          76,
+          21,
+          104,
+          191
+        ],
+        [
+          52,
+          8,
+          152,
+          204
+        ],
+        [
+          31,
+          25,
+          193,
+          187
+        ],
+        [
+          66,
+          41,
+          124,
+          171
+        ],
+        [
+          35,
+          39,
+          185,
+          173
+        ],
+        [
+          47,
+          39,
+          161,
+          173
+        ],
+        [
+          57,
+          64,
+          142,
+          148
+        ],
+        [
+          45,
+          35,
+          165,
+          177
+        ],
+        [
+          32,
+          77,
+          192,
+          135
+        ],
+        [
+          42,
+          32,
+          172,
+          180
+        ],
+        [
+          49,
+          29,
+          158,
+          183
+        ],
+        [
+          56,
+          24,
+          143,
+          188
+        ],
+        [
+          44,
+          25,
+          168,
+          187
+        ],
+        [
+          46,
+          25,
+          163,
+          187
+        ],
+        [
+          58,
+          24,
+          140,
+          188
+        ]
+      ],
+      "sha256": "94b261b4c4e217f6080cc704eff4d6b15408c9c4ddb58db8374313917eb9738a"
+    }
+  },
+  "paladin": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "paladin.png",
+    "scale": 0.6822742474916388,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          80,
+          26,
+          100,
+          186
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24149
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          82,
+          22,
+          100,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24198
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          80,
+          31,
+          98,
+          181
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22957
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          86,
+          29,
+          96,
+          183
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20303
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          79,
+          31,
+          106,
+          181
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21425
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          94,
+          31,
+          87,
+          181
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21199
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          65,
+          22,
+          126,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 27505
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          66,
+          37,
+          175,
+          175
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22062
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          69,
+          31,
+          121,
+          181
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22133
+      },
+      {
+        "state": "release",
+        "bbox": [
+          65,
+          30,
+          169,
+          182
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25038
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          62,
+          40,
+          129,
+          172
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28435
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          63,
+          43,
+          126,
+          169
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25673
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          68,
+          73,
+          121,
+          139
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23018
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          44,
+          104,
+          169,
+          108
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22194
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          31,
+          142,
+          194,
+          70
+        ],
+        "originalComponents": 1,
+        "originalPixels": 16685
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          70,
+          8,
+          115,
+          204
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24446
+      }
+    ],
+    "dodge": {
+      "file": "paladin-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "paladin-dodge.png",
+      "boxes": [
+        [
+          75,
+          37,
+          106,
+          175
+        ],
+        [
+          69,
+          40,
+          117,
+          172
+        ],
+        [
+          57,
+          59,
+          142,
+          153
+        ],
+        [
+          71,
+          39,
+          114,
+          173
+        ]
+      ],
+      "sha256": "455d21fc7824bdc442b52e7f0bf9ac71c86b1771f89d929dd005a5561a0d01fb"
+    },
+    "combat": {
+      "file": "paladin-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "paladin-combat.png",
+      "boxes": [
+        [
+          76,
+          26,
+          103,
+          186
+        ],
+        [
+          81,
+          27,
+          94,
+          185
+        ],
+        [
+          67,
+          11,
+          121,
+          201
+        ],
+        [
+          45,
+          56,
+          166,
+          156
+        ],
+        [
+          64,
+          32,
+          128,
+          180
+        ],
+        [
+          31,
+          38,
+          194,
+          174
+        ],
+        [
+          66,
+          43,
+          124,
+          169
+        ],
+        [
+          65,
+          65,
+          125,
+          147
+        ],
+        [
+          40,
+          47,
+          175,
+          165
+        ],
+        [
+          65,
+          82,
+          125,
+          130
+        ],
+        [
+          64,
+          71,
+          128,
+          141
+        ],
+        [
+          68,
+          48,
+          119,
+          164
+        ],
+        [
+          64,
+          27,
+          128,
+          185
+        ],
+        [
+          60,
+          38,
+          135,
+          174
+        ],
+        [
+          64,
+          36,
+          127,
+          176
+        ],
+        [
+          71,
+          25,
+          114,
+          187
+        ]
+      ],
+      "sha256": "ae5f596ed0638550bd911068ba061a1f1977aff466c01604b0f6461080c6a5a3"
+    }
+  },
+  "gear": {
+    "cell": 160,
+    "source": "raw-gear.png",
+    "sizes": [
+      [
+        144,
+        152
+      ],
+      [
+        143,
+        152
+      ],
+      [
+        142,
+        152
+      ],
+      [
+        126,
+        152
+      ],
+      [
+        92,
+        152
+      ],
+      [
+        96,
+        152
+      ],
+      [
+        103,
+        152
+      ],
+      [
+        111,
+        152
+      ],
+      [
+        66,
+        152
+      ],
+      [
+        122,
+        152
+      ],
+      [
+        130,
+        152
+      ],
+      [
+        136,
+        152
+      ],
+      [
+        137,
+        152
+      ],
+      [
+        135,
+        152
+      ],
+      [
+        152,
+        93
+      ],
+      [
+        138,
+        152
+      ]
+    ]
+  },
+  "effects": {
+    "cell": 160,
+    "source": "effects-alpha.png",
+    "sizes": [
+      [
+        152,
+        123
+      ],
+      [
+        152,
+        127
+      ],
+      [
+        152,
+        25
+      ],
+      [
+        152,
+        34
+      ],
+      [
+        152,
+        135
+      ],
+      [
+        152,
+        79
+      ],
+      [
+        152,
+        127
+      ],
+      [
+        145,
+        152
+      ],
+      [
+        152,
+        139
+      ],
+      [
+        152,
+        145
+      ],
+      [
+        152,
+        91
+      ],
+      [
+        152,
+        120
+      ],
+      [
+        152,
+        122
+      ],
+      [
+        152,
+        133
+      ],
+      [
+        152,
+        106
+      ],
+      [
+        152,
+        113
+      ]
+    ]
+  },
+  "arena": {
+    "source": "raw-arena.png"
+  },
+  "arena-forest": {
+    "source": "arena-forest.png"
+  },
+  "duelist": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "duelist.png",
+    "scale": 0.6537906235528069,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          94,
+          39,
+          77,
+          173
+        ],
+        "originalComponents": 1,
+        "originalPixels": 14183
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          94,
+          38,
+          82,
+          174
+        ],
+        "originalComponents": 1,
+        "originalPixels": 14267
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          86,
+          46,
+          89,
+          166
+        ],
+        "originalComponents": 1,
+        "originalPixels": 13266
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          90,
+          43,
+          108,
+          169
+        ],
+        "originalComponents": 1,
+        "originalPixels": 11643
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          69,
+          44,
+          137,
+          168
+        ],
+        "originalComponents": 1,
+        "originalPixels": 14003
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          101,
+          47,
+          93,
+          165
+        ],
+        "originalComponents": 1,
+        "originalPixels": 11557
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          70,
+          30,
+          122,
+          182
+        ],
+        "originalComponents": 1,
+        "originalPixels": 15988
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          61,
+          66,
+          187,
+          146
+        ],
+        "originalComponents": 1,
+        "originalPixels": 15063
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          65,
+          52,
+          151,
+          160
+        ],
+        "originalComponents": 1,
+        "originalPixels": 14839
+      },
+      {
+        "state": "release",
+        "bbox": [
+          53,
+          87,
+          192,
+          125
+        ],
+        "originalComponents": 1,
+        "originalPixels": 13896
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          73,
+          52,
+          114,
+          160
+        ],
+        "originalComponents": 1,
+        "originalPixels": 15116
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          70,
+          53,
+          109,
+          159
+        ],
+        "originalComponents": 1,
+        "originalPixels": 16135
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          77,
+          96,
+          103,
+          116
+        ],
+        "originalComponents": 1,
+        "originalPixels": 15453
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          57,
+          116,
+          142,
+          96
+        ],
+        "originalComponents": 1,
+        "originalPixels": 15114
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          36,
+          159,
+          183,
+          53
+        ],
+        "originalComponents": 1,
+        "originalPixels": 13550
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          72,
+          18,
+          120,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 14995
+      }
+    ],
+    "dodge": {
+      "file": "duelist-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "duelist-dodge.png",
+      "boxes": [
+        [
+          82,
+          49,
+          91,
+          163
+        ],
+        [
+          84,
+          57,
+          87,
+          155
+        ],
+        [
+          80,
+          74,
+          95,
+          138
+        ],
+        [
+          86,
+          54,
+          83,
+          158
+        ]
+      ],
+      "sha256": "404fa82978f93214632d0f93208f3fdc5d48b0ea1a441e04caac87168a603626"
+    },
+    "combat": {
+      "file": "duelist-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "duelist-combat.png",
+      "boxes": [
+        [
+          91,
+          39,
+          74,
+          173
+        ],
+        [
+          86,
+          39,
+          84,
+          173
+        ],
+        [
+          68,
+          29,
+          120,
+          183
+        ],
+        [
+          57,
+          59,
+          142,
+          153
+        ],
+        [
+          74,
+          49,
+          108,
+          163
+        ],
+        [
+          30,
+          64,
+          195,
+          148
+        ],
+        [
+          60,
+          63,
+          136,
+          149
+        ],
+        [
+          82,
+          78,
+          91,
+          134
+        ],
+        [
+          73,
+          53,
+          110,
+          159
+        ],
+        [
+          78,
+          89,
+          99,
+          123
+        ],
+        [
+          77,
+          74,
+          102,
+          138
+        ],
+        [
+          73,
+          63,
+          110,
+          149
+        ],
+        [
+          74,
+          43,
+          107,
+          169
+        ],
+        [
+          70,
+          44,
+          115,
+          168
+        ],
+        [
+          73,
+          40,
+          110,
+          172
+        ],
+        [
+          84,
+          38,
+          88,
+          174
+        ]
+      ],
+      "sha256": "a80895b25801f4367fb7b673cece7e15bd989bb3ff6150aee7fc0d2575a4a6d0"
+    }
+  },
+  "veteran": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "veteran.png",
+    "scale": 0.6845637583892618,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          83,
+          30,
+          102,
+          182
+        ],
+        "originalComponents": 1,
+        "originalPixels": 19103
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          89,
+          29,
+          99,
+          183
+        ],
+        "originalComponents": 1,
+        "originalPixels": 19057
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          78,
+          33,
+          112,
+          179
+        ],
+        "originalComponents": 1,
+        "originalPixels": 17825
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          78,
+          36,
+          110,
+          176
+        ],
+        "originalComponents": 1,
+        "originalPixels": 16461
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          71,
+          35,
+          118,
+          177
+        ],
+        "originalComponents": 1,
+        "originalPixels": 17146
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          96,
+          31,
+          101,
+          181
+        ],
+        "originalComponents": 1,
+        "originalPixels": 15103
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          75,
+          11,
+          107,
+          201
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21144
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          28,
+          59,
+          197,
+          153
+        ],
+        "originalComponents": 1,
+        "originalPixels": 19121
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          63,
+          51,
+          155,
+          161
+        ],
+        "originalComponents": 1,
+        "originalPixels": 19388
+      },
+      {
+        "state": "release",
+        "bbox": [
+          46,
+          16,
+          153,
+          196
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23808
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          73,
+          27,
+          130,
+          185
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20523
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          81,
+          35,
+          138,
+          177
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20887
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          69,
+          79,
+          118,
+          133
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18252
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          48,
+          107,
+          161,
+          105
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18244
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          33,
+          150,
+          190,
+          62
+        ],
+        "originalComponents": 1,
+        "originalPixels": 14997
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          75,
+          8,
+          106,
+          204
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21495
+      }
+    ],
+    "dodge": {
+      "file": "veteran-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "veteran-dodge.png",
+      "boxes": [
+        [
+          73,
+          41,
+          109,
+          171
+        ],
+        [
+          68,
+          48,
+          120,
+          164
+        ],
+        [
+          59,
+          65,
+          138,
+          147
+        ],
+        [
+          73,
+          41,
+          110,
+          171
+        ]
+      ],
+      "sha256": "0e8deb9ee08500b305b3c153002851923a091c7a67594dbea575d814bfc7d3aa"
+    },
+    "combat": {
+      "file": "veteran-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "veteran-combat.png",
+      "boxes": [
+        [
+          77,
+          30,
+          102,
+          182
+        ],
+        [
+          75,
+          34,
+          105,
+          178
+        ],
+        [
+          57,
+          20,
+          141,
+          192
+        ],
+        [
+          51,
+          63,
+          153,
+          149
+        ],
+        [
+          61,
+          45,
+          134,
+          167
+        ],
+        [
+          13,
+          55,
+          229,
+          157
+        ],
+        [
+          53,
+          61,
+          149,
+          151
+        ],
+        [
+          59,
+          76,
+          137,
+          136
+        ],
+        [
+          55,
+          44,
+          145,
+          168
+        ],
+        [
+          55,
+          95,
+          146,
+          117
+        ],
+        [
+          57,
+          68,
+          142,
+          144
+        ],
+        [
+          55,
+          49,
+          146,
+          163
+        ],
+        [
+          69,
+          29,
+          118,
+          183
+        ],
+        [
+          66,
+          14,
+          124,
+          198
+        ],
+        [
+          71,
+          22,
+          114,
+          190
+        ],
+        [
+          62,
+          38,
+          131,
+          174
+        ]
+      ],
+      "sha256": "b6da54151553d4369091bcf0e2523828ebe0e1b003eed73f0bb3103c70bfbd6a"
+    }
+  },
+  "effects-v3": {
+    "names": [
+      "armor-sparks",
+      "blessing-circle",
+      "blood-droplets",
+      "blood-flecks",
+      "blood-ground-mark",
+      "blood-small",
+      "crimson-knife",
+      "curse-circle",
+      "curse-orb",
+      "enchanted-arrow",
+      "energy-crescent",
+      "fire-comet",
+      "fire-impact",
+      "ground-dust",
+      "heal-circle",
+      "heavy-bolt",
+      "holy-heal-bolt",
+      "ice-impact",
+      "ice-orb",
+      "javelin",
+      "lightning-spear",
+      "magic-absorb",
+      "mana-orb",
+      "poison-dart",
+      "poison-impact",
+      "shield-clang",
+      "sling-stone",
+      "summon-comet",
+      "summon-flare",
+      "throwing-axe",
+      "thunder-impact",
+      "ward-bolt"
+    ],
+    "format": "individual transparent WebP"
+  },
+  "guardian": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "guardian.png",
+    "scale": 0.6891891891891891,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          74,
+          22,
+          110,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28578
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          76,
+          22,
+          108,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28159
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          70,
+          27,
+          111,
+          185
+        ],
+        "originalComponents": 1,
+        "originalPixels": 27828
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          79,
+          25,
+          97,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25152
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          66,
+          25,
+          122,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25598
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          94,
+          25,
+          83,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21864
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          66,
+          14,
+          136,
+          198
+        ],
+        "originalComponents": 1,
+        "originalPixels": 30262
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          51,
+          35,
+          194,
+          177
+        ],
+        "originalComponents": 1,
+        "originalPixels": 29709
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          67,
+          34,
+          136,
+          178
+        ],
+        "originalComponents": 1,
+        "originalPixels": 27107
+      },
+      {
+        "state": "release",
+        "bbox": [
+          47,
+          47,
+          187,
+          165
+        ],
+        "originalComponents": 1,
+        "originalPixels": 35465
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          66,
+          34,
+          123,
+          178
+        ],
+        "originalComponents": 1,
+        "originalPixels": 30170
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          41,
+          30,
+          156,
+          182
+        ],
+        "originalComponents": 1,
+        "originalPixels": 30976
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          57,
+          73,
+          141,
+          139
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28747
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          37,
+          93,
+          182,
+          119
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24571
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          28,
+          130,
+          200,
+          82
+        ],
+        "originalComponents": 1,
+        "originalPixels": 18517
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          71,
+          8,
+          122,
+          204
+        ],
+        "originalComponents": 1,
+        "originalPixels": 27893
+      }
+    ],
+    "dodge": {
+      "file": "guardian-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "guardian-dodge.png",
+      "boxes": [
+        [
+          68,
+          33,
+          120,
+          179
+        ],
+        [
+          57,
+          37,
+          142,
+          175
+        ],
+        [
+          49,
+          66,
+          157,
+          146
+        ],
+        [
+          63,
+          41,
+          129,
+          171
+        ]
+      ],
+      "sha256": "071c136f2de99a4c3ba70c7a805b66f8d4337fdf6dceec356cd4a50401e53183"
+    },
+    "combat": {
+      "file": "guardian-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "guardian-combat.png",
+      "boxes": [
+        [
+          75,
+          22,
+          106,
+          190
+        ],
+        [
+          70,
+          23,
+          115,
+          189
+        ],
+        [
+          62,
+          12,
+          132,
+          200
+        ],
+        [
+          46,
+          50,
+          164,
+          162
+        ],
+        [
+          60,
+          32,
+          135,
+          180
+        ],
+        [
+          37,
+          37,
+          181,
+          175
+        ],
+        [
+          57,
+          52,
+          142,
+          160
+        ],
+        [
+          60,
+          63,
+          136,
+          149
+        ],
+        [
+          46,
+          35,
+          163,
+          177
+        ],
+        [
+          54,
+          73,
+          147,
+          139
+        ],
+        [
+          61,
+          62,
+          134,
+          150
+        ],
+        [
+          62,
+          44,
+          132,
+          168
+        ],
+        [
+          51,
+          25,
+          153,
+          187
+        ],
+        [
+          58,
+          33,
+          139,
+          179
+        ],
+        [
+          60,
+          32,
+          136,
+          180
+        ],
+        [
+          70,
+          18,
+          116,
+          194
+        ]
+      ],
+      "sha256": "8ae62aba248bd6019823c7bdb7164cad909355568b556ce744ba11368638c534"
+    }
+  },
+  "ward-knight": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "ward-knight.png",
+    "scale": 0.6938775510204082,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          70,
+          20,
+          114,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28918
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          71,
+          20,
+          113,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28671
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          58,
+          24,
+          128,
+          188
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28324
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          60,
+          25,
+          128,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24767
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          53,
+          25,
+          146,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26281
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          66,
+          25,
+          130,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22430
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          55,
+          14,
+          142,
+          198
+        ],
+        "originalComponents": 1,
+        "originalPixels": 31978
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          47,
+          47,
+          197,
+          165
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25563
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          53,
+          40,
+          169,
+          172
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26411
+      },
+      {
+        "state": "release",
+        "bbox": [
+          52,
+          32,
+          151,
+          180
+        ],
+        "originalComponents": 1,
+        "originalPixels": 32517
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          59,
+          39,
+          139,
+          173
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28854
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          41,
+          30,
+          149,
+          182
+        ],
+        "originalComponents": 1,
+        "originalPixels": 29327
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          56,
+          77,
+          144,
+          135
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25117
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          50,
+          111,
+          156,
+          101
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21969
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          40,
+          136,
+          176,
+          76
+        ],
+        "originalComponents": 1,
+        "originalPixels": 17677
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          56,
+          8,
+          130,
+          204
+        ],
+        "originalComponents": 1,
+        "originalPixels": 29479
+      }
+    ],
+    "dodge": {
+      "file": "ward-knight-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "ward-knight-dodge.png",
+      "boxes": [
+        [
+          69,
+          32,
+          118,
+          180
+        ],
+        [
+          59,
+          36,
+          137,
+          176
+        ],
+        [
+          51,
+          66,
+          153,
+          146
+        ],
+        [
+          68,
+          40,
+          120,
+          172
+        ]
+      ],
+      "sha256": "2135c3b86f3d696b91eef1bacab9978fe559bddf3ec30a44d589ec8460d83524"
+    },
+    "combat": {
+      "file": "ward-knight-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "ward-knight-combat.png",
+      "boxes": [
+        [
+          70,
+          20,
+          115,
+          192
+        ],
+        [
+          72,
+          21,
+          111,
+          191
+        ],
+        [
+          62,
+          8,
+          132,
+          204
+        ],
+        [
+          52,
+          50,
+          151,
+          162
+        ],
+        [
+          64,
+          28,
+          128,
+          184
+        ],
+        [
+          34,
+          39,
+          187,
+          173
+        ],
+        [
+          48,
+          49,
+          159,
+          163
+        ],
+        [
+          65,
+          67,
+          125,
+          145
+        ],
+        [
+          66,
+          28,
+          124,
+          184
+        ],
+        [
+          59,
+          84,
+          137,
+          128
+        ],
+        [
+          61,
+          72,
+          134,
+          140
+        ],
+        [
+          60,
+          39,
+          136,
+          173
+        ],
+        [
+          56,
+          40,
+          144,
+          172
+        ],
+        [
+          54,
+          45,
+          147,
+          167
+        ],
+        [
+          61,
+          37,
+          134,
+          175
+        ],
+        [
+          64,
+          26,
+          127,
+          186
+        ]
+      ],
+      "sha256": "4e90cb20dabe7f335a5c0fffa06e9f15499713f02b8bf2ffe9adcd267e6f368b"
+    }
+  },
+  "crossbowman": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "crossbowman.png",
+    "scale": 0.6540447504302926,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          84,
+          18,
+          106,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24648
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          83,
+          18,
+          106,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24179
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          97,
+          22,
+          107,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22735
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          84,
+          19,
+          114,
+          193
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23961
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          86,
+          20,
+          110,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21212
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          98,
+          22,
+          96,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20088
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          75,
+          22,
+          128,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25966
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          69,
+          22,
+          172,
+          190
+        ],
+        "originalComponents": 2,
+        "originalPixels": 26197
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          72,
+          24,
+          109,
+          188
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24470
+      },
+      {
+        "state": "release",
+        "bbox": [
+          60,
+          29,
+          179,
+          183
+        ],
+        "originalComponents": 2,
+        "originalPixels": 27394
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          64,
+          23,
+          130,
+          189
+        ],
+        "originalComponents": 1,
+        "originalPixels": 27481
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          73,
+          25,
+          113,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25512
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          62,
+          56,
+          132,
+          156
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25990
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          53,
+          86,
+          149,
+          126
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23568
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          26,
+          136,
+          204,
+          76
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20474
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          75,
+          18,
+          120,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25406
+      }
+    ],
+    "detachedProjectileChecked": [
+      {
+        "frame": 7,
+        "pixels": 94
+      },
+      {
+        "frame": 9,
+        "pixels": 109
+      }
+    ],
+    "dodge": {
+      "file": "crossbowman-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "crossbowman-dodge.png",
+      "boxes": [
+        [
+          79,
+          30,
+          98,
+          182
+        ],
+        [
+          76,
+          42,
+          104,
+          170
+        ],
+        [
+          45,
+          59,
+          166,
+          153
+        ],
+        [
+          74,
+          41,
+          107,
+          171
+        ]
+      ],
+      "sha256": "adfd1b90a6a320e7526137180b572b2e660eab6ea9aa988bd421a9f8e9e0472e"
+    },
+    "combat": {
+      "file": "crossbowman-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "crossbowman-combat.png",
+      "boxes": [
+        [
+          78,
+          18,
+          100,
+          194
+        ],
+        [
+          76,
+          19,
+          103,
+          193
+        ],
+        [
+          72,
+          9,
+          111,
+          203
+        ],
+        [
+          44,
+          39,
+          168,
+          173
+        ],
+        [
+          65,
+          33,
+          126,
+          179
+        ],
+        [
+          34,
+          41,
+          188,
+          171
+        ],
+        [
+          70,
+          33,
+          116,
+          179
+        ],
+        [
+          64,
+          56,
+          128,
+          156
+        ],
+        [
+          64,
+          29,
+          128,
+          183
+        ],
+        [
+          42,
+          63,
+          171,
+          149
+        ],
+        [
+          73,
+          25,
+          110,
+          187
+        ],
+        [
+          70,
+          19,
+          115,
+          193
+        ],
+        [
+          66,
+          17,
+          123,
+          195
+        ],
+        [
+          58,
+          21,
+          140,
+          191
+        ],
+        [
+          71,
+          28,
+          114,
+          184
+        ],
+        [
+          71,
+          18,
+          114,
+          194
+        ]
+      ],
+      "sha256": "3d2f0c111a028e111bb1999d0fab0fc6fd61fcc06f0e50d17b2bf91ad88eb535"
+    }
+  },
+  "marksman": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "marksman.png",
+    "scale": 0.6462585034013606,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          79,
+          18,
+          101,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24248
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          81,
+          18,
+          100,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24246
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          75,
+          30,
+          106,
+          182
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22140
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          62,
+          30,
+          121,
+          182
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22429
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          62,
+          30,
+          120,
+          182
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23054
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          76,
+          26,
+          105,
+          186
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23624
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          60,
+          16,
+          132,
+          196
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25826
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          63,
+          16,
+          134,
+          196
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25707
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          48,
+          16,
+          150,
+          196
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26830
+      },
+      {
+        "state": "release",
+        "bbox": [
+          62,
+          16,
+          143,
+          196
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26278
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          65,
+          47,
+          132,
+          165
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25216
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          57,
+          31,
+          119,
+          181
+        ],
+        "originalComponents": 1,
+        "originalPixels": 27545
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          65,
+          45,
+          126,
+          167
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25979
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          66,
+          50,
+          124,
+          162
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21352
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          27,
+          147,
+          202,
+          65
+        ],
+        "originalComponents": 1,
+        "originalPixels": 17566
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          69,
+          22,
+          118,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28065
+      }
+    ],
+    "detachedProjectileChecked": [],
+    "dodge": {
+      "file": "marksman-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "marksman-dodge.png",
+      "boxes": [
+        [
+          79,
+          30,
+          97,
+          182
+        ],
+        [
+          62,
+          50,
+          131,
+          162
+        ],
+        [
+          39,
+          63,
+          177,
+          149
+        ],
+        [
+          59,
+          43,
+          138,
+          169
+        ]
+      ],
+      "sha256": "e92aeae5e07f8a8919ebcf7059c4841b9b0ed8126b6a499f99f429787a642a50"
+    },
+    "combat": {
+      "file": "marksman-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "marksman-combat.png",
+      "boxes": [
+        [
+          75,
+          19,
+          106,
+          193
+        ],
+        [
+          73,
+          18,
+          109,
+          194
+        ],
+        [
+          62,
+          17,
+          132,
+          195
+        ],
+        [
+          55,
+          17,
+          146,
+          195
+        ],
+        [
+          61,
+          19,
+          133,
+          193
+        ],
+        [
+          58,
+          19,
+          140,
+          193
+        ],
+        [
+          60,
+          14,
+          135,
+          198
+        ],
+        [
+          49,
+          66,
+          158,
+          146
+        ],
+        [
+          50,
+          27,
+          155,
+          185
+        ],
+        [
+          59,
+          50,
+          137,
+          162
+        ],
+        [
+          65,
+          32,
+          126,
+          180
+        ],
+        [
+          63,
+          29,
+          130,
+          183
+        ],
+        [
+          64,
+          16,
+          127,
+          196
+        ],
+        [
+          54,
+          35,
+          147,
+          177
+        ],
+        [
+          58,
+          40,
+          139,
+          172
+        ],
+        [
+          66,
+          27,
+          124,
+          185
+        ]
+      ],
+      "sha256": "2327ccb191895d203abf1f8108cdb7a22446838c6a14d77efc4ff0a912495f55"
+    }
+  },
+  "shadowblade": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "shadowblade.png",
+    "scale": 0.6713780918727915,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          58,
+          13,
+          136,
+          199
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28977
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          59,
+          13,
+          135,
+          199
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28652
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          59,
+          18,
+          138,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26005
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          65,
+          20,
+          121,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22378
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          77,
+          23,
+          119,
+          189
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20543
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          58,
+          21,
+          127,
+          191
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24426
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          46,
+          33,
+          148,
+          179
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28627
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          49,
+          35,
+          189,
+          177
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28033
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          46,
+          31,
+          169,
+          181
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28720
+      },
+      {
+        "state": "release",
+        "bbox": [
+          41,
+          29,
+          195,
+          183
+        ],
+        "originalComponents": 1,
+        "originalPixels": 29866
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          53,
+          25,
+          147,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 29029
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          46,
+          20,
+          158,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 32493
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          55,
+          36,
+          146,
+          176
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28295
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          52,
+          68,
+          151,
+          144
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26316
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          13,
+          143,
+          230,
+          69
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22650
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          40,
+          13,
+          166,
+          199
+        ],
+        "originalComponents": 1,
+        "originalPixels": 31969
+      }
+    ],
+    "detachedProjectileChecked": [],
+    "dodge": {
+      "file": "shadowblade-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "shadowblade-dodge.png",
+      "boxes": [
+        [
+          64,
+          25,
+          128,
+          187
+        ],
+        [
+          58,
+          40,
+          140,
+          172
+        ],
+        [
+          36,
+          67,
+          183,
+          145
+        ],
+        [
+          52,
+          42,
+          151,
+          170
+        ]
+      ],
+      "sha256": "781c0a81469df474e84023d7f7c3242fa04c3ff3792423535841ad3d17661a0b"
+    },
+    "combat": {
+      "file": "shadowblade-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "shadowblade-combat.png",
+      "boxes": [
+        [
+          59,
+          13,
+          137,
+          199
+        ],
+        [
+          60,
+          14,
+          136,
+          198
+        ],
+        [
+          44,
+          11,
+          167,
+          201
+        ],
+        [
+          40,
+          32,
+          176,
+          180
+        ],
+        [
+          59,
+          33,
+          137,
+          179
+        ],
+        [
+          28,
+          34,
+          199,
+          178
+        ],
+        [
+          49,
+          29,
+          158,
+          183
+        ],
+        [
+          44,
+          61,
+          167,
+          151
+        ],
+        [
+          39,
+          28,
+          178,
+          184
+        ],
+        [
+          39,
+          76,
+          178,
+          136
+        ],
+        [
+          53,
+          27,
+          150,
+          185
+        ],
+        [
+          43,
+          39,
+          169,
+          173
+        ],
+        [
+          58,
+          21,
+          139,
+          191
+        ],
+        [
+          51,
+          25,
+          153,
+          187
+        ],
+        [
+          59,
+          25,
+          137,
+          187
+        ],
+        [
+          58,
+          26,
+          140,
+          186
+        ]
+      ],
+      "sha256": "64de28770880c04bb9a8921d650fcfccc59b79c1a3b1c89f93e15d6049e14cba"
+    }
+  },
+  "poison-stalker": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "poison-stalker.png",
+    "scale": 0.6608695652173913,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          82,
+          15,
+          95,
+          197
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24309
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          82,
+          15,
+          94,
+          197
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24614
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          63,
+          18,
+          131,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24927
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          60,
+          20,
+          124,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21650
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          70,
+          19,
+          105,
+          193
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20214
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          77,
+          17,
+          98,
+          195
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20953
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          52,
+          24,
+          140,
+          188
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25727
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          56,
+          28,
+          171,
+          184
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25136
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          51,
+          27,
+          161,
+          185
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25594
+      },
+      {
+        "state": "release",
+        "bbox": [
+          49,
+          27,
+          163,
+          185
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26778
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          56,
+          58,
+          154,
+          154
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25052
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          57,
+          26,
+          141,
+          186
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28525
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          56,
+          49,
+          145,
+          163
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26566
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          52,
+          80,
+          153,
+          132
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22975
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          29,
+          152,
+          198,
+          60
+        ],
+        "originalComponents": 1,
+        "originalPixels": 19004
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          68,
+          16,
+          121,
+          196
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26883
+      }
+    ],
+    "detachedProjectileChecked": [],
+    "dodge": {
+      "file": "poison-stalker-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "poison-stalker-dodge.png",
+      "boxes": [
+        [
+          77,
+          27,
+          102,
+          185
+        ],
+        [
+          65,
+          41,
+          126,
+          171
+        ],
+        [
+          35,
+          67,
+          185,
+          145
+        ],
+        [
+          56,
+          40,
+          143,
+          172
+        ]
+      ],
+      "sha256": "b25206fb48552c4cfd6ee556e0f824b298a79efa24b93c5529857eb995845f9f"
+    },
+    "combat": {
+      "file": "poison-stalker-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "poison-stalker-combat.png",
+      "boxes": [
+        [
+          81,
+          15,
+          94,
+          197
+        ],
+        [
+          79,
+          16,
+          98,
+          196
+        ],
+        [
+          58,
+          8,
+          139,
+          204
+        ],
+        [
+          57,
+          43,
+          141,
+          169
+        ],
+        [
+          61,
+          28,
+          133,
+          184
+        ],
+        [
+          33,
+          53,
+          190,
+          159
+        ],
+        [
+          59,
+          28,
+          137,
+          184
+        ],
+        [
+          52,
+          69,
+          152,
+          143
+        ],
+        [
+          51,
+          30,
+          153,
+          182
+        ],
+        [
+          54,
+          77,
+          147,
+          135
+        ],
+        [
+          57,
+          32,
+          142,
+          180
+        ],
+        [
+          71,
+          20,
+          113,
+          192
+        ],
+        [
+          64,
+          19,
+          128,
+          193
+        ],
+        [
+          60,
+          30,
+          135,
+          182
+        ],
+        [
+          63,
+          24,
+          129,
+          188
+        ],
+        [
+          63,
+          22,
+          129,
+          190
+        ]
+      ],
+      "sha256": "919ce001e95dbb4a844bf120a302e09bdc96fd652a9e69ffc4568423ec775461"
+    }
+  },
+  "elementalist": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "elementalist.png",
+    "scale": 0.6701940035273368,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          69,
+          22,
+          99,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25829
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          69,
+          20,
+          110,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26676
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          64,
+          22,
+          107,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24648
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          78,
+          18,
+          86,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22220
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          52,
+          20,
+          125,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24509
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          90,
+          20,
+          84,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22028
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          46,
+          25,
+          149,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 30426
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          34,
+          24,
+          198,
+          188
+        ],
+        "originalComponents": 2,
+        "originalPixels": 31322
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          59,
+          20,
+          147,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 29158
+      },
+      {
+        "state": "release",
+        "bbox": [
+          50,
+          26,
+          177,
+          186
+        ],
+        "originalComponents": 1,
+        "originalPixels": 31943
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          42,
+          22,
+          162,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 33580
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          35,
+          23,
+          160,
+          189
+        ],
+        "originalComponents": 1,
+        "originalPixels": 32706
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          49,
+          20,
+          157,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 27779
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          52,
+          38,
+          153,
+          174
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25421
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          29,
+          141,
+          198,
+          71
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20532
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          56,
+          18,
+          121,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 29644
+      }
+    ],
+    "dodge": {
+      "file": "elementalist-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "elementalist-dodge.png",
+      "boxes": [
+        [
+          75,
+          34,
+          106,
+          178
+        ],
+        [
+          63,
+          36,
+          129,
+          176
+        ],
+        [
+          48,
+          46,
+          159,
+          166
+        ],
+        [
+          75,
+          33,
+          105,
+          179
+        ]
+      ],
+      "sha256": "6262874581527eb28f880e41d93c67a485b0715adba2db139b4168ba83626518"
+    },
+    "combat": {
+      "file": "elementalist-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "elementalist-combat.png",
+      "boxes": [
+        [
+          78,
+          26,
+          100,
+          186
+        ],
+        [
+          73,
+          25,
+          110,
+          187
+        ],
+        [
+          59,
+          8,
+          138,
+          204
+        ],
+        [
+          41,
+          12,
+          174,
+          200
+        ],
+        [
+          66,
+          33,
+          123,
+          179
+        ],
+        [
+          34,
+          35,
+          187,
+          177
+        ],
+        [
+          48,
+          31,
+          160,
+          181
+        ],
+        [
+          56,
+          40,
+          143,
+          172
+        ],
+        [
+          49,
+          35,
+          157,
+          177
+        ],
+        [
+          53,
+          40,
+          150,
+          172
+        ],
+        [
+          52,
+          33,
+          152,
+          179
+        ],
+        [
+          52,
+          31,
+          152,
+          181
+        ],
+        [
+          61,
+          30,
+          133,
+          182
+        ],
+        [
+          57,
+          27,
+          141,
+          185
+        ],
+        [
+          59,
+          28,
+          138,
+          184
+        ],
+        [
+          59,
+          27,
+          137,
+          185
+        ]
+      ],
+      "sha256": "0ce0ecb125811a85b8bdc2315bdc98d2650af58efa313e951e4b7c44cce564d4"
+    }
+  },
+  "summoner": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "summoner.png",
+    "scale": 0.6654991243432574,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          86,
+          16,
+          98,
+          196
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25502
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          83,
+          16,
+          100,
+          196
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25621
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          65,
+          21,
+          116,
+          191
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24729
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          83,
+          20,
+          106,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20468
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          65,
+          22,
+          128,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24061
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          90,
+          22,
+          91,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 19582
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          43,
+          22,
+          158,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 29121
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          44,
+          44,
+          194,
+          168
+        ],
+        "originalComponents": 1,
+        "originalPixels": 29284
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          54,
+          31,
+          152,
+          181
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26011
+      },
+      {
+        "state": "release",
+        "bbox": [
+          65,
+          25,
+          164,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 30431
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          71,
+          24,
+          129,
+          188
+        ],
+        "originalComponents": 1,
+        "originalPixels": 32273
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          41,
+          26,
+          144,
+          186
+        ],
+        "originalComponents": 1,
+        "originalPixels": 29283
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          51,
+          30,
+          153,
+          182
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26788
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          56,
+          46,
+          143,
+          166
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25917
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          35,
+          147,
+          185,
+          65
+        ],
+        "originalComponents": 1,
+        "originalPixels": 17430
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          72,
+          18,
+          107,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26957
+      }
+    ],
+    "dodge": {
+      "file": "summoner-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "summoner-dodge.png",
+      "boxes": [
+        [
+          74,
+          29,
+          108,
+          183
+        ],
+        [
+          58,
+          31,
+          139,
+          181
+        ],
+        [
+          41,
+          46,
+          173,
+          166
+        ],
+        [
+          71,
+          28,
+          113,
+          184
+        ]
+      ],
+      "sha256": "629b938565d6a491a3f03cc77adbbd48b63c5cde07436672864e39b4464bc859"
+    },
+    "combat": {
+      "file": "summoner-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "summoner-combat.png",
+      "boxes": [
+        [
+          80,
+          26,
+          96,
+          186
+        ],
+        [
+          74,
+          24,
+          108,
+          188
+        ],
+        [
+          52,
+          8,
+          151,
+          204
+        ],
+        [
+          33,
+          60,
+          189,
+          152
+        ],
+        [
+          56,
+          58,
+          144,
+          154
+        ],
+        [
+          30,
+          60,
+          195,
+          152
+        ],
+        [
+          33,
+          66,
+          189,
+          146
+        ],
+        [
+          55,
+          73,
+          146,
+          139
+        ],
+        [
+          53,
+          40,
+          149,
+          172
+        ],
+        [
+          45,
+          53,
+          165,
+          159
+        ],
+        [
+          53,
+          41,
+          150,
+          171
+        ],
+        [
+          54,
+          35,
+          148,
+          177
+        ],
+        [
+          57,
+          25,
+          142,
+          187
+        ],
+        [
+          53,
+          25,
+          150,
+          187
+        ],
+        [
+          54,
+          31,
+          147,
+          181
+        ],
+        [
+          66,
+          33,
+          124,
+          179
+        ]
+      ],
+      "sha256": "9299c1875a80797c6c5aa326c9d4847c80d7c084a93f0dbeb72c9fef437924e3"
+    }
+  },
+  "war-priest": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "war-priest.png",
+    "scale": 0.6666666666666666,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          78,
+          16,
+          102,
+          196
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26512
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          81,
+          16,
+          99,
+          196
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25739
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          70,
+          22,
+          104,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25459
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          90,
+          25,
+          82,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 21029
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          73,
+          25,
+          113,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23367
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          91,
+          25,
+          82,
+          187
+        ],
+        "originalComponents": 1,
+        "originalPixels": 19450
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          58,
+          15,
+          141,
+          197
+        ],
+        "originalComponents": 1,
+        "originalPixels": 29401
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          55,
+          33,
+          179,
+          179
+        ],
+        "originalComponents": 1,
+        "originalPixels": 25932
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          56,
+          35,
+          147,
+          177
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24211
+      },
+      {
+        "state": "release",
+        "bbox": [
+          58,
+          8,
+          127,
+          204
+        ],
+        "originalComponents": 1,
+        "originalPixels": 27705
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          60,
+          48,
+          139,
+          164
+        ],
+        "originalComponents": 1,
+        "originalPixels": 27618
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          66,
+          37,
+          126,
+          175
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26947
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          59,
+          60,
+          138,
+          152
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24892
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          50,
+          75,
+          155,
+          137
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24189
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          27,
+          130,
+          202,
+          82
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20605
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          68,
+          17,
+          122,
+          195
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28219
+      }
+    ],
+    "combat": {
+      "file": "war-priest-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "war-priest-combat.png",
+      "boxes": [
+        [
+          78,
+          30,
+          99,
+          182
+        ],
+        [
+          76,
+          28,
+          103,
+          184
+        ],
+        [
+          64,
+          8,
+          128,
+          204
+        ],
+        [
+          55,
+          60,
+          146,
+          152
+        ],
+        [
+          60,
+          52,
+          135,
+          160
+        ],
+        [
+          35,
+          54,
+          185,
+          158
+        ],
+        [
+          40,
+          60,
+          175,
+          152
+        ],
+        [
+          56,
+          74,
+          144,
+          138
+        ],
+        [
+          50,
+          41,
+          155,
+          171
+        ],
+        [
+          49,
+          83,
+          158,
+          129
+        ],
+        [
+          59,
+          53,
+          138,
+          159
+        ],
+        [
+          56,
+          47,
+          143,
+          165
+        ],
+        [
+          59,
+          40,
+          137,
+          172
+        ],
+        [
+          57,
+          49,
+          141,
+          163
+        ],
+        [
+          60,
+          45,
+          135,
+          167
+        ],
+        [
+          60,
+          43,
+          136,
+          169
+        ]
+      ],
+      "sha256": "1d87e20193a4b989005158e1ae4303652cca4e9405ce8a035e88a8b19e012cfc"
+    },
+    "dodge": {
+      "file": "war-priest-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "war-priest-dodge.png",
+      "boxes": [
+        [
+          71,
+          32,
+          113,
+          180
+        ],
+        [
+          51,
+          38,
+          154,
+          174
+        ],
+        [
+          41,
+          63,
+          174,
+          149
+        ],
+        [
+          72,
+          28,
+          111,
+          184
+        ]
+      ],
+      "sha256": "ef04c5e91173c0b1a8604c456beed8989855ecf699a065b4d476b3d92e904b51"
+    }
+  },
+  "spellblade": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "spellblade.png",
+    "scale": 0.6597222222222222,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          75,
+          19,
+          94,
+          193
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24028
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          73,
+          18,
+          100,
+          194
+        ],
+        "originalComponents": 1,
+        "originalPixels": 24109
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          67,
+          23,
+          117,
+          189
+        ],
+        "originalComponents": 1,
+        "originalPixels": 23374
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          76,
+          22,
+          121,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20233
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          65,
+          24,
+          135,
+          188
+        ],
+        "originalComponents": 1,
+        "originalPixels": 22989
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          81,
+          21,
+          102,
+          191
+        ],
+        "originalComponents": 1,
+        "originalPixels": 20984
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          52,
+          20,
+          148,
+          192
+        ],
+        "originalComponents": 1,
+        "originalPixels": 29568
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          50,
+          35,
+          188,
+          177
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26318
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          51,
+          35,
+          177,
+          177
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26442
+      },
+      {
+        "state": "release",
+        "bbox": [
+          53,
+          22,
+          178,
+          190
+        ],
+        "originalComponents": 1,
+        "originalPixels": 34349
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          51,
+          21,
+          157,
+          191
+        ],
+        "originalComponents": 1,
+        "originalPixels": 34173
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          51,
+          24,
+          136,
+          188
+        ],
+        "originalComponents": 1,
+        "originalPixels": 30276
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          42,
+          46,
+          172,
+          166
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28124
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          48,
+          73,
+          160,
+          139
+        ],
+        "originalComponents": 1,
+        "originalPixels": 26704
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          28,
+          153,
+          201,
+          59
+        ],
+        "originalComponents": 1,
+        "originalPixels": 17200
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          53,
+          17,
+          133,
+          195
+        ],
+        "originalComponents": 1,
+        "originalPixels": 28250
+      }
+    ],
+    "dodge": {
+      "file": "spellblade-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "spellblade-dodge.png",
+      "boxes": [
+        [
+          71,
+          31,
+          113,
+          181
+        ],
+        [
+          60,
+          34,
+          135,
+          178
+        ],
+        [
+          32,
+          67,
+          191,
+          145
+        ],
+        [
+          72,
+          31,
+          111,
+          181
+        ]
+      ],
+      "sha256": "f81a472f32dae10fe0404854cda37de9c31e4da25217134f7ce5d0e4d7b96066"
+    },
+    "combat": {
+      "file": "spellblade-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "spellblade-combat.png",
+      "boxes": [
+        [
+          75,
+          19,
+          106,
+          193
+        ],
+        [
+          68,
+          22,
+          120,
+          190
+        ],
+        [
+          55,
+          16,
+          145,
+          196
+        ],
+        [
+          34,
+          37,
+          187,
+          175
+        ],
+        [
+          57,
+          44,
+          141,
+          168
+        ],
+        [
+          32,
+          45,
+          191,
+          167
+        ],
+        [
+          45,
+          46,
+          166,
+          166
+        ],
+        [
+          58,
+          68,
+          140,
+          144
+        ],
+        [
+          39,
+          36,
+          178,
+          176
+        ],
+        [
+          44,
+          80,
+          168,
+          132
+        ],
+        [
+          56,
+          37,
+          144,
+          175
+        ],
+        [
+          59,
+          31,
+          138,
+          181
+        ],
+        [
+          58,
+          20,
+          139,
+          192
+        ],
+        [
+          54,
+          22,
+          147,
+          190
+        ],
+        [
+          60,
+          26,
+          136,
+          186
+        ],
+        [
+          57,
+          28,
+          142,
+          184
+        ]
+      ],
+      "sha256": "4739ffb8483160bf2afeb7392ab4da329525954f1dc8aa6a565320aaca4b6c46"
+    }
+  },
+  "magic-archer": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "magic-archer.png",
+    "scale": 0.6934306569343066,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          77,
+          22,
+          101,
+          190
+        ]
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          79,
+          22,
+          98,
+          190
+        ]
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          71,
+          28,
+          113,
+          184
+        ]
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          74,
+          30,
+          108,
+          182
+        ]
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          64,
+          32,
+          128,
+          180
+        ]
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          81,
+          26,
+          94,
+          186
+        ]
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          56,
+          25,
+          144,
+          187
+        ]
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          57,
+          16,
+          141,
+          196
+        ]
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          52,
+          20,
+          151,
+          192
+        ]
+      },
+      {
+        "state": "release",
+        "bbox": [
+          42,
+          22,
+          172,
+          190
+        ]
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          50,
+          40,
+          156,
+          172
+        ]
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          63,
+          39,
+          130,
+          173
+        ]
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          54,
+          56,
+          147,
+          156
+        ]
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          54,
+          79,
+          148,
+          133
+        ]
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          32,
+          138,
+          192,
+          74
+        ]
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          65,
+          20,
+          125,
+          192
+        ]
+      }
+    ],
+    "combat": {
+      "file": "magic-archer-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "magic-archer-combat.png",
+      "boxes": [
+        [
+          74,
+          26,
+          108,
+          186
+        ],
+        [
+          75,
+          26,
+          106,
+          186
+        ],
+        [
+          58,
+          9,
+          139,
+          203
+        ],
+        [
+          38,
+          8,
+          180,
+          204
+        ],
+        [
+          57,
+          28,
+          141,
+          184
+        ],
+        [
+          35,
+          27,
+          186,
+          185
+        ],
+        [
+          64,
+          31,
+          128,
+          181
+        ],
+        [
+          57,
+          66,
+          142,
+          146
+        ],
+        [
+          48,
+          38,
+          159,
+          174
+        ],
+        [
+          51,
+          87,
+          154,
+          125
+        ],
+        [
+          58,
+          44,
+          139,
+          168
+        ],
+        [
+          63,
+          42,
+          129,
+          170
+        ],
+        [
+          59,
+          32,
+          137,
+          180
+        ],
+        [
+          56,
+          29,
+          144,
+          183
+        ],
+        [
+          55,
+          34,
+          146,
+          178
+        ],
+        [
+          58,
+          32,
+          140,
+          180
+        ]
+      ],
+      "sha256": "cfb57a6142f69a9e03fc58e6558cfb6bb4f30906da97a1b8cefda2b17a2296c8"
+    },
+    "dodge": {
+      "file": "magic-archer-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "magic-archer-combat.png",
+      "boxes": [
+        [
+          57,
+          66,
+          142,
+          146
+        ],
+        [
+          48,
+          38,
+          159,
+          174
+        ],
+        [
+          51,
+          87,
+          154,
+          125
+        ],
+        [
+          63,
+          42,
+          129,
+          170
+        ]
+      ],
+      "sha256": "fa933024badbce11dca280beca4989fed1221505ba311acf6b06dd1b0335c9ed"
+    }
+  },
+  "shield-crossbow": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "shield-crossbow.png",
+    "scale": 0.6506849315068494,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          76,
+          22,
+          103,
+          190
+        ]
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          77,
+          23,
+          101,
+          189
+        ]
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          80,
+          29,
+          95,
+          183
+        ]
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          73,
+          29,
+          110,
+          183
+        ]
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          64,
+          29,
+          127,
+          183
+        ]
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          70,
+          29,
+          115,
+          183
+        ]
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          63,
+          29,
+          129,
+          183
+        ]
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          54,
+          30,
+          148,
+          182
+        ]
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          59,
+          30,
+          137,
+          182
+        ]
+      },
+      {
+        "state": "release",
+        "bbox": [
+          53,
+          75,
+          150,
+          137
+        ]
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          64,
+          34,
+          128,
+          178
+        ]
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          70,
+          38,
+          115,
+          174
+        ]
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          68,
+          83,
+          120,
+          129
+        ]
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          55,
+          105,
+          146,
+          107
+        ]
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          36,
+          142,
+          183,
+          70
+        ]
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          69,
+          23,
+          118,
+          189
+        ]
+      }
+    ],
+    "combat": {
+      "file": "shield-crossbow-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "shield-crossbow-combat.png",
+      "boxes": [
+        [
+          77,
+          23,
+          101,
+          189
+        ],
+        [
+          78,
+          22,
+          100,
+          190
+        ],
+        [
+          71,
+          22,
+          114,
+          190
+        ],
+        [
+          69,
+          21,
+          118,
+          191
+        ],
+        [
+          72,
+          22,
+          112,
+          190
+        ],
+        [
+          65,
+          23,
+          126,
+          189
+        ],
+        [
+          74,
+          23,
+          108,
+          189
+        ],
+        [
+          71,
+          43,
+          114,
+          169
+        ],
+        [
+          60,
+          38,
+          136,
+          174
+        ],
+        [
+          68,
+          67,
+          120,
+          145
+        ],
+        [
+          70,
+          51,
+          116,
+          161
+        ],
+        [
+          72,
+          38,
+          112,
+          174
+        ],
+        [
+          68,
+          25,
+          120,
+          187
+        ],
+        [
+          65,
+          28,
+          125,
+          184
+        ],
+        [
+          67,
+          27,
+          121,
+          185
+        ],
+        [
+          72,
+          23,
+          112,
+          189
+        ]
+      ],
+      "sha256": "78022a9639972503f8c6556271afa7c9bdd390294d20582f559ccbfca4511d6c"
+    },
+    "dodge": {
+      "file": "shield-crossbow-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "shield-crossbow-combat.png",
+      "boxes": [
+        [
+          71,
+          43,
+          114,
+          169
+        ],
+        [
+          60,
+          38,
+          136,
+          174
+        ],
+        [
+          68,
+          67,
+          120,
+          145
+        ],
+        [
+          72,
+          38,
+          112,
+          174
+        ]
+      ],
+      "sha256": "3c60c38547d5efb594d00a74e042ece11e7d42350a2665bd736da47f767da91f"
+    }
+  },
+  "temple-shooter": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "temple-shooter.png",
+    "scale": 0.6834532374100719,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          67,
+          23,
+          122,
+          189
+        ]
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          68,
+          22,
+          120,
+          190
+        ]
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          65,
+          31,
+          126,
+          181
+        ]
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          66,
+          34,
+          124,
+          178
+        ]
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          68,
+          31,
+          120,
+          181
+        ]
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          78,
+          27,
+          100,
+          185
+        ]
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          56,
+          32,
+          144,
+          180
+        ]
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          49,
+          45,
+          157,
+          167
+        ]
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          44,
+          36,
+          167,
+          176
+        ]
+      },
+      {
+        "state": "release",
+        "bbox": [
+          41,
+          26,
+          173,
+          186
+        ]
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          48,
+          47,
+          159,
+          165
+        ]
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          49,
+          34,
+          157,
+          178
+        ]
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          56,
+          67,
+          144,
+          145
+        ]
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          54,
+          84,
+          148,
+          128
+        ]
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          33,
+          146,
+          190,
+          66
+        ]
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          65,
+          23,
+          125,
+          189
+        ]
+      }
+    ],
+    "combat": {
+      "file": "temple-shooter-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "temple-shooter-combat.png",
+      "boxes": [
+        [
+          63,
+          23,
+          129,
+          189
+        ],
+        [
+          64,
+          23,
+          127,
+          189
+        ],
+        [
+          47,
+          31,
+          161,
+          181
+        ],
+        [
+          54,
+          20,
+          147,
+          192
+        ],
+        [
+          59,
+          34,
+          138,
+          178
+        ],
+        [
+          52,
+          37,
+          151,
+          175
+        ],
+        [
+          56,
+          34,
+          144,
+          178
+        ],
+        [
+          58,
+          63,
+          139,
+          149
+        ],
+        [
+          42,
+          44,
+          172,
+          168
+        ],
+        [
+          55,
+          74,
+          145,
+          138
+        ],
+        [
+          54,
+          37,
+          148,
+          175
+        ],
+        [
+          53,
+          36,
+          149,
+          176
+        ],
+        [
+          53,
+          33,
+          149,
+          179
+        ],
+        [
+          40,
+          30,
+          176,
+          182
+        ],
+        [
+          41,
+          36,
+          173,
+          176
+        ],
+        [
+          58,
+          31,
+          140,
+          181
+        ]
+      ],
+      "sha256": "f57c6f685f19c82ae72614b1b2a3dba50c5d24b7f20bdeab7d7a5c4b5fa626d0"
+    },
+    "dodge": {
+      "file": "temple-shooter-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "temple-shooter-combat.png",
+      "boxes": [
+        [
+          58,
+          63,
+          139,
+          149
+        ],
+        [
+          42,
+          44,
+          172,
+          168
+        ],
+        [
+          55,
+          74,
+          145,
+          138
+        ],
+        [
+          53,
+          36,
+          149,
+          176
+        ]
+      ],
+      "sha256": "1a1d700e1a6e7d076c059dd8691411c3e55bf274b3b0368ad786decb09b5c956"
+    }
+  },
+  "rune-captor": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "rune-captor.png",
+    "scale": 0.6529209621993127,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          83,
+          22,
+          89,
+          190
+        ]
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          84,
+          22,
+          87,
+          190
+        ]
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          67,
+          28,
+          122,
+          184
+        ]
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          69,
+          31,
+          117,
+          181
+        ]
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          61,
+          36,
+          133,
+          176
+        ]
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          86,
+          29,
+          84,
+          183
+        ]
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          57,
+          45,
+          141,
+          167
+        ]
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          33,
+          53,
+          189,
+          159
+        ]
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          59,
+          67,
+          138,
+          145
+        ]
+      },
+      {
+        "state": "release",
+        "bbox": [
+          40,
+          42,
+          176,
+          170
+        ]
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          62,
+          47,
+          131,
+          165
+        ]
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          72,
+          38,
+          112,
+          174
+        ]
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          65,
+          81,
+          126,
+          131
+        ]
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          50,
+          122,
+          156,
+          90
+        ]
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          34,
+          153,
+          187,
+          59
+        ]
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          76,
+          27,
+          104,
+          185
+        ]
+      }
+    ],
+    "combat": {
+      "file": "rune-captor-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "rune-captor-combat.png",
+      "boxes": [
+        [
+          82,
+          22,
+          91,
+          190
+        ],
+        [
+          79,
+          22,
+          97,
+          190
+        ],
+        [
+          67,
+          17,
+          121,
+          195
+        ],
+        [
+          37,
+          13,
+          181,
+          199
+        ],
+        [
+          58,
+          33,
+          139,
+          179
+        ],
+        [
+          34,
+          33,
+          187,
+          179
+        ],
+        [
+          67,
+          28,
+          121,
+          184
+        ],
+        [
+          64,
+          52,
+          127,
+          160
+        ],
+        [
+          58,
+          44,
+          139,
+          168
+        ],
+        [
+          56,
+          91,
+          144,
+          121
+        ],
+        [
+          54,
+          69,
+          148,
+          143
+        ],
+        [
+          63,
+          46,
+          129,
+          166
+        ],
+        [
+          62,
+          26,
+          131,
+          186
+        ],
+        [
+          44,
+          25,
+          168,
+          187
+        ],
+        [
+          58,
+          26,
+          139,
+          186
+        ],
+        [
+          66,
+          25,
+          124,
+          187
+        ]
+      ],
+      "sha256": "a725885d77103ecae0840d8ca10017edcf3f10392fb1c238ac8533663dc83a27"
+    },
+    "dodge": {
+      "file": "rune-captor-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "rune-captor-combat.png",
+      "boxes": [
+        [
+          64,
+          52,
+          127,
+          160
+        ],
+        [
+          58,
+          44,
+          139,
+          168
+        ],
+        [
+          56,
+          91,
+          144,
+          121
+        ],
+        [
+          63,
+          46,
+          129,
+          166
+        ]
+      ],
+      "sha256": "54ba35b684ffe1aee9cf183ce8d65ccb7aec9d4775fb4c169f49457e05c4605b"
+    }
+  },
+  "atonement-blade": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "atonement-blade.png",
+    "scale": 0.7723577235772358,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          80,
+          24,
+          95,
+          188
+        ]
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          84,
+          22,
+          88,
+          190
+        ]
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          69,
+          28,
+          117,
+          184
+        ]
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          58,
+          30,
+          139,
+          182
+        ]
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          73,
+          34,
+          110,
+          178
+        ]
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          67,
+          31,
+          121,
+          181
+        ]
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          62,
+          33,
+          131,
+          179
+        ]
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          30,
+          36,
+          195,
+          176
+        ]
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          52,
+          33,
+          152,
+          179
+        ]
+      },
+      {
+        "state": "release",
+        "bbox": [
+          39,
+          32,
+          177,
+          180
+        ]
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          52,
+          21,
+          151,
+          191
+        ]
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          58,
+          30,
+          140,
+          182
+        ]
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          65,
+          67,
+          126,
+          145
+        ]
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          39,
+          98,
+          177,
+          114
+        ]
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          24,
+          144,
+          207,
+          68
+        ]
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          76,
+          24,
+          103,
+          188
+        ]
+      }
+    ],
+    "combat": {
+      "file": "atonement-blade-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "atonement-blade-combat.png",
+      "boxes": [
+        [
+          81,
+          31,
+          93,
+          181
+        ],
+        [
+          79,
+          31,
+          97,
+          181
+        ],
+        [
+          56,
+          8,
+          143,
+          204
+        ],
+        [
+          37,
+          55,
+          181,
+          157
+        ],
+        [
+          64,
+          41,
+          127,
+          171
+        ],
+        [
+          13,
+          50,
+          229,
+          162
+        ],
+        [
+          48,
+          49,
+          159,
+          163
+        ],
+        [
+          65,
+          77,
+          125,
+          135
+        ],
+        [
+          66,
+          32,
+          124,
+          180
+        ],
+        [
+          57,
+          86,
+          142,
+          126
+        ],
+        [
+          60,
+          32,
+          135,
+          180
+        ],
+        [
+          56,
+          37,
+          143,
+          175
+        ],
+        [
+          62,
+          34,
+          132,
+          178
+        ],
+        [
+          56,
+          25,
+          144,
+          187
+        ],
+        [
+          56,
+          35,
+          144,
+          177
+        ],
+        [
+          72,
+          33,
+          112,
+          179
+        ]
+      ],
+      "sha256": "5ed47574eb211bc327d9704d80a510ddf3f17529ee3c0f54bc5dd4ce068fdfb9"
+    },
+    "dodge": {
+      "file": "atonement-blade-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "atonement-blade-combat.png",
+      "boxes": [
+        [
+          65,
+          77,
+          125,
+          135
+        ],
+        [
+          66,
+          32,
+          124,
+          180
+        ],
+        [
+          57,
+          86,
+          142,
+          126
+        ],
+        [
+          56,
+          37,
+          143,
+          175
+        ]
+      ],
+      "sha256": "2bbf709ef4256fea97b453bc3659fb3244971f15c4a56257c81ee1084262d182"
+    }
+  },
+  "field-alchemist": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "field-alchemist.png",
+    "scale": 0.6785714285714286,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          82,
+          22,
+          91,
+          190
+        ]
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          83,
+          22,
+          90,
+          190
+        ]
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          76,
+          29,
+          104,
+          183
+        ]
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          72,
+          27,
+          112,
+          185
+        ]
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          72,
+          30,
+          112,
+          182
+        ]
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          88,
+          27,
+          79,
+          185
+        ]
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          59,
+          34,
+          138,
+          178
+        ]
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          55,
+          34,
+          145,
+          178
+        ]
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          60,
+          28,
+          135,
+          184
+        ]
+      },
+      {
+        "state": "release",
+        "bbox": [
+          58,
+          28,
+          140,
+          184
+        ]
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          59,
+          48,
+          137,
+          164
+        ]
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          64,
+          30,
+          128,
+          182
+        ]
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          57,
+          53,
+          142,
+          159
+        ]
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          55,
+          88,
+          146,
+          124
+        ]
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          32,
+          140,
+          192,
+          72
+        ]
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          82,
+          22,
+          92,
+          190
+        ]
+      }
+    ],
+    "combat": {
+      "file": "field-alchemist-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "field-alchemist-combat.png",
+      "boxes": [
+        [
+          85,
+          22,
+          86,
+          190
+        ],
+        [
+          81,
+          25,
+          93,
+          187
+        ],
+        [
+          72,
+          26,
+          112,
+          186
+        ],
+        [
+          72,
+          21,
+          112,
+          191
+        ],
+        [
+          66,
+          33,
+          124,
+          179
+        ],
+        [
+          58,
+          34,
+          140,
+          178
+        ],
+        [
+          60,
+          32,
+          135,
+          180
+        ],
+        [
+          66,
+          63,
+          123,
+          149
+        ],
+        [
+          56,
+          30,
+          143,
+          182
+        ],
+        [
+          72,
+          81,
+          112,
+          131
+        ],
+        [
+          66,
+          29,
+          124,
+          183
+        ],
+        [
+          66,
+          36,
+          124,
+          176
+        ],
+        [
+          66,
+          28,
+          124,
+          184
+        ],
+        [
+          64,
+          31,
+          128,
+          181
+        ],
+        [
+          65,
+          32,
+          126,
+          180
+        ],
+        [
+          66,
+          27,
+          124,
+          185
+        ]
+      ],
+      "sha256": "de6733e76956bed81a445687cb988241accf1baa67dc63412ed596017b5bd91a"
+    },
+    "dodge": {
+      "file": "field-alchemist-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "field-alchemist-combat.png",
+      "boxes": [
+        [
+          66,
+          63,
+          123,
+          149
+        ],
+        [
+          56,
+          30,
+          143,
+          182
+        ],
+        [
+          72,
+          81,
+          112,
+          131
+        ],
+        [
+          66,
+          36,
+          124,
+          176
+        ]
+      ],
+      "sha256": "af23279fb508e61172e28ea643f05b28e1993e395cfe34ced561436f1ae05c56"
+    }
+  },
+  "battle-ranger": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "battle-ranger.png",
+    "scale": 0.6934306569343066,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          88,
+          22,
+          80,
+          190
+        ]
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          88,
+          22,
+          80,
+          190
+        ]
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          77,
+          27,
+          101,
+          185
+        ]
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          66,
+          26,
+          123,
+          186
+        ]
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          71,
+          29,
+          114,
+          183
+        ]
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          66,
+          30,
+          123,
+          182
+        ]
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          62,
+          31,
+          131,
+          181
+        ]
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          35,
+          31,
+          186,
+          181
+        ]
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          49,
+          30,
+          157,
+          182
+        ]
+      },
+      {
+        "state": "release",
+        "bbox": [
+          37,
+          16,
+          182,
+          196
+        ]
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          63,
+          33,
+          130,
+          179
+        ]
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          62,
+          41,
+          132,
+          171
+        ]
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          63,
+          48,
+          130,
+          164
+        ]
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          50,
+          65,
+          155,
+          147
+        ]
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          25,
+          141,
+          205,
+          71
+        ]
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          78,
+          24,
+          99,
+          188
+        ]
+      }
+    ],
+    "combat": {
+      "file": "battle-ranger-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "battle-ranger-combat.png",
+      "boxes": [
+        [
+          87,
+          22,
+          81,
+          190
+        ],
+        [
+          80,
+          23,
+          95,
+          189
+        ],
+        [
+          61,
+          22,
+          134,
+          190
+        ],
+        [
+          39,
+          42,
+          178,
+          170
+        ],
+        [
+          62,
+          30,
+          132,
+          182
+        ],
+        [
+          21,
+          32,
+          214,
+          180
+        ],
+        [
+          61,
+          31,
+          134,
+          181
+        ],
+        [
+          53,
+          58,
+          150,
+          154
+        ],
+        [
+          48,
+          30,
+          160,
+          182
+        ],
+        [
+          35,
+          64,
+          186,
+          148
+        ],
+        [
+          48,
+          43,
+          160,
+          169
+        ],
+        [
+          62,
+          28,
+          132,
+          184
+        ],
+        [
+          59,
+          28,
+          138,
+          184
+        ],
+        [
+          54,
+          16,
+          148,
+          196
+        ],
+        [
+          64,
+          30,
+          127,
+          182
+        ],
+        [
+          61,
+          28,
+          134,
+          184
+        ]
+      ],
+      "sha256": "597fe257bc41e2681e1066f60c56d9102622a84f78e0600fb3da774eeab4b183"
+    },
+    "dodge": {
+      "file": "battle-ranger-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "battle-ranger-combat.png",
+      "boxes": [
+        [
+          53,
+          58,
+          150,
+          154
+        ],
+        [
+          48,
+          30,
+          160,
+          182
+        ],
+        [
+          35,
+          64,
+          186,
+          148
+        ],
+        [
+          62,
+          28,
+          132,
+          184
+        ]
+      ],
+      "sha256": "8e9d8d7a0888b53fba98a134aec09c0d388b7a4aa6ac9de11bb2b231feb9e4c0"
+    }
+  },
+  "shadow-caster": {
+    "cell": 256,
+    "anchor": [
+      128,
+      212
+    ],
+    "frameNames": [
+      "idle A",
+      "idle B",
+      "walk A",
+      "walk B",
+      "walk C",
+      "walk D",
+      "windup",
+      "strike",
+      "follow-through",
+      "release",
+      "defense",
+      "hit",
+      "collapse A",
+      "collapse B",
+      "downed",
+      "ready"
+    ],
+    "source": "shadow-caster.png",
+    "scale": 0.7418181818181818,
+    "frames": [
+      {
+        "state": "idle A",
+        "bbox": [
+          78,
+          23,
+          100,
+          189
+        ]
+      },
+      {
+        "state": "idle B",
+        "bbox": [
+          77,
+          24,
+          102,
+          188
+        ]
+      },
+      {
+        "state": "walk A",
+        "bbox": [
+          66,
+          27,
+          124,
+          185
+        ]
+      },
+      {
+        "state": "walk B",
+        "bbox": [
+          71,
+          30,
+          114,
+          182
+        ]
+      },
+      {
+        "state": "walk C",
+        "bbox": [
+          70,
+          27,
+          116,
+          185
+        ]
+      },
+      {
+        "state": "walk D",
+        "bbox": [
+          79,
+          26,
+          98,
+          186
+        ]
+      },
+      {
+        "state": "windup",
+        "bbox": [
+          53,
+          28,
+          150,
+          184
+        ]
+      },
+      {
+        "state": "strike",
+        "bbox": [
+          33,
+          37,
+          189,
+          175
+        ]
+      },
+      {
+        "state": "follow-through",
+        "bbox": [
+          38,
+          30,
+          180,
+          182
+        ]
+      },
+      {
+        "state": "release",
+        "bbox": [
+          40,
+          8,
+          176,
+          204
+        ]
+      },
+      {
+        "state": "defense",
+        "bbox": [
+          56,
+          27,
+          143,
+          185
+        ]
+      },
+      {
+        "state": "hit",
+        "bbox": [
+          58,
+          23,
+          139,
+          189
+        ]
+      },
+      {
+        "state": "collapse A",
+        "bbox": [
+          52,
+          46,
+          152,
+          166
+        ]
+      },
+      {
+        "state": "collapse B",
+        "bbox": [
+          50,
+          84,
+          156,
+          128
+        ]
+      },
+      {
+        "state": "downed",
+        "bbox": [
+          15,
+          142,
+          226,
+          70
+        ]
+      },
+      {
+        "state": "ready",
+        "bbox": [
+          68,
+          21,
+          119,
+          191
+        ]
+      }
+    ],
+    "combat": {
+      "file": "shadow-caster-combat.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ],
+      "source": "shadow-caster-combat.png",
+      "boxes": [
+        [
+          77,
+          25,
+          102,
+          187
+        ],
+        [
+          73,
+          23,
+          109,
+          189
+        ],
+        [
+          51,
+          12,
+          153,
+          200
+        ],
+        [
+          31,
+          11,
+          193,
+          201
+        ],
+        [
+          48,
+          45,
+          160,
+          167
+        ],
+        [
+          30,
+          45,
+          195,
+          167
+        ],
+        [
+          58,
+          47,
+          140,
+          165
+        ],
+        [
+          50,
+          73,
+          156,
+          139
+        ],
+        [
+          49,
+          31,
+          158,
+          181
+        ],
+        [
+          24,
+          79,
+          207,
+          133
+        ],
+        [
+          51,
+          36,
+          153,
+          176
+        ],
+        [
+          56,
+          31,
+          144,
+          181
+        ],
+        [
+          55,
+          33,
+          145,
+          179
+        ],
+        [
+          38,
+          31,
+          180,
+          181
+        ],
+        [
+          48,
+          28,
+          160,
+          184
+        ],
+        [
+          56,
+          24,
+          143,
+          188
+        ]
+      ],
+      "sha256": "c3bd7ec5e5df123ff0e254e5312cac47b752584e988580cd46e9b0eabc9d1583"
+    },
+    "dodge": {
+      "file": "shadow-caster-dodge.webp",
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "poses": [
+        "anticipation",
+        "evade",
+        "peak",
+        "recover"
+      ],
+      "source": "shadow-caster-combat.png",
+      "boxes": [
+        [
+          50,
+          73,
+          156,
+          139
+        ],
+        [
+          49,
+          31,
+          158,
+          181
+        ],
+        [
+          24,
+          79,
+          207,
+          133
+        ],
+        [
+          56,
+          31,
+          144,
+          181
+        ]
+      ],
+      "sha256": "11e44fe2c33592043f4729b581b540a7acc354a2b3248f833260c10e3e984f1e"
+    }
+  }
+}
