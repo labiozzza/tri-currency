@@ -72,12 +72,24 @@ export function slide(board, direction, frozen = Array(board.length).fill(0)) {
   return { board: next, score, merges, tiles, merged, changed: next.some((v, i) => v !== board[i]) };
 }
 
-export function spawn(board, random = Math.random) {
+// Weights are cumulative probability cutoffs, highest tiles remain rare.
+export const SPAWN_CUTOFFS = Object.freeze({
+  classic: Object.freeze([.9]),
+  super: Object.freeze([.8, .95]),
+  hyper: Object.freeze([.72, .9, .97])
+});
+export function spawnValue(mode = 'classic', random = Math.random) {
+  const roll = random();
+  const cutoffs = SPAWN_CUTOFFS[mode];
+  const index = cutoffs.findIndex(cutoff => roll < cutoff);
+  return 2 ** (1 + (index === -1 ? cutoffs.length : index));
+}
+export function spawn(board, random = Math.random, mode = 'classic') {
   const empty = board.flatMap((v, i) => v === 0 ? [i] : []);
   if (!empty.length) return board.slice();
-  // Standard 2048 distribution, for both initial and post-move tiles.
+  // Use the selected mode distribution for both initial and post-move tiles.
   const next = board.slice();
-  next[empty[Math.min(empty.length - 1, Math.floor(random() * empty.length))]] = random() < 0.9 ? 2 : 4;
+  next[empty[Math.min(empty.length - 1, Math.floor(random() * empty.length))]] = spawnValue(mode, random);
   return next;
 }
 
@@ -90,7 +102,7 @@ export const isOver = (board, frozen) => !canMove(board, frozen) && !canThaw(boa
 
 export function newGame(best = 0, random = Math.random, mode = 'classic') {
   const { size } = MODES[mode];
-  return { version: 2, mode, board: spawn(spawn(Array(size * size).fill(0), random), random),
+  return { version: 2, mode, board: spawn(spawn(Array(size * size).fill(0), random, mode), random, mode),
     frozen: freezeArray(size), turns: 0, score: 0, best, won: false, continuing: false, over: false };
 }
 
@@ -110,7 +122,7 @@ export function moveGame(game, direction, random = Math.random) {
     }
     return { game, changed: false, merges: 0 };
   }
-  const board = spawn(moved.board, random);
+  const board = spawn(moved.board, random, mode);
   const spawned = board.findIndex((v, i) => v !== moved.board[i]);
   const nextFrozen = tick(), turns = (game.turns || 0) + 1;
   if (mode === 'hyper' && spawned >= 0 && turns % FREEZE_INTERVAL === 0 && !nextFrozen.some(Boolean) && canMove(board)) {

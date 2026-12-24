@@ -1,6 +1,7 @@
-import {items,levels,KEY,hydrate,find,complete} from './model.js?v=d2eff73abaaca21a';
+import {items,levels,KEY,hydrate,find,complete} from './model.js?v=a23f7c0296e145b8';
 const el=id=>document.getElementById(id);
-let state=hydrate(localStorage.getItem(KEY)), scale=1,x=0,y=0, drag=null,hinted=null,hintTimer=0, audio,catTimer=0;
+let stored=null;try{stored=localStorage.getItem(KEY)}catch{}
+let state=hydrate(stored), scale=1,x=0,y=0, drag=null,hinted=null,hintTimer=0, audio,catTimer=0;
 const art=el('art'),scene=el('scene'),objects=el('objects'),targetList=el('targets'),picker=el('picker');
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function ping(done=false){if(state.muted)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();[0,...(done?[1,2]:[])].forEach(i=>{const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+i*.10;osc.type='sine';osc.frequency.value=[659,784,1047][i];gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.12,t+.02);gain.gain.exponentialRampToValueAtTime(.001,t+.16);osc.connect(gain).connect(audio.destination);osc.start(t);osc.stop(t+.17)})}catch{}}

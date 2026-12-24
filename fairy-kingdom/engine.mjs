@@ -236,7 +236,19 @@ const unitRange=(m,rank,b)=>m.range+(rank-1)*12+(b?.range??0);
 const unitPower=(u,rank)=>u.damage*[1,1.62,2.43][rank-1];
 const unitCycle=(u,type)=>u.cycle??(type==='hound'?22:type==='wisp'?30:28);
 export const SQUAD_SIZE=3, SQUAD_STAGGER=12;
-const SQUAD_HP=.43, SQUAD_DAMAGE=.345, SQUAD_HEAL=.43;
+const SQUAD_HP=.43, SQUAD_HEAL=.43;
+// A tower has uninterrupted attacks; troops travel, can be interrupted and
+// can die. Their three independent attacks need more than one old attack
+// split into thirds. These role-specific per-member multipliers keep shield
+// and healing specialists weaker than damage-focused branches.
+const SQUAD_POWER=Object.freeze({
+ guard:.72,shieldguard:.68,duelist:.72,
+ hound:.64,'swift-hound':.63,'guard-hound':.69,
+ wisp:.58,'binding-wisp':.66,'spark-wisp':.58,
+ 'archer-recruit':.98,marksman:.96,skirmisher:.98,
+ monk:.95,'healer-monk':.76,'caster-monk':.87
+});
+const squadPower=type=>SQUAD_POWER[type]??.345;
 const unitHP=(t,m)=>m.hp*[1,1.54,2.25][t.rank-1]*SQUAD_HP;
 const unitRespawn=(u,rank)=>u.respawn-(rank-1)*23;
 const monkHeal=(rank,u)=>u?.heal?.[rank-1]??[17,25,36][rank-1];
@@ -255,7 +267,7 @@ export function towerStats(type,rank,branchId='legacy'){
  if(!u)return {...base,range:towerRange(m,rank,b),damage:towerPower(m,rank,b),interval:towerInterval(m,rank,b),area:towerArea(m,rank,b),slow:towerSlow(m,b),
   airMultiplier:towerAir(type),penetration:towerPenetration(m,type,b),targetAir:true};
  const interval=unitCycle(u,troop),power=unitPower(u,rank);
- return {...base,range:unitRange(m,rank,b),damage:(u.ranged?power:power*interval*TICK)*SQUAD_DAMAGE,interval,squadSize:SQUAD_SIZE,spawnStagger:SQUAD_STAGGER,troop,unitSprite:troop,hp:unitHP({rank},u),
+ return {...base,range:unitRange(m,rank,b),damage:(u.ranged?power:power*interval*TICK)*squadPower(troop),interval,squadDamagePerSecond:power*squadPower(troop)*SQUAD_SIZE*(u.ranged?1/(interval*TICK):1),squadSize:SQUAD_SIZE,spawnStagger:SQUAD_STAGGER,troop,unitSprite:troop,hp:unitHP({rank},u),
   respawn:unitRespawn(u,rank),heal:u.healer?squadHeal(rank,u):null,healInterval:u.healer?(u.healInterval??HEAL_INTERVAL):null,
   healRange:u.healer?(u.healRange??133):null,reach:u.reach,speed:u.speed,area:unitArea(u,troop),slow:unitSlow(u,troop),penetration:unitPen(u,troop),
   targetAir:!!u.flying,ranged:!!u.ranged,block:!!u.block};
@@ -645,7 +657,7 @@ function executeUltimates(g,index){
   return false;
  });
 }
-function allies(g,index){
+function allies(g,index,reserved){
  const contacts=new Map(),removed=new Set();
  for(const d of g.heroDeploys)if(d.order!=='withdraw'&&d.respawnAt<=g.ticks&&!deployedUnit(g,d.id))materialize(g,d);
  const byUnit=new Map(g.units.map(u=>[u.id,u]));
@@ -674,7 +686,7 @@ function allies(g,index){
    continue;
   }
   if(u.ultUntil>g.ticks){u.pose='ultimate';continue}
-  const range=u.temp?65:(hero?m.range:unitRange(m,t.rank,spec(t.type,t.branch))),power=hero?hero.stats.damage:unitPower(kind,t.rank)*(u.temp?.52:SQUAD_DAMAGE);
+  const range=u.temp?65:(hero?m.range:unitRange(m,t.rank,spec(t.type,t.branch))),power=hero?hero.stats.damage:unitPower(kind,t.rank)*(u.temp?.52:squadPower(u.type));
   const reach=kind.reach,cycle=hero?hero.stats.cycle:unitCycle(kind,u.type);
   const wind=hero?hero.stats.wind:kind.wind??(u.type==='hound'?8:u.type==='wisp'?12:11);
   const ranged=!!kind.ranged,air=hero?!!m.flyingTarget:!!kind.flying;
@@ -715,7 +727,7 @@ function allies(g,index){
    }
   }
   let e=u.anim?index.get(u.anim.targetId):null;
-  if(!(e?.hp>0))e=nearby??choose(g.enemies,postX,postY,range,hero?'first':t.target,air);
+  if(!(e?.hp>0))e=nearby??(ranged?choose(g.enemies,postX,postY,range,hero?'first':t.target,air,reserved):null)??choose(g.enemies,postX,postY,range,hero?'first':t.target,air);
   const touching=e&&D(u.x,u.y,e.x,e.y)<reach**2;
   if(!nearby&&bodyTouch(e))offerContact(e);
   if(touching){
@@ -737,7 +749,9 @@ function allies(g,index){
   const type=hero?(hero.type==='kisa'?'kisa-star':hero.type):u.type,travel=ranged?Math.max(5,Math.min(13,Math.round(Math.sqrt(D(u.x,u.y,e.x,e.y))/12))):0;
   const damage=ranged?power:power*cycle*TICK;
   if(hero&&!g.heroParticipants.includes(hero.id))g.heroParticipants.push(hero.id);
-  begin(g,u,e,'unit',type,wind,travel,cycle-wind-1,{power:damage,pen:hero?(m.splash||m.protect||u.type==='wisp'?.82:.18):unitPen(kind,u.type),
+  const penetration=hero?(m.splash||m.protect||u.type==='wisp'?.82:.18):unitPen(kind,u.type);
+  if(ranged)reserved.set(e.id,(reserved.get(e.id)||0)+damageValue(e,damage,penetration));
+  begin(g,u,e,'unit',type,wind,travel,cycle-wind-1,{power:damage,pen:penetration,
    slow:hero&&m.splash?52:hero&&m.protect?40:unitSlow(kind,u.type),splash:hero&&m.splash?31:unitArea(kind,u.type),
    ...(!hero&&t.branch?{cue:TOWERS[t.type].unit}:{})});
  }
@@ -786,10 +800,10 @@ function stepOne(g){
  if(g.ward?.until<=g.ticks)g.ward=null;
  const reserved=new Map();
  for(const p of g.shots)if(p.actor&&!p.healing)reserved.set(p.targetId,(reserved.get(p.targetId)||0)+damageValue(index.get(p.targetId),p.power,p.pen));
- for(const t of g.towers)if(t.anim&&!t.anim.done)reserved.set(t.anim.targetId,(reserved.get(t.anim.targetId)||0)+damageValue(index.get(t.anim.targetId),t.anim.power,t.anim.pen));
+ for(const source of [...g.towers,...g.units])if(source.anim&&!source.anim.done&&!source.anim.healing)reserved.set(source.anim.targetId,(reserved.get(source.anim.targetId)||0)+damageValue(index.get(source.anim.targetId),source.anim.power,source.anim.pen));
  for(const e of g.enemies){e.held=false;delete e.heldBy;}
  for(const t of g.towers){const m=TOWERS[t.type];if(m.form==='summon')summon(g,t,m);else shoot(g,t,m,index,reserved)}
- const contacts=allies(g,index),unitIndex=new Map(g.units.map(u=>[u.id,u]));
+ const contacts=allies(g,index,reserved),unitIndex=new Map(g.units.map(u=>[u.id,u]));
  // Existing in-range clashes get priority, one active ground opponent per
  // fighter. An adjacent enemy may walk past a defender already occupied.
  const claims=new Map();

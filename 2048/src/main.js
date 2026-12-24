@@ -1,7 +1,7 @@
-import { MODES, MODE_KEY, modeKey, restoreGame, newGame, moveGame, canMove, canThaw } from './game.js?v=44a61c66fa91fa10';
-import { startCat } from './cat.js?v=44a61c66fa91fa10';
-import { createTileMotion } from './animation.js?v=44a61c66fa91fa10';
-import { createSounds } from './audio.js?v=44a61c66fa91fa10';
+import { MODES, MODE_KEY, modeKey, restoreGame, newGame, moveGame, canMove, canThaw } from './game.js?v=0e00dc6b38953a46';
+import { startCat } from './cat.js?v=0e00dc6b38953a46';
+import { createTileMotion } from './animation.js?v=0e00dc6b38953a46';
+import { createSounds } from './audio.js?v=0e00dc6b38953a46';
 
 const THEME_KEY = 'moneyflip-2048-theme-v1';
 const SOUND_KEY = 'moneyflip-2048-sound-v1';
@@ -74,8 +74,8 @@ function syncMode() {
     if (button.tagName === 'BUTTON') button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
   }
   $('#mode-rule').textContent = mode === 'hyper'
-    ? 'Цель — 8192. Каждые 5 удачных ходов новая плитка может замёрзнуть на 3 хода: она не двигается и не объединяется. Если лёд временно заблокирует всё поле, свайп размораживает его без новой плитки.'
-    : 'Цель — ' + MODES[mode].goal + '. Рекорд и прогресс каждого режима сохраняются отдельно.';
+    ? 'Цель — 8192. Новые плитки: 2, 4, 8 и 16. Каждые 5 удачных ходов новая плитка может замёрзнуть на 3 хода: она не двигается и не объединяется. Если лёд временно заблокирует всё поле, свайп размораживает его без новой плитки.'
+    : 'Цель — ' + MODES[mode].goal + (mode === 'super' ? '. Новые плитки: 2, 4 и 8.' : '. Новые плитки: 2 и 4.') + ' Рекорд и прогресс каждого режима сохраняются отдельно.';
 }
 function switchMode(next) {
   if (next === mode) return;

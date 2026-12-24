@@ -20,3 +20,14 @@ dialog { touch-action:pan-y; overscroll-behavior:contain; }
 #build-info{margin-top:9px;display:flex;gap:8px 14px;flex-wrap:wrap;justify-content:center;align-items:center;color:#ccb8d2;font-size:11px}#build-info[hidden]{display:none}#build-info a{color:#ffe5a8;text-underline-offset:3px;padding:7px 2px}#build-info a:focus-visible{outline:2px solid #ffe5a8;outline-offset:1px}
 
 #current-photo-detail{flex:0 0 100%;font-size:11px;color:#e4c9e0}#current-photo-detail[hidden]{display:none}
+
+/* Optional challenge: visible clock without changing the canvas or other modes. */
+#timer-hud[hidden],#timer-options[hidden]{display:none}
+#timer-hud{font-variant-numeric:tabular-nums;color:#ffe39e;font-size:clamp(10px,2.9vw,13px);white-space:nowrap;flex:none;padding:4px 3px}
+#timer-hud.urgent{color:#ff8279;font-weight:950}
+#timer-options{margin:8px 0 12px}
+.timer-choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.timer-choices button{font-size:14px;min-height:38px;padding:2px 6px}
+.timer-choices button[aria-pressed="true"]{background:#654876;color:#ffe39e;border-color:#ae8a70}
+#mode-info{font-size:11px;line-height:1.35;letter-spacing:normal;color:#dfcfe1;margin:5px 0 0}
+@media(max-height:500px) and (orientation:landscape){#timer-hud{flex:1 1 100%;text-align:center}}
