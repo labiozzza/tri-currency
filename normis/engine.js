@@ -503,11 +503,11 @@ export function migrateSkeletonLife(b){
  let changed=0;for(const u of b?.units||[]){if(u.undead==='skeleton'&&u.hp>0&&Object.prototype.hasOwnProperty.call(u.status||{},'expires')){delete u.status.expires;u.battleOnly=true;changed++}}return changed;
 }
 export function turnEnd(b){
- if(b.phase==='done')return;
+ const events=[];if(b.phase==='done')return events;
  let u=current(b);if(u){for(let s of ['curse','bless'])if(u.status[s]&&!--u.status[s])delete u.status[s];
- if(u.status.poison){if(u.hp>0&&resistance(u,'poison')<1){let dmg=Math.min(5,u.hp);u.hp-=dmg;addLog(b,`${u.name}: яд −${dmg} HP.`);if(u.hp===0){let source=b.units.find(x=>x.id===u.status.poisonSource);if(source)xpFor(source,42);recordMoraleKill(b,source,u);addLog(b,`${u.name} погибает от яда.`)}}if(!--u.status.poison){delete u.status.poison;delete u.status.poisonSource;}}
- if(u.undead!=='skeleton'&&u.status.expires&&!--u.status.expires){u.hp=0;addLog(b,`${u.name}: срок призыва истёк после трёх собственных ходов.`)}}
- advanceTurn(b)
+ if(u.status.poison){if(u.hp>0&&resistance(u,'poison')<1){let dmg=Math.min(5,u.hp);u.hp-=dmg;events.push({kind:"poisonTick",unit:u.id,damage:dmg});addLog(b,`${u.name}: яд −${dmg} HP.`);if(u.hp===0){let source=b.units.find(x=>x.id===u.status.poisonSource);if(source)xpFor(source,42);recordMoraleKill(b,source,u);addLog(b,`${u.name} погибает от яда.`)}}if(!--u.status.poison){delete u.status.poison;delete u.status.poisonSource;}}
+ if(u.undead!=='skeleton'&&u.status.expires&&!--u.status.expires){if(u.summoned&&!u.undead&&u.hp>0)events.push({kind:'guardianExpire',unit:u.id});u.hp=0;addLog(b,`${u.name}: срок призыва истёк после трёх собственных ходов.`)}}
+ advanceTurn(b);return events
 }
 export function finishBattle(state){
  const b=state.battle;if(!b||b.phase!=='done')return null;
