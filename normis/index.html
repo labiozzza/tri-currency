@@ -13,10 +13,10 @@
    <section id="chronicle"><header><h2>Летопись отряда</h2></header><div id="campStats"></div><div id="history"></div></section>
   </section>
  </div>
- <footer class="squad-panel"><div class="party-title"><h2>Боевой отряд</h2><span id="teamCount" class="pill"></span></div><div id="squad"></div><div class="party-actions"><button id="start" class="main-btn" type="button">⚔ Найти противника</button><button id="continue" class="main-btn hidden" type="button">↪ Продолжить бой</button></div></footer>
+ <footer class="squad-panel"><div class="party-title"><h2>Боевой отряд</h2><span id="teamCount" class="pill"></span></div><div id="squad"></div><div class="party-actions"><button id="start" class="main-btn" type="button">⚔ Найти противника</button><button id="continue" class="main-btn hidden" type="button">↪ Продолжить бой</button><button id="testBattle" class="action" type="button">Тестовый бой</button></div></footer>
 </main>
 <main id="battle" class="hidden">
- <div id="battlefield" data-arena="arena"><canvas id="field" width="1160" height="620" aria-label="Поле боя"></canvas><div id="roundTag"></div><div id="rotateHint" aria-hidden="true">↻ Поверните экран для большого поля</div><div id="battleResult" class="hidden"></div></div>
+ <div id="battlefield" data-arena="arena"><canvas id="field" width="1160" height="620" aria-label="Поле боя"></canvas><div id="roundTag"></div><div id="rotateHint" aria-hidden="true">↻ Поверните экран для большого поля</div><div id="battleResult" class="hidden"></div><aside id="unitInfo" class="hidden" role="dialog" aria-label="Сведения о бойце"></aside></div>
  <div class="battlebar"><button id="retreat" class="hud-icon" aria-label="Лагерь" title="Лагерь">⌂</button><h2 id="turnTitle">Раунд I</h2><div id="initiative" aria-label="Порядок хода"></div></div>
  <div class="battlebottom"><div id="combatant"></div><div class="command"><div id="actionHint"></div><div id="actions"></div></div></div>
  <aside id="logDrawer" class="log-drawer hidden"><header><h2>Журнал боя</h2><button id="closeLog" aria-label="Закрыть журнал">×</button></header><div id="combatlog"></div></aside>

@@ -299,11 +299,13 @@ function enemyFor(u,i,rng){
 export function beginBattle(state,rng=Math.random,options={}){
  let selected=state.team.map(id=>state.roster.find(u=>u.id===id)).filter(u=>u&&!u.dead&&!u.training).slice(0,5);
  if(!selected.length)return null;
+ const custom=options.testEnemies;if(custom!==undefined&&(!Array.isArray(custom)||custom.length<1||custom.length>5||custom.some(x=>!vectorSkills(x?.key)||!Number.isInteger(x.level)||x.level<totalSkills({skills:vectorSkills(x.key)})||x.level>MAX_LEVEL)))return null;
  const units=[];
  selected.forEach((u,i)=>{
   let row=Math.floor((ROWS-selected.length)/2)+i;
-  units.push(battleUnit(u,0,axial(i%2,row)),battleUnit(enemyFor(u,i,rng),1,axial(COLS-1-i%2,row)));
+  units.push(battleUnit(u,0,axial(i%2,row)));if(!custom)units.push(battleUnit(enemyFor(u,i,rng),1,axial(COLS-1-i%2,row)));
  });
+ if(custom)custom.forEach((x,i)=>{const e=makeUnit(i,rng,'test-e');e.skills=vectorSkills(x.key);e.xp=x.level*XP_STEP;e.name=classTitle(e)+' '+(i+1);units.push(battleUnit(e,1,axial(COLS-1-i%2,Math.floor((ROWS-custom.length)/2)+i)))});
  const b={units,arena:rng()<.5?'arena':'arena-forest',cover:[axial(4,1),axial(6,4)],round:1,turns:[],cursor:0,phase:'playing',log:['Войска заняли позиции. Выберите гекс или действие.'],nextSummon:0,result:null};
  if(NECRO_PERSIST)for(const owner of units.filter(x=>x.side===0&&necroRank(x)>=2)){const roster=selected.find(x=>x.id===owner.id);for(const saved of retainedMinions(roster).slice(0,NECRO_CAP)){
   const spots=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},(_,c)=>axial(c,r))).flat().filter(p=>!occupied(b,p)&&(!options.deploy||offset(p.q,p.r).c<3)).sort((a,z)=>dist(owner,a)-dist(owner,z)||a.r-z.r||a.q-z.q);if(!spots.length)break;
@@ -504,7 +506,7 @@ export function migrateSkeletonLife(b){
 }
 export function turnEnd(b){
  const events=[];if(b.phase==='done')return events;
- let u=current(b);if(u){for(let s of ['curse','bless'])if(u.status[s]&&!--u.status[s])delete u.status[s];
+ let u=current(b);if(u){for(let s of ['curse','bless'])if(u.status[s]&&!--u.status[s]){delete u.status[s];events.push({kind:s==='curse'?'curseExpire':'blessExpire',unit:u.id})}
  if(u.status.poison){if(u.hp>0&&resistance(u,'poison')<1){let dmg=Math.min(5,u.hp);u.hp-=dmg;events.push({kind:"poisonTick",unit:u.id,damage:dmg});addLog(b,`${u.name}: яд −${dmg} HP.`);if(u.hp===0){let source=b.units.find(x=>x.id===u.status.poisonSource);if(source)xpFor(source,42);recordMoraleKill(b,source,u);addLog(b,`${u.name} погибает от яда.`)}}if(!--u.status.poison){delete u.status.poison;delete u.status.poisonSource;}}
  if(u.undead!=='skeleton'&&u.status.expires&&!--u.status.expires){if(u.summoned&&!u.undead&&u.hp>0)events.push({kind:'guardianExpire',unit:u.id});u.hp=0;addLog(b,`${u.name}: срок призыва истёк после трёх собственных ходов.`)}}
  advanceTurn(b);return events
