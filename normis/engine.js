@@ -91,7 +91,7 @@ export const CLASS_SCHOOLS=SCHOOL_ORDER,CLASS_SCHOOL_LABELS=SCHOOL_LABEL;
 const familyData=(name,family,group,stage,schools)=>({id:name.toLowerCase().replaceAll(' ','-'),name,family,group,stage,schools,route:schools.map(s=>SCHOOL_LABEL[s]).join(' · ')});
 export const necroRank=u=>!u?.undead&&u?.skills?.arcane===3?(u.skills.assassin||0):0;
 export const NECRO_NAMES=['','Некромант','Повелитель мёртвых','Архинекромант'],NECRO_FAMILIES=['','necromancer','death-lord','arch-necromancer'];
-export const NECRO_RANGE=1,NECRO_CAP=2,NECRO_EXPIRES=3;
+export const NECRO_RANGE=1,NECRO_CAP=2;
 export const NECRO_PERSIST=true;
 export const retainedMinions=u=>u.boundMinions??(u.boundSkeletons||[]).map(x=>({...x,undead:'skeleton'}));
 export function classFor(u){
@@ -406,18 +406,21 @@ export function necroRaise(b,u,c,action='raise'){
  if(action==='reanimate'){
   v=battleUnit(c,u.side,{q:c.q,r:c.r});v.originalFamily=c.originalFamily||family(c);v.originalClass=c.originalClass||unitClass(c);v.originalName=c.originalName||c.name;v.undead='warrior';v.name=v.originalName+' · нежить';v.maxHp=v.hp=Math.max(1,c.maxHp);v.skills=clone(c.skills);v.earned=0;v.heals=0;
  }else{
-  const e=makeUnit(seq,()=>.5,'skeleton');e.name='Скелет';e.xp=0;e.traits=[];e.skills=emptySkills();e.skills.melee=1;e.stats={hp:25,str:8,dex:8,def:3,int:0};v=battleUnit(e,u.side,{q:c.q,r:c.r});v.undead='skeleton';v.maxHp=v.hp=25;if(nr===1)v.status.expires=NECRO_EXPIRES;
+  const e=makeUnit(seq,()=>.5,'skeleton');e.name='Скелет';e.xp=0;e.traits=[];e.skills=emptySkills();e.skills.melee=1;e.stats={hp:25,str:8,dex:8,def:3,int:0};v=battleUnit(e,u.side,{q:c.q,r:c.r});v.undead='skeleton';v.maxHp=v.hp=25;if(nr===1)v.battleOnly=true;
  }
  delete v.corpseConsumed;delete v.dissolved;delete v.retreated;delete v.specialReady;delete v.sweepTargets;delete v.coverTarget;delete v.disengaging;delete v.wild;delete v.formerOwner;delete v.dead;delete v.training;v.id='undead-'+seq;v.ownerId=u.id;v.raisedOrder=seq;v.summoned=true;v.moved=false;v.actions=0;v.reactionUsed=false;v.counterUsed=false;v.facing=u.facing;
  const replace=action==='reanimate'?active:active.some(x=>x.undead==='warrior')?active:active.length>=NECRO_CAP?[active[0]]:[];
  for(let old of replace){old.hp=0;old.dissolved=true;addLog(b,old.name+' распадается: призвана новая нежить.')}
- c.corpseConsumed=true;b.units.push(v);u.actions++;xpFor(u,15);addLog(b,u.name+' поднимает '+(v.undead==='skeleton'?'скелета из тела '+(c.originalName||c.name):v.originalName+' как нежить')+'.');return v;
+ c.corpseConsumed=true;b.units.push(v);u.actions++;xpFor(u,15);addLog(b,u.name+' поднимает '+(v.undead==='skeleton'?'скелета из тела '+(c.originalName||c.name):v.originalName+' как нежить')+(v.battleOnly?' · до конца боя или гибели.':'.'));return v;
+}
+export function migrateSkeletonLife(b){
+ let changed=0;for(const u of b?.units||[]){if(u.undead==='skeleton'&&u.hp>0&&Object.prototype.hasOwnProperty.call(u.status||{},'expires')){delete u.status.expires;u.battleOnly=true;changed++}}return changed;
 }
 export function turnEnd(b){
  if(b.phase==='done')return;
  let u=current(b);if(u){for(let s of ['curse','bless'])if(u.status[s]&&!--u.status[s])delete u.status[s];
  if(u.status.poison){if(u.hp>0&&resistance(u,'poison')<1){let dmg=Math.min(5,u.hp);u.hp-=dmg;addLog(b,`${u.name}: яд −${dmg} HP.`);if(u.hp===0){let source=b.units.find(x=>x.id===u.status.poisonSource);if(source)xpFor(source,42);recordMoraleKill(b,source,u);addLog(b,`${u.name} погибает от яда.`)}}if(!--u.status.poison){delete u.status.poison;delete u.status.poisonSource;}}
- if(u.status.expires&&!--u.status.expires){u.hp=0;addLog(b,`${u.name}: срок призыва истёк после трёх собственных ходов.`)}}
+ if(u.undead!=='skeleton'&&u.status.expires&&!--u.status.expires){u.hp=0;addLog(b,`${u.name}: срок призыва истёк после трёх собственных ходов.`)}}
  advanceTurn(b)
 }
 export function finishBattle(state){
@@ -426,7 +429,7 @@ export function finishBattle(state){
  for(const v of b.units.filter(u=>u.side===0&&!u.summoned)){
   const u=state.roster.find(x=>x.id===v.id);if(!u)continue;
   if(v.hp<=0){u.dead=true;u.training=null;delete u.boundSkeletons;delete u.boundMinions;result.fallen.push(u.name);continue;}
-  if(NECRO_PERSIST&&necroRank(v)>=2){delete u.boundSkeletons;u.boundMinions=necroMinions(b,v).filter(x=>!x.wild).map(x=>({name:x.name,traits:clone(x.traits),stats:clone(x.stats),skills:clone(x.skills),xp:x.xp,hp:x.hp,maxHp:x.maxHp,undead:x.undead,...(x.undead==='warrior'?{originalClass:x.originalClass,originalFamily:x.originalFamily,originalName:x.originalName}:{})}));}
+  if(NECRO_PERSIST&&necroRank(v)>=2){delete u.boundSkeletons;u.boundMinions=necroMinions(b,v).filter(x=>!x.wild&&!x.battleOnly).map(x=>({name:x.name,traits:clone(x.traits),stats:clone(x.stats),skills:clone(x.skills),xp:x.xp,hp:x.hp,maxHp:x.maxHp,undead:x.undead,...(x.undead==='warrior'?{originalClass:x.originalClass,originalFamily:x.originalFamily,originalName:x.originalName}:{})}));}
   if(v.retreated){result.retreated.push(u.name);result.experience+=awardXP(u,v.earned||0);}else result.experience+=awardXP(u,(v.earned||0)+(b.result==='victory'?55:b.result==='draw'?35:20));
  }
  state.team=state.team.filter(id=>!state.roster.find(u=>u.id===id)?.dead);
