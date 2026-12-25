@@ -13,11 +13,11 @@ export const TREES=[
  {id:'arcane',title:'Магия атаки',icon:'✶',color:'#b09ae7',skills:[
  ['Простые проклятия','Ослабляет врага на 2 хода: −25% урона и −15% попадания.'],
  ['Магия стихий','Стихийный снаряд по всей карте (огонь, лёд, молния), зависит от интеллекта.'],
- ['Магия призыва','Один призрачный страж на свободном соседнем гексе; исчезает через 3 хода.']]},
+ ['Магия призыва','Призрачный страж на свободном соседнем гексе на 3 его хода. Вместе с Путём убийцы открывает некромантию.']]},
  {id:'defense',title:'Защита',icon:'⬟',color:'#a0c6d7',skills:[
  ['Основы защиты','+8% уклонения, +2 брони; частичный и полный парирующий блок.'],
  ['Искусство боя со щитом','+4 брони. Спереди щит: 9,5% полного и 12% частичного блока от направленных попаданий.'],
- ['Тяжёлые доспехи','+7 брони, +10 HP; −1 передвижение; спереди 15% полного и 18% частичного блока от направленных попаданий.']]},
+ ['Тяжёлые доспехи','+7 брони, +10 HP; −3 скорости (может уменьшить ход); спереди 15% полного и 18% частичного блока от направленных попаданий.']]},
  {id:'assassin',title:'Путь убийцы',icon:'✧',color:'#b97985',skills:[
  ['Подлые атаки','Сбоку ×1.20, сзади сбоку ×1.60, в спину ×2.00.'],
  ['Метательное оружие','Бросок ножа по всей карте (точность резко падает вдали), зависит от ловкости.'],
@@ -25,7 +25,7 @@ export const TREES=[
  {id:'support',title:'Защитная магия',icon:'✚',color:'#e6d28f',skills:[
  ['Целебная магия','Лечит союзника в радиусе 3, сила от интеллекта. 3 заряда лечения за бой.'],
  ['Снятие проклятий','Снимает проклятие и яд с союзника; 4 заряда лечения.'],
- ['Благословение','На два хода усиливает урон и защиту союзника; 5 зарядов лечения.']]}
+ ['Благословение','На два собственных хода цели: +20% урона и +3 защиты; 5 зарядов лечения.']]}
 ];
 const NAME=['Алёша','Богдан','Варфоломей','Глеб','Добрыня','Елисей','Захар','Илья','Клим','Лев','Мирон','Никита','Олег','Павел','Родион','Свят','Тихон','Устин','Фёдор','Ярослав','Арсений','Борис','Вадим','Григорий','Данила','Емельян','Игнат','Кирилл','Лука','Максим','Назар','Пётр','Роман','Савва','Тимофей','Филипп','Ян','Влас','Демьян','Ипат','Кузьма','Марк','Нестор','Остап','Прохор','Ратмир','Семён','Степан','Тарас','Юрий'];
 const SURN=['из Дубравы','Тихий','из Вязов','Ясный','из Ключей','из Речной','Рыжий','Длинный'];
@@ -103,7 +103,70 @@ export function classFor(u){
  if(keys.length===3){let [name,f]=TRIADS[keys.join('+')];if(keys.join('+')==='melee+defense+support'&&s.defense>=3){name='Паладин';f='paladin'}return familyData(name,f,'triad',n-2,keys)}
  if(keys.length===4)return familyData('Многоборец','veteran','multi',n-3,keys);if(keys.length===5)return familyData('Алхимик путей','spellblade','multi',n-4,keys);return familyData('Архонт','ward-knight','multi',1,keys)
 }
-export function classTitle(u){const c=classFor(u),n=totalSkills({skills:u.skills||emptySkills()});if(c.group==='triad'&&c.name==='Сумеречный пророк'){return ['Сумеречный пророк','Вестник сумерек','Оракул сумерек','Верховный сумеречный оракул'][Math.max(0,Math.min(3,n-3))]}if(c.group==='triad'&&c.name==='Паладин')return n<6?'Паладин · V':'Паладин';if(necroRank(u))return n===3+necroRank(u)?c.name:c.name+' · '+['','I','II','III','IV','V','VI'][n];if(c.group==='pair')return n===4||n===6?c.name+' · '+['','I','II','III','IV','V','VI'][n]:c.name;if(c.group==='triad'||c.group==='multi')return n===c.schools.length?c.name:c.name+' · '+['','I','II','III','IV','V','VI'][n];return c.name}
+// Display-only professions: curated rank names express the already learned
+// schools. Canonical class IDs, artwork and combat rules remain unchanged.
+const PAIR_PROFESSIONS={
+ 'melee+ranged':['Ветеран рейнджеров','Грандмастер оружия'],
+ 'melee+arcane':['Мечник-чародей','Верховный маг клинка'],
+ 'melee+defense':['Щитовой капитан','Великий страж клинка'],
+ 'melee+assassin':['Клинок ночи','Грандмастер теней'],
+ 'melee+support':['Рыцарь веры','Маршал священного меча'],
+ 'ranged+arcane':['Рунный снайпер','Архистрелок стихий'],
+ 'ranged+defense':['Страж арбалетчиков','Маршал крепостных стрелков'],
+ 'ranged+assassin':['Ночной снайпер','Мастер ядовитой стрелы'],
+ 'ranged+support':['Стрелок ордена','Верховный небесный стрелок'],
+ 'arcane+defense':['Заклинатель оберегов','Верховный страж рун'],
+ 'arcane+assassin':['Колдун теней','Архиколдун теней'],
+ 'arcane+support':['Маг-хранитель','Верховный хранитель света'],
+ 'defense+assassin':['Страж ночи','Мастер скрытой стражи'],
+ 'defense+support':['Храмовый рыцарь','Верховный рыцарь обета'],
+ 'assassin+support':['Теневой лекарь','Верховный искупитель теней']
+};
+const TRIAD_PROFESSIONS={
+ 'melee+ranged+arcane':['Рунный оруженосец','Маг оружия','Архимастер боевой магии'],
+ 'melee+ranged+defense':['Капитан арсенала','Командор арсенала','Верховный маршал арсенала'],
+ 'melee+ranged+assassin':['Следопыт трёх оружий','Охотник вооружённых теней','Грандмастер трёх оружий'],
+ 'melee+ranged+support':['Храмовый охотник','Командор храмовых рейнджеров','Верховный храмовый рейнджер'],
+ 'melee+arcane+defense':['Рунный рыцарь','Командор рунного клинка','Архистраж клинка'],
+ 'melee+arcane+assassin':['Клинок ночных рун','Маг ночного клинка','Верховный ночной арканист'],
+ 'melee+arcane+support':['Маг священного клинка','Рыцарь светоносных рун','Верховный светоносный клинок'],
+ 'melee+defense+assassin':['Рыцарь ночной стражи','Командор теневого клинка','Маршал теневого бастиона'],
+ 'melee+defense+support':['Посвящённый рыцарь','Командор святой стражи','Верховный храмовый рыцарь'],
+ 'melee+assassin+support':['Рыцарь искупления','Маг искупительного клинка','Верховный клинок искупления'],
+ 'ranged+arcane+defense':['Рунный стрелок-страж','Командор магических стрелков','Архистраж рунной стрелы'],
+ 'ranged+arcane+assassin':['Заклинатель ночных стрел','Снайпер тёмных рун','Верховный теневой стрелок'],
+ 'ranged+arcane+support':['Маг светлой стрелы','Страж сияющих стрел','Архистрелок света'],
+ 'ranged+defense+assassin':['Страж теневого арсенала','Капитан ловчих теней','Верховный теневой арбалетчик'],
+ 'ranged+defense+support':['Стрелок храмовой стражи','Капитан храмовых стрелков','Верховный храмовый стрелок'],
+ 'ranged+assassin+support':['Боевой травник','Алхимик боевых рецептов','Верховный полевой алхимик'],
+ 'arcane+defense+assassin':['Рунный ловчий','Тёмный страж рун','Верховный рунный пленитель'],
+ 'arcane+defense+support':['Посвящённый Завета','Маг-защитник Завета','Верховный хранитель Завета'],
+ 'arcane+assassin+support':['Вестник сумерек','Оракул сумерек','Верховный сумеречный оракул'],
+ 'defense+assassin+support':['Страж сумерек','Командор сумеречной стражи','Верховный сумеречный рыцарь']
+};
+const NECRO_SUBROLES={melee:'клинка',ranged:'стрелы',defense:'бастиона',support:'исцеления'};
+export function classTitle(u){
+ const c=classFor(u),s=u.skills||emptySkills(),n=totalSkills({skills:s}),key=c.schools.join('+'),nr=necroRank(u);
+ if(nr){const extras=c.schools.filter(k=>k!=='arcane'&&k!=='assassin');if(!extras.length)return c.name;const role=extras.map(k=>NECRO_SUBROLES[k]).join(' и ');return c.name+' '+role+(extras.length===1&&s[extras[0]]===2?' — мастер':'')}
+ if(c.group==='pair')return n===4?PAIR_PROFESSIONS[key][0]:n===6?PAIR_PROFESSIONS[key][1]:c.name;
+ if(c.group==='triad'){
+  if(c.name==='Паладин')return n<6?'Рыцарь-паладин':'Паладин';
+  if(n===3)return c.name;
+  if(key==='arcane+assassin+support'){
+   if(n===4)return s.support===2?'Сумеречный очиститель':s.arcane===2?'Сумеречный стихийник':'Сумеречный метатель';
+   if(n===5&&s.support===3)return 'Сумеречный благословитель';
+   if(n===5&&s.assassin===3)return 'Оракул ядов';
+   if(n===6&&s.support===3)return 'Верховный оракул света и сумерек';
+   if(n===6&&s.assassin===3)return 'Верховный оракул ядов';
+  }
+  return TRIAD_PROFESSIONS[key][n-4];
+ }
+ if(c.group==='multi'){
+  if(c.schools.length===4)return n===4?'Многоборец':n===5?'Тактик четырёх школ':'Мастер четырёх школ';
+  if(c.schools.length===5)return n===5?'Алхимик путей':'Архимастер пяти путей';
+ }
+ return c.name;
+}
 export function unitClass(u){return u.undead==='skeleton'?'Скелет':u.undead==='warrior'?'Нежить · '+(u.originalClass||classTitle(u)):classTitle(u)}
 export function family(u){return u.undead==='skeleton'?'skeleton':u.undead==='warrior'?u.originalFamily:u.summoned?'summoner':classFor(u).family}
 export const ALIGNMENTS={white:{name:'Белые',icon:'◈',color:'white',desc:'Рыцари и светлые служители. Вдохновляются белыми союзниками; соседство с чёрными снижает дух.'},grey:{name:'Серые',icon:'◇',color:'grey',desc:'Нейтральные воины. Их поддерживают как белые, так и чёрные союзники, но конфликт между ними снижает дух.'},black:{name:'Чёрные',icon:'☠',color:'black',desc:'Некроманты и нежить. Мораль на них не действует.'}};
@@ -151,7 +214,12 @@ export function recordMoraleKill(b,attacker,target){
 }
 export function classVectors(){const result=[];function enumerate(i,v,left){if(i===6){let skills=Object.fromEntries(SCHOOL_ORDER.map((s,j)=>[s,v[j]]));result.push({skills,...classFor({skills})});return}for(let r=0;r<=Math.min(3,left);r++)enumerate(i+1,[...v,r],left-r)}enumerate(0,[],6);return result}
 export function classCatalog(){const map=new Map();for(const v of classVectors()){let old=map.get(v.id);if(!old)map.set(v.id,{...v,variants:1,families:[v.family],routes:[v.route],examples:[v.skills],allExamples:[v.skills],alignments:[alignment(v)]});else{old.variants++;old.allExamples.push(v.skills);if(!old.families.includes(v.family))old.families.push(v.family);if(!old.routes.includes(v.route))old.routes.push(v.route);const a=alignment(v);if(!old.alignments.includes(a))old.alignments.push(a);if(old.examples.length<4)old.examples.push(v.skills)}}return [...map.values()].sort((a,b)=>['base','single','pair','triad','multi'].indexOf(a.group)-['base','single','pair','triad','multi'].indexOf(b.group)||a.schools.join('+').localeCompare(b.schools.join('+'))||a.stage-b.stage)}
-export function classNext(u){if(totalSkills(u)>=6)return [];return SCHOOL_ORDER.filter(k=>u.skills[k]<3).map(k=>({school:k,rank:u.skills[k]+1,...classFor({skills:{...u.skills,[k]:u.skills[k]+1}}),displayName:classTitle({skills:{...u.skills,[k]:u.skills[k]+1}})}))}
+export function classNext(u){if(totalSkills(u)>=6)return [];return SCHOOL_ORDER.filter(k=>u.skills[k]<3).map(k=>{
+ const rank=u.skills[k]+1,skills={...u.skills,[k]:rank},next={...u,skills},tree=TREES.find(t=>t.id===k),base=classFor(next);
+ const before=available(u),after=available(next),unlocks=after.filter(a=>!before.includes(a)).concat(Object.keys(SPECIALS).filter(a=>!specialUnlock(u,a)&&specialUnlock(next,a))),lost=before.filter(a=>!after.includes(a));
+ const statChanges=u.stats&&u.traits?Object.fromEntries(Object.entries(stats(next)).filter(([k,v])=>v!==stats(u)[k]).map(([k,v])=>[k,v-stats(u)[k]])):{};
+ return {school:k,rank,skills,...base,displayName:classTitle(next),previousName:classTitle(u),skillName:tree.skills[rank-1][0],skillDescription:tree.skills[rank-1][1],unlocks,lost,statChanges,artChanged:family(u)!==family(next)};
+})}
 export function appearance(u){
  const s=u.skills,f=family(u),wear=[];
  if(s.melee)wear.push({slot:'blade',id:s.melee-1,tier:s.melee});
