@@ -26,8 +26,21 @@ function stagger(center,phase){
  if(delta>1)delta-=2;
  return center+delta;
 }
-export function layout(level,layoutVersion=LAYOUT_VERSION) {
-  const spec = LEVELS[level];
+export const CAMPAIGN_COUNT=50;
+export function campaignLevel(chapter){return chapter<=16?'easy':chapter<=34?'medium':'hard';}
+export const campaignSpecs=Array.from({length:CAMPAIGN_COUNT},(_,i)=>{
+ const chapter=i+1, level=campaignLevel(chapter), n=level==='easy'?i:level==='medium'?i-16:i-34;
+ const variants=level==='easy'?[
+ [[4,4],[2,2]],[[4,4],[2,3]],[[4,5],[2,2]],[[4,5],[2,4]],[[6,4],[2,2]],[[6,4],[4,2]],[[6,4],[4,3]],[[6,4],[4,4]],[[4,6],[2,4]],[[4,6],[2,3],[2,2]],[[6,4],[4,2],[2,2]],[[6,5],[4,2],[2,2]],[[6,5],[4,3],[2,2]],[[6,5],[4,4],[2,2]],[[6,6],[4,2],[2,2]],[[6,6],[4,3],[2,2]]
+ ]:level==='medium'?[
+ [[6,4],[4,4],[4,2]],[[6,5],[4,3],[2,2]],[[6,5],[4,4],[2,2]],[[6,6],[4,3],[2,2]],[[6,6],[4,4],[2,2]],[[6,6],[4,4],[2,3]],[[6,6],[4,4],[2,4]],[[6,6],[4,4],[4,2]],[[6,6],[4,4],[4,3]],[[8,5],[4,4],[2,2]],[[8,5],[4,4],[4,2]],[[6,7],[4,4],[2,2]],[[6,7],[4,4],[4,2]],[[6,7],[4,5],[2,2]],[[6,7],[4,5],[2,3]],[[6,7],[4,5],[4,2]],[[8,6],[4,3],[2,2]],[[8,6],[4,4],[2,2]]
+ ]:[
+ [[8,6],[6,4],[4,3],[2,2]],[[8,6],[6,4],[4,4],[2,2]],[[8,6],[6,4],[4,4],[2,3]],[[8,6],[6,4],[4,4],[2,4]],[[8,7],[6,4],[4,3],[2,2]],[[8,7],[6,4],[4,4],[2,2]],[[8,7],[6,4],[4,4],[2,3]],[[8,7],[6,5],[4,3],[2,2]],[[8,7],[6,5],[4,4],[2,2]],[[8,7],[6,5],[4,4],[2,3]],[[8,7],[6,5],[4,4],[2,4]],[[8,8],[6,4],[4,3],[2,2]],[[8,8],[6,4],[4,4],[2,2]],[[8,8],[6,5],[4,3],[2,2]],[[8,8],[6,5],[4,4],[2,3]],[[8,8],[6,6],[4,4],[2,4]]
+ ];
+ return {chapter,level,layers:variants[n],name:LEVELS[level].name};
+});
+export function layout(level,layoutVersion=LAYOUT_VERSION,chapter=0) {
+  const spec = chapter?campaignSpecs[chapter-1]:LEVELS[level];
   if (!spec) throw new Error('Unknown level');
   if(layoutVersion!==1&&layoutVersion!==2)throw new Error('Unknown layout version');
   const [w,h] = spec.layers[0], slots = [];
@@ -45,7 +58,7 @@ export function layout(level,layoutVersion=LAYOUT_VERSION) {
   const maxX=Math.max(2*w,...slots.map(s=>s.x+2)),maxY=Math.max(2*h,...slots.map(s=>s.y+2));
   return {width:(maxX-minX)/2,height:(maxY-minY)/2,minX,minY,slots,layoutVersion};
 }
-export function layoutFor(game){return layout(game.level,game.layoutVersion??1)}
+export function layoutFor(game){return layout(game.level,game.layoutVersion??1,game.chapter||0)}
 // Preserve exact tile IDs/faces/progress. Adapt a legacy board only when an
 // existing complete matching witness is still legal on v2; otherwise continue
 // the old geometry unchanged until the player explicitly starts a new game.
@@ -97,8 +110,8 @@ function assign(witness, faces, random) {
   witness.forEach(([a,b],i) => { tiles.push({id:a,face:shuffled[i]}, {id:b,face:shuffled[i]}); });
   return tiles.sort((a,b)=>a.id-b.id);
 }
-export function newGame(level='easy', seed=Date.now()) {
-  const random=randomSource(seed), {slots}=layout(level);
+export function newGame(level='easy', seed=Date.now(), chapter=0) {
+  const random=randomSource(seed), {slots}=layout(level,LAYOUT_VERSION,chapter);
   const witness=layerWitness(slots,slots.map(s=>s.id),random);
   if (!witness) throw new Error('Unsolvable layout');
   // Prefer recognizably different silhouettes. Each child-board design
@@ -108,7 +121,7 @@ export function newGame(level='easy', seed=Date.now()) {
   const pool=[...take(0,ORIGINAL_COUNT,groups[0]),...take(ORIGINAL_COUNT,HERO_COUNT,groups[1]),
     ...take(ORIGINAL_COUNT+HERO_COUNT,FRIEND_COUNT,groups[2])];
   const faces=Array.from({length:witness.length},(_,i)=>pool[i%pool.length]);
-  return { version:1, layoutVersion:LAYOUT_VERSION, level, seed:seed>>>0, round:0, tiles:assign(witness,faces,random), witness };
+  return { version:1, layoutVersion:LAYOUT_VERSION, level, chapter, seed:seed>>>0, round:0, tiles:assign(witness,faces,random), witness };
 }
 export function removePair(game, a, b) {
   if (a===b || !matchingPairs(layoutFor(game).slots,game.tiles).some(p=>p.includes(a)&&p.includes(b))) return game;
@@ -141,8 +154,8 @@ export function hintPair(game) {
   return pairs.find(p=>game.witness?.some(w=>w.includes(p[0])&&w.includes(p[1]))) || pairs[0] || null;
 }
 export function validGame(g) {
-  if (!g || g.version!==1 || (g.layoutVersion!==undefined&&g.layoutVersion!==1&&g.layoutVersion!==2) || !Object.hasOwn(LEVELS,g.level) || !Number.isInteger(g.seed) ||
-      !Number.isInteger(g.round) || g.round<0 || !Array.isArray(g.tiles) || g.tiles.length%2) return false;
+  if (!g || g.version!==1 || (g.layoutVersion!==undefined&&g.layoutVersion!==1&&g.layoutVersion!==2) || !Object.prototype.hasOwnProperty.call(LEVELS,g.level) || !Number.isInteger(g.seed) ||
+      (g.chapter!==undefined&&(!Number.isInteger(g.chapter)||g.chapter<0||g.chapter>CAMPAIGN_COUNT||(g.chapter>0&&campaignLevel(g.chapter)!==g.level))) || !Number.isInteger(g.round) || g.round<0 || !Array.isArray(g.tiles) || g.tiles.length%2) return false;
   const {slots}=layoutFor(g), ids=new Set(), counts=new Map();
   for (const t of g.tiles) {
     if (!t || !Number.isInteger(t.id) || !slots[t.id] || ids.has(t.id) ||

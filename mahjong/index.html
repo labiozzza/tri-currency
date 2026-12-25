@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#123f42">
+<meta name="theme-color" content="#076c4b">
 <meta name="description" content="Маджонг с лесными зверятами">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
@@ -14,37 +14,25 @@
 <body>
 <main id="app" class="app">
   <header class="top">
-    <div class="brand"><span class="eyebrow">ИГРЫ ЗВЕРЯТ</span><h1>Маджонг</h1></div>
-    <div class="top-tools">
-      <button id="sound" class="icon-button" aria-label="Включить звуки" aria-pressed="false"></button>
-      <button id="music" class="icon-button" aria-label="Включить музыку" aria-pressed="false"></button>
-      <button id="help" class="icon-button" aria-label="Как играть">?</button>
-    </div>
+    <button id="menu" class="icon-button" aria-label="Выбрать уровень">❮</button>
+    <div class="brand"><span class="eyebrow">МАДЖОНГ · ЗВЕРЯТА</span><h1 id="score">0</h1></div>
+    <button id="settings" class="icon-button" aria-label="Настройки">⚙</button>
   </header>
-  <nav class="levels" aria-label="Сложность">
-    <button data-level="easy"><span class="level-num">01</span><span>Детский</span><small>20 плиток · 2 слоя</small></button>
-    <button data-level="medium"><span class="level-num">02</span><span>Средний</span><small>48 плиток · 3 слоя</small></button>
-    <button data-level="hard"><span class="level-num">03</span><span>Сложный</span><small>88 плиток · 4 слоя</small></button>
-  </nav>
+  <div class="level-strip"><div class="mode-switch"><button data-mode-choice="classic" class="mode-chip">Классика</button><button data-mode-choice="campaign" class="mode-chip">Кампания</button><button data-mode-choice="tray" class="mode-chip">Сбор пар</button></div><button id="chapter" class="mode-chip">Детский</button></div>
   <section class="status" aria-label="Состояние игры">
     <div class="mode-status"><strong id="session">Новая партия</strong><span id="mode-detail">Детский · 2 слоя</span></div>
-    <div class="counts">
-      <div><span class="status-label">Осталось</span> <strong id="remaining">20</strong><span id="total"> / 20</span></div>
-      <div class="pairs"><span class="status-label">Пар доступно</span> <strong id="pairs">0</strong></div>
-    </div>
+    <div class="counts"><strong><span id="remaining">20</span><span id="total"> / 20</span></strong><span class="pairs">Пар: <b id="pairs">0</b></span></div>
   </section>
+  <div class="progress-hud"><div id="tray" class="tray" hidden aria-label="Лоток на четыре плитки"></div><div class="progress-line"><span id="progress-fill"></span><b id="progress-label">0/10</b></div></div>
   <section class="table-wrap" aria-label="Игровое поле">
-    <div class="table" id="table">
-      <div class="table-caption" aria-hidden="true"><span>✦</span> Найди пару <span>✦</span></div>
-      <div class="table-ornament" aria-hidden="true">❧</div>
-      <div id="board" class="board" role="group" aria-label="Плитки животных"></div>
-    </div>
+    <div class="table" id="table"><div id="board" class="board" role="group" aria-label="Плитки животных"></div></div>
   </section>
   <footer class="actions">
-    <button id="hint" class="action"><span class="action-icon">✦</span><span>Подсказка</span></button>
     <button id="shuffle" class="action"><span class="action-icon">⤨</span><span>Перемешать</span></button>
-    <button id="new" class="action primary"><span class="action-icon">↻</span><span>Новая игра</span></button>
+    <button id="hint" class="action"><span class="action-icon">⌕</span><span>Подсказка</span></button>
+    <button id="undo" class="action"><span class="action-icon">↶</span><span>Назад</span></button>
   </footer>
+  <div hidden><button id="sound" aria-label="Включить звуки"></button><button id="music" aria-label="Включить фон воды"></button><button id="help">?</button><button id="new">Новая игра</button></div>
   <div id="cat" aria-hidden="true" hidden><img alt=""></div>
   <div id="announce" class="sr-only" role="status" aria-live="polite"></div>
   <dialog id="dialog">

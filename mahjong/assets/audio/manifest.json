@@ -1,0 +1,103 @@
+{
+  "pack": "Mahjong Audio",
+  "version": 1,
+  "source": "OpenAI Sound",
+  "format": {
+    "container": "WAV",
+    "codec": "PCM_S16LE",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "bit_depth": 16
+  },
+  "levels": {
+    "rms_dbfs": "Среднеквадратичный уровень по обоим каналам на всей длине файла.",
+    "sample_peak_dbfs": "Максимальный уровень отсчётов.",
+    "true_peak_dbtp": "Оценка пикового уровня с четырёхкратным повышением частоты дискретизации."
+  },
+  "clips": [
+    {
+      "file": "mahjong_01_tile_tap.wav",
+      "duration_ms": 210,
+      "frames": 10080,
+      "sample_peak_dbfs": -9,
+      "rms_dbfs": -32.6,
+      "true_peak_dbtp": -8.97,
+      "library_file_id": "libfile_2e83ebe8c6548191b2468b9eeafb2615",
+      "name_ru": "Касание плитки",
+      "loop": {
+        "enabled": false
+      }
+    },
+    {
+      "file": "mahjong_02_match.wav",
+      "duration_ms": 400,
+      "frames": 19200,
+      "sample_peak_dbfs": -7.5,
+      "rms_dbfs": -35.23,
+      "true_peak_dbtp": -7.49,
+      "library_file_id": "libfile_d215eedb34948191ace32700578bc4d5",
+      "name_ru": "Пара плиток",
+      "loop": {
+        "enabled": false
+      }
+    },
+    {
+      "file": "mahjong_03_blocked.wav",
+      "duration_ms": 205,
+      "frames": 9840,
+      "sample_peak_dbfs": -15,
+      "rms_dbfs": -33.29,
+      "true_peak_dbtp": -14.99,
+      "library_file_id": "libfile_9e3cb2dac32c81918eb1f1d57554cc67",
+      "name_ru": "Заблокированная плитка",
+      "loop": {
+        "enabled": false
+      }
+    },
+    {
+      "file": "mahjong_04_shuffle.wav",
+      "duration_ms": 1710,
+      "frames": 82080,
+      "sample_peak_dbfs": -11,
+      "rms_dbfs": -38,
+      "true_peak_dbtp": -10.52,
+      "library_file_id": "libfile_3bb0db2a421481918f10e56fbf8157c3",
+      "name_ru": "Перестановка плиток",
+      "loop": {
+        "enabled": false
+      }
+    },
+    {
+      "file": "mahjong_05_win.wav",
+      "duration_ms": 2210,
+      "frames": 106080,
+      "sample_peak_dbfs": -12,
+      "rms_dbfs": -30.58,
+      "true_peak_dbtp": -11.16,
+      "library_file_id": "libfile_19ed787e2a288191b5a5542ede64a146",
+      "name_ru": "Победа",
+      "loop": {
+        "enabled": false
+      }
+    },
+    {
+      "file": "mahjong_06_stream.wav",
+      "duration_ms": 26000,
+      "frames": 1248000,
+      "sample_peak_dbfs": -12.16,
+      "rms_dbfs": -41,
+      "true_peak_dbtp": -11.37,
+      "library_file_id": "libfile_7102c709be08819184d71b87060d47b8",
+      "name_ru": "Журчание ручья",
+      "loop": {
+        "enabled": true,
+        "start_frame": 0,
+        "end_frame_exclusive": 1248000,
+        "start_ms": 0,
+        "end_ms_exclusive": 26000,
+        "verified": true,
+        "playback_ru": "Повторять весь файл без паузы. Двухсекундный плавный переход уже встроен в запись. Стык прослушан и проверен по непрерывному участку исходной записи."
+      }
+    }
+  ]
+}
