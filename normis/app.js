@@ -258,12 +258,16 @@ function trimFamilies(){if(familyLoads.size<=12)return;const pinned=new Set([...
 let battleArtLoading=null;
 function ensureBattleArt(b){const job=Promise.allSettled([...new Set([...b.units.map(x=>E.family(x)),'skeleton','summoner'])].map(ensureFamily).concat(b.units.filter(u=>!u.retreated&&!u.corpseConsumed).map(u=>ensureVector(u,u.hp>0?['ready','near','guard','death']:['death']))));battleArtLoading=job;job.finally(()=>{if(battleArtLoading===job){battleArtLoading=null;trimVectorArt();if(screen==='battle'&&state.battle===b){renderBattle();driveAI()}}});return job}
 
+// Art registry and its referenced vector pages are one versioned payload.
+// A cached bare JSON must not silently downgrade a freshly loaded shell.
+const ART_MANIFEST_SHA='9bb326a8ad6ef7abeef9041f1e945f1d8eb181fde3b9efe401fbad27c0ce4691';
+async function fetchArtManifest(){const response=await fetch('./assets/art.json?asset='+ART_MANIFEST_SHA);if(response.ok===false)throw Error('Art manifest unavailable');const bytes=await response.arrayBuffer();if(globalThis.crypto?.subtle){const actual=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');if(actual!==ART_MANIFEST_SHA)throw Error('Art manifest integrity mismatch; update game cache')}return JSON.parse(new TextDecoder().decode(bytes))}
 async function loadArt(){
  // Scene and occluders are decoded before any of the many character atlases.
  // A single optional atlas failing must never suppress the background.
  const sceneNames=['arena','arena-forest','cover-wall'];
  const scenes=Promise.allSettled(sceneNames.map(async n=>{assets[n==='cover-wall'?'coverWall':n]=await imageLoad('./assets/'+n+'.webp')}));
- try{let timer;try{manifest=await Promise.race([fetch('./assets/art.json').then(r=>r.json()),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('art manifest timeout')),20000)})])}finally{clearTimeout(timer)}await scenes;
+ try{let timer;try{manifest=await Promise.race([fetchArtManifest(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('art manifest timeout')),20000)})])}finally{clearTimeout(timer)}await scenes;
  const initial=[...new Set(['peasant','skeleton','summoner',get(selected)?E.family(get(selected)):'peasant',...state.team.map(get).filter(Boolean).map(u=>E.family(u)),...(state.battle?.units||[]).map(u=>E.family(u))])];
  await Promise.allSettled(initial.map(ensureFamily).concat(get(selected)?[ensureVector(get(selected),[get(selected).dead?'death':'ambient'])]:[]));assets.fx={};await Promise.allSettled([imageLoad('./assets/effects.webp').then(im=>assets.effects=im),...VFX_FILES.map(async n=>assets.fx[n]=await imageLoad('./assets/effects-v3/'+n+'.webp')),...Array.from({length:16},(_,i)=>imageLoad('./assets/gear-'+String(i).padStart(2,'0')+'.webp').then(im=>assets['g'+i]=im))]);readyArt=true;if(screen==='battle'&&state.battle)ensureBattleArt(state.battle);renderCamp()
  }catch(e){console.error(e);artFailed=typeof Image!=='undefined';await scenes;toast('Графика загружена частично. Обновите игру онлайн.');if(screen==='battle')renderBattle()}
