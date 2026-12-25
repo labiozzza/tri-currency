@@ -204,3 +204,5 @@ dialog article{padding:12px}.game-settings{width:320px}.settings-row{display:fle
  .battlebottom #actionHint[data-hint="idle"]{display:none}.battlebar{right:calc(var(--safe-r) + 244px)}#roundTag{top:calc(var(--safe-t) + 2px);right:calc(var(--safe-r) + 148px);bottom:auto;font-size:8px;max-width:96px;text-overflow:ellipsis;overflow:hidden}
 }
 @media (orientation:portrait) and (max-width:700px){#field{top:var(--safe-t);bottom:var(--safe-b);height:calc(100% - var(--safe-t) - var(--safe-b))}}
+
+.action-budget{flex:none;white-space:nowrap;font-size:10px;font-weight:700;color:#e5c78b;padding:0 3px;letter-spacing:-.3px}
