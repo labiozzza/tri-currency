@@ -206,3 +206,5 @@ dialog article{padding:12px}.game-settings{width:320px}.settings-row{display:fle
 @media (orientation:portrait) and (max-width:700px){#field{top:var(--safe-t);bottom:var(--safe-b);height:calc(100% - var(--safe-t) - var(--safe-b))}}
 
 .action-budget{flex:none;white-space:nowrap;font-size:10px;font-weight:700;color:#e5c78b;padding:0 3px;letter-spacing:-.3px}
+
+.optional-pack-panel{border:1px solid #6c5a36;border-radius:4px;padding:5px;margin:5px 0}.optional-pack-panel .settings-action{font-size:12px}.pack-row{padding:4px 0;border-top:1px solid #63583d;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.pack-row small{flex:1 1 100%;color:#e6b98a}.pack-row .settings-action{margin-left:auto;width:auto!important;padding:4px 8px}

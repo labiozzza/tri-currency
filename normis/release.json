@@ -1,9 +1,9 @@
 {
-  "release": "4bf65318ef870e96",
+  "release": "586520bf08d06f3a",
   "files": {
-    "index.html": "a54d67762aed836f26097b253992ade6423967c8a0384edd1310a17c970d2c51",
-    "style.css": "9967d0481764c9b2d0576d4b219379a5109fbec4330f292741bc6043637c22ad",
-    "app.js": "9946f08562c1aa31506beddce185ebe058991a32176bbfaffd5aec1659b4b779",
+    "index.html": "ef2b551aaff4fab76cd9e0a9bf794e3f63697040ada34f00c4109765027ef790",
+    "style.css": "2aab29ab92c87d4d5751702c6d4a5ada41d88c42f803d14d1dfd79b6bfb4644b",
+    "app.js": "2fa5911e5a37a010c868205c2867a66d567e92ab7259ff09bbc0e3b892092164",
     "engine.js": "d28669713a29e3cf82527642a7ba275aac0137c44eed970bb576d6bbaaf1183f",
     "manifest.webmanifest": "c89889426ff5a073a9f33f7cd753d89941e711aaa05d54fafcdcd181afb01c74",
     "assets/arch-necromancer-combat.webp": "aee205668413a69d353823bd2c3a8b456e22bee4efdf1d5a5ff291d80d1b3dd9",
@@ -128,6 +128,7 @@
     "assets/necromancer-dodge.webp": "f7aecf8c639805c87474f9fe9a981e686357ec423728058a81ca640b3d3fee20",
     "assets/necromancer-portrait.webp": "adf78c66decdee8e450dc7e1cbdf90d862fe707e36c0596bdbbc45598dd0041a",
     "assets/necromancer.webp": "240dd09532afdeeb51fcc25d1a896d48028f5f69021f524561eea58e7e78e6e9",
+    "assets/optional-packs.json": "8f6ae28945c0df831922342657669ca4e19d4ca1430cc054aefaa74406046a7d",
     "assets/paladin-combat.webp": "ae5f596ed0638550bd911068ba061a1f1977aff466c01604b0f6461080c6a5a3",
     "assets/paladin-dodge.webp": "455d21fc7824bdc442b52e7f0bf9ac71c86b1771f89d929dd005a5561a0d01fb",
     "assets/paladin-portrait.webp": "bde0e646f0f73ad1cfe458095b9c40e2d27eeef14263961e0c977cd2008624ad",
