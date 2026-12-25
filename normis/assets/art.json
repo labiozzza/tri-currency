@@ -448,162 +448,6 @@
       "cell": 256,
       "file": "peasant-motion.webp",
       "sha256": "f11421f06b686a7350bc5b51432d5a5e10a94829c89b94899de187dbf408f20a"
-    },
-    "states": {
-      "family": "peasant",
-      "state": "ambient",
-      "columns": 4,
-      "rows": 3,
-      "cell": 256,
-      "anchor": [
-        128,
-        212
-      ],
-      "sequences": {
-        "ambient": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11
-        ]
-      },
-      "fps": 8,
-      "loop": true,
-      "source": "ImageGen reference-based authored frames; uniform positional normalization only",
-      "sha256": "07cc42aa40bea636efa43fff025f6ee5ebaf1f041d41060b4b60ea70b55a4d4b",
-      "originalSha256": "759e1ee0b4f115b1adff6a707e6c8e55adb22136b02fa36e2e4725ca2af84ac7",
-      "frames": [
-        {
-          "slot": 0,
-          "opaqueBounds": [
-            87,
-            21,
-            166,
-            212
-          ],
-          "whiteAuraEquivalentPx": 0.0
-        },
-        {
-          "slot": 1,
-          "opaqueBounds": [
-            88,
-            21,
-            167,
-            212
-          ],
-          "whiteAuraEquivalentPx": 0.0
-        },
-        {
-          "slot": 2,
-          "opaqueBounds": [
-            88,
-            21,
-            169,
-            212
-          ],
-          "whiteAuraEquivalentPx": 0.0
-        },
-        {
-          "slot": 3,
-          "opaqueBounds": [
-            89,
-            20,
-            170,
-            212
-          ],
-          "whiteAuraEquivalentPx": 0.0
-        },
-        {
-          "slot": 4,
-          "opaqueBounds": [
-            89,
-            20,
-            170,
-            212
-          ],
-          "whiteAuraEquivalentPx": 0.0
-        },
-        {
-          "slot": 5,
-          "opaqueBounds": [
-            89,
-            21,
-            170,
-            212
-          ],
-          "whiteAuraEquivalentPx": 0.0
-        },
-        {
-          "slot": 6,
-          "opaqueBounds": [
-            89,
-            21,
-            169,
-            212
-          ],
-          "whiteAuraEquivalentPx": 0.0
-        },
-        {
-          "slot": 7,
-          "opaqueBounds": [
-            89,
-            22,
-            168,
-            212
-          ],
-          "whiteAuraEquivalentPx": 0.0
-        },
-        {
-          "slot": 8,
-          "opaqueBounds": [
-            89,
-            22,
-            166,
-            212
-          ],
-          "whiteAuraEquivalentPx": 0.0
-        },
-        {
-          "slot": 9,
-          "opaqueBounds": [
-            89,
-            22,
-            166,
-            212
-          ],
-          "whiteAuraEquivalentPx": 0.0
-        },
-        {
-          "slot": 10,
-          "opaqueBounds": [
-            90,
-            23,
-            166,
-            212
-          ],
-          "whiteAuraEquivalentPx": 0.0
-        },
-        {
-          "slot": 11,
-          "opaqueBounds": [
-            89,
-            23,
-            167,
-            212
-          ],
-          "whiteAuraEquivalentPx": 0.0
-        }
-      ],
-      "file": "peasant-states.webp",
-      "sourceSha256": "e6c548ee7934dfca3834e665b9fe5ee33cb2cfa389a5c1ea13fd062cee335791"
     }
   },
   "sword": {
@@ -12517,6 +12361,568 @@
         ]
       ],
       "sha256": "7c187564f0bd86677760bdeec1e65963541a9fbc843cbe6d32f94b545e59290d"
+    }
+  },
+  "_vectors": {
+    "schema": 1,
+    "schools": [
+      "melee",
+      "ranged",
+      "arcane",
+      "defense",
+      "assassin",
+      "support"
+    ],
+    "packs": {
+      "000000": {
+        "family": "peasant",
+        "state": "ambient",
+        "columns": 4,
+        "rows": 9,
+        "cell": 256,
+        "anchor": [
+          128,
+          212
+        ],
+        "sequences": {
+          "ambient": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "ready": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "near": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35
+          ]
+        },
+        "fps": 8,
+        "loop": true,
+        "source": "ImageGen reference-based authored frames; uniform positional normalization only",
+        "sha256": "228fe382c1181816c7be826cea8ac1fe0687d151909e4fc1d0527c9fd957cd02",
+        "originalSha256": "759e1ee0b4f115b1adff6a707e6c8e55adb22136b02fa36e2e4725ca2af84ac7",
+        "frames": [
+          {
+            "slot": 0,
+            "role": "ambient",
+            "opaqueBounds": [
+              87,
+              21,
+              166,
+              212
+            ],
+            "sha256": "0c4a9c91263ca25a454002292aa28f5a19118e1471d0a57511453d9d0082d545"
+          },
+          {
+            "slot": 1,
+            "role": "ambient",
+            "opaqueBounds": [
+              88,
+              21,
+              167,
+              212
+            ],
+            "sha256": "d8b0b9d001297276dc82cdc3255d9d85cdf02d5ba1415cd9f44c1c20da589b6d"
+          },
+          {
+            "slot": 2,
+            "role": "ambient",
+            "opaqueBounds": [
+              88,
+              21,
+              169,
+              212
+            ],
+            "sha256": "f800eb6d42e31daa670092070b0e9f7951170e378073f806ea38e1189ba43baa"
+          },
+          {
+            "slot": 3,
+            "role": "ambient",
+            "opaqueBounds": [
+              89,
+              21,
+              170,
+              212
+            ],
+            "sha256": "c55819deac73547283466f8023a8449c2fa15948fb4dce8cf2897686fdecf722"
+          },
+          {
+            "slot": 4,
+            "role": "ambient",
+            "opaqueBounds": [
+              89,
+              20,
+              170,
+              212
+            ],
+            "sha256": "eb6b8c5afd5e9b1555e20b09767a83535d881a4b8acb5a8afc503821f318ba63"
+          },
+          {
+            "slot": 5,
+            "role": "ambient",
+            "opaqueBounds": [
+              89,
+              21,
+              170,
+              212
+            ],
+            "sha256": "c957aebb513c77e4e665d05d62b550e0f7287f60ecd8baf907730fb762305050"
+          },
+          {
+            "slot": 6,
+            "role": "ambient",
+            "opaqueBounds": [
+              89,
+              21,
+              169,
+              212
+            ],
+            "sha256": "08f99086456be091d48dadf35b339a5619c0281b124d84ecf8b2db07d31cfd8f"
+          },
+          {
+            "slot": 7,
+            "role": "ambient",
+            "opaqueBounds": [
+              89,
+              22,
+              168,
+              212
+            ],
+            "sha256": "7e06a43748de1e331745f44aaffb35664fe297a448d9d22f48c45c0c4867be94"
+          },
+          {
+            "slot": 8,
+            "role": "ambient",
+            "opaqueBounds": [
+              89,
+              22,
+              166,
+              212
+            ],
+            "sha256": "0860a0e0f2ce74a858b9e974de0ef7b94ca14ded68f5fed6a1c2968ee466135c"
+          },
+          {
+            "slot": 9,
+            "role": "ambient",
+            "opaqueBounds": [
+              89,
+              23,
+              166,
+              212
+            ],
+            "sha256": "cc3f0fd9c2c97f21346fbf403c977c8e29e276e0395a61100cad84778ad1e2bd"
+          },
+          {
+            "slot": 10,
+            "role": "ambient",
+            "opaqueBounds": [
+              90,
+              23,
+              166,
+              212
+            ],
+            "sha256": "f2c8a83adf64b2f9588aae16dfa455c298f1ff2fcdbb795b9b6d5c98d60aa623"
+          },
+          {
+            "slot": 11,
+            "role": "ambient",
+            "opaqueBounds": [
+              89,
+              23,
+              167,
+              212
+            ],
+            "sha256": "507747ef682099c0d31c9de3d37f9c3137cf715f59846b8e3ba7a3e645ca7fdc"
+          },
+          {
+            "slot": 12,
+            "role": "ready",
+            "opaqueBounds": [
+              74,
+              24,
+              181,
+              212
+            ],
+            "sha256": "ad3e355a90681ea3e684787cb1a5dbeea89c9e71fdb7a02da036a18f497351b8"
+          },
+          {
+            "slot": 13,
+            "role": "ready",
+            "opaqueBounds": [
+              74,
+              23,
+              182,
+              212
+            ],
+            "sha256": "c3e52efa34f59e9c425609a845df9165c484fbb95f4998d35bae20275c64ccd3"
+          },
+          {
+            "slot": 14,
+            "role": "ready",
+            "opaqueBounds": [
+              75,
+              22,
+              183,
+              212
+            ],
+            "sha256": "793f2662685d44ebb108da9775312b8150c2932fac52c7a901b86be475c7d00f"
+          },
+          {
+            "slot": 15,
+            "role": "ready",
+            "opaqueBounds": [
+              75,
+              22,
+              184,
+              212
+            ],
+            "sha256": "58464f510b8676232e79d2ba395d95ade5a55d348951c1475eac48d49436e210"
+          },
+          {
+            "slot": 16,
+            "role": "ready",
+            "opaqueBounds": [
+              75,
+              20,
+              184,
+              212
+            ],
+            "sha256": "c06c7161aa6ca645597e661b28bd02d777f734d8c8250e380cebf139977676d3"
+          },
+          {
+            "slot": 17,
+            "role": "ready",
+            "opaqueBounds": [
+              74,
+              20,
+              184,
+              212
+            ],
+            "sha256": "d198537795b2eb6706bb6d0d4c9638435c40c83543264ed9e1202b48846c787c"
+          },
+          {
+            "slot": 18,
+            "role": "ready",
+            "opaqueBounds": [
+              74,
+              22,
+              183,
+              212
+            ],
+            "sha256": "2f2bd7f6a2272a1c61ac6ccd3a11a0c0b7abd3ef0cf2fcacab54705f89a052ca"
+          },
+          {
+            "slot": 19,
+            "role": "ready",
+            "opaqueBounds": [
+              75,
+              25,
+              183,
+              212
+            ],
+            "sha256": "73b751c3a3946856453fc4b505b2f13049221462b5659b545fcab4d97e42be9e"
+          },
+          {
+            "slot": 20,
+            "role": "ready",
+            "opaqueBounds": [
+              74,
+              26,
+              181,
+              212
+            ],
+            "sha256": "90bfd7d1528018db0a595bab158e87245b069a2a95e3245cf6cce0c947ffda27"
+          },
+          {
+            "slot": 21,
+            "role": "ready",
+            "opaqueBounds": [
+              75,
+              26,
+              181,
+              212
+            ],
+            "sha256": "0bca2c5f076b0a825902a6329b3102797d1c00299322114b33cc18dea87c0d70"
+          },
+          {
+            "slot": 22,
+            "role": "ready",
+            "opaqueBounds": [
+              75,
+              26,
+              181,
+              212
+            ],
+            "sha256": "1dfbad433bdce2b55f84cb2b176c903edd3dca9062b3531ac0d4aa9b4e50d0b4"
+          },
+          {
+            "slot": 23,
+            "role": "ready",
+            "opaqueBounds": [
+              76,
+              26,
+              181,
+              212
+            ],
+            "sha256": "876a8e8c017bb72664fee4d1907b0daec1abaeb823197854ecddd0f35a6cd1fe"
+          },
+          {
+            "slot": 24,
+            "role": "near",
+            "opaqueBounds": [
+              61,
+              28,
+              193,
+              212
+            ],
+            "sha256": "6a3ad5d6ed407a3747fa072f8eef0d9770c078405949964ab5a50a26248c7778"
+          },
+          {
+            "slot": 25,
+            "role": "near",
+            "opaqueBounds": [
+              61,
+              26,
+              194,
+              212
+            ],
+            "sha256": "964ee36db8d4cc1dddb23871efbcde65ba427e9fd460cd5d1ccf1118da4672d6"
+          },
+          {
+            "slot": 26,
+            "role": "near",
+            "opaqueBounds": [
+              61,
+              23,
+              194,
+              212
+            ],
+            "sha256": "2ee826e19b57c28a130f74315707f85ff48b83d264e321373a0099e03103002d"
+          },
+          {
+            "slot": 27,
+            "role": "near",
+            "opaqueBounds": [
+              61,
+              20,
+              194,
+              212
+            ],
+            "sha256": "40e414ba1ff0ca395a51667790746ff42bc457b50db20260c7d78b5cfe63a7ce"
+          },
+          {
+            "slot": 28,
+            "role": "near",
+            "opaqueBounds": [
+              61,
+              20,
+              193,
+              212
+            ],
+            "sha256": "ce92b13d3f6db7d199b6b8b5088cabe0688dbdb69689b846c97adad49e304341"
+          },
+          {
+            "slot": 29,
+            "role": "near",
+            "opaqueBounds": [
+              61,
+              23,
+              194,
+              212
+            ],
+            "sha256": "7b204e25db754e4e2624e8f3d891630ef7582c7e8a6cfe64a527fc5afa0eb4d4"
+          },
+          {
+            "slot": 30,
+            "role": "near",
+            "opaqueBounds": [
+              61,
+              25,
+              194,
+              212
+            ],
+            "sha256": "96f729a62f10c7b277eeb192f1f21ba176d25ea23ca24709116bd7ad72221e46"
+          },
+          {
+            "slot": 31,
+            "role": "near",
+            "opaqueBounds": [
+              61,
+              29,
+              194,
+              212
+            ],
+            "sha256": "78ebd971ba2b38a4bea58b71142b8e67d12a7eb959a5f60add19dd27ecf463d5"
+          },
+          {
+            "slot": 32,
+            "role": "near",
+            "opaqueBounds": [
+              61,
+              27,
+              193,
+              212
+            ],
+            "sha256": "b2d8abb6c71fd6af5da710105a45f92f1aad81ab7c2e9efa90f23f4e4a376cb7"
+          },
+          {
+            "slot": 33,
+            "role": "near",
+            "opaqueBounds": [
+              61,
+              25,
+              194,
+              212
+            ],
+            "sha256": "30bb17a8edac738a05878784f723e4a2f832dd64f8f5044ce8538d075cfb7270"
+          },
+          {
+            "slot": 34,
+            "role": "near",
+            "opaqueBounds": [
+              61,
+              22,
+              194,
+              212
+            ],
+            "sha256": "34c9ac4739f43790fd86be141213d3cd5d86326be3055267b791c35ae27276bc"
+          },
+          {
+            "slot": 35,
+            "role": "near",
+            "opaqueBounds": [
+              61,
+              22,
+              194,
+              212
+            ],
+            "sha256": "22b924b126a403ac919095bf4c91aa63d0c84af1916f2732b5188d1b97bdb62b"
+          }
+        ],
+        "file": "peasant-states.webp",
+        "sourceSha256": "e6c548ee7934dfca3834e665b9fe5ee33cb2cfa389a5c1ea13fd062cee335791",
+        "key": "000000",
+        "delivery": "bundled",
+        "uniqueDesign": true,
+        "frameHashes": [
+          "0c4a9c91263ca25a454002292aa28f5a19118e1471d0a57511453d9d0082d545",
+          "d8b0b9d001297276dc82cdc3255d9d85cdf02d5ba1415cd9f44c1c20da589b6d",
+          "f800eb6d42e31daa670092070b0e9f7951170e378073f806ea38e1189ba43baa",
+          "c55819deac73547283466f8023a8449c2fa15948fb4dce8cf2897686fdecf722",
+          "eb6b8c5afd5e9b1555e20b09767a83535d881a4b8acb5a8afc503821f318ba63",
+          "c957aebb513c77e4e665d05d62b550e0f7287f60ecd8baf907730fb762305050",
+          "08f99086456be091d48dadf35b339a5619c0281b124d84ecf8b2db07d31cfd8f",
+          "7e06a43748de1e331745f44aaffb35664fe297a448d9d22f48c45c0c4867be94",
+          "0860a0e0f2ce74a858b9e974de0ef7b94ca14ded68f5fed6a1c2968ee466135c",
+          "cc3f0fd9c2c97f21346fbf403c977c8e29e276e0395a61100cad84778ad1e2bd",
+          "f2c8a83adf64b2f9588aae16dfa455c298f1ff2fcdbb795b9b6d5c98d60aa623",
+          "507747ef682099c0d31c9de3d37f9c3137cf715f59846b8e3ba7a3e645ca7fdc",
+          "ad3e355a90681ea3e684787cb1a5dbeea89c9e71fdb7a02da036a18f497351b8",
+          "c3e52efa34f59e9c425609a845df9165c484fbb95f4998d35bae20275c64ccd3",
+          "793f2662685d44ebb108da9775312b8150c2932fac52c7a901b86be475c7d00f",
+          "58464f510b8676232e79d2ba395d95ade5a55d348951c1475eac48d49436e210",
+          "c06c7161aa6ca645597e661b28bd02d777f734d8c8250e380cebf139977676d3",
+          "d198537795b2eb6706bb6d0d4c9638435c40c83543264ed9e1202b48846c787c",
+          "2f2bd7f6a2272a1c61ac6ccd3a11a0c0b7abd3ef0cf2fcacab54705f89a052ca",
+          "73b751c3a3946856453fc4b505b2f13049221462b5659b545fcab4d97e42be9e",
+          "90bfd7d1528018db0a595bab158e87245b069a2a95e3245cf6cce0c947ffda27",
+          "0bca2c5f076b0a825902a6329b3102797d1c00299322114b33cc18dea87c0d70",
+          "1dfbad433bdce2b55f84cb2b176c903edd3dca9062b3531ac0d4aa9b4e50d0b4",
+          "876a8e8c017bb72664fee4d1907b0daec1abaeb823197854ecddd0f35a6cd1fe",
+          "6a3ad5d6ed407a3747fa072f8eef0d9770c078405949964ab5a50a26248c7778",
+          "964ee36db8d4cc1dddb23871efbcde65ba427e9fd460cd5d1ccf1118da4672d6",
+          "2ee826e19b57c28a130f74315707f85ff48b83d264e321373a0099e03103002d",
+          "40e414ba1ff0ca395a51667790746ff42bc457b50db20260c7d78b5cfe63a7ce",
+          "ce92b13d3f6db7d199b6b8b5088cabe0688dbdb69689b846c97adad49e304341",
+          "7b204e25db754e4e2624e8f3d891630ef7582c7e8a6cfe64a527fc5afa0eb4d4",
+          "96f729a62f10c7b277eeb192f1f21ba176d25ea23ca24709116bd7ad72221e46",
+          "78ebd971ba2b38a4bea58b71142b8e67d12a7eb959a5f60add19dd27ecf463d5",
+          "b2d8abb6c71fd6af5da710105a45f92f1aad81ab7c2e9efa90f23f4e4a376cb7",
+          "30bb17a8edac738a05878784f723e4a2f832dd64f8f5044ce8538d075cfb7270",
+          "34c9ac4739f43790fd86be141213d3cd5d86326be3055267b791c35ae27276bc",
+          "22b924b126a403ac919095bf4c91aa63d0c84af1916f2732b5188d1b97bdb62b"
+        ],
+        "sources": {
+          "ambient": [
+            "e6c548ee7934dfca3834e665b9fe5ee33cb2cfa389a5c1ea13fd062cee335791",
+            "759e1ee0b4f115b1adff6a707e6c8e55adb22136b02fa36e2e4725ca2af84ac7"
+          ],
+          "ready": [
+            "4019248f80984c3aa6a0e225ffad773bd819af80bd826fc8a80270f84a6d9292",
+            "b046197b2aeda28f5562dfb9dfcfb04afa2a3b3a7423056d10cb0bfdec8b3c04"
+          ],
+          "near": [
+            "af2023cd355f568251b014cc520ef94e4088d0b6a69c1bd7d0576e5a236264cc",
+            "607e8c0d164f7d98787f4f95f79b8d9a946f3db25dcfc750c26ff2fbe3037602"
+          ]
+        },
+        "fpsByRole": {
+          "ready": 8,
+          "near": 8
+        },
+        "wholePixelYShifts": {
+          "ready": [
+            0,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "near": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            0,
+            -1,
+            0,
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        }
+      }
     }
   }
 }
