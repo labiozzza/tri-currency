@@ -1,9 +1,9 @@
 {
-  "release": "1419e83c6df9e0b5",
+  "release": "68fbc2ad67f23022",
   "files": {
     "index.html": "c6d50cfc29b206893fdb87d90142e48ca1fd5a72a07f07fbcd1380536279f345",
     "style.css": "1b407c715c46325a42861782498fdf67edcd7650ae7b528db113068d13bc4f43",
-    "app.js": "c3a0ceac81531ac53009bc25c2206def8061dd66cc52d124c541be8fa023a0a8",
+    "app.js": "cf67a781b6284f0b185f4c67e0d26947fc40c29b76543685878234fb13d683ae",
     "engine.js": "8bb150c3bd40e6f5ad6d7d6aa8beeac8a3a4a321b23716f9df14376b1e8dc950",
     "manifest.webmanifest": "c89889426ff5a073a9f33f7cd753d89941e711aaa05d54fafcdcd181afb01c74",
     "assets/arch-necromancer-combat.webp": "aee205668413a69d353823bd2c3a8b456e22bee4efdf1d5a5ff291d80d1b3dd9",
@@ -17,7 +17,7 @@
     "assets/archer.webp": "3b4b9deb1d36608c21786179cd474714dc904fe03279c98b09fda603ce28070b",
     "assets/arena-forest.webp": "efedca81ee7b09703647f6d27e6defea1ea0d3ef98c1b33081389bfca3afb384",
     "assets/arena.webp": "78d0e4e903991175a10ff0faee4398a8fc1771ba830457a62b3ffef58b587d3a",
-    "assets/art.json": "80a74f3c16f822d83c394e9e936a7c6732a439eb497de0a609d5df0bdb455e10",
+    "assets/art.json": "c6835ce828c828ad9f72ccb4fdbebd2ca92bce1d0ea6c2436b998c3db3f67bd7",
     "assets/assassin-combat.webp": "7293fb0396f8f2a5de61d76902a3f619c16dcc20d5e60e2f4271d7d7a2679e99",
     "assets/assassin-dodge.webp": "5a7adba7b0b1005644a877d4ddb01759ffb78f68399b0fa147e067e6962a73dd",
     "assets/assassin-portrait.webp": "affbbbd26f6d41d5b46308ddc7f4bc9aa8fef22ce3444217257143223e81ab7c",
@@ -136,6 +136,7 @@
     "assets/peasant-dodge.webp": "32d774eb995d39fecade0bfa05870a07e5bb55416a687bc82844d09b2777a0b1",
     "assets/peasant-motion.webp": "f11421f06b686a7350bc5b51432d5a5e10a94829c89b94899de187dbf408f20a",
     "assets/peasant-portrait.webp": "ce05eb6130672ae5ee1d75e0eacdcdf66ce2ccac3073eee1fe7f11b23370cced",
+    "assets/peasant-states.webp": "07cc42aa40bea636efa43fff025f6ee5ebaf1f041d41060b4b60ea70b55a4d4b",
     "assets/peasant.webp": "b67bda101a42ab1fd164384826c87005f872503c8fe0875f873e41cc406c0a36",
     "assets/poison-stalker-combat.webp": "919ce001e95dbb4a844bf120a302e09bdc96fd652a9e69ffc4568423ec775461",
     "assets/poison-stalker-dodge.webp": "b25206fb48552c4cfd6ee556e0f824b298a79efa24b93c5529857eb995845f9f",

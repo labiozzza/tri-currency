@@ -448,6 +448,162 @@
       "cell": 256,
       "file": "peasant-motion.webp",
       "sha256": "f11421f06b686a7350bc5b51432d5a5e10a94829c89b94899de187dbf408f20a"
+    },
+    "states": {
+      "family": "peasant",
+      "state": "ambient",
+      "columns": 4,
+      "rows": 3,
+      "cell": 256,
+      "anchor": [
+        128,
+        212
+      ],
+      "sequences": {
+        "ambient": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "fps": 8,
+      "loop": true,
+      "source": "ImageGen reference-based authored frames; uniform positional normalization only",
+      "sha256": "07cc42aa40bea636efa43fff025f6ee5ebaf1f041d41060b4b60ea70b55a4d4b",
+      "originalSha256": "759e1ee0b4f115b1adff6a707e6c8e55adb22136b02fa36e2e4725ca2af84ac7",
+      "frames": [
+        {
+          "slot": 0,
+          "opaqueBounds": [
+            87,
+            21,
+            166,
+            212
+          ],
+          "whiteAuraEquivalentPx": 0.0
+        },
+        {
+          "slot": 1,
+          "opaqueBounds": [
+            88,
+            21,
+            167,
+            212
+          ],
+          "whiteAuraEquivalentPx": 0.0
+        },
+        {
+          "slot": 2,
+          "opaqueBounds": [
+            88,
+            21,
+            169,
+            212
+          ],
+          "whiteAuraEquivalentPx": 0.0
+        },
+        {
+          "slot": 3,
+          "opaqueBounds": [
+            89,
+            20,
+            170,
+            212
+          ],
+          "whiteAuraEquivalentPx": 0.0
+        },
+        {
+          "slot": 4,
+          "opaqueBounds": [
+            89,
+            20,
+            170,
+            212
+          ],
+          "whiteAuraEquivalentPx": 0.0
+        },
+        {
+          "slot": 5,
+          "opaqueBounds": [
+            89,
+            21,
+            170,
+            212
+          ],
+          "whiteAuraEquivalentPx": 0.0
+        },
+        {
+          "slot": 6,
+          "opaqueBounds": [
+            89,
+            21,
+            169,
+            212
+          ],
+          "whiteAuraEquivalentPx": 0.0
+        },
+        {
+          "slot": 7,
+          "opaqueBounds": [
+            89,
+            22,
+            168,
+            212
+          ],
+          "whiteAuraEquivalentPx": 0.0
+        },
+        {
+          "slot": 8,
+          "opaqueBounds": [
+            89,
+            22,
+            166,
+            212
+          ],
+          "whiteAuraEquivalentPx": 0.0
+        },
+        {
+          "slot": 9,
+          "opaqueBounds": [
+            89,
+            22,
+            166,
+            212
+          ],
+          "whiteAuraEquivalentPx": 0.0
+        },
+        {
+          "slot": 10,
+          "opaqueBounds": [
+            90,
+            23,
+            166,
+            212
+          ],
+          "whiteAuraEquivalentPx": 0.0
+        },
+        {
+          "slot": 11,
+          "opaqueBounds": [
+            89,
+            23,
+            167,
+            212
+          ],
+          "whiteAuraEquivalentPx": 0.0
+        }
+      ],
+      "file": "peasant-states.webp",
+      "sourceSha256": "e6c548ee7934dfca3834e665b9fe5ee33cb2cfa389a5c1ea13fd062cee335791"
     }
   },
   "sword": {
