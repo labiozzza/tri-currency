@@ -29,7 +29,8 @@ export const TREES=[
 ];
 const NAME=['Алёша','Богдан','Варфоломей','Глеб','Добрыня','Елисей','Захар','Илья','Клим','Лев','Мирон','Никита','Олег','Павел','Родион','Свят','Тихон','Устин','Фёдор','Ярослав','Арсений','Борис','Вадим','Григорий','Данила','Емельян','Игнат','Кирилл','Лука','Максим','Назар','Пётр','Роман','Савва','Тимофей','Филипп','Ян','Влас','Демьян','Ипат','Кузьма','Марк','Нестор','Остап','Прохор','Ратмир','Семён','Степан','Тарас','Юрий'];
 const SURN=['из Дубравы','Тихий','из Вязов','Ясный','из Ключей','из Речной','Рыжий','Длинный'];
-export const TRAITS={wise:['Умный','Опыт ×1,25'],fast:['Быстрый','+1 гекс к движению, +2 инициативы'],tough:['Выносливый','+10 HP, +3 HP за уровень']};
+export const TRAITS={wise:['Умный','Опыт ×1,25'],fast:['Быстрый','+4 скорости: раньше ходит и дальше перемещается'],tough:['Выносливый','+10 HP, +3 HP за уровень']};
+export const CURSE_DESCRIPTION='−15 процентных пунктов точности и −25% урона на два собственных хода цели. Снимается Очищением.';
 export const ACTIONS={melee:['Удар','⚔'],shot:['Выстрел','➶'],curse:['Проклятие','✶'],fire:['Стихия','✷'],summon:['Призыв','◈'],raise:['Поднять скелета','☠'],reanimate:['Воскресить нежить','✵'],throw:['Бросок','✧'],heal:['Лечение','✚'],cleanse:['Очищение','✦'],bless:['Благословение','☀'],guard:['Защита','⬟'],wait:['Подождать','◷'],sweep:['Круговой удар','⟳'],cover:['Прикрытие','⛨'],disengage:['Безопасный отход','↤'],flee:['Бегство','⇤'],end:['Закончить ход','⌛']};
 export const XP=x=>Math.min(MAX_LEVEL,Math.floor(Math.max(0,x)/XP_STEP));
 export const totalSkills=u=>TREES.reduce((n,t)=>n+(u.skills[t.id]||0),0);
@@ -47,10 +48,11 @@ export function newState(rng=Math.random){
 }
 export function stats(u){
  let s=u.skills,b=u.stats,l=XP(u.xp),t=u.traits;
+ const speed=Math.max(2,b.dex+(t.includes('fast')?4:0)+(s.assassin||0)-(s.defense>=3?3:0));
  let hp=b.hp+l*4+(t.includes('tough')?10+l*3:0)+(s.defense>=3?10:0);
  return {hp,str:b.str+l*.6,dex:b.dex+(s.assassin||0),int:b.int+l*.7+(t.includes('keen')?2:0),
-  def:b.def+([0,2,6,13][s.defense||0])+(t.includes('resolute')?2:0),move:Math.max(2,3+(t.includes('fast')?1:0)-(s.defense>=3?1:0)),
-  init:b.dex+(t.includes('fast')?2:0)+s.assassin,hit:Math.min(.92,.72+b.dex*.008+s.melee*.05+(t.includes('precise')?.06:0)),
+  def:b.def+([0,2,6,13][s.defense||0])+(t.includes('resolute')?2:0),speed,move:Math.max(2,Math.min(5,1+Math.floor(speed/4))),
+  init:speed,hit:Math.min(.92,.72+b.dex*.008+s.melee*.05+(t.includes('precise')?.06:0)),
   dodge:Math.min(.35,.035+b.dex*.006+(s.defense>=1?.08:0)+(s.assassin||0)*.02)};
 }
 /* Data-driven class graph; no class fields are stored in a save. */
@@ -101,7 +103,8 @@ export function classFor(u){
  if(keys.length===3){let [name,f]=TRIADS[keys.join('+')];if(keys.join('+')==='melee+defense+support'&&s.defense>=3){name='Паладин';f='paladin'}return familyData(name,f,'triad',n-2,keys)}
  if(keys.length===4)return familyData('Многоборец','veteran','multi',n-3,keys);if(keys.length===5)return familyData('Алхимик путей','spellblade','multi',n-4,keys);return familyData('Архонт','ward-knight','multi',1,keys)
 }
-export function unitClass(u){return u.undead==='skeleton'?'Скелет':u.undead==='warrior'?'Нежить · '+(u.originalClass||classFor(u).name):classFor(u).name}
+export function classTitle(u){const c=classFor(u),n=totalSkills({skills:u.skills||emptySkills()});if(c.group==='triad'&&c.name==='Сумеречный пророк'){return ['Сумеречный пророк','Вестник сумерек','Оракул сумерек','Верховный сумеречный оракул'][Math.max(0,Math.min(3,n-3))]}if(c.group==='triad'&&c.name==='Паладин')return n<6?'Паладин · V':'Паладин';if(necroRank(u))return n===3+necroRank(u)?c.name:c.name+' · '+['','I','II','III','IV','V','VI'][n];if(c.group==='pair')return n===4||n===6?c.name+' · '+['','I','II','III','IV','V','VI'][n]:c.name;if(c.group==='triad'||c.group==='multi')return n===c.schools.length?c.name:c.name+' · '+['','I','II','III','IV','V','VI'][n];return c.name}
+export function unitClass(u){return u.undead==='skeleton'?'Скелет':u.undead==='warrior'?'Нежить · '+(u.originalClass||classTitle(u)):classTitle(u)}
 export function family(u){return u.undead==='skeleton'?'skeleton':u.undead==='warrior'?u.originalFamily:u.summoned?'summoner':classFor(u).family}
 export const ALIGNMENTS={white:{name:'Белые',icon:'◈',color:'white',desc:'Рыцари и светлые служители. Вдохновляются белыми союзниками; соседство с чёрными снижает дух.'},grey:{name:'Серые',icon:'◇',color:'grey',desc:'Нейтральные воины. Их поддерживают как белые, так и чёрные союзники, но конфликт между ними снижает дух.'},black:{name:'Чёрные',icon:'☠',color:'black',desc:'Некроманты и нежить. Мораль на них не действует.'}};
 export function alignment(u){
@@ -147,8 +150,8 @@ export function recordMoraleKill(b,attacker,target){
  if(attacker&&attacker.side<=1&&attacker.side!==target.side){const side=attacker.side,old=b.moraleMomentum[side]??0,next=clampMorale(old+MORALE_RULES.kill);b.moraleMomentum[side]=next;if(next!==old)addLog(b,'Мораль отряда '+(side===0?'героев':'противника')+': +'+(next-old)+' · победа '+attacker.name+'.')}
 }
 export function classVectors(){const result=[];function enumerate(i,v,left){if(i===6){let skills=Object.fromEntries(SCHOOL_ORDER.map((s,j)=>[s,v[j]]));result.push({skills,...classFor({skills})});return}for(let r=0;r<=Math.min(3,left);r++)enumerate(i+1,[...v,r],left-r)}enumerate(0,[],6);return result}
-export function classCatalog(){const map=new Map();for(const v of classVectors()){let old=map.get(v.id);if(!old)map.set(v.id,{...v,variants:1,families:[v.family],routes:[v.route],examples:[v.skills],alignments:[alignment(v)]});else{old.variants++;if(!old.families.includes(v.family))old.families.push(v.family);if(!old.routes.includes(v.route))old.routes.push(v.route);const a=alignment(v);if(!old.alignments.includes(a))old.alignments.push(a);if(old.examples.length<4)old.examples.push(v.skills)}}return [...map.values()].sort((a,b)=>['base','single','pair','triad','multi'].indexOf(a.group)-['base','single','pair','triad','multi'].indexOf(b.group)||a.schools.join('+').localeCompare(b.schools.join('+'))||a.stage-b.stage)}
-export function classNext(u){if(totalSkills(u)>=6)return [];return SCHOOL_ORDER.filter(k=>u.skills[k]<3).map(k=>({school:k,rank:u.skills[k]+1,...classFor({skills:{...u.skills,[k]:u.skills[k]+1}})}))}
+export function classCatalog(){const map=new Map();for(const v of classVectors()){let old=map.get(v.id);if(!old)map.set(v.id,{...v,variants:1,families:[v.family],routes:[v.route],examples:[v.skills],allExamples:[v.skills],alignments:[alignment(v)]});else{old.variants++;old.allExamples.push(v.skills);if(!old.families.includes(v.family))old.families.push(v.family);if(!old.routes.includes(v.route))old.routes.push(v.route);const a=alignment(v);if(!old.alignments.includes(a))old.alignments.push(a);if(old.examples.length<4)old.examples.push(v.skills)}}return [...map.values()].sort((a,b)=>['base','single','pair','triad','multi'].indexOf(a.group)-['base','single','pair','triad','multi'].indexOf(b.group)||a.schools.join('+').localeCompare(b.schools.join('+'))||a.stage-b.stage)}
+export function classNext(u){if(totalSkills(u)>=6)return [];return SCHOOL_ORDER.filter(k=>u.skills[k]<3).map(k=>({school:k,rank:u.skills[k]+1,...classFor({skills:{...u.skills,[k]:u.skills[k]+1}}),displayName:classTitle({skills:{...u.skills,[k]:u.skills[k]+1}})}))}
 export function appearance(u){
  const s=u.skills,f=family(u),wear=[];
  if(s.melee)wear.push({slot:'blade',id:s.melee-1,tier:s.melee});
@@ -369,7 +372,7 @@ export function resolve(b,u,a,t,rng=Math.random,opts={}){
   u.heals=(u.heals??2+u.skills.support)-1;e.heal=Math.min(t.maxHp-t.hp,Math.round((8+stats(u).int*.60+u.skills.support*2)*moraleProfile(u,b).damage));t.hp+=e.heal;xpFor(u,12);addLog(b,`${u.name}: лечит ${t.name} на ${e.heal} HP.`);
  }else if(a==='cleanse'){delete t.status.curse;delete t.status.poison;delete t.status.poisonSource;xpFor(u,12);addLog(b,`${u.name}: очищает ${t.name}.`)}
  else if(a==='bless'){t.status.bless=u.id===t.id?3:2;xpFor(u,12);addLog(b,`${u.name}: благословляет ${t.name}.`)}
- else if(a==='curse'){t.status.curse=2;xpFor(u,12);addLog(b,`${u.name}: проклинает ${t.name}.`)}
+ else if(a==='curse'){t.status.curse=2;xpFor(u,12);addLog(b,`${u.name}: проклинает ${t.name}: −15 п.п. точности, −25% урона на 2 собственных хода цели.`)}
  else {
   const p=predict(u,a,t,b);e.flank=p.flank.name;e.hitChance=p.hit;e.damageType=p.type;e.resistance=p.resistance;
   const outcome=attackOutcome(u,a,t,b,rng());e.outcome=outcome;e.variant=attackVariant(u,a,t,b);e.evade=outcome==='evade'||outcome==='glance-evade';e.block=outcome==='block'||outcome==='glance-block';e.partial=outcome.startsWith('glance-');
@@ -414,7 +417,7 @@ export function turnEnd(b){
  if(b.phase==='done')return;
  let u=current(b);if(u){for(let s of ['curse','bless'])if(u.status[s]&&!--u.status[s])delete u.status[s];
  if(u.status.poison){if(u.hp>0&&resistance(u,'poison')<1){let dmg=Math.min(5,u.hp);u.hp-=dmg;addLog(b,`${u.name}: яд −${dmg} HP.`);if(u.hp===0){let source=b.units.find(x=>x.id===u.status.poisonSource);if(source)xpFor(source,42);recordMoraleKill(b,source,u);addLog(b,`${u.name} погибает от яда.`)}}if(!--u.status.poison){delete u.status.poison;delete u.status.poisonSource;}}
- if(u.status.expires&&!--u.status.expires){u.hp=0;addLog(b,`${u.name} исчезает.`)}}
+ if(u.status.expires&&!--u.status.expires){u.hp=0;addLog(b,`${u.name}: срок призыва истёк после трёх собственных ходов.`)}}
  advanceTurn(b)
 }
 export function finishBattle(state){
