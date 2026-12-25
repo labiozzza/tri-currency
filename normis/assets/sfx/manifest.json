@@ -349,6 +349,35 @@
       },
       "accent_ms": 520,
       "sparkle_ms": 595
+    },
+    "normis_music_02_battle_tactics.wav": {
+      "duration": 55.71429166666667,
+      "sha256": "3835018a4cdeba755f32b093dee5fffa19a70d283891863e9502cdcc1f403a3f",
+      "source": "OpenAI Sound",
+      "library_file_id": "libfile_a838a7c7ce7081919c6b078b3a080f4e",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 16,
+      "frames": 2674286,
+      "sample_peak_dbfs": -11.22,
+      "rms_dbfs": -30.0,
+      "true_peak_dbtp": -11.21,
+      "integrated_lufs": -27.8,
+      "approx_tempo_bpm": 112,
+      "loop": {
+        "enabled": true,
+        "start_frame": 0,
+        "end_frame_exclusive": 2674286,
+        "start_sample_per_channel": 0,
+        "end_sample_exclusive_per_channel": 2674286,
+        "verified": true,
+        "playback_ru": "Повторять весь файл без паузы. Нумерация с нуля. Для плееров с включённой конечной точкой последний индекс равен 2674285. Плавный переход уже встроен в WAV."
+      },
+      "checks": {
+        "listened_full": true,
+        "listened_wrap": true,
+        "verified_boundary_continuity": true
+      }
     }
   }
 }

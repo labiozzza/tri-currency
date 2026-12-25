@@ -15298,6 +15298,34 @@
             117,
             118,
             119
+          ],
+          "death": [
+            120,
+            121,
+            122,
+            123,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131
+          ],
+          "guard": [
+            132,
+            133,
+            134,
+            135,
+            136,
+            137,
+            138,
+            139,
+            140,
+            141,
+            142,
+            143
           ]
         },
         "sources": {
@@ -15340,6 +15368,14 @@
           "glanceBlock": [
             "f6f2692e59d645feb7469ad00a70b71cdab034ed538adb9d06f1dd6d487122d5",
             "73d0f5e6bd8261b8e5da4a292663c59f4b9d650807c0392728ec34f450a379ec"
+          ],
+          "death": [
+            "80c43794c0b209a80991ec42e789ef78bd04e55e8581b950a3f37f49b098d1fa",
+            "e0efe4f0337c527caf7c2fea971a1dc3b153bed255f29a2ba394195639893ee0"
+          ],
+          "guard": [
+            "1a4626b8737f63db82d4e574ddf5d0948218051a5368c3ecd96ff4437fc1141f",
+            "8d6fee83a15c2f60616e6dfcb7779a0f0145ba76f99fa19d4e158ca0d35c9acd"
           ]
         },
         "frames": [
@@ -16662,6 +16698,270 @@
               212
             ],
             "sha256": "583ef97483d306748b5e0c95b7f92525f472ded319f7805dcbd0f9caa14f11ad"
+          },
+          {
+            "slot": 120,
+            "role": "death",
+            "opaqueBounds": [
+              85,
+              20,
+              185,
+              212
+            ],
+            "sha256": "4a22e15d88fb8c98d0d642b0c8a0eaea8a60d0f6d2cda81f297dceb2764c7d2c"
+          },
+          {
+            "slot": 121,
+            "role": "death",
+            "opaqueBounds": [
+              72,
+              26,
+              179,
+              212
+            ],
+            "sha256": "23ee5911aa6abf127812f19a402341856566632d48b5cc7d4a1b1047affb2d80"
+          },
+          {
+            "slot": 122,
+            "role": "death",
+            "opaqueBounds": [
+              78,
+              35,
+              192,
+              212
+            ],
+            "sha256": "b46794691ea0a3401f2ef95ddf297b254401976e06b64b94abc2a16de999cecf"
+          },
+          {
+            "slot": 123,
+            "role": "death",
+            "opaqueBounds": [
+              61,
+              50,
+              194,
+              212
+            ],
+            "sha256": "bd7f6074a560e71a3841c855f219e486461c1641a62595c431e0202f7110a8e2"
+          },
+          {
+            "slot": 124,
+            "role": "death",
+            "opaqueBounds": [
+              69,
+              66,
+              215,
+              212
+            ],
+            "sha256": "8bb6478a9adfc8d6637fa665c4da8008108cee680fbf143d24686ace576fd85e"
+          },
+          {
+            "slot": 125,
+            "role": "death",
+            "opaqueBounds": [
+              56,
+              72,
+              206,
+              212
+            ],
+            "sha256": "cdc47733e929c29489178b20a57169c1ed2febb54d85a3cc8f0718924978f6bf"
+          },
+          {
+            "slot": 126,
+            "role": "death",
+            "opaqueBounds": [
+              54,
+              83,
+              216,
+              212
+            ],
+            "sha256": "34db6f5a1b9b606201fc523ea92fde7f4ff8cf9d96b7b2bb26e9a12e79dff794"
+          },
+          {
+            "slot": 127,
+            "role": "death",
+            "opaqueBounds": [
+              41,
+              89,
+              219,
+              212
+            ],
+            "sha256": "dd825b2727c6199a1f1cdb4165572f72d6a93fd2c863b0f573e644d5cae5edf7"
+          },
+          {
+            "slot": 128,
+            "role": "death",
+            "opaqueBounds": [
+              32,
+              103,
+              226,
+              212
+            ],
+            "sha256": "1560242a763c3111a31a99663fa498997eabdcb76e04b3ecaa401c7315f10bfa"
+          },
+          {
+            "slot": 129,
+            "role": "death",
+            "opaqueBounds": [
+              31,
+              119,
+              227,
+              212
+            ],
+            "sha256": "74d7d2ec5661a3c3c53f66f499e756ef9d10fed0cd867f194cc6ea890d486902"
+          },
+          {
+            "slot": 130,
+            "role": "death",
+            "opaqueBounds": [
+              31,
+              135,
+              227,
+              212
+            ],
+            "sha256": "a8c4f41d270a60f321ed92f905fab1868659cd8b4b4f16e78f218f11559ea31a"
+          },
+          {
+            "slot": 131,
+            "role": "death",
+            "opaqueBounds": [
+              31,
+              146,
+              230,
+              212
+            ],
+            "sha256": "04d9b5dcd197cb04dfd43b24cb1ed10e928163888b2d9e3795fffd0830c24ce9"
+          },
+          {
+            "slot": 132,
+            "role": "guard",
+            "opaqueBounds": [
+              92,
+              20,
+              189,
+              212
+            ],
+            "sha256": "e9568455e5b4570c6762f86494ebeecddbe6a254bc85ceac9bbaee481be8cb75"
+          },
+          {
+            "slot": 133,
+            "role": "guard",
+            "opaqueBounds": [
+              86,
+              23,
+              183,
+              212
+            ],
+            "sha256": "b9fcbe58001275d65314ab6aac3f4db00c5b4938dd73e73a27758dbed498d69f"
+          },
+          {
+            "slot": 134,
+            "role": "guard",
+            "opaqueBounds": [
+              73,
+              30,
+              180,
+              212
+            ],
+            "sha256": "1a86d715a56a04b1a65aee1290a8ed3c2606c2354723e2f6cd81395d0ff7a2d9"
+          },
+          {
+            "slot": 135,
+            "role": "guard",
+            "opaqueBounds": [
+              65,
+              34,
+              185,
+              212
+            ],
+            "sha256": "539151b0153f4f977e203af17f123c1fc316b99dbafda85958ae283034b2835b"
+          },
+          {
+            "slot": 136,
+            "role": "guard",
+            "opaqueBounds": [
+              74,
+              26,
+              197,
+              212
+            ],
+            "sha256": "7a4ecbae918c8f22f175e06c697deacc56093649904d146bcbe31596b2ed1cd6"
+          },
+          {
+            "slot": 137,
+            "role": "guard",
+            "opaqueBounds": [
+              65,
+              24,
+              198,
+              212
+            ],
+            "sha256": "2dd2df44540a123390f36ba1b1f5a49ac988689ad86fea4ed0c4192033484a74"
+          },
+          {
+            "slot": 138,
+            "role": "guard",
+            "opaqueBounds": [
+              63,
+              23,
+              199,
+              212
+            ],
+            "sha256": "54570af56a9310f0287657730c38c7cfbb2c304f0639ff6002be111e0e6ab059"
+          },
+          {
+            "slot": 139,
+            "role": "guard",
+            "opaqueBounds": [
+              62,
+              24,
+              200,
+              212
+            ],
+            "sha256": "4a46e2bc89482eec17cc6711f9d1d4fafa833bd6b04f472e3964a69a2e04fe65"
+          },
+          {
+            "slot": 140,
+            "role": "guard",
+            "opaqueBounds": [
+              63,
+              26,
+              202,
+              212
+            ],
+            "sha256": "71c1b54923fb61f81a06ab1eab65d1e7c273bdc9621dd5149fe7c0426e8ce2c0"
+          },
+          {
+            "slot": 141,
+            "role": "guard",
+            "opaqueBounds": [
+              64,
+              26,
+              202,
+              212
+            ],
+            "sha256": "36f1ad03db9aa59263b8ae09e427a086dded403ca868e185c3b3d6df39d6a442"
+          },
+          {
+            "slot": 142,
+            "role": "guard",
+            "opaqueBounds": [
+              63,
+              27,
+              202,
+              212
+            ],
+            "sha256": "be8fe34da8bcb68eb9daecaf92af4def73cad45ab9e9624c082f14a33c93865b"
+          },
+          {
+            "slot": 143,
+            "role": "guard",
+            "opaqueBounds": [
+              63,
+              26,
+              202,
+              212
+            ],
+            "sha256": "7b7c103ec0c8432eb834456c0580e3fcbbf31b94e26ee77fbec39de39557a05c"
           }
         ],
         "frameHashes": [
@@ -16784,7 +17084,31 @@
           "cd6d6a955dd0ed65a761f4fac8390965ef689ba23d8039180103e94bc5a9266f",
           "b152e754ecf65d2e5334f2ccd78beac1d4c74b7381aaea420d6e4a6f4d4644c3",
           "bfa729f7295140a60575b3d45283aadfb42461fdf9f8070c8090ac3ca89cb42e",
-          "583ef97483d306748b5e0c95b7f92525f472ded319f7805dcbd0f9caa14f11ad"
+          "583ef97483d306748b5e0c95b7f92525f472ded319f7805dcbd0f9caa14f11ad",
+          "4a22e15d88fb8c98d0d642b0c8a0eaea8a60d0f6d2cda81f297dceb2764c7d2c",
+          "23ee5911aa6abf127812f19a402341856566632d48b5cc7d4a1b1047affb2d80",
+          "b46794691ea0a3401f2ef95ddf297b254401976e06b64b94abc2a16de999cecf",
+          "bd7f6074a560e71a3841c855f219e486461c1641a62595c431e0202f7110a8e2",
+          "8bb6478a9adfc8d6637fa665c4da8008108cee680fbf143d24686ace576fd85e",
+          "cdc47733e929c29489178b20a57169c1ed2febb54d85a3cc8f0718924978f6bf",
+          "34db6f5a1b9b606201fc523ea92fde7f4ff8cf9d96b7b2bb26e9a12e79dff794",
+          "dd825b2727c6199a1f1cdb4165572f72d6a93fd2c863b0f573e644d5cae5edf7",
+          "1560242a763c3111a31a99663fa498997eabdcb76e04b3ecaa401c7315f10bfa",
+          "74d7d2ec5661a3c3c53f66f499e756ef9d10fed0cd867f194cc6ea890d486902",
+          "a8c4f41d270a60f321ed92f905fab1868659cd8b4b4f16e78f218f11559ea31a",
+          "04d9b5dcd197cb04dfd43b24cb1ed10e928163888b2d9e3795fffd0830c24ce9",
+          "e9568455e5b4570c6762f86494ebeecddbe6a254bc85ceac9bbaee481be8cb75",
+          "b9fcbe58001275d65314ab6aac3f4db00c5b4938dd73e73a27758dbed498d69f",
+          "1a86d715a56a04b1a65aee1290a8ed3c2606c2354723e2f6cd81395d0ff7a2d9",
+          "539151b0153f4f977e203af17f123c1fc316b99dbafda85958ae283034b2835b",
+          "7a4ecbae918c8f22f175e06c697deacc56093649904d146bcbe31596b2ed1cd6",
+          "2dd2df44540a123390f36ba1b1f5a49ac988689ad86fea4ed0c4192033484a74",
+          "54570af56a9310f0287657730c38c7cfbb2c304f0639ff6002be111e0e6ab059",
+          "4a46e2bc89482eec17cc6711f9d1d4fafa833bd6b04f472e3964a69a2e04fe65",
+          "71c1b54923fb61f81a06ab1eab65d1e7c273bdc9621dd5149fe7c0426e8ce2c0",
+          "36f1ad03db9aa59263b8ae09e427a086dded403ca868e185c3b3d6df39d6a442",
+          "be8fe34da8bcb68eb9daecaf92af4def73cad45ab9e9624c082f14a33c93865b",
+          "7b7c103ec0c8432eb834456c0580e3fcbbf31b94e26ee77fbec39de39557a05c"
         ],
         "fpsByRole": {
           "ambient": 8.0,
@@ -16796,7 +17120,9 @@
           "dodge": 10.0,
           "parry": 8.0,
           "glanceDodge": 8.0,
-          "glanceBlock": 8.0
+          "glanceBlock": 8.0,
+          "death": 8.0,
+          "guard": 8.0
         },
         "wholePixelYShifts": {
           "ambient": [
@@ -16938,6 +17264,34 @@
             0,
             0,
             0
+          ],
+          "death": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "guard": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
           ]
         },
         "pages": [
@@ -16993,6 +17347,18 @@
             "file": "vector-010000-glanceBlock.webp",
             "sha256": "b06d164476d0a721e0d8d65fb97678583a76b84a8fe8cdac43055df9245ad66d",
             "start": 108,
+            "rows": 3
+          },
+          {
+            "file": "vector-010000-death.webp",
+            "sha256": "2ea61ceb8f879448606e88ba0152e6ebe6ebf74a94690fe74611fa3ad2876445",
+            "start": 120,
+            "rows": 3
+          },
+          {
+            "file": "vector-010000-guard.webp",
+            "sha256": "1070b99688d0e49291c880c50799d606afccf37bd3f49f253d622cb544f41721",
+            "start": 132,
             "rows": 3
           }
         ],
@@ -17227,6 +17593,20 @@
             165,
             166,
             167
+          ],
+          "glanceBlock": [
+            168,
+            169,
+            170,
+            171,
+            172,
+            173,
+            174,
+            175,
+            176,
+            177,
+            178,
+            179
           ]
         },
         "sources": {
@@ -17285,6 +17665,10 @@
           "hit": [
             "8efd12bd17a8462ceddb8e90c9de58fbe68a8974f6e03edd8bde7243ebd35f02",
             "1b9a82323f0214024e219655b58dc7b5f48afa277a74311267f171469508b4fa"
+          ],
+          "glanceBlock": [
+            "46fdcdd16973c4bc82d5e407ddaae0218c6c331c9e72e85a13e37e34ec71e873",
+            "165967f2d7251f313b7e0beba0ca84a55a0f2862ac96b4369e08ab947a8008c0"
           ]
         },
         "frames": [
@@ -19135,6 +19519,138 @@
               212
             ],
             "sha256": "66051d87fa4d78811faa93b5c3237c22c3b501cdebdca76bbb6f8d0e4f519220"
+          },
+          {
+            "slot": 168,
+            "role": "glanceBlock",
+            "opaqueBounds": [
+              84,
+              50,
+              170,
+              212
+            ],
+            "sha256": "62ffb3942a9ea5d6985a0f5a9d5e29c476f0012e638a56b5cb157d15bc56ff7d"
+          },
+          {
+            "slot": 169,
+            "role": "glanceBlock",
+            "opaqueBounds": [
+              85,
+              51,
+              177,
+              212
+            ],
+            "sha256": "bdcb1ec6c63ccf0b1fee4aa7e588b72ee679e03923e3f55ba7c96a36eb534f8d"
+          },
+          {
+            "slot": 170,
+            "role": "glanceBlock",
+            "opaqueBounds": [
+              81,
+              51,
+              185,
+              212
+            ],
+            "sha256": "1a72be48db76856aad35802668ba891f7c449537e18785b17073558ec01ebab0"
+          },
+          {
+            "slot": 171,
+            "role": "glanceBlock",
+            "opaqueBounds": [
+              85,
+              52,
+              182,
+              212
+            ],
+            "sha256": "1646729a4379364307a763c472871366f4c7711ec07fe83ce8e915aef9a5c5c2"
+          },
+          {
+            "slot": 172,
+            "role": "glanceBlock",
+            "opaqueBounds": [
+              81,
+              51,
+              182,
+              212
+            ],
+            "sha256": "9f23f098d87da78f58592f90fe1ffe05836de1bd011617d1ac06ccec56033694"
+          },
+          {
+            "slot": 173,
+            "role": "glanceBlock",
+            "opaqueBounds": [
+              78,
+              51,
+              186,
+              212
+            ],
+            "sha256": "4ba46b83d74528717adabbfb48698dae2ddafc336cd5f9218a8bb591fc636157"
+          },
+          {
+            "slot": 174,
+            "role": "glanceBlock",
+            "opaqueBounds": [
+              69,
+              55,
+              187,
+              212
+            ],
+            "sha256": "d5d90bac3a73804473ae8860ee0b9a56561ed617223b7d4a65ffc02c5a6feb07"
+          },
+          {
+            "slot": 175,
+            "role": "glanceBlock",
+            "opaqueBounds": [
+              81,
+              52,
+              180,
+              212
+            ],
+            "sha256": "14ba2e964dbd57d5129f00e0b8b6e103e342608cf7cac902e1678cfa67f22095"
+          },
+          {
+            "slot": 176,
+            "role": "glanceBlock",
+            "opaqueBounds": [
+              82,
+              50,
+              181,
+              212
+            ],
+            "sha256": "8ab864e91828b1d2d4b3c51353bb04bb53dcdb84f5aea304ddc3ece10a545f38"
+          },
+          {
+            "slot": 177,
+            "role": "glanceBlock",
+            "opaqueBounds": [
+              85,
+              49,
+              177,
+              212
+            ],
+            "sha256": "edf54487503afefe3b11ae31f426075f1850c117e25556587b9c4304bc3065c5"
+          },
+          {
+            "slot": 178,
+            "role": "glanceBlock",
+            "opaqueBounds": [
+              86,
+              49,
+              171,
+              212
+            ],
+            "sha256": "579b736180ab2fa063060503ad436996aafef30d9456c7dd5b8f8e99a4a2e840"
+          },
+          {
+            "slot": 179,
+            "role": "glanceBlock",
+            "opaqueBounds": [
+              85,
+              49,
+              171,
+              212
+            ],
+            "sha256": "7f0c2ee4eb7aa2d95bff25feaa6a29a84018de7bd7b562e813df1b05b72c4cec"
           }
         ],
         "frameHashes": [
@@ -19305,7 +19821,19 @@
           "04b7eb6c89485e5faca75d41faba70a43a052f9e6bd49ad13dd0f3eec18cfd36",
           "6dc8e2ed7c4488a775b4a99d945210d42cf7bf35c7992b27a466ba88774615f2",
           "785ed5407b01612f15b8e3c6eef41a00ecba1235d3a4be480a90623e24050cdd",
-          "66051d87fa4d78811faa93b5c3237c22c3b501cdebdca76bbb6f8d0e4f519220"
+          "66051d87fa4d78811faa93b5c3237c22c3b501cdebdca76bbb6f8d0e4f519220",
+          "62ffb3942a9ea5d6985a0f5a9d5e29c476f0012e638a56b5cb157d15bc56ff7d",
+          "bdcb1ec6c63ccf0b1fee4aa7e588b72ee679e03923e3f55ba7c96a36eb534f8d",
+          "1a72be48db76856aad35802668ba891f7c449537e18785b17073558ec01ebab0",
+          "1646729a4379364307a763c472871366f4c7711ec07fe83ce8e915aef9a5c5c2",
+          "9f23f098d87da78f58592f90fe1ffe05836de1bd011617d1ac06ccec56033694",
+          "4ba46b83d74528717adabbfb48698dae2ddafc336cd5f9218a8bb591fc636157",
+          "d5d90bac3a73804473ae8860ee0b9a56561ed617223b7d4a65ffc02c5a6feb07",
+          "14ba2e964dbd57d5129f00e0b8b6e103e342608cf7cac902e1678cfa67f22095",
+          "8ab864e91828b1d2d4b3c51353bb04bb53dcdb84f5aea304ddc3ece10a545f38",
+          "edf54487503afefe3b11ae31f426075f1850c117e25556587b9c4304bc3065c5",
+          "579b736180ab2fa063060503ad436996aafef30d9456c7dd5b8f8e99a4a2e840",
+          "7f0c2ee4eb7aa2d95bff25feaa6a29a84018de7bd7b562e813df1b05b72c4cec"
         ],
         "fpsByRole": {
           "ambient": 8.0,
@@ -19321,7 +19849,8 @@
           "guard": 10.0,
           "glanceDodge": 8.0,
           "death": 8.0,
-          "hit": 8.0
+          "hit": 8.0,
+          "glanceBlock": 8.0
         },
         "wholePixelYShifts": {
           "ambient": [
@@ -19519,6 +20048,20 @@
             0,
             0,
             0
+          ],
+          "glanceBlock": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
           ]
         },
         "pages": [
@@ -19599,6 +20142,12 @@
             "sha256": "118a8b3924852d3d4c011d346e0fdb03efd19232fae08f6df7f702dc550b5282",
             "start": 156,
             "rows": 3
+          },
+          {
+            "file": "vector-100000-glanceBlock.webp",
+            "sha256": "01f94a5b617c0396a0bae6c26533cabd273eb19a863ecf2218665e62f5c28518",
+            "start": 168,
+            "rows": 3
           }
         ],
         "timing": {
@@ -19619,6 +20168,9 @@
           },
           "glanceDodge": {
             "contactSlot": 5
+          },
+          "glanceBlock": {
+            "contactSlot": 6
           }
         }
       },
@@ -19664,6 +20216,104 @@
             21,
             22,
             23
+          ],
+          "near": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35
+          ],
+          "entrance": [
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "attackThrust": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
+          ],
+          "walk": [
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71
+          ],
+          "dodge": [
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83
+          ],
+          "duck": [
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95
+          ],
+          "attackOverhead": [
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107
           ]
         },
         "sources": {
@@ -19674,6 +20324,34 @@
           "ready": [
             "6821c6dc6500fddf8ea726cc763e4449f6c8575faf7ed675475e8d1eccc18b84",
             "4c1c23ae57732850d798d92243c7a2cac60f51bf12f827e5e912196759fa7558"
+          ],
+          "near": [
+            "de1671cc0b8a26815f8a72664cabf4f43c6b4597c74e9f4c2b127cc7d9b79e6b",
+            "e0b2607f9df16c5a027563f78b71490bce3d2d61097e3cde13815908a8de57f2"
+          ],
+          "entrance": [
+            "b775ef012573604eafcdab7f93ebd05f129699284a7034e775248d5115bf2cbc",
+            "51ab508bbdc9675074fde0fb4a883cd9ca1f519a92315abb7d0d3c480e74e336"
+          ],
+          "attackThrust": [
+            "6e39b786caa4f5641944a4d46661f75eecbe9c72852b698a09417afc113af7ae",
+            "860b1f17dab86f9e73cd76aaa4ca628aa529ea7e6261e51daecf004629554094"
+          ],
+          "walk": [
+            "48b2fa696d85bfa2c8743195d25fd073fb59f5b52819aac9da7438a98c0ee366",
+            "0b1a5b71366c03b604ad0a3a683be2053bb6ffd003f4b3da5479a825881f7833"
+          ],
+          "dodge": [
+            "79c46f95ae351807fdecff896429f5c9504d85356ccb4e7d2320f67f645b843a",
+            "d521413e57ff0c78d4743b8c2bde5b685483a0fce1affab613f1b2b4a382b5c3"
+          ],
+          "duck": [
+            "7b6f3468335c744bfc4ea4642fb9bc3999616584633ebc31b422f93406682d59",
+            "1a1b7745e96bd5bfb1636478c580f839842a5d7aedb35f0cf46e6eb2ebbc57ee"
+          ],
+          "attackOverhead": [
+            "94438b8cfb166e995a2a2c052157720979ab4e8db76b0813313e2a9df9e6fb2a",
+            "e62586cb3ffa664b0e6e25ed6eafc4fbc7ea3bd9446cb74c8c21e83ea1a3268f"
           ]
         },
         "frames": [
@@ -19940,6 +20618,930 @@
               212
             ],
             "sha256": "57573012c15ae9ea004b82ccc0408c05ae7615698aa79df38ad0fe5751e279e2"
+          },
+          {
+            "slot": 24,
+            "role": "near",
+            "opaqueBounds": [
+              76,
+              32,
+              179,
+              212
+            ],
+            "sha256": "12540f9ccac325873f24e3b61ed2c0cb53ace41710a56e306de0bb4578051394"
+          },
+          {
+            "slot": 25,
+            "role": "near",
+            "opaqueBounds": [
+              76,
+              28,
+              180,
+              212
+            ],
+            "sha256": "cb6d6b98be0d11024b1a281ca122eabc4f594e96caf83ea966ea0be8bf3d60f1"
+          },
+          {
+            "slot": 26,
+            "role": "near",
+            "opaqueBounds": [
+              76,
+              27,
+              181,
+              213
+            ],
+            "sha256": "f2da676f2fd2aea1191e1387b6ecde40bcd3551b2990420a425b2219fe419128"
+          },
+          {
+            "slot": 27,
+            "role": "near",
+            "opaqueBounds": [
+              76,
+              29,
+              179,
+              212
+            ],
+            "sha256": "88e0d28a6838b4917e05e43107a2fc75606c94d5ff75925c179699e4dfb3844f"
+          },
+          {
+            "slot": 28,
+            "role": "near",
+            "opaqueBounds": [
+              76,
+              30,
+              179,
+              213
+            ],
+            "sha256": "022758d4764c19c809ab1adc3e2139f2497f3e4840f9cb21985f50717ca9e459"
+          },
+          {
+            "slot": 29,
+            "role": "near",
+            "opaqueBounds": [
+              76,
+              36,
+              179,
+              213
+            ],
+            "sha256": "b4ba6628b00d0b9ae2863b6b0d351ab3483222167b9d6a5becea76ef7ca12f33"
+          },
+          {
+            "slot": 30,
+            "role": "near",
+            "opaqueBounds": [
+              76,
+              37,
+              179,
+              213
+            ],
+            "sha256": "80a96917ebe0baaa262044acae1ba38a01a2b781b1f9c17c7e1c842b987e2b79"
+          },
+          {
+            "slot": 31,
+            "role": "near",
+            "opaqueBounds": [
+              76,
+              33,
+              179,
+              213
+            ],
+            "sha256": "3b19a3f45f4f4160c4853524bff5e5ba752ba1ec7bc7bfda4899d20ec28d50e8"
+          },
+          {
+            "slot": 32,
+            "role": "near",
+            "opaqueBounds": [
+              76,
+              33,
+              180,
+              213
+            ],
+            "sha256": "999cd6b640742a606b24133977c809898b64538c98b3136d2f8a67936fb9ed6e"
+          },
+          {
+            "slot": 33,
+            "role": "near",
+            "opaqueBounds": [
+              76,
+              29,
+              181,
+              213
+            ],
+            "sha256": "a8ad5ee6eda90aa3ec9b3a6595beb781e4298e91ec60da33f2828ecfcd190fe9"
+          },
+          {
+            "slot": 34,
+            "role": "near",
+            "opaqueBounds": [
+              76,
+              27,
+              181,
+              213
+            ],
+            "sha256": "0ea0e50b29c7ebb4a26842539ebf595aba435661574b5494bc2ea7454b093fd6"
+          },
+          {
+            "slot": 35,
+            "role": "near",
+            "opaqueBounds": [
+              76,
+              29,
+              178,
+              213
+            ],
+            "sha256": "ffa9e538f97d05c90be83d777b5f54e4b65a5d24c2c365357cf1445c594ff748"
+          },
+          {
+            "slot": 36,
+            "role": "entrance",
+            "opaqueBounds": [
+              82,
+              41,
+              163,
+              212
+            ],
+            "sha256": "bbaf535aa483e52425d950c1eb85fc383ed2be19b0ab3996c195e5bd1f484ae0"
+          },
+          {
+            "slot": 37,
+            "role": "entrance",
+            "opaqueBounds": [
+              79,
+              38,
+              170,
+              213
+            ],
+            "sha256": "b9ddfcbf5f9d468e1e94cdaf95989e0862609acec5e8937e5505845394729612"
+          },
+          {
+            "slot": 38,
+            "role": "entrance",
+            "opaqueBounds": [
+              84,
+              36,
+              180,
+              212
+            ],
+            "sha256": "885fcf44c4623c2709c7a2949fbe95d9fc512e8cc129747590208c9f9472ca8d"
+          },
+          {
+            "slot": 39,
+            "role": "entrance",
+            "opaqueBounds": [
+              85,
+              27,
+              171,
+              213
+            ],
+            "sha256": "b5b02d2e5da11c67e202d102911e55c124cc8f2e91b5dd5c5ba1cb5d93077f32"
+          },
+          {
+            "slot": 40,
+            "role": "entrance",
+            "opaqueBounds": [
+              89,
+              23,
+              168,
+              212
+            ],
+            "sha256": "e7993e9e3321f5c6be8b82687025428a498cb5a8ddecbeea3529bdff81a64c57"
+          },
+          {
+            "slot": 41,
+            "role": "entrance",
+            "opaqueBounds": [
+              89,
+              21,
+              167,
+              212
+            ],
+            "sha256": "4a5a0ddd6a9577d61404e9c449697a28501917cd28a51df977efc9c17fc93286"
+          },
+          {
+            "slot": 42,
+            "role": "entrance",
+            "opaqueBounds": [
+              89,
+              22,
+              173,
+              212
+            ],
+            "sha256": "64148b1e0e7dfa1d3ddbec75789d535726fd647a70305ea6524484f929127c02"
+          },
+          {
+            "slot": 43,
+            "role": "entrance",
+            "opaqueBounds": [
+              89,
+              19,
+              184,
+              213
+            ],
+            "sha256": "f1a05069dde969befdfc997eb950f488167ebac17491cb56ce7c0950fe81f842"
+          },
+          {
+            "slot": 44,
+            "role": "entrance",
+            "opaqueBounds": [
+              89,
+              20,
+              179,
+              212
+            ],
+            "sha256": "b666667bb12496c70e8a1852dbfde9cc25b5b70ac300b091845eb8950b29d3a9"
+          },
+          {
+            "slot": 45,
+            "role": "entrance",
+            "opaqueBounds": [
+              89,
+              20,
+              169,
+              213
+            ],
+            "sha256": "6ef6564b21d58a85a032ebce269ec207dbf38743c2503a58c506437c0a2351ee"
+          },
+          {
+            "slot": 46,
+            "role": "entrance",
+            "opaqueBounds": [
+              89,
+              20,
+              165,
+              213
+            ],
+            "sha256": "4d66b0be7962342489b3f55f116f6567a3d0d18172f010b095e0cd0937238435"
+          },
+          {
+            "slot": 47,
+            "role": "entrance",
+            "opaqueBounds": [
+              90,
+              20,
+              165,
+              212
+            ],
+            "sha256": "99490adcbb6b3a41a3ebe1a2edfe04cc7c65b748a0394d93a0c7b68bd0a9d587"
+          },
+          {
+            "slot": 48,
+            "role": "attackThrust",
+            "opaqueBounds": [
+              88,
+              20,
+              168,
+              212
+            ],
+            "sha256": "ad81f82154f1bbefc6f48b18ad58388c6fef159d87846ac234a2a02d0efcae5c"
+          },
+          {
+            "slot": 49,
+            "role": "attackThrust",
+            "opaqueBounds": [
+              85,
+              20,
+              170,
+              212
+            ],
+            "sha256": "2a4478f70d6ba39d93bd20ef7622ac262f64070c727f1621461ce81cc36d356a"
+          },
+          {
+            "slot": 50,
+            "role": "attackThrust",
+            "opaqueBounds": [
+              66,
+              20,
+              176,
+              212
+            ],
+            "sha256": "cde403e711b399766ec30a0ab095478efa0eb0b5187549bce79def4ed0d1cd41"
+          },
+          {
+            "slot": 51,
+            "role": "attackThrust",
+            "opaqueBounds": [
+              50,
+              21,
+              197,
+              212
+            ],
+            "sha256": "bfcc323e83e733aaf8ebbbd36a0d5da8d05a1cd7689ce6bc8cc7908443ea9137"
+          },
+          {
+            "slot": 52,
+            "role": "attackThrust",
+            "opaqueBounds": [
+              72,
+              23,
+              188,
+              212
+            ],
+            "sha256": "7d63a283a7753d1b81920311575e3906008ce8a7b73561460cf4bbf3aad56ac7"
+          },
+          {
+            "slot": 53,
+            "role": "attackThrust",
+            "opaqueBounds": [
+              92,
+              22,
+              179,
+              212
+            ],
+            "sha256": "05dbb66565cc2aad8db265df46d6dcae6b74e8c5d2dc0482c73bb89a1dbb7c82"
+          },
+          {
+            "slot": 54,
+            "role": "attackThrust",
+            "opaqueBounds": [
+              85,
+              23,
+              219,
+              212
+            ],
+            "sha256": "4ef82948c2d8aab29d187bb701cadf1c38ac6525d870bb41c16dfff9423d856d"
+          },
+          {
+            "slot": 55,
+            "role": "attackThrust",
+            "opaqueBounds": [
+              85,
+              21,
+              222,
+              212
+            ],
+            "sha256": "33b6781d6e9c25f58cf9bf0957154186cb4d2b2d05f8d418422cd5e602d53a88"
+          },
+          {
+            "slot": 56,
+            "role": "attackThrust",
+            "opaqueBounds": [
+              88,
+              21,
+              206,
+              212
+            ],
+            "sha256": "2f56eec6ead0ace71fe068d1d638ff92339b1fdb5213a20f4654d91e7a35ddf4"
+          },
+          {
+            "slot": 57,
+            "role": "attackThrust",
+            "opaqueBounds": [
+              90,
+              20,
+              172,
+              212
+            ],
+            "sha256": "489a281592934d8fa51a66628441b4610ff862d50c111714a4930fa2fa9bf918"
+          },
+          {
+            "slot": 58,
+            "role": "attackThrust",
+            "opaqueBounds": [
+              86,
+              20,
+              171,
+              212
+            ],
+            "sha256": "59b24f1d2d4f323a0a6320ffbf20af297baa077daa4791e87f11eda8c42e7539"
+          },
+          {
+            "slot": 59,
+            "role": "attackThrust",
+            "opaqueBounds": [
+              85,
+              20,
+              169,
+              212
+            ],
+            "sha256": "8d26f855eb1ab2b053d472780b7336ca3afcd705542aa7f29db59630f8b59ec1"
+          },
+          {
+            "slot": 60,
+            "role": "walk",
+            "opaqueBounds": [
+              80,
+              24,
+              175,
+              212
+            ],
+            "sha256": "ee0477402e6a9e4a755848928db2cf736f753908d19fb211af932ed26428eb52"
+          },
+          {
+            "slot": 61,
+            "role": "walk",
+            "opaqueBounds": [
+              83,
+              24,
+              170,
+              213
+            ],
+            "sha256": "508199786dd0be70362b13ebfb10982b13d5eeb67f752a7b1e2661815f5da28b"
+          },
+          {
+            "slot": 62,
+            "role": "walk",
+            "opaqueBounds": [
+              86,
+              24,
+              170,
+              213
+            ],
+            "sha256": "a980529d4f01293b3b5424f9a1a4dae215a15d6dddf3217349c2fa39a8553d08"
+          },
+          {
+            "slot": 63,
+            "role": "walk",
+            "opaqueBounds": [
+              85,
+              25,
+              175,
+              213
+            ],
+            "sha256": "d0d039c09280c2f3031b151bac167beb34ea93d9b5dd21841f17a49c53e0a6f8"
+          },
+          {
+            "slot": 64,
+            "role": "walk",
+            "opaqueBounds": [
+              83,
+              26,
+              175,
+              213
+            ],
+            "sha256": "5baf1abb18bcc54c7f67ac123e06d53f08dfb1a8da7dfe349c2801e7a719ca0a"
+          },
+          {
+            "slot": 65,
+            "role": "walk",
+            "opaqueBounds": [
+              82,
+              27,
+              178,
+              213
+            ],
+            "sha256": "15d6d4ba81e128f0930237895bb6677063d4bcd9b0ee7e911df57d46ec6f9f81"
+          },
+          {
+            "slot": 66,
+            "role": "walk",
+            "opaqueBounds": [
+              85,
+              25,
+              171,
+              212
+            ],
+            "sha256": "488eba9c3f0318ad2a2a94e9d364054ec4374d6b8508870e3f85e573d954aa89"
+          },
+          {
+            "slot": 67,
+            "role": "walk",
+            "opaqueBounds": [
+              85,
+              25,
+              170,
+              213
+            ],
+            "sha256": "563692782d1eb9b29d7c2bc2e8b9146e9e8885cf6eb770dfa8c6e8d760e0a047"
+          },
+          {
+            "slot": 68,
+            "role": "walk",
+            "opaqueBounds": [
+              86,
+              27,
+              176,
+              213
+            ],
+            "sha256": "dd6908574b755db5dd4740c801e0b59a83ac9faa0c2dadc6bbbf5cece19cf3b5"
+          },
+          {
+            "slot": 69,
+            "role": "walk",
+            "opaqueBounds": [
+              96,
+              27,
+              172,
+              213
+            ],
+            "sha256": "4895d98b6d71b20a1b9e861437e8a642df65f0e83cf4d05f3e656d6571d864d1"
+          },
+          {
+            "slot": 70,
+            "role": "walk",
+            "opaqueBounds": [
+              96,
+              27,
+              180,
+              213
+            ],
+            "sha256": "2a7c43d7c3e9028ce8c46ccf5559fbd0376c62fb8ac7c148d876e5fefe45be71"
+          },
+          {
+            "slot": 71,
+            "role": "walk",
+            "opaqueBounds": [
+              89,
+              27,
+              166,
+              213
+            ],
+            "sha256": "75eee9da6e280cccc4b45f42b34b9d6ca9b294687553bcc656a9591c767fdb32"
+          },
+          {
+            "slot": 72,
+            "role": "dodge",
+            "opaqueBounds": [
+              88,
+              20,
+              167,
+              212
+            ],
+            "sha256": "abf395bf8b58ad758391262a8291bc5c4c228bd25feafdc37c8a1bfbf200ff09"
+          },
+          {
+            "slot": 73,
+            "role": "dodge",
+            "opaqueBounds": [
+              89,
+              20,
+              170,
+              212
+            ],
+            "sha256": "c279c76c49b733166064ece68fa3ff96fad0fee849a40dee1db8c2259d727fce"
+          },
+          {
+            "slot": 74,
+            "role": "dodge",
+            "opaqueBounds": [
+              86,
+              29,
+              184,
+              212
+            ],
+            "sha256": "4d3dd7cadf7634eeaf3f9d1ef896d306532962642e66c4a0f7f41f4a2a098b72"
+          },
+          {
+            "slot": 75,
+            "role": "dodge",
+            "opaqueBounds": [
+              71,
+              33,
+              190,
+              212
+            ],
+            "sha256": "1c51da1f63a0e07659b04807afcbb3486a2c3a31ac1c3ea1c6e70db354d82974"
+          },
+          {
+            "slot": 76,
+            "role": "dodge",
+            "opaqueBounds": [
+              70,
+              32,
+              204,
+              212
+            ],
+            "sha256": "dcc82c23fb1d65d8e0761cb364e6911b95bc34718ac1cc228b8e20b1598b20c3"
+          },
+          {
+            "slot": 77,
+            "role": "dodge",
+            "opaqueBounds": [
+              64,
+              35,
+              212,
+              212
+            ],
+            "sha256": "f2c7d07d12a216e865131f406fe99b7d1236dcbfb03da32300e830069fd4e4e4"
+          },
+          {
+            "slot": 78,
+            "role": "dodge",
+            "opaqueBounds": [
+              58,
+              38,
+              215,
+              212
+            ],
+            "sha256": "76d038d6caf76baee2249ba0a905da18ea4d7e3d4b027805bb95f8b7a2448f0c"
+          },
+          {
+            "slot": 79,
+            "role": "dodge",
+            "opaqueBounds": [
+              67,
+              30,
+              175,
+              212
+            ],
+            "sha256": "a4756f2eaf7b8da164bb57800645a46873a1c4d96bf345722070d6807ceec35c"
+          },
+          {
+            "slot": 80,
+            "role": "dodge",
+            "opaqueBounds": [
+              77,
+              28,
+              175,
+              212
+            ],
+            "sha256": "2af1c0f96d876978924ef096711666f9ae39007769b304b2d9ab6cd099e8e720"
+          },
+          {
+            "slot": 81,
+            "role": "dodge",
+            "opaqueBounds": [
+              77,
+              25,
+              169,
+              212
+            ],
+            "sha256": "577572bd31d85246e5f4d8c838898df05141224209b1b3fbcf9f5907935ab38c"
+          },
+          {
+            "slot": 82,
+            "role": "dodge",
+            "opaqueBounds": [
+              84,
+              21,
+              169,
+              212
+            ],
+            "sha256": "eb1edda96d0404ed49e9eb7f4009548fa5107dc0f563a957e06e3f63caf2c072"
+          },
+          {
+            "slot": 83,
+            "role": "dodge",
+            "opaqueBounds": [
+              90,
+              21,
+              170,
+              212
+            ],
+            "sha256": "1a70ae90205d757e5013f34458878eea7fe93ee1ec8f444aaa7c231270c60e8b"
+          },
+          {
+            "slot": 84,
+            "role": "duck",
+            "opaqueBounds": [
+              83,
+              18,
+              177,
+              212
+            ],
+            "sha256": "c3299d5916b0b2fa70677485e9eab6b279d7e08216d0689c6a15762b5675d5a2"
+          },
+          {
+            "slot": 85,
+            "role": "duck",
+            "opaqueBounds": [
+              77,
+              27,
+              179,
+              212
+            ],
+            "sha256": "46c5030eb4a338f6ff39de62a18c8d1dfcc5c0c6fdcd6ae8b263fe6fc850ac7b"
+          },
+          {
+            "slot": 86,
+            "role": "duck",
+            "opaqueBounds": [
+              74,
+              43,
+              184,
+              212
+            ],
+            "sha256": "b929bd6501d869a0f5b93e126952a568150b9d52032efbda101ff7c2a2a7f142"
+          },
+          {
+            "slot": 87,
+            "role": "duck",
+            "opaqueBounds": [
+              71,
+              64,
+              184,
+              212
+            ],
+            "sha256": "432d83897f2a52d67ab2259b466b491a180ab688eb1a7daa57067057b051ccc6"
+          },
+          {
+            "slot": 88,
+            "role": "duck",
+            "opaqueBounds": [
+              72,
+              82,
+              191,
+              212
+            ],
+            "sha256": "719a5627d5d4327878459f0f3da4214dee2eebde02c9c356cf209735f8d0a495"
+          },
+          {
+            "slot": 89,
+            "role": "duck",
+            "opaqueBounds": [
+              73,
+              98,
+              192,
+              212
+            ],
+            "sha256": "286ce4ad8c13c12bf8c1721fa662a78e39ab787cdc14236997d78b4f3d6db2fd"
+          },
+          {
+            "slot": 90,
+            "role": "duck",
+            "opaqueBounds": [
+              70,
+              84,
+              189,
+              212
+            ],
+            "sha256": "67746e4f35323a6a88b2e283a02c4f767fbd0f3da7e2faeab105c6dc22352468"
+          },
+          {
+            "slot": 91,
+            "role": "duck",
+            "opaqueBounds": [
+              72,
+              65,
+              181,
+              212
+            ],
+            "sha256": "c00fdb0e575c545134dda21f215e05e78400b05c3fc4cf48a7efc0a6655eeb8e"
+          },
+          {
+            "slot": 92,
+            "role": "duck",
+            "opaqueBounds": [
+              75,
+              48,
+              179,
+              212
+            ],
+            "sha256": "1f8ce637f36a1ea8ec503a03ea495bce15051fc9dcccb232c803a63424a3eca9"
+          },
+          {
+            "slot": 93,
+            "role": "duck",
+            "opaqueBounds": [
+              76,
+              33,
+              175,
+              212
+            ],
+            "sha256": "61896da0a05b8371759749c7678e62350bf6c1dd274821368fd943ebb43c2fa0"
+          },
+          {
+            "slot": 94,
+            "role": "duck",
+            "opaqueBounds": [
+              78,
+              21,
+              175,
+              212
+            ],
+            "sha256": "ebc9c8d377dd565e54f27458d54c2cb63cb52c03af007591024eb839b09d9b09"
+          },
+          {
+            "slot": 95,
+            "role": "duck",
+            "opaqueBounds": [
+              81,
+              15,
+              176,
+              212
+            ],
+            "sha256": "7e70d78cded22f8c408ce18a3bd442fac60af102a3833836c024b096bca150a9"
+          },
+          {
+            "slot": 96,
+            "role": "attackOverhead",
+            "opaqueBounds": [
+              91,
+              28,
+              169,
+              212
+            ],
+            "sha256": "69035a06c5426dc5be3f8f5649acfefc635dfc4f7a9b2ba8a72dc23d3691fef6"
+          },
+          {
+            "slot": 97,
+            "role": "attackOverhead",
+            "opaqueBounds": [
+              81,
+              26,
+              170,
+              213
+            ],
+            "sha256": "fb30510b41de37279a1b4a966c889692743b3d6ac59b8916c06e26ab5d9f5fc6"
+          },
+          {
+            "slot": 98,
+            "role": "attackOverhead",
+            "opaqueBounds": [
+              72,
+              28,
+              173,
+              213
+            ],
+            "sha256": "e3d512956f455032d17f471a3235fc0b4d6c3a9d217a69e79731c97748d3e0a6"
+          },
+          {
+            "slot": 99,
+            "role": "attackOverhead",
+            "opaqueBounds": [
+              71,
+              28,
+              172,
+              213
+            ],
+            "sha256": "e36eed7e95c1daa48b341580ef04a28a273951b98ccf858cad29f25a5615926c"
+          },
+          {
+            "slot": 100,
+            "role": "attackOverhead",
+            "opaqueBounds": [
+              75,
+              29,
+              173,
+              213
+            ],
+            "sha256": "59b0d2ad9db05d3e35dfad2ecac9230d47764fcc947a07f4fa56bfd5483fd334"
+          },
+          {
+            "slot": 101,
+            "role": "attackOverhead",
+            "opaqueBounds": [
+              85,
+              31,
+              172,
+              213
+            ],
+            "sha256": "29e48e4cbeea1acb94b2f4c84b89baabd7c58ce6516c2e6f5adcfa62a18213ab"
+          },
+          {
+            "slot": 102,
+            "role": "attackOverhead",
+            "opaqueBounds": [
+              84,
+              36,
+              187,
+              213
+            ],
+            "sha256": "83631b6b838b8f7c67043616dd3e6b89040a10d3608c39b09e4c64b565a8a9cd"
+          },
+          {
+            "slot": 103,
+            "role": "attackOverhead",
+            "opaqueBounds": [
+              81,
+              45,
+              196,
+              212
+            ],
+            "sha256": "9c7ba509db94b6b1520111abe85164aef24bf0b59a4b93e32711b1fb10284e14"
+          },
+          {
+            "slot": 104,
+            "role": "attackOverhead",
+            "opaqueBounds": [
+              83,
+              40,
+              174,
+              213
+            ],
+            "sha256": "285163acb98be75a85e8bbcec1495d7e1e13403dcd7597229e942e1057e2f35f"
+          },
+          {
+            "slot": 105,
+            "role": "attackOverhead",
+            "opaqueBounds": [
+              80,
+              29,
+              172,
+              213
+            ],
+            "sha256": "b4c9eabfe228ca36d9803bae49612d8c86263d7a28898c233576d726894b4f84"
+          },
+          {
+            "slot": 106,
+            "role": "attackOverhead",
+            "opaqueBounds": [
+              84,
+              28,
+              172,
+              212
+            ],
+            "sha256": "8fcee5d7d335587d53dbec485e0559825a33bd85c9bc0ba8bf3fa296b27881b0"
+          },
+          {
+            "slot": 107,
+            "role": "attackOverhead",
+            "opaqueBounds": [
+              90,
+              29,
+              168,
+              213
+            ],
+            "sha256": "9540001139454edaa3648dd8277e41c4d0227d727bb43c09288761b89ac087ba"
           }
         ],
         "frameHashes": [
@@ -19966,11 +21568,102 @@
           "52f0c847b8b8c509739952d876440f3cff354449c19a4fb649de148e070b4247",
           "18742a9d5d1e3f05656044b73b82d49490cd95db228cefd4f2953723b9ed699d",
           "0062d5ba5d8362b0b6e42519864e9180b605d0e17786b4d542a876e0b5acce8a",
-          "57573012c15ae9ea004b82ccc0408c05ae7615698aa79df38ad0fe5751e279e2"
+          "57573012c15ae9ea004b82ccc0408c05ae7615698aa79df38ad0fe5751e279e2",
+          "12540f9ccac325873f24e3b61ed2c0cb53ace41710a56e306de0bb4578051394",
+          "cb6d6b98be0d11024b1a281ca122eabc4f594e96caf83ea966ea0be8bf3d60f1",
+          "f2da676f2fd2aea1191e1387b6ecde40bcd3551b2990420a425b2219fe419128",
+          "88e0d28a6838b4917e05e43107a2fc75606c94d5ff75925c179699e4dfb3844f",
+          "022758d4764c19c809ab1adc3e2139f2497f3e4840f9cb21985f50717ca9e459",
+          "b4ba6628b00d0b9ae2863b6b0d351ab3483222167b9d6a5becea76ef7ca12f33",
+          "80a96917ebe0baaa262044acae1ba38a01a2b781b1f9c17c7e1c842b987e2b79",
+          "3b19a3f45f4f4160c4853524bff5e5ba752ba1ec7bc7bfda4899d20ec28d50e8",
+          "999cd6b640742a606b24133977c809898b64538c98b3136d2f8a67936fb9ed6e",
+          "a8ad5ee6eda90aa3ec9b3a6595beb781e4298e91ec60da33f2828ecfcd190fe9",
+          "0ea0e50b29c7ebb4a26842539ebf595aba435661574b5494bc2ea7454b093fd6",
+          "ffa9e538f97d05c90be83d777b5f54e4b65a5d24c2c365357cf1445c594ff748",
+          "bbaf535aa483e52425d950c1eb85fc383ed2be19b0ab3996c195e5bd1f484ae0",
+          "b9ddfcbf5f9d468e1e94cdaf95989e0862609acec5e8937e5505845394729612",
+          "885fcf44c4623c2709c7a2949fbe95d9fc512e8cc129747590208c9f9472ca8d",
+          "b5b02d2e5da11c67e202d102911e55c124cc8f2e91b5dd5c5ba1cb5d93077f32",
+          "e7993e9e3321f5c6be8b82687025428a498cb5a8ddecbeea3529bdff81a64c57",
+          "4a5a0ddd6a9577d61404e9c449697a28501917cd28a51df977efc9c17fc93286",
+          "64148b1e0e7dfa1d3ddbec75789d535726fd647a70305ea6524484f929127c02",
+          "f1a05069dde969befdfc997eb950f488167ebac17491cb56ce7c0950fe81f842",
+          "b666667bb12496c70e8a1852dbfde9cc25b5b70ac300b091845eb8950b29d3a9",
+          "6ef6564b21d58a85a032ebce269ec207dbf38743c2503a58c506437c0a2351ee",
+          "4d66b0be7962342489b3f55f116f6567a3d0d18172f010b095e0cd0937238435",
+          "99490adcbb6b3a41a3ebe1a2edfe04cc7c65b748a0394d93a0c7b68bd0a9d587",
+          "ad81f82154f1bbefc6f48b18ad58388c6fef159d87846ac234a2a02d0efcae5c",
+          "2a4478f70d6ba39d93bd20ef7622ac262f64070c727f1621461ce81cc36d356a",
+          "cde403e711b399766ec30a0ab095478efa0eb0b5187549bce79def4ed0d1cd41",
+          "bfcc323e83e733aaf8ebbbd36a0d5da8d05a1cd7689ce6bc8cc7908443ea9137",
+          "7d63a283a7753d1b81920311575e3906008ce8a7b73561460cf4bbf3aad56ac7",
+          "05dbb66565cc2aad8db265df46d6dcae6b74e8c5d2dc0482c73bb89a1dbb7c82",
+          "4ef82948c2d8aab29d187bb701cadf1c38ac6525d870bb41c16dfff9423d856d",
+          "33b6781d6e9c25f58cf9bf0957154186cb4d2b2d05f8d418422cd5e602d53a88",
+          "2f56eec6ead0ace71fe068d1d638ff92339b1fdb5213a20f4654d91e7a35ddf4",
+          "489a281592934d8fa51a66628441b4610ff862d50c111714a4930fa2fa9bf918",
+          "59b24f1d2d4f323a0a6320ffbf20af297baa077daa4791e87f11eda8c42e7539",
+          "8d26f855eb1ab2b053d472780b7336ca3afcd705542aa7f29db59630f8b59ec1",
+          "ee0477402e6a9e4a755848928db2cf736f753908d19fb211af932ed26428eb52",
+          "508199786dd0be70362b13ebfb10982b13d5eeb67f752a7b1e2661815f5da28b",
+          "a980529d4f01293b3b5424f9a1a4dae215a15d6dddf3217349c2fa39a8553d08",
+          "d0d039c09280c2f3031b151bac167beb34ea93d9b5dd21841f17a49c53e0a6f8",
+          "5baf1abb18bcc54c7f67ac123e06d53f08dfb1a8da7dfe349c2801e7a719ca0a",
+          "15d6d4ba81e128f0930237895bb6677063d4bcd9b0ee7e911df57d46ec6f9f81",
+          "488eba9c3f0318ad2a2a94e9d364054ec4374d6b8508870e3f85e573d954aa89",
+          "563692782d1eb9b29d7c2bc2e8b9146e9e8885cf6eb770dfa8c6e8d760e0a047",
+          "dd6908574b755db5dd4740c801e0b59a83ac9faa0c2dadc6bbbf5cece19cf3b5",
+          "4895d98b6d71b20a1b9e861437e8a642df65f0e83cf4d05f3e656d6571d864d1",
+          "2a7c43d7c3e9028ce8c46ccf5559fbd0376c62fb8ac7c148d876e5fefe45be71",
+          "75eee9da6e280cccc4b45f42b34b9d6ca9b294687553bcc656a9591c767fdb32",
+          "abf395bf8b58ad758391262a8291bc5c4c228bd25feafdc37c8a1bfbf200ff09",
+          "c279c76c49b733166064ece68fa3ff96fad0fee849a40dee1db8c2259d727fce",
+          "4d3dd7cadf7634eeaf3f9d1ef896d306532962642e66c4a0f7f41f4a2a098b72",
+          "1c51da1f63a0e07659b04807afcbb3486a2c3a31ac1c3ea1c6e70db354d82974",
+          "dcc82c23fb1d65d8e0761cb364e6911b95bc34718ac1cc228b8e20b1598b20c3",
+          "f2c7d07d12a216e865131f406fe99b7d1236dcbfb03da32300e830069fd4e4e4",
+          "76d038d6caf76baee2249ba0a905da18ea4d7e3d4b027805bb95f8b7a2448f0c",
+          "a4756f2eaf7b8da164bb57800645a46873a1c4d96bf345722070d6807ceec35c",
+          "2af1c0f96d876978924ef096711666f9ae39007769b304b2d9ab6cd099e8e720",
+          "577572bd31d85246e5f4d8c838898df05141224209b1b3fbcf9f5907935ab38c",
+          "eb1edda96d0404ed49e9eb7f4009548fa5107dc0f563a957e06e3f63caf2c072",
+          "1a70ae90205d757e5013f34458878eea7fe93ee1ec8f444aaa7c231270c60e8b",
+          "c3299d5916b0b2fa70677485e9eab6b279d7e08216d0689c6a15762b5675d5a2",
+          "46c5030eb4a338f6ff39de62a18c8d1dfcc5c0c6fdcd6ae8b263fe6fc850ac7b",
+          "b929bd6501d869a0f5b93e126952a568150b9d52032efbda101ff7c2a2a7f142",
+          "432d83897f2a52d67ab2259b466b491a180ab688eb1a7daa57067057b051ccc6",
+          "719a5627d5d4327878459f0f3da4214dee2eebde02c9c356cf209735f8d0a495",
+          "286ce4ad8c13c12bf8c1721fa662a78e39ab787cdc14236997d78b4f3d6db2fd",
+          "67746e4f35323a6a88b2e283a02c4f767fbd0f3da7e2faeab105c6dc22352468",
+          "c00fdb0e575c545134dda21f215e05e78400b05c3fc4cf48a7efc0a6655eeb8e",
+          "1f8ce637f36a1ea8ec503a03ea495bce15051fc9dcccb232c803a63424a3eca9",
+          "61896da0a05b8371759749c7678e62350bf6c1dd274821368fd943ebb43c2fa0",
+          "ebc9c8d377dd565e54f27458d54c2cb63cb52c03af007591024eb839b09d9b09",
+          "7e70d78cded22f8c408ce18a3bd442fac60af102a3833836c024b096bca150a9",
+          "69035a06c5426dc5be3f8f5649acfefc635dfc4f7a9b2ba8a72dc23d3691fef6",
+          "fb30510b41de37279a1b4a966c889692743b3d6ac59b8916c06e26ab5d9f5fc6",
+          "e3d512956f455032d17f471a3235fc0b4d6c3a9d217a69e79731c97748d3e0a6",
+          "e36eed7e95c1daa48b341580ef04a28a273951b98ccf858cad29f25a5615926c",
+          "59b0d2ad9db05d3e35dfad2ecac9230d47764fcc947a07f4fa56bfd5483fd334",
+          "29e48e4cbeea1acb94b2f4c84b89baabd7c58ce6516c2e6f5adcfa62a18213ab",
+          "83631b6b838b8f7c67043616dd3e6b89040a10d3608c39b09e4c64b565a8a9cd",
+          "9c7ba509db94b6b1520111abe85164aef24bf0b59a4b93e32711b1fb10284e14",
+          "285163acb98be75a85e8bbcec1495d7e1e13403dcd7597229e942e1057e2f35f",
+          "b4c9eabfe228ca36d9803bae49612d8c86263d7a28898c233576d726894b4f84",
+          "8fcee5d7d335587d53dbec485e0559825a33bd85c9bc0ba8bf3fa296b27881b0",
+          "9540001139454edaa3648dd8277e41c4d0227d727bb43c09288761b89ac087ba"
         ],
         "fpsByRole": {
           "ambient": 8.0,
-          "ready": 8.0
+          "ready": 8.0,
+          "near": 8.0,
+          "entrance": 10.0,
+          "attackThrust": 12.0,
+          "walk": 10.0,
+          "dodge": 10.0,
+          "duck": 10.0,
+          "attackOverhead": 12.0
         },
         "wholePixelYShifts": {
           "ambient": [
@@ -20000,6 +21693,104 @@
             -1,
             0,
             0
+          ],
+          "near": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "entrance": [
+            0,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -1
+          ],
+          "attackThrust": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "walk": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dodge": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "duck": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attackOverhead": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
           ]
         },
         "pages": [
@@ -20008,8 +21799,64 @@
             "sha256": "900ce9475a7cd3db45448ef74ec5f035215ac9674b2c8a92a74761581764c21f",
             "start": 12,
             "rows": 3
+          },
+          {
+            "file": "vector-000100-near.webp",
+            "sha256": "8ab0b3a30eab080a3c8660a3595377ead4e0815e8623d66cb873721be6b562c6",
+            "start": 24,
+            "rows": 3
+          },
+          {
+            "file": "vector-000100-entrance.webp",
+            "sha256": "7be2b1c08b36efd484449ab9bffdfee5ff738b070b2afd20154f2f386da0c344",
+            "start": 36,
+            "rows": 3
+          },
+          {
+            "file": "vector-000100-attackThrust.webp",
+            "sha256": "7ffa52301950a05a140d8c50ebc5a9635d65b3c2ca2570efb02312ba8bf19544",
+            "start": 48,
+            "rows": 3
+          },
+          {
+            "file": "vector-000100-walk.webp",
+            "sha256": "b79d6d0fcccefbaf326ba660f0dd0a1e6ba668d5d1ce7d8f08c6fcbf9b036ca2",
+            "start": 60,
+            "rows": 3
+          },
+          {
+            "file": "vector-000100-dodge.webp",
+            "sha256": "43b316a6ba37dff3f717e11eb86fff5ad74998796fdeefdc94ea37d8bcb0c445",
+            "start": 72,
+            "rows": 3
+          },
+          {
+            "file": "vector-000100-duck.webp",
+            "sha256": "510ad89f05608f54dab4c6fd4f1841400491c76dd16637ffb450bb47b9a2315a",
+            "start": 84,
+            "rows": 3
+          },
+          {
+            "file": "vector-000100-attackOverhead.webp",
+            "sha256": "603394dfc9079eb167113630dd9d33bd3556a5cfdd6f71b88dd846366f648fb1",
+            "start": 96,
+            "rows": 3
           }
-        ]
+        ],
+        "timing": {
+          "attackThrust": {
+            "contactSlot": 6
+          },
+          "dodge": {
+            "contactSlot": 6
+          },
+          "duck": {
+            "contactSlot": 5
+          },
+          "attackOverhead": {
+            "contactSlot": 6
+          }
+        }
       }
     }
   }
