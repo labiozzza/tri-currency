@@ -245,3 +245,13 @@ dialog article{padding:12px}.game-settings{width:320px}.settings-row{display:fle
 @media(max-width:370px){.spellbook-grid{grid-template-columns:1fr}}
 
 .spellbook-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 0 6px}.spellbook-tabs button{font-size:12px;min-height:30px;padding:4px;border:1px solid #8e8051}.spellbook-tabs button[aria-pressed=true]{border-color:#dfc68b;background:#64552e;color:#f8e5b4}.spell-card[hidden]{display:none}
+
+/* Command jewelry/inventory: compact in-game modal, never alters class sprites. */
+.char-buttons .artifact-open{border:1px solid #bba46c;color:#f0d393;background:#473e29;font-weight:700}
+.artifact-note{font-size:12px;color:#d4c9a7;margin:0 0 7px;line-height:1.3}
+.artifact-summary{border:1px solid #8e8051;border-radius:4px;padding:7px;margin-bottom:7px;background:#253d2c;color:#d6eac0}.artifact-summary b,.artifact-summary small{display:block;line-height:1.3}.artifact-summary small{font-size:11px}
+.artifact-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.artifact-slot{padding:5px 3px;min-height:48px;white-space:normal;text-align:center}.artifact-slot b,.artifact-slot small{display:block;font-size:10px;line-height:1.2;overflow-wrap:anywhere}.artifact-slot[aria-pressed=true]{outline:1px solid #f1d18c;background:#625035;color:#fff0c0}
+.artifact-slot-title{display:flex;align-items:center;justify-content:space-between;margin:7px 0 4px;color:#ebd399}.artifact-slot-title .action{min-height:28px}
+.artifact-list{display:grid;gap:5px;margin-bottom:8px}.artifact-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;border:1px solid #827448;background:#26352d;padding:7px;border-radius:4px}.artifact-card b,.artifact-card small{display:block;line-height:1.25;font-size:12px}.artifact-card .artifact-delta{color:#abd79c;font-size:11px}.artifact-card .action{min-height:32px;font-size:11px}.artifact-card.chosen{border-color:#95b77a}.artifact-card.locked{opacity:.61}
+.test-artifact-panel{margin-top:8px;padding:6px;border:1px solid #8f7850;border-radius:4px}.test-artifact-panel summary{color:#ebd399;font-weight:bold}.test-artifact-panel input[type=checkbox]{width:auto!important;margin:4px 6px 4px 0!important}.test-artifact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.test-artifact-grid label{font-size:11px;min-width:0}.test-artifact-grid select{display:block;width:100%;min-width:0;font-size:11px}.unit-info-artifacts{font-size:11px;color:#f0dfa6;margin:5px 0;line-height:1.3}
+@media(max-width:500px){.artifact-slots{grid-template-columns:repeat(3,minmax(0,1fr))}.artifact-card{padding:6px}.test-artifact-grid{grid-template-columns:1fr}}

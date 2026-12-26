@@ -139,6 +139,47 @@ export function recoverHero(s,id,rng=Math.random){migrateHeroes(s);if(s.battle)r
  while(s.team.length<5&&s.roster.filter(x=>!x.dead).length<50){const v=makeUnit(s.next++,rng);s.roster.push(v);s.team.push(v.id)}
  syncSquad(s);return true
 }
+// Unique artifacts are a small persistent command inventory, separate from
+// professions/skill equipment. The item key is its unique identity, not loot
+// copied into a unit's mutable base stat block.
+export const ARTIFACT_SCHEMA=1;
+export const ARTIFACT_SLOTS={weapon:{label:'Оружие',icon:'⚔'},armor:{label:'Одежда',icon:'⬟'},head:{label:'Голова',icon:'♛'},ring:{label:'Кольцо',icon:'◉'},amulet:{label:'Амулет',icon:'◇'}};
+export const ARTIFACT_CAPS={hp:12,str:5,dex:4,def:5,int:6};
+export const ARTIFACTS={
+ roadBlade:{slot:'weapon',name:'Клинок дозора',bonus:{str:2},starter:true},
+ runeRod:{slot:'weapon',name:'Рунный жезл',bonus:{int:2}},
+ captainBlade:{slot:'weapon',name:'Клинок дружинника',bonus:{str:3,dex:1}},
+ scoutCloak:{slot:'armor',name:'Плащ дозорного',bonus:{def:2,hp:4},starter:true},
+ oathMail:{slot:'armor',name:'Кольчуга обета',bonus:{def:3,hp:2}},
+ pilgrimMantle:{slot:'armor',name:'Мантия знака',bonus:{def:1,int:2}},
+ bronzeCirclet:{slot:'head',name:'Бронзовый обруч',bonus:{int:1,def:1},starter:true},
+ dawnDiadem:{slot:'head',name:'Диадема рассвета',bonus:{int:2}},
+ sentryHelm:{slot:'head',name:'Шлем хранителя',bonus:{def:2,str:1}},
+ trailRing:{slot:'ring',name:'Кольцо разведчика',bonus:{dex:1},starter:true},
+ focusRing:{slot:'ring',name:'Кольцо сосредоточения',bonus:{int:2}},
+ steadyRing:{slot:'ring',name:'Кольцо верной руки',bonus:{dex:2}},
+ oakCharm:{slot:'amulet',name:'Оберег дубравы',bonus:{hp:4},starter:true},
+ heartStone:{slot:'amulet',name:'Камень стойкости',bonus:{hp:6,def:1}},
+ morningStar:{slot:'amulet',name:'Подвеска утренней звезды',bonus:{hp:3,int:1}}
+};
+const STARTER_ARTIFACTS=Object.keys(ARTIFACTS).filter(k=>ARTIFACTS[k].starter);
+const ALL_ARTIFACTS=Object.keys(ARTIFACTS);
+const REWARD_ARTIFACTS=['runeRod','focusRing','dawnDiadem','pilgrimMantle','captainBlade','oathMail','steadyRing','sentryHelm','heartStone','morningStar'];
+function validArtifactKit(kit){return Object.fromEntries(Object.entries(kit||{}).filter(([slot,key])=>ARTIFACTS[key]?.slot===slot&&ARTIFACT_SLOTS[slot]))}
+export function artifactBonus(u){const sum={hp:0,str:0,dex:0,def:0,int:0};if(u?.undead)return sum;if(u?.illusion){for(const k of Object.keys(sum))sum[k]=Math.max(0,Math.min(ARTIFACT_CAPS[k],Number(u.illusionArtifactBonus?.[k])||0));return sum}for(const key of Object.values(validArtifactKit(u?.artifactKit)))for(const [k,n] of Object.entries(ARTIFACTS[key].bonus))sum[k]+=n;for(const k of Object.keys(sum))sum[k]=Math.min(ARTIFACT_CAPS[k],sum[k]);return sum}
+export function migrateArtifacts(s){if(!s||!Array.isArray(s.roster))return false;const old=s.artifactInventory,changed=old?.schema!==ARTIFACT_SCHEMA;
+ if(changed)s.artifactInventory={schema:ARTIFACT_SCHEMA,owned:[...STARTER_ARTIFACTS],nextEncounter:1,claimed:[]};
+ const bank=s.artifactInventory;bank.owned=[...new Set([...STARTER_ARTIFACTS,...(Array.isArray(bank.owned)?bank.owned:[]).filter(k=>ARTIFACTS[k])])];bank.nextEncounter=Math.max(1,Math.floor(Number(bank.nextEncounter)||1));bank.claimed=[...new Set((Array.isArray(bank.claimed)?bank.claimed:[]).filter(n=>Number.isInteger(n)&&n>0))].slice(0,REWARD_ARTIFACTS.length);bank.nextEncounter=Math.max(bank.nextEncounter,...bank.claimed.map(n=>n+1));const owners=[...s.roster,...(s.heroes||[])].sort((a,b)=>(b.id===s.leaderId?1:0)-(a.id===s.leaderId?1:0));const used=new Set();for(const u of owners){if(!u.artifactKit)continue;if(u.dead&&!immortalHero(u)){delete u.artifactKit;continue}const kit={};for(const [slot,key] of Object.entries(validArtifactKit(u.artifactKit))){if(bank.owned.includes(key)&&!used.has(key)){kit[slot]=key;used.add(key)}}if(Object.keys(kit).length)u.artifactKit=kit;else delete u.artifactKit}
+ return changed
+}
+export function artifactOwner(s,key){return [...(s.roster||[]),...(s.heroes||[])].find(u=>!u.dead&&Object.values(validArtifactKit(u.artifactKit)).includes(key))||null}
+export function canManageArtifacts(s,u){return !!(u&&!s.battle&&activeLeader(s)?.id===u.id&&!u.dead&&!u.training&&u.heroStatus!=='tavern')}
+export function equipArtifact(s,id,key){const u=findRosterUnit(s,id),item=ARTIFACTS[key];if(!canManageArtifacts(s,u)||!item)return false;migrateArtifacts(s);if(!s.artifactInventory.owned.includes(key))return false;const prev=artifactOwner(s,key);if(prev&&prev.id!==id){delete prev.artifactKit[item.slot];if(!Object.keys(prev.artifactKit).length)delete prev.artifactKit}u.artifactKit??={};u.artifactKit[item.slot]=key;return true}
+export function unequipArtifact(s,id,slot){const u=findRosterUnit(s,id);if(!canManageArtifacts(s,u)||!ARTIFACT_SLOTS[slot]||!u.artifactKit?.[slot])return false;delete u.artifactKit[slot];if(!Object.keys(u.artifactKit).length)delete u.artifactKit;return true}
+export function artifactCompare(u,key){const item=ARTIFACTS[key];if(!u||!item)return null;const before=stats(u),kit={...(u.artifactKit||{}),[item.slot]:key},after=stats({...u,artifactKit:kit});return {before,after,delta:Object.fromEntries(Object.keys(ARTIFACT_CAPS).map(k=>[k,Number((after[k]-before[k]).toFixed(2))]))}}
+export function artifactRewardPreview(s,b=s.battle){const bank=s.artifactInventory;if(!bank||!b?.artifactCampaign||b.testMode||b.phase!=='done'||b.result!=='victory'||!b.leaderId||!b.commandEvents?.meaningful||!Number.isInteger(b.artifactEncounter)||bank.claimed.includes(b.artifactEncounter))return null;return REWARD_ARTIFACTS.find(key=>!bank.owned.includes(key))||null}
+function grantArtifactReward(s,b){const key=artifactRewardPreview(s,b);if(!key)return null;s.artifactInventory.owned.push(key);s.artifactInventory.claimed.push(b.artifactEncounter);return key}
+export function applyTestArtifacts(s,kit){if(s.battle||!activeLeader(s)||!kit)return false;migrateArtifacts(s);s.artifactInventory.owned=[...ALL_ARTIFACTS];const u=activeLeader(s);delete u.artifactKit;for(const key of Object.values(validArtifactKit(kit)))equipArtifact(s,u.id,key);return true}
 export function battleParty(s){const followers=s.team.map(id=>s.roster.find(u=>u.id===id)).filter(u=>u&&!u.dead&&!u.training).slice(0,5),leader=activeLeader(s);return leader?[leader,...followers.filter(u=>u.id!==leader.id)]:followers}
 
 // Later ranks require significantly more battles and are worth protecting.
@@ -146,13 +187,13 @@ export function battleParty(s){const followers=s.team.map(id=>s.roster.find(u=>u
 // This applies equally to both sides and leaves skill, armor and flank rules.
 export const levelHealthBonus=l=>{const n=Math.max(0,Math.min(MAX_LEVEL,Math.floor(Number(l)||0)));return 4*n+Math.round(1.2*n*(n-1))};
 export function stats(u){
- let s=u.skills,b=u.stats,l=XP(u.xp),t=u.traits;
- const speed=Math.max(2,b.dex+(t.includes('fast')?4:0)+(s.assassin||0)-(s.defense>=3?3:0)+effectModifier(u,'speed'));
- let hp=b.hp+levelHealthBonus(l)+(t.includes('tough')?10+l*3:0)+(s.defense>=3?10:0);
- return {hp,str:b.str+l*.6,dex:b.dex+(s.assassin||0),int:b.int+l*.7+(t.includes('keen')?2:0),
-  def:Math.max(0,b.def+([0,2,6,13][s.defense||0])+(t.includes('resolute')?2:0)+effectModifier(u,'def')),speed,move:Math.max(2,Math.min(5,1+Math.floor(speed/4))),
-  init:speed,hit:Math.max(.05,Math.min(.96,Math.min(.92,.72+b.dex*.008+s.melee*.05+(t.includes('precise')?.06:0))+effectModifier(u,'hit'))),
-  dodge:Math.max(0,Math.min(.35,.035+b.dex*.006+(s.defense>=1?.08:0)+(s.assassin||0)*.02+effectModifier(u,'dodge')))};
+ let s=u.skills,b=u.stats,l=XP(u.xp),t=u.traits,gear=artifactBonus(u),dex=b.dex+gear.dex;
+ const speed=Math.max(2,dex+(t.includes('fast')?4:0)+(s.assassin||0)-(s.defense>=3?3:0)+effectModifier(u,'speed'));
+ let hp=b.hp+gear.hp+levelHealthBonus(l)+(t.includes('tough')?10+l*3:0)+(s.defense>=3?10:0);
+ return {hp,str:b.str+gear.str+l*.6,dex:dex+(s.assassin||0),int:b.int+gear.int+l*.7+(t.includes('keen')?2:0),
+  def:Math.max(0,b.def+gear.def+([0,2,6,13][s.defense||0])+(t.includes('resolute')?2:0)+effectModifier(u,'def')),speed,move:Math.max(2,Math.min(5,1+Math.floor(speed/4))),
+  init:speed,hit:Math.max(.05,Math.min(.96,Math.min(.92,.72+dex*.008+s.melee*.05+(t.includes('precise')?.06:0))+effectModifier(u,'hit'))),
+  dodge:Math.max(0,Math.min(.35,.035+dex*.006+(s.defense>=1?.08:0)+(s.assassin||0)*.02+effectModifier(u,'dodge')))};
 }
 /* Data-driven class graph; no class fields are stored in a save. */
 const SCHOOL_ORDER=['melee','ranged','arcane','defense','assassin','support'];
@@ -403,16 +444,16 @@ function enemyFor(u,i,rng){
  return e;
 }
 export function beginBattle(state,rng=Math.random,options={}){
- let selected=battleParty(state);
+ migrateArtifacts(state);let selected=battleParty(state);
  if(!selected.length)return null;
  const custom=options.testEnemies;if(custom!==undefined&&(!Array.isArray(custom)||custom.length<1||custom.length>5||custom.some(x=>!vectorSkills(x?.key)||!Number.isInteger(x.level)||x.level<totalSkills({skills:vectorSkills(x.key)})||x.level>MAX_LEVEL)))return null;
  const units=[];
  selected.forEach((u,i)=>{
   let row=Math.floor((ROWS-selected.length)/2)+i;
-  units.push(battleUnit(u,0,axial(i%2,row)));if(!custom)units.push(battleUnit(enemyFor(u,i,rng),1,axial(COLS-1-i%2,row)));
+  units.push(battleUnit(u.id===state.leaderId?u:{...u,artifactKit:undefined},0,axial(i%2,row)));if(!custom)units.push(battleUnit(enemyFor(u,i,rng),1,axial(COLS-1-i%2,row)));
  });
  if(custom)custom.forEach((x,i)=>{const e=makeUnit(i,rng,'test-e');e.skills=vectorSkills(x.key);e.xp=x.level*XP_STEP;e.name=classTitle(e)+' '+(i+1);units.push(battleUnit(e,1,axial(COLS-1-i%2,Math.floor((ROWS-custom.length)/2)+i)))});
- const b={units,...(activeLeader(state)?{leaderId:state.leaderId}:{}),arena:rng()<.5?'arena':'arena-forest',cover:[axial(4,1),axial(6,4)],round:1,turns:[],cursor:0,phase:'playing',log:['Войска заняли позиции. Выберите гекс или действие.'],nextSummon:0,result:null};
+ const b={units,...(activeLeader(state)?{leaderId:state.leaderId}:{}),...(!custom&&activeLeader(state)?{artifactCampaign:true,artifactEncounter:state.artifactInventory.nextEncounter++}:{}),arena:rng()<.5?'arena':'arena-forest',cover:[axial(4,1),axial(6,4)],round:1,turns:[],cursor:0,phase:'playing',log:['Войска заняли позиции. Выберите гекс или действие.'],nextSummon:0,result:null};
  if(NECRO_PERSIST)for(const owner of units.filter(x=>x.side===0&&necroRank(x)>=2)){const roster=selected.find(x=>x.id===owner.id);for(const saved of retainedMinions(roster).slice(0,NECRO_CAP)){
   const spots=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},(_,c)=>axial(c,r))).flat().filter(p=>!occupied(b,p)&&(!options.deploy||offset(p.q,p.r).c<3)).sort((a,z)=>dist(owner,a)-dist(owner,z)||a.r-z.r||a.q-z.q);if(!spots.length)break;
   let v=battleUnit(saved,0,spots[0]);v.hp=Math.max(1,Math.min(saved.hp,saved.maxHp));v.maxHp=saved.maxHp;v.id='undead-'+b.nextSummon;v.raisedOrder=b.nextSummon++;v.undead=saved.undead||'skeleton';v.ownerId=owner.id;v.summoned=true;v.heals=0;units.push(v);
@@ -606,7 +647,7 @@ export function summon(b,u,t,point=illusionPosition(b,u,t)){
  const seq=b.nextSummon??0;b.nextSummon=seq+1;
  const source={id:'illusion-'+seq,name:'Иллюзия · '+t.name,skills:clone(t.skills),stats:clone(t.stats),traits:clone(t.traits||[]),xp:t.xp||0,dead:false,training:null};
  const v=battleUnit(source,u.side,point);
- Object.assign(v,{summoned:true,illusion:true,illusionSource:t.id,illusionClass:unitClass(t),illusionFamily:family(t),illusionVisualFamily:sharedFallbackFamily(t),illusionPureMagic:pureMagicProfile(t),illusionVector:vectorKey(t),illusionHeroArtKey:immortalHero(t)?'hero-'+t.heroId:null,illusionAttack:illusionBasicAttack(t),illusionDamageCap:25+XP(u.xp)*2,ownerId:u.id,hp:1,maxHp:1,heals:0,facing:u.facing});
+ Object.assign(v,{summoned:true,illusion:true,illusionSource:t.id,illusionClass:unitClass(t),illusionFamily:family(t),illusionVisualFamily:sharedFallbackFamily(t),illusionPureMagic:pureMagicProfile(t),illusionVector:vectorKey(t),illusionHeroArtKey:immortalHero(t)?'hero-'+t.heroId:null,illusionAttack:illusionBasicAttack(t),illusionArtifactBonus:artifactBonus(t),illusionDamageCap:25+XP(u.xp)*2,ownerId:u.id,hp:1,maxHp:1,heals:0,facing:u.facing});
  v.status={expires:ILLUSION_TTL};b.units.push(v);u.status.summoned=true;u.actions++;xpFor(u,15);addLog(b,u.name+' создаёт иллюзию '+t.name+'. '+ACTIONS[v.illusionAttack][0]+'; исчезнет после первой атаки или попадания.');commandEvent(b,u,{effect:true});return v;
 }
 // Old in-progress generic spirits lacked a source to copy. Retain their genuine
@@ -626,7 +667,7 @@ export function necroRaise(b,u,c,action='raise'){
  const nr=necroRank(u),active=necroMinions(b,u),seq=b.nextSummon??0;b.nextSummon=seq+1;
  let v;
  if(action==='reanimate'){
-  v=battleUnit(c,u.side,{q:c.q,r:c.r});v.originalFamily=c.originalFamily||family(c);v.originalClass=c.originalClass||unitClass(c);v.originalName=c.originalName||c.name;v.undead='warrior';v.name=v.originalName+' · нежить';v.maxHp=v.hp=Math.max(1,c.maxHp);v.skills=clone(c.skills);v.earned=0;v.heals=0;
+  v=battleUnit(c,u.side,{q:c.q,r:c.r});v.originalFamily=c.originalFamily||family(c);v.originalClass=c.originalClass||unitClass(c);v.originalName=c.originalName||c.name;v.undead='warrior';v.name=v.originalName+' · нежить';delete v.artifactKit;v.maxHp=v.hp=Math.max(1,c.artifactKit?stats({...c,artifactKit:undefined}).hp:c.maxHp);v.skills=clone(c.skills);v.earned=0;v.heals=0;
  }else{
   const e=makeUnit(seq,()=>.5,'skeleton');e.name='Скелет';e.xp=0;e.traits=[];e.skills=emptySkills();e.skills.melee=1;e.stats={hp:25,str:8,dex:8,def:3,int:0};v=battleUnit(e,u.side,{q:c.q,r:c.r});v.undead='skeleton';v.maxHp=v.hp=25;if(nr===1)v.battleOnly=true;
  }
@@ -647,11 +688,11 @@ export function turnEnd(b){
 }
 export function finishBattle(state){
  const b=state.battle;if(!b||b.phase!=='done')return null;
- const result={result:b.result,round:b.round,fallen:[],retreated:[],experience:0,at:Date.now()};matureBonds(state,b);const commandGain=matureCommand(state,b);if(commandGain)result.commandGain=commandGain;
+ const result={result:b.result,round:b.round,fallen:[],retreated:[],experience:0,at:Date.now()};migrateArtifacts(state);const artifact=grantArtifactReward(state,b);if(artifact)result.artifactReward=artifact;matureBonds(state,b);const commandGain=matureCommand(state,b);if(commandGain)result.commandGain=commandGain;
  for(const v of b.units.filter(u=>u.side===0&&!u.summoned)){
   const u=findRosterUnit(state,v.id);if(!u)continue;
   if(immortalHero(u)){u.dead=false;u.training=null;delete u.unconscious;if(v.hp<=0){(result.unconscious??=[]).push(u.name);delete u.boundSkeletons;delete u.boundMinions;}if(b.result==='defeat'){delete u.boundSkeletons;delete u.boundMinions;u.heroStatus='tavern';(result.tavern??=[]).push(u.name);}else u.heroStatus='available';if(v.retreated)result.retreated.push(u.name);result.experience+=awardXP(u,(v.earned||0)+(!v.retreated&&b.result==='victory'?55:!v.retreated&&b.result==='draw'?35:0));if(v.hp<=0||b.result==='defeat')continue;}
-  if(v.hp<=0){u.dead=true;u.training=null;delete u.boundSkeletons;delete u.boundMinions;result.fallen.push(u.name);continue;}
+  if(v.hp<=0){u.dead=true;u.training=null;delete u.artifactKit;delete u.boundSkeletons;delete u.boundMinions;result.fallen.push(u.name);continue;}
   if(NECRO_PERSIST&&necroRank(v)>=2){delete u.boundSkeletons;u.boundMinions=necroMinions(b,v).filter(x=>!x.wild&&!x.battleOnly).map(x=>({name:x.name,traits:clone(x.traits),stats:clone(x.stats),skills:clone(x.skills),xp:x.xp,hp:x.hp,maxHp:x.maxHp,undead:x.undead,...(x.undead==='warrior'?{originalClass:x.originalClass,originalFamily:x.originalFamily,originalName:x.originalName}:{})}));}
   if(!immortalHero(u)){if(v.retreated){result.retreated.push(u.name);result.experience+=awardXP(u,v.earned||0);}else result.experience+=awardXP(u,Math.round(((v.earned||0)+(b.result==='victory'?55:b.result==='draw'?35:20))*(v.id!==b.leaderId&&perkActive(b,'leadership','mentor')?1.10:1)));}
  }
@@ -662,7 +703,7 @@ export function finishBattle(state){
 // Approximate one-round tactical value: effective recipients, relevance to current
 // combat, and no reward for refreshing an almost-full duration.
 export function bestStatusSpell(b,u,all=available(u)){let best=null;for(const a of all){if(!isSpell(a)||!spellReady(b,u,a))continue;const spec=SPELLS[a],mass=isMassSpell(a,u),eligible=spellTargets(b,u,a).filter(t=>usefulSpellTarget(b,u,a,t));const value=t=>{const near=living(b).filter(v=>hostile(t,v)).some(v=>dist(t,v)<=stats(t).move+1),physical=!!(t.skills.melee||t.skills.ranged||t.skills.assassin),magic=!!t.skills.arcane;let v=(a==='bless'||a==='curse')?9+(physical||magic?3:0):a==='ward'||a==='frailty'?6+(near?3:0):a==='focus'||a==='blind'?7+(physical||magic?2:0):5+(near?0:3);if(t.status?.[a])v*=.35;if(t.summoned)v*=.65;if(t.hp/t.maxHp<.25)v*=.6;return v;};const ranked=eligible.map(t=>({t,score:value(t)})).sort((x,y)=>y.score-x.score||x.t.id.localeCompare(y.t.id));if(!ranked.length)continue;const score=(mass?ranked.reduce((n,t)=>n+t.score,0)*1.1:ranked[0].score)*(.7+.15*spellDurationInfo(b,u).turns);if(!best||score>best.score)best={action:a,target:ranked[0].t,score};}return best}
-export function bestIllusionChoice(b,u){let best=null;for(const t of illusionTargets(b,u)){const at=illusionPosition(b,u,t),attack=illusionBasicAttack(t),copy={...t,...at,id:'preview-copy',side:u.side,illusion:true,illusionFamily:family(t),illusionDamageCap:25+XP(u.xp)*2,status:{},summoned:true};const foes=living(b).filter(e=>hostile(u,e));let score=0;for(const foe of foes){const d=dist(at,foe),value=predict(copy,attack,foe,b).expectedDamage*(attack==='melee'&&d>1?Math.max(.25,1-d*.13):1);score=Math.max(score,value)}score+=8; // one successful incoming hit consumes the decoy
+export function bestIllusionChoice(b,u){let best=null;for(const t of illusionTargets(b,u)){const at=illusionPosition(b,u,t),attack=illusionBasicAttack(t),copy={...t,...at,id:'preview-copy',side:u.side,illusion:true,illusionFamily:family(t),illusionArtifactBonus:artifactBonus(t),illusionDamageCap:25+XP(u.xp)*2,status:{},summoned:true};const foes=living(b).filter(e=>hostile(u,e));let score=0;for(const foe of foes){const d=dist(at,foe),value=predict(copy,attack,foe,b).expectedDamage*(attack==='melee'&&d>1?Math.max(.25,1-d*.13):1);score=Math.max(score,value)}score+=8; // one successful incoming hit consumes the decoy
  if(!best||score>best.score)best={action:'summon',target:t,point:at,score}}return best}
 export function aiAction(b,u,rng=Math.random){
  const allies=living(b).filter(t=>!hostile(u,t)),opponents=living(b).filter(t=>hostile(u,t)),closest=u.wild?[...opponents].sort((a,z)=>dist(u,a)-dist(u,z)||a.id.localeCompare(z.id))[0]:null,enemies=u.wild?(closest?[closest]:[]):opponents;
