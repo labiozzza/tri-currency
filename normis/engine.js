@@ -524,14 +524,18 @@ export function shotProfile(b,u,a,t){const distance=dist(u,t),cells=LONG_RANGE.i
  const n=u.skills.ranged||0,ass=u.skills.assassin||0,arc=u.skills.arcane||0;
  const falloff=a==='shot'?[0,.06,.04,.025][n]||.06:a==='throw'?(ass>=3?.07:.09):a==='fire'?(arc>=3?.025:.04):0,ideal=a==='shot'?2+n:a==='throw'?3:4;
  const distancePenalty=LONG_RANGE.includes(a)?Math.max(0,distance-ideal)*falloff:0,coverPenalty=a==='shot'?Math.min(.45,terrain*.17+units*.10):a==='throw'?Math.min(.45,terrain*.20+units*.12):a==='fire'?Math.min(.35,terrain*.12+units*.05):0;
- return {distance,cells,terrain,units,distancePenalty,coverPenalty};}
+ return {distance,cells,terrain,units,distancePenalty,coverPenalty,closeShotMultiplier:a==='shot'&&distance===1?.20:1};}
 const FRIEND=['heal','cleanse'];
+// An enemy in melee reach pins a bow/crossbow shooter. Corpses, allies and retreating units do not engage.
+export function shotEngaged(b,u){return !!(b&&u&&living(b).some(v=>hostile(u,v)&&dist(u,v)===1));}
+export function distantShotBlocked(b,u,t){return !!(t&&dist(u,t)>1&&shotEngaged(b,u));}
 export function canTarget(b,u,a,t){
  if(b?.phase==='deploy'||!u||!t||t.hp<=0||u.hp<=0||u.retreated||t.retreated||u.actions||!available(u).includes(a))return false;
  if(a==='summon')return illusionEligible(b,u,t);if(['raise','reanimate'].includes(a))return false;
  if(isSpell(a))return spellReady(b,u,a)&&spellTargets(b,u,a).some(x=>x.id===t.id)&&(isMassSpell(a,u)||usefulSpellTarget(b,u,a,t));
  if(FRIEND.includes(a)){if(hostile(u,t))return false;if(a==='heal'&&(u.undead||t.undead||t.illusion||t.hp>=t.maxHp))return false;if(a==='cleanse'&&!hasCurse(t))return false}
  else if(!hostile(u,t))return false;
+ if(a==='shot'&&distantShotBlocked(b,u,t))return false;
  return dist(u,t)<=range(a,u);
 }
 export function opportunityDefenders(b,u,from,to){
@@ -582,7 +586,7 @@ export function canFlee(b,u){return !fleeReason(b,u)}
 export function fleeUnit(b,u){if(!canFlee(b,u)||current(b)!==u)return false;u.retreated=true;u.actions++;delete u.coverTarget;delete u.disengaging;const old=b.moraleMomentum?.[u.side]??0;b.moraleMomentum??={};b.moraleMomentum[u.side]=clampMorale(old+FLEE_MORALE);addLog(b,u.name+' покидает поле боя; мораль отряда '+(b.moraleMomentum[u.side]-old)+'.');advanceTurn(b);return true}
 export function predict(u,a,t,battle=null,opts={}){
  const s=stats(u),v=stats(t),f=flank(u,t),m=u.skills,b=t.skills,morale=moraleProfile(u,battle);
- const profile=shotProfile(battle,u,a,t),floor=LONG_RANGE.includes(a)?.05:.20;const raw=s.hit+morale.hit+(opts.reaction&&u.side===0&&!u.summoned&&!u.undead&&perkActive(battle,'tactics','intercept')?.05:0)+(a==='shot'?m.ranged*.025:0)+(a==='fire'?.10:0)-(a==='shot'&&dist(u,t)===1?.14:0)-profile.distancePenalty-profile.coverPenalty;const aim=Math.max(floor,Math.min(.96,raw)),hit=Math.max(floor,Math.min(.96,raw-v.dodge));
+ const profile=shotProfile(battle,u,a,t),floor=LONG_RANGE.includes(a)?.05:.20;const raw=s.hit+morale.hit+(opts.reaction&&u.side===0&&!u.summoned&&!u.undead&&perkActive(battle,'tactics','intercept')?.05:0)+(a==='shot'?m.ranged*.025:0)+(a==='fire'?.10:0)-profile.distancePenalty-profile.coverPenalty;const aim=Math.max(floor,Math.min(.96,raw))*profile.closeShotMultiplier,hit=Math.max(floor,Math.min(.96,raw-v.dodge))*profile.closeShotMultiplier;
  let base=a==='melee'?s.str+[0,5,10,16][m.melee]:a==='shot'?s.dex*.65+8+5*m.ranged:a==='throw'?s.dex+6:a==='fire'?s.int+12+4*m.arcane:0;
  if(u.illusion)base=Math.min(base*.75,u.illusionDamageCap||34);if(u.status.curse)base*=.75;if(u.status.bless)base*=1.20;base*=morale.damage;
  const mult=['melee','throw','shot'].includes(a)?f.mult:1;
@@ -731,7 +735,7 @@ export function aiAction(b,u,rng=Math.random){
   if(!u.moved&&LONG_RANGE.includes(best.action)){
    // Seek a firing hex only when its advantage beats the actual shot now.
    const now=predict(u,best.action,best.target,b),base=now.expectedDamage;
-   let upgrade=null;for(const path of paths(b,u).values()){if(!path.length)continue;const p=path.at(-1),v={...u,...p};
+   let upgrade=null;for(const path of paths(b,u).values()){if(!path.length)continue;const p=path.at(-1),v={...u,...p};if(!canTarget(b,v,best.action,best.target))continue;
     const z=predict(v,best.action,best.target,b),gain=z.expectedDamage-base-path.length*.4-opportunityRisk(b,u,path).expected*.9;
     if(gain>4&&(!upgrade||gain>upgrade.gain))upgrade={action:'move',path,gain};}
    if(upgrade)return {...upgrade,disengage:b.tacticsVersion===TACTICS_VERSION&&specialReady(b,u,'disengage')&&opportunityRisk(b,u,upgrade.path).count>0};
