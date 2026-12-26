@@ -304,3 +304,5 @@ dialog article{padding:12px}.game-settings{width:320px}.settings-row{display:fle
 #modal.leader-modal article>header{margin-bottom:5px;padding-bottom:5px}
 #modal.leader-modal #modalBody{max-height:calc(100vh - 63px);max-height:calc(100dvh - 63px)}
 @media(max-height:430px) and (orientation:landscape){#modal.leader-modal article{padding:5px 8px}#modal.leader-modal article>header{margin-bottom:3px;padding-bottom:3px;min-height:29px}#modal.leader-modal #modalTitle{font-size:20px}#modal.leader-modal #closeModal{min-height:27px;height:27px;font-size:18px}#modal.leader-modal #modalBody{max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);padding:2px 1px}.leader-dossier{padding:2px}.leader-tabs{margin-bottom:3px}.leader-tab{min-height:25px;padding:3px 5px}.leader-squad{padding:3px 4px}.leader-squad-unit{min-height:28px}}
+
+.exact-pack-button{display:block;margin:3px 0 2px;padding:3px 6px;min-height:24px;font-size:10px;color:#f3dba2;background:#3f4b34;border:1px solid #b69a61;border-radius:3px;white-space:normal}
