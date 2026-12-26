@@ -6,14 +6,14 @@
 <main id="camp" data-camp-view="profile">
  <nav id="campTabs" class="camp-tabs" aria-label="Разделы лагеря"><button data-camp-tab="roster">♟ Воины</button><button data-camp-tab="profile" class="active">◈ Герой</button><button data-camp-tab="skills">✦ Навыки</button><button data-camp-tab="chronicle">▤ Летопись</button></nav>
  <div class="camp-grid">
-  <section class="roster-panel"><header><h2>Воины</h2><button id="recruit" class="small" title="Нанять воина" aria-label="Нанять воина">＋</button></header><div class="roster-controls"><input id="search" placeholder="Поиск" autocomplete="off" aria-label="Поиск"><select id="filter" aria-label="Фильтр"><option value="alive">Живые</option><option value="all">Все</option><option value="team">Отряд</option><option value="dead">Павшие</option><option value="training">Тренировка</option></select></div><div id="roster" role="list"></div></section>
+  <section class="roster-panel"><header><h2>Воины</h2><button id="recruit" class="small" title="Нанять воина" aria-label="Нанять воина">＋</button></header><div class="roster-controls"><input id="search" placeholder="Поиск" autocomplete="off" aria-label="Поиск"><select id="filter" aria-label="Фильтр"><option value="alive">Живые</option><option value="all">Все</option><option value="team">Отряд</option><option value="dead">Павшие</option><option value="training">Тренировка</option><option value="heroes">Герои / таверна</option></select></div><div id="roster" role="list"></div></section>
   <section class="character-panel">
    <div id="character"></div>
    <section class="skills-section"><header><h2>Пути мастерства</h2><span id="skillCounter"></span></header><div id="skills"></div></section>
    <section id="chronicle"><header><h2>Летопись отряда</h2></header><div id="campStats"></div><div id="history"></div></section>
   </section>
  </div>
- <footer class="squad-panel"><div class="party-title"><h2>Боевой отряд</h2><span id="teamCount" class="pill"></span></div><div id="squad"></div><div class="party-actions"><button id="start" class="main-btn" type="button">⚔ Найти противника</button><button id="continue" class="main-btn hidden" type="button">↪ Продолжить бой</button><button id="testBattle" class="action" type="button">Тестовый бой</button></div></footer>
+ <footer class="squad-panel"><div class="party-title"><h2>Боевой отряд</h2><span id="teamCount" class="pill"></span><button id="heroHall" class="small" type="button" aria-label="Герои и отряды">♛ Лидеры</button></div><div id="squad"></div><div class="party-actions"><button id="start" class="main-btn" type="button">⚔ Найти противника</button><button id="continue" class="main-btn hidden" type="button">↪ Продолжить бой</button><button id="testBattle" class="action" type="button">Тестовый бой</button></div></footer>
 </main>
 <main id="battle" class="hidden">
  <div id="battlefield" data-arena="arena"><canvas id="field" width="1160" height="620" aria-label="Поле боя"></canvas><div id="roundTag"></div><div id="rotateHint" aria-hidden="true">↻ Поверните экран для большого поля</div><div id="battleResult" class="hidden"></div><aside id="unitInfo" class="hidden" role="dialog" aria-label="Сведения о бойце"></aside></div>
