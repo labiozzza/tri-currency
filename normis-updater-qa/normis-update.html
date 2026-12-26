@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17251e"><title>Нормисы · Обновление</title>
+<style>html{background:#15221b;color:#e8d8ae;font:16px system-ui,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}main{box-sizing:border-box;width:min(92vw,480px);padding:24px;border:1px solid #a69261;border-radius:12px;background:#23382b;box-shadow:0 12px 40px #0005}h1{font:700 29px Georgia,serif;color:#f4d68f;margin:0 0 15px}p{line-height:1.55}.status{border:1px solid #9a8d62;border-radius:6px;padding:12px;color:#e9cf9d}.status.ready{color:#c6f4bd;border-color:#78cb96;background:#163823}.status.fail{color:#ffd7a3;background:#492e22}.version{font-size:12px;opacity:.8}button,a{display:inline-block;font:600 16px system-ui,sans-serif;padding:12px 17px;border-radius:5px;border:1px solid #dabd83;color:#1b271f;background:#e6c982;cursor:pointer;text-decoration:none}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}.hint{color:#c7c9ae;font-size:13px}</style>
+</head><body><main>
+<h1>◈ Нормисы</h1><p>Обновление и офлайн-подготовка</p>
+<p id="status" class="status" role="status" aria-live="polite">Проверяю новую версию…</p>
+<p class="version" id="version"></p>
+<button id="retry" type="button" disabled>Повторить проверку</button>
+<a id="open" href="./normis/" hidden>Открыть игру →</a>
+<p class="hint">Обновляйтесь в той же вкладке; закройте другие окна игры до начала новой партии. Не закрывайте эту страницу до зелёного подтверждения. Отряд, опыт и бой сохраняются. Удалять игру не нужно.</p>
+</main><script>
+(function(){
+"use strict";
+var status=document.getElementById('status'),version=document.getElementById('version'),retry=document.getElementById('retry'),open=document.getElementById('open'),active=false;
+var scope=new URL('./normis/',location.href),delay=function(ms){return new Promise(function(resolve){setTimeout(resolve,ms)})};
+function show(text,mode){status.textContent=text;status.className='status'+(mode?' '+mode:'')}
+function limit(p,ms){return Promise.race([p,delay(ms).then(function(){throw Error('timeout')})])}
+function validManifest(m){if(!m||typeof m.release!=='string'||!(/^[a-f0-9]{16}$/).test(m.release)||!m.files||typeof m.files!=='object'||Array.isArray(m.files))return false;
+var keys=Object.keys(m.files);return keys.length>=5&&keys.length<=10000&&['index.html','app.js','style.css','engine.js','manifest.webmanifest'].every(function(k){return typeof m.files[k]==='string'})&&keys.every(function(k){return /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+$/.test(k)&&k.split('/').every(function(p){return p!=='.'&&p!=='..'})&&/^[a-f0-9]{64}$/.test(m.files[k])})}
+function ask(worker,type){return new Promise(function(resolve,reject){var c=new MessageChannel(),timer=setTimeout(function(){c.port1.close();reject(Error('worker timeout'))},3500);c.port1.onmessage=function(e){clearTimeout(timer);c.port1.close();resolve(e.data)};worker.postMessage({type:type},[c.port2])})}
+async function run(){
+ if(active)return;active=true;retry.disabled=true;open.hidden=true;show('Проверяю новую версию…');version.textContent='';
+ try {
+  if(!('serviceWorker'in navigator))throw Error('Для офлайн-игры нужен браузер с Service Worker.');
+  var mURL=new URL('release.json',scope);mURL.searchParams.set('_',Date.now().toString());
+  var resp=await limit(fetch(mURL.href,{cache:'no-store',credentials:'same-origin'}),15000);if(!resp.ok)throw Error('Сервер пока недоступен.');
+  var m=await resp.json();if(!validManifest(m))throw Error('Сервер вернул неполные данные версии. Повторите проверку позже.');
+  var count=Object.keys(m.files).length;version.textContent='Версия '+m.release+' · '+count+' файлов';
+  show('Проверяю целостность и загружаю игровые файлы…');
+  var swURL=new URL('sw.js',scope);swURL.searchParams.set('release',m.release);
+  var registration=await navigator.serviceWorker.getRegistration(scope.href),existing=registration&&(registration.installing||registration.waiting||registration.active);if(!existing||existing.scriptURL!==swURL.href)registration=await limit(navigator.serviceWorker.register(swURL.href,{scope:scope.href,updateViaCache:'none'}),30000);
+  var end=Date.now()+600000,lastError='',repair=false,tracked=registration.installing,settled=0;
+  while(Date.now()<end){
+   var worker=registration.active,installing=registration.installing||registration.waiting;
+   if(installing){tracked=installing;settled=0;try{var cacheName='normis:'+scope.href+m.release,keys=await caches.keys(),done=keys.indexOf(cacheName)>=0?(await (await caches.open(cacheName)).keys()).length:0;show((worker?'Обновление · старая версия сохранена · ':'Подготовка · ')+Math.min(done,count)+' / '+count+' файлов');}catch(e){show('Загружаю и проверяю файлы…')}await delay(1100);continue;}
+   if(worker){try{var r=await ask(worker,'CHECK');if(r&&r.release===m.release&&r.ready===true&&r.count===count&&Array.isArray(r.missing)&&r.missing.length===0&&worker.state==='activated'){show('✓ Обновление установлено. Игра готова офлайн.','ready');open.hidden=false;retry.disabled=false;active=false;return}
+    if(r&&r.release===m.release&&!r.ready&&!repair){repair=true;try{await limit(ask(worker,'REPAIR'),4000)}catch(e){}}
+    if(r&&r.release&&r.release!==m.release)show('Подготавливается новая версия. Старая сохранена до завершения…');
+   }catch(e){lastError=String(e)}}
+   if(tracked&&tracked.state==='redundant'&&++settled>=4)throw Error('Загрузка файлов прервана. Старая версия сохранена. Попробуйте ещё раз.');
+   await delay(1100);
+  }
+  if(registration.installing||registration.waiting){show('Загрузка продолжается. Нажмите «Повторить проверку», чтобы следить за ней; старая версия сохранена.');retry.disabled=false;active=false;return;}throw Error('Не удалось подтвердить готовность за 10 минут. Старая версия сохранена; повторите при устойчивом интернете.');
+ }catch(e){show('Не удалось завершить обновление. '+(e.message||'Проверьте интернет и повторите.'),'fail');retry.disabled=false;active=false}
+}
+retry.addEventListener('click',run);run();
+}());
+</script></body></html>
