@@ -214,3 +214,22 @@ dialog article{padding:12px}.game-settings{width:320px}.settings-row{display:fle
 .command-progress p{margin:8px 0;padding:7px;border-top:1px solid #c8b77c33}.command-progress button{display:inline-block;margin:4px 4px 2px 0;white-space:normal}.command-progress p small{display:block;line-height:1.35}.command-progress button:disabled{opacity:.55}
 
 .settings-offline-status{margin:8px 0;padding:8px;border:1px solid #a69a673c;border-radius:5px;white-space:normal;overflow-wrap:anywhere;line-height:1.4}.settings-offline-status.ready{color:#b9efb6;border-color:#78cb96}.settings-offline-status.fail{color:#ffcc9b;border-color:#c7985b}
+
+/* Commander skills: prominent dedicated view, does not share warrior points. */
+.char-buttons .command-open{border:1px solid #d9b974;color:#f5d99b;background:#394631;font-weight:700;grid-column:auto}
+.command-description{font-size:13px;line-height:1.45;color:#d8d0b5;margin:0 0 13px}
+.command-skill-grid{display:grid;gap:12px}
+.command-skill-card{padding:12px;border:1px solid #8e8051;border-radius:5px;background:#20362c}
+.command-skill-card header{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#f3d79b;margin-bottom:7px}
+.command-skill-card header span{font-size:11px;color:#cbbd94}
+.command-xp-line{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#f1d68f}
+.command-xpbar{height:8px;background:#121f18;border:1px solid #8b8158;border-radius:4px;overflow:hidden;margin:5px 0 8px}
+.command-xpbar i{display:block;height:100%;background:linear-gradient(90deg,#658b65,#e4c074)}
+.command-branch-note{font-size:12px;color:#d3ccb2;line-height:1.35;margin:5px 0 8px}
+.command-talent-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.command-talent{font-size:12px;text-align:left;min-width:0;min-height:58px;display:grid;gap:3px;align-content:start;padding:7px;white-space:normal;line-height:1.25;color:#eee2bc;border:1px solid #b7a16b;background:#33442e}
+.command-talent small{font-size:11px;line-height:1.3;color:inherit;white-space:normal}
+.command-talent:disabled:not(.chosen){opacity:.68}
+.command-talent.chosen{opacity:1;color:#cce6bc;border-color:#88b38a;background:#284532}
+.combat-meta .critical-hp{color:#ffb4a0!important;font-weight:800}
+@media(max-width:500px){.command-talent-options{grid-template-columns:1fr}.command-skill-card{padding:9px}.command-description{font-size:12px}}

@@ -58,21 +58,28 @@ export const HERO_DEFS=[
 export const immortalHero=u=>!!u?.immortal&&HERO_DEFS.some(d=>d.heroId===u.heroId&&u.id==='hero-'+d.heroId);
 export const COMMAND_BRANCHES={leadership:{label:'Лидерство',desc:'Завершённый настоящий бой с действиями отряда: 10 опыта, +5 за победу, +1 за выжившего подчинённого (макс. 5).'},tactics:{label:'Тактика',desc:'Подтверждённое добивание противника, результативный перехват/контратака, круговой удар или прикрытие: 2 опыта, макс. 20 за бой.'},medicine:{label:'Медицина',desc:'Реальное восстановление HP союзников: 1 опыт за 5 HP, макс. 20 за бой.'}};
 export const COMMAND_PERKS={leadership:{inspire:['Воодушевление','+4 начальной морали живым союзникам, кроме чёрных.'],mentor:['Наставник','+10% заработанного боевого опыта выжившим обычным бойцам, не отступившим.']},tactics:{vanguard:['Авангард','Командир может начать на одну колонку дальше при расстановке.'],intercept:['Перехват','+5 п.п. точности перехватов отряда, в рамках обычного лимита реакций.']},medicine:{healer:['Лекарь','+10% силы лечения командиром, не выше недостающего HP.'],care:['Забота','+5% силы лечения обычных союзников, не выше недостающего HP.']}};
-export function chooseCommandPerk(s,id,branch,perk){const u=findRosterUnit(s,id);if(!u||s.battle||u.dead||u.heroStatus==='tavern'||!u.command||!COMMAND_PERKS[branch]?.[perk]||(u.command.xp?.[branch]||0)<30||u.command.perks?.[branch])return false;(u.command.perks??={})[branch]=perk;return true}
+export function chooseCommandPerk(s,id,branch,perk){const u=findRosterUnit(s,id);if(!u||s.battle||u.dead||u.heroStatus==='tavern'||!u.command||!COMMAND_PERKS[branch]?.[perk]||(u.command.xp?.[branch]||0)<COMMAND_TALENT_XP||u.command.perks?.[branch])return false;(u.command.perks??={})[branch]=perk;return true}
 const perkActive=(b,branch,perk)=>b?.commandPerks?.[branch]===perk;
 const ordinaryBattleUnit=u=>!u.summoned&&!u.undead&&!immortalHero(u);
+export const COMMAND_TALENT_XP=30;
 const commandDefault=()=>({xp:{leadership:0,tactics:0,medicine:0},perks:{}});
+function normalizeCommand(u){if(!u)return;u.command??=commandDefault();u.command.xp??={};u.command.perks??={};for(const k of Object.keys(COMMAND_BRANCHES))if(!Number.isFinite(u.command.xp[k])||u.command.xp[k]<0)u.command.xp[k]=0;return u.command}
+export function commandProgress(u,branch){const xp=Math.max(0,Number(u?.command?.xp?.[branch])||0),perk=u?.command?.perks?.[branch]||null,unlocked=xp>=COMMAND_TALENT_XP;return {xp,threshold:COMMAND_TALENT_XP,level:unlocked?1:0,perk,unlocked,available:unlocked&&!perk&&!!u?.command}}
 function commandEvent(b,u,event={}){if(!b.leaderId||b.testMode||u.side!==0||u.summoned||u.undead)return;const j=b.commandEvents??={meaningful:0,tactics:0,healed:0};if(event.damage>0||event.heal>0||event.effect||event.special)j.meaningful++;if(event.kill&&!event.knockedOut||event.damage>0&&(event.reaction||event.counter||event.special==='sweep')||event.cover?.damage>0||event.special==='cover')j.tactics++;j.healed+=Math.max(0,event.heal||0)}
-function matureCommand(s,b){const u=b.leaderId&&findRosterUnit(s,b.leaderId),j=b.commandEvents;if(!u||b.testMode||!j?.meaningful)return;const survivors=b.units.filter(x=>x.side===0&&!x.summoned&&!x.undead&&!x.retreated&&x.hp>0&&x.id!==b.leaderId).length, gain={leadership:10+(b.result==='victory'?5:0)+Math.min(5,survivors),tactics:Math.min(20,j.tactics*2),medicine:Math.min(20,Math.floor(j.healed/5))};u.command??=commandDefault();for(const k of Object.keys(gain))u.command.xp[k]=(u.command.xp[k]||0)+gain[k];return gain}
+// The result screen and committed result use one pure calculation. Test
+// battles never award commander experience, and finishBattle clears the
+// battle atomically so a completed battle cannot award it twice.
+export function commandReward(b){const j=b?.commandEvents;if(!b?.leaderId||b.testMode||b.phase!=='done'||!j?.meaningful)return null;const survivors=b.units.filter(x=>x.side===0&&!x.summoned&&!x.undead&&!x.retreated&&x.hp>0&&x.id!==b.leaderId).length;return {leadership:10+(b.result==='victory'?5:0)+Math.min(5,survivors),tactics:Math.min(20,(j.tactics||0)*2),medicine:Math.min(20,Math.floor((j.healed||0)/5))}}
+function matureCommand(s,b){const u=b.leaderId&&findRosterUnit(s,b.leaderId),gain=commandReward(b);if(!u||!gain)return;normalizeCommand(u);for(const k of Object.keys(gain))u.command.xp[k]+=gain[k];return gain}
 
 export function findRosterUnit(s,id){return s.roster.find(u=>u.id===id)||(s.heroes||[]).find(u=>u.id===id)}
 export function activeLeader(s){const u=s.leaderId&&findRosterUnit(s,s.leaderId);return u&&!u.dead&&!u.training&&u.heroStatus!=='tavern'?u:null}
 const validFollower=(s,id)=>{const u=s.roster.find(x=>x.id===id);return !!u&&!u.dead&&!u.training};
 export function migrateHeroes(s){
  if(!s||!Array.isArray(s.roster))return false;
- if(s.heroSchema===HERO_SCHEMA&&Array.isArray(s.heroes)&&s.squads){normalizeHeroSquads(s);return false;}
+ if(s.heroSchema===HERO_SCHEMA&&Array.isArray(s.heroes)&&s.squads){normalizeHeroSquads(s);for(const u of s.heroes)normalizeCommand(u);for(const id of new Set([...Object.keys(s.squads),s.leaderId].filter(Boolean)))normalizeCommand(findRosterUnit(s,id));return false;}
  const old=Array.isArray(s.heroes)?s.heroes:[];s.heroes=HERO_DEFS.map(d=>{const before=old.find(x=>x.id==='hero-'+d.heroId&&x.heroId===d.heroId);if(before)return {...before,immortal:true,dead:false,heroStatus:before.heroStatus==='tavern'?'tavern':'available',command:before.command||commandDefault()};return {id:'hero-'+d.heroId,heroId:d.heroId,immortal:true,name:d.name,traits:[...d.traits],stats:{...d.stats},skills:vectorSkills(d.key),xp:totalSkills({skills:vectorSkills(d.key)})*XP_STEP,dead:false,training:null,heroStatus:'available',command:commandDefault()}});
- s.squads??={};s.leaderId??=null;s.heroSchema=HERO_SCHEMA;normalizeHeroSquads(s);
+ s.squads??={};s.leaderId??=null;s.heroSchema=HERO_SCHEMA;normalizeHeroSquads(s);for(const u of s.heroes)normalizeCommand(u);for(const id of new Set([...Object.keys(s.squads),s.leaderId].filter(Boolean)))normalizeCommand(findRosterUnit(s,id));
  // Existing battles and their initiative journals must remain unchanged.
  return true
 }
@@ -88,9 +95,9 @@ export function squadOwner(s,id){for(const [leaderId,sq] of Object.entries(s.squ
 export function canFollow(s,u){if(!u||immortalHero(u)||u.dead||u.training||s.battle||u.id===s.leaderId||s.squads?.[u.id]||squadOwner(s,u.id))return false;return s.team.includes(u.id)||s.team.length<5}
 export function toggleFollower(s,id){const u=findRosterUnit(s,id);if(!canFollow(s,u))return false;if(s.team.includes(id))s.team=s.team.filter(x=>x!==id);else s.team.push(id);syncSquad(s);return true}
 export function selectLeader(s,id){
- migrateHeroes(s);if(s.battle)return false;const u=findRosterUnit(s,id);if(!u||u.dead||u.training||u.heroStatus==='tavern'||squadOwner(s,id))return false;if(s.leaderId===id)return true;
+ migrateHeroes(s);if(s.battle)return false;const u=findRosterUnit(s,id);if(!u||u.dead||u.training||u.heroStatus==='tavern'||squadOwner(s,id))return false;if(s.leaderId===id){normalizeCommand(u);return true;}
  const previous=activeLeader(s),prior=s.team.slice();if(previous){syncSquad(s);if(prior.includes(id))s.squads[previous.id].followers=s.squads[previous.id].followers.filter(x=>x!==id)}
- const stored=s.squads[id]?.followers||(!previous&&!s.leaderId?prior:[]);s.leaderId=id;u.command??=commandDefault();
+ const stored=s.squads[id]?.followers||(!previous&&!s.leaderId?prior:[]);s.leaderId=id;normalizeCommand(u);
  s.team=[...new Set(stored.filter(x=>x!==id&&validFollower(s,x)&&!s.squads[x]&&!squadOwner(s,x)))].slice(0,5);syncSquad(s);return true
 }
 export function recoverHero(s,id,rng=Math.random){migrateHeroes(s);if(s.battle)return false;const u=findRosterUnit(s,id);if(!immortalHero(u)||u.heroStatus!=='tavern')return false;
@@ -103,10 +110,14 @@ export function recoverHero(s,id,rng=Math.random){migrateHeroes(s);if(s.battle)r
 }
 export function battleParty(s){const followers=s.team.map(id=>s.roster.find(u=>u.id===id)).filter(u=>u&&!u.dead&&!u.training).slice(0,5),leader=activeLeader(s);return leader?[leader,...followers.filter(u=>u.id!==leader.id)]:followers}
 
+// Later ranks require significantly more battles and are worth protecting.
+// At rank 0/1 life is unchanged; rank 6 gains 60 HP from XP instead of 24.
+// This applies equally to both sides and leaves skill, armor and flank rules.
+export const levelHealthBonus=l=>{const n=Math.max(0,Math.min(MAX_LEVEL,Math.floor(Number(l)||0)));return 4*n+Math.round(1.2*n*(n-1))};
 export function stats(u){
  let s=u.skills,b=u.stats,l=XP(u.xp),t=u.traits;
  const speed=Math.max(2,b.dex+(t.includes('fast')?4:0)+(s.assassin||0)-(s.defense>=3?3:0));
- let hp=b.hp+l*4+(t.includes('tough')?10+l*3:0)+(s.defense>=3?10:0);
+ let hp=b.hp+levelHealthBonus(l)+(t.includes('tough')?10+l*3:0)+(s.defense>=3?10:0);
  return {hp,str:b.str+l*.6,dex:b.dex+(s.assassin||0),int:b.int+l*.7+(t.includes('keen')?2:0),
   def:b.def+([0,2,6,13][s.defense||0])+(t.includes('resolute')?2:0),speed,move:Math.max(2,Math.min(5,1+Math.floor(speed/4))),
   init:speed,hit:Math.min(.92,.72+b.dex*.008+s.melee*.05+(t.includes('precise')?.06:0)),
