@@ -13,38 +13,40 @@
 </main><script>
 (function(){
 "use strict";
-var status=document.getElementById('status'),version=document.getElementById('version'),retry=document.getElementById('retry'),open=document.getElementById('open'),active=false;
+var status=document.getElementById('status'),version=document.getElementById('version'),retry=document.getElementById('retry'),open=document.getElementById('open'),active=false,installError=null;
 var scope=new URL('./normis/',location.href),delay=function(ms){return new Promise(function(resolve){setTimeout(resolve,ms)})};
 function show(text,mode){status.textContent=text;status.className='status'+(mode?' '+mode:'')}
-function limit(p,ms){return Promise.race([p,delay(ms).then(function(){throw Error('timeout')})])}
-function validManifest(m){if(!m||typeof m.release!=='string'||!(/^[a-f0-9]{16}$/).test(m.release)||!m.files||typeof m.files!=='object'||Array.isArray(m.files))return false;
-var keys=Object.keys(m.files);return keys.length>=5&&keys.length<=10000&&['index.html','app.js','style.css','engine.js','manifest.webmanifest'].every(function(k){return typeof m.files[k]==='string'})&&keys.every(function(k){return /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+$/.test(k)&&k.split('/').every(function(p){return p!=='.'&&p!=='..'})&&/^[a-f0-9]{64}$/.test(m.files[k])})}
-function ask(worker,type){return new Promise(function(resolve,reject){var c=new MessageChannel(),timer=setTimeout(function(){c.port1.close();reject(Error('worker timeout'))},3500);c.port1.onmessage=function(e){clearTimeout(timer);c.port1.close();resolve(e.data)};worker.postMessage({type:type},[c.port2])})}
+function validManifest(m){if(!m||typeof m.release!=='string'||!(/^[a-f0-9]{16}$/.test(m.release))||!m.files||typeof m.files!=='object'||Array.isArray(m.files))return false;var keys=Object.keys(m.files);return keys.length>=5&&keys.length<=10000&&['index.html','app.js','style.css','engine.js','manifest.webmanifest'].every(function(k){return typeof m.files[k]==='string'})&&keys.every(function(k){return /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+$/.test(k)&&k.split('/').every(function(p){return p!=='.'&&p!=='..'})&&/^[a-f0-9]{64}$/.test(m.files[k])})}
+function describe(e){var t=String(e&&e.message||e||'');if(/quota|storage.*full|недостаточно места/i.test(t))return 'Недостаточно места. Освободите место на устройстве, не удаляя игру и сохранения.';if(/integrity|checksum|контрольн/i.test(t))return 'Файлы новой версии пока не совпали. Повторите проверку немного позже.';return 'Сервер отвечает медленно или соединение прервано. Повторите при устойчивом интернете.'}
+async function manifest(){var err;for(var attempt=0;attempt<2;attempt++){if(!navigator.onLine)throw Error('offline');var c=new AbortController(),timer=setTimeout(function(){c.abort()},60000);try{var url=new URL('release.json',scope);url.searchParams.set('_',Date.now().toString());var r=await fetch(url.href,{cache:'no-store',credentials:'same-origin',signal:c.signal});if(!r.ok)throw Error('network');var m=await r.json();if(!validManifest(m))throw Error('integrity manifest');return m}catch(e){err=e;if(attempt===0&&navigator.onLine)show('Сервер отвечает медленно · повторяю проверку…')}finally{clearTimeout(timer)}}throw err}
+function ask(worker,type,ms){return new Promise(function(resolve,reject){var c=new MessageChannel(),timer=setTimeout(function(){c.port1.close();reject(Error('worker response delayed'))},ms||8000);c.port1.onmessage=function(e){clearTimeout(timer);c.port1.close();resolve(e.data)};try{worker.postMessage({type:type},[c.port2])}catch(e){clearTimeout(timer);c.port1.close();reject(e)}})}
+async function exactRegistration(){var r=await navigator.serviceWorker.getRegistration(scope.href);return r&&r.scope===scope.href?r:null}
+async function progress(m){try{var name='normis:'+scope.href+m.release,keys=await caches.keys(),count=Object.keys(m.files).length,n=keys.indexOf(name)>=0?(await(await caches.open(name)).keys()).length:0;return Math.min(n,count)+' / '+count+' файлов'}catch(e){return 'Проверяю игровые файлы…'}}
+function ready(r,m){return !!(r&&r.release===m.release&&r.ready===true&&r.count===Object.keys(m.files).length&&Array.isArray(r.missing)&&r.missing.length===0)}
 async function run(){
- if(active)return;active=true;retry.disabled=true;open.hidden=true;show('Проверяю новую версию…');version.textContent='';
- try {
-  if(!('serviceWorker'in navigator))throw Error('Для офлайн-игры нужен браузер с Service Worker.');
-  var mURL=new URL('release.json',scope);mURL.searchParams.set('_',Date.now().toString());
-  var resp=await limit(fetch(mURL.href,{cache:'no-store',credentials:'same-origin'}),15000);if(!resp.ok)throw Error('Сервер пока недоступен.');
-  var m=await resp.json();if(!validManifest(m))throw Error('Сервер вернул неполные данные версии. Повторите проверку позже.');
-  var count=Object.keys(m.files).length;version.textContent='Версия '+m.release+' · '+count+' файлов';
-  show('Проверяю целостность и загружаю игровые файлы…');
+ if(active)return;active=true;retry.disabled=true;open.hidden=true;show('Проверяю новую версию…');version.textContent='';installError=null;
+ try{
+  if(!('serviceWorker'in navigator)){show('Для офлайн-игры нужен браузер с Service Worker.','fail');return}
+  if(!navigator.onLine){show('Нет интернета. Подключитесь и повторите проверку. Сохранения не удалены.','fail');return}
+  var m=await manifest(),count=Object.keys(m.files).length;version.textContent='Версия '+m.release+' · '+count+' обязательных файлов';show('Проверяю целостность и загружаю игровые файлы…');
   var swURL=new URL('sw.js',scope);swURL.searchParams.set('release',m.release);
-  var registration=await navigator.serviceWorker.getRegistration(scope.href),existing=registration&&(registration.installing||registration.waiting||registration.active);if(!existing||existing.scriptURL!==swURL.href)registration=await limit(navigator.serviceWorker.register(swURL.href,{scope:scope.href,updateViaCache:'none'}),30000);
-  var end=Date.now()+600000,lastError='',repair=false,tracked=registration.installing,settled=0;
+  var registration=await exactRegistration(),existing=registration&&(registration.installing||registration.waiting||registration.active),registering=false,registerError=null,tracked=null,repairing=false,repairDone=false,settled=0;
+  if(!existing||existing.scriptURL!==swURL.href){registering=true;navigator.serviceWorker.register(swURL.href,{scope:scope.href,updateViaCache:'none'}).then(function(r){registration=r;registering=false},function(e){registerError=e;registering=false})}
+  var end=Date.now()+600000;
   while(Date.now()<end){
-   var worker=registration.active,installing=registration.installing||registration.waiting;
-   if(installing){tracked=installing;settled=0;try{var cacheName='normis:'+scope.href+m.release,keys=await caches.keys(),done=keys.indexOf(cacheName)>=0?(await (await caches.open(cacheName)).keys()).length:0;show((worker?'Обновление · старая версия сохранена · ':'Подготовка · ')+Math.min(done,count)+' / '+count+' файлов');}catch(e){show('Загружаю и проверяю файлы…')}await delay(1100);continue;}
-   if(worker){try{var r=await ask(worker,'CHECK');if(r&&r.release===m.release&&r.ready===true&&r.count===count&&Array.isArray(r.missing)&&r.missing.length===0&&worker.state==='activated'){show('✓ Обновление установлено. Игра готова офлайн.','ready');open.hidden=false;retry.disabled=false;active=false;return}
-    if(r&&r.release===m.release&&!r.ready&&!repair){repair=true;try{await limit(ask(worker,'REPAIR'),4000)}catch(e){}}
-    if(r&&r.release&&r.release!==m.release)show('Подготавливается новая версия. Старая сохранена до завершения…');
-   }catch(e){lastError=String(e)}}
-   if(tracked&&tracked.state==='redundant'&&++settled>=4)throw Error('Загрузка файлов прервана. Старая версия сохранена. Попробуйте ещё раз.');
-   await delay(1100);
+   if(!navigator.onLine){show('Нет интернета. Старая версия сохранена; подключитесь и повторите проверку.','fail');return}
+   registration=(await exactRegistration())||registration;var worker=registration&&registration.active,installing=registration&&(registration.installing||registration.waiting),done=await progress(m);
+   if(registering||installing||repairing){if(installing)tracked=installing;settled=0;show((worker?'Обновление · старая версия сохранена · ':'Подготовка · ')+done);await delay(1400);continue}
+   if(worker&&worker.state==='activated'){try{var r=await ask(worker,'CHECK');if(ready(r,m)){show('✓ Обновление установлено. Игра готова офлайн.','ready');open.hidden=false;return}if(r&&r.release===m.release&&!r.ready&&!repairDone){repairDone=true;repairing=true;show('Восстанавливаю кэш · '+done);ask(worker,'REPAIR',600000).then(function(v){repairing=false;if(v&&v.error)installError={release:m.release,message:v.error}},function(e){repairing=false;installError={release:m.release,message:String(e)}});continue}}catch(e){}}
+   if(registerError){show(describe(registerError)+' Сохранения не удалены.','fail');return}
+   if(installError&&installError.release===m.release&&!repairing){show(describe(installError.message)+' Сохранения не удалены.','fail');return}
+   if(tracked&&tracked.state==='redundant'&&++settled>=4){show('Загрузка прервана. Старая версия сохранена. Проверьте интернет и свободное место, затем повторите.','fail');return}
+   show('Подготавливаю новую версию · '+done+' · старая версия сохранена до завершения');await delay(1400);
   }
-  if(registration.installing||registration.waiting){show('Загрузка продолжается. Нажмите «Повторить проверку», чтобы следить за ней; старая версия сохранена.');retry.disabled=false;active=false;return;}throw Error('Не удалось подтвердить готовность за 10 минут. Старая версия сохранена; повторите при устойчивом интернете.');
- }catch(e){show('Не удалось завершить обновление. '+(e.message||'Проверьте интернет и повторите.'),'fail');retry.disabled=false;active=false}
+  show('Загрузка ещё не подтверждена. Нажмите «Повторить проверку», чтобы продолжить следить; старая версия сохранена.');
+ }catch(e){show(!navigator.onLine?'Нет интернета. Подключитесь и повторите.':describe(e)+' Сохранения не удалены.','fail')}finally{retry.disabled=false;active=false}
 }
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='NORMIS_INSTALL_ERROR')installError=e.data});
 retry.addEventListener('click',run);run();
 }());
 </script></body></html>
