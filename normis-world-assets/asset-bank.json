@@ -1,0 +1,189 @@
+{
+  "source": "Original approved Sound assets, World01 and World02",
+  "totalNew": 20,
+  "mandatoryVoice": 6,
+  "optionalMusic": 2,
+  "reserve": 12,
+  "files": {
+    "normis_voice_07_f_effort.wav": {
+      "path": "normis/assets/sfx/normis_voice_07_f_effort.wav",
+      "role": "mandatory-current-combat-voice",
+      "sha256": "90ee2b56e27727d4a651aba4ac62507b179f0c5ca6f74e1a8d47f5520b0396cd",
+      "pcm_sha256": "c7207a7b0cc23df774f5c44e9431a927009a6449a28605a642e8e412b1d99040",
+      "bytes": 94124,
+      "duration_s": 0.49,
+      "title_ru": "Усилие воительницы"
+    },
+    "normis_voice_08_m_rally.wav": {
+      "path": "normis/assets/sfx/normis_voice_08_m_rally.wav",
+      "role": "mandatory-current-combat-voice",
+      "sha256": "e4b0dfbfa71f577369ef14d49b4676de5545d9c226ddb6b9c361ab7cf40285c6",
+      "pcm_sha256": "7d9b3d11d2eb30499c3f24db276d90ff289d7b657992d496e436c43c645b3767",
+      "bytes": 232364,
+      "duration_s": 1.21,
+      "title_ru": "Боевой клич воина"
+    },
+    "normis_voice_09_f_hurt.wav": {
+      "path": "normis/assets/sfx/normis_voice_09_f_hurt.wav",
+      "role": "mandatory-current-combat-voice",
+      "sha256": "803c73f7f27665d1bc8a21f62f35b522eefc81b171f829332eb104e8e915655a",
+      "pcm_sha256": "1320b5820ca66010221182189ce13c505c91bd64a3c1836a29180d8d5fed0acc",
+      "bytes": 133484,
+      "duration_s": 0.695,
+      "title_ru": "Реакция воительницы на удар"
+    },
+    "normis_voice_10_m_brace.wav": {
+      "path": "normis/assets/sfx/normis_voice_10_m_brace.wav",
+      "role": "mandatory-current-combat-voice",
+      "sha256": "e5e9780483f0cc1151e3bba578fe53c3f4d70916cabe39784f90451afab9241f",
+      "pcm_sha256": "87728ce126752aa64b4f96bc077fc91a82ac35e7ca182329b81550d0f15809ca",
+      "bytes": 134444,
+      "duration_s": 0.7,
+      "title_ru": "Усилие при удержании защиты"
+    },
+    "normis_voice_11_f_rally.wav": {
+      "path": "normis/assets/sfx/normis_voice_11_f_rally.wav",
+      "role": "mandatory-current-combat-voice",
+      "sha256": "3f43ec766033958ec5bb6b4e35794cba61e3d964fe9a6aaf3b742e6e48d00aec",
+      "pcm_sha256": "b589464456a22d83d48581636b6af1a61465e680b47fbc017ed32ca198f11e7a",
+      "bytes": 153644,
+      "duration_s": 0.8,
+      "title_ru": "Боевой клич воительницы"
+    },
+    "normis_movement_01_gallop.wav": {
+      "path": "normis-world-assets/reserved/normis_movement_01_gallop.wav",
+      "role": "reserved-future-world-only",
+      "sha256": "ede844e2d513fbf33fd29a42abfc56913641d084e8d8d89c6597feaa92aa7c53",
+      "pcm_sha256": "a02f1a8fe7f6c28f1a49facda9136ec6a11cd347b395f202c660a9db9ed7f8d4",
+      "bytes": 1491884,
+      "duration_s": 7.77,
+      "title_ru": "Галоп"
+    },
+    "normis_ambience_01_market.wav": {
+      "path": "normis-world-assets/reserved/normis_ambience_01_market.wav",
+      "role": "reserved-future-world-only",
+      "sha256": "049bf40c3fbbb2ba8df011eb4fcb668cc92e350070c02055400f1b78381c67a4",
+      "pcm_sha256": "af425eb8bc764b7097c818dad71cafb8e6a2d0e52cf6b6258e44890cbf2d901c",
+      "bytes": 2803244,
+      "duration_s": 14.6,
+      "title_ru": "Городская площадь"
+    },
+    "normis_ambience_02_tavern.wav": {
+      "path": "normis-world-assets/reserved/normis_ambience_02_tavern.wav",
+      "role": "reserved-future-world-only",
+      "sha256": "7986621638bb39925ef43798fd9ccaa18b4d5b2f083a68f6a81f146aa4070f07",
+      "pcm_sha256": "7c5784a5d9e981a362412c5c188f29ef471aa1b25132334a1673b6455c80878b",
+      "bytes": 3361964,
+      "duration_s": 17.51,
+      "title_ru": "Таверна"
+    },
+    "normis_ambience_03_forge.wav": {
+      "path": "normis-world-assets/reserved/normis_ambience_03_forge.wav",
+      "role": "reserved-future-world-only",
+      "sha256": "078a697ba041754ce95246dde7dc0758668328577d8fb9b2ba65e66236977ecf",
+      "pcm_sha256": "956c841a726b447644f3621409c7efa36e1acd61cbb6deb8026e6a20d029b11d",
+      "bytes": 4477484,
+      "duration_s": 23.32,
+      "title_ru": "Кузница"
+    },
+    "normis_music_04_menu_lanterns.wav": {
+      "path": "normis/assets/world-music/2acb55f2c175-normis_music_04_menu_lanterns.wav",
+      "role": "optional-current-music",
+      "sha256": "2acb55f2c175f66a2b437410fac97b804ebd0657086ebdb8686bd916002087e7",
+      "pcm_sha256": "7969e7e9b3018c3daf75217f298257f5e9661301db2422beb02436cdc838601f",
+      "bytes": 10240044,
+      "duration_s": 53.333333,
+      "title_ru": "Огни у ворот"
+    },
+    "normis_music_05_battle_ridge.wav": {
+      "path": "normis/assets/world-music/bdad63d74aea-normis_music_05_battle_ridge.wav",
+      "role": "optional-current-music",
+      "sha256": "bdad63d74aeaa19ed2134c645b086f317f8ab3ecde199696c27e2f14a34a88b0",
+      "pcm_sha256": "afa7c11f349b2313d6d111a8cd257c280a0fbe2f2f2fa6dca92f501f9bd5b89b",
+      "bytes": 9216044,
+      "duration_s": 48.0,
+      "title_ru": "Битва за перевал"
+    },
+    "normis_movement_02_trot.wav": {
+      "path": "normis-world-assets/reserved/normis_movement_02_trot.wav",
+      "role": "reserved-future-world-only",
+      "sha256": "5a570bdb1223ea16eaac22478c9c6c08327bc27b925c2d4e73444781b95ecbc6",
+      "pcm_sha256": "2bd74275bc3a52386dbdf228e925f05f28aeb0b335f6074316cf3d0e3e0ffe55",
+      "bytes": 2860844,
+      "duration_s": 14.9,
+      "title_ru": "Рысь"
+    },
+    "normis_movement_03_horse_walk.wav": {
+      "path": "normis-world-assets/reserved/normis_movement_03_horse_walk.wav",
+      "role": "reserved-future-world-only",
+      "sha256": "032492940d4dbb6ae704582125f40a3891f39afc3ba108a6fc6aef843039a053",
+      "pcm_sha256": "4aadbe1670602cf326e9cba464dc77f6b709c054e586980fca4e1be4e2ac436e",
+      "bytes": 2935724,
+      "duration_s": 15.29,
+      "title_ru": "Шаг лошади"
+    },
+    "normis_ambience_04_stable.wav": {
+      "path": "normis-world-assets/reserved/normis_ambience_04_stable.wav",
+      "role": "reserved-future-world-only",
+      "sha256": "a40648c1302d111430503467d1c9e549d1c38ea49217de999c85ebab4a47a677",
+      "pcm_sha256": "ebc74c769ebb90cc14f674278bd0b134e069cae1e78f925eeb86f28d1e9bee13",
+      "bytes": 3849644,
+      "duration_s": 20.05,
+      "title_ru": "Конюшня"
+    },
+    "normis_ambience_05_woodland.wav": {
+      "path": "normis-world-assets/reserved/normis_ambience_05_woodland.wav",
+      "role": "reserved-future-world-only",
+      "sha256": "bda737aa831fbfc87ab0d3b07fc9a040c1e75b30e64770c6041598b3cc579956",
+      "pcm_sha256": "812303f0726602be4ecc547713d5b662d5b48d1ea2609b72e1ac412d7a7fcf83",
+      "bytes": 4195244,
+      "duration_s": 21.85,
+      "title_ru": "Лес на рассвете"
+    },
+    "normis_ambience_06_river.wav": {
+      "path": "normis-world-assets/reserved/normis_ambience_06_river.wav",
+      "role": "reserved-future-world-only",
+      "sha256": "4e23c528bb484e04576df993dab90695546bb26ce33f9bf8fe8a6dde3c369278",
+      "pcm_sha256": "2723ebd05e03db3b4f0a90d441ff888c900777095ed14739911fb04587e5d821",
+      "bytes": 4273964,
+      "duration_s": 22.26,
+      "title_ru": "Речной перекат"
+    },
+    "normis_ambience_07_carpentry.wav": {
+      "path": "normis-world-assets/reserved/normis_ambience_07_carpentry.wav",
+      "role": "reserved-future-world-only",
+      "sha256": "172b4fd992e03bca8ef8dfb1a959b595cd0ece902ba37ce8e9572ef890bda481",
+      "pcm_sha256": "7eef23c34cbc095dc0d6353a1639d5cea1ca5996b0b9af28b37e7ded270e93f1",
+      "bytes": 3836204,
+      "duration_s": 19.98,
+      "title_ru": "Плотницкая мастерская"
+    },
+    "normis_ambience_08_masonry.wav": {
+      "path": "normis-world-assets/reserved/normis_ambience_08_masonry.wav",
+      "role": "reserved-future-world-only",
+      "sha256": "2ce9ed524a2ed528ad6d9ccb9941a9f738a1b7d3f23555983c0fa382b7661163",
+      "pcm_sha256": "b935dbb9cb59212b5e71f0e7a42a377f81cc190da220efefc1dae7162a8edd67",
+      "bytes": 4039724,
+      "duration_s": 21.04,
+      "title_ru": "Каменотёсная мастерская"
+    },
+    "normis_ambience_09_watermill.wav": {
+      "path": "normis-world-assets/reserved/normis_ambience_09_watermill.wav",
+      "role": "reserved-future-world-only",
+      "sha256": "ed964f5cd1e15a517578d1367f7ce5c711e479a564246224c44a1c9c0a456355",
+      "pcm_sha256": "f8871b57e4b1ab23d98adf15900340c03e94428f107a61a20928f615d9b73287",
+      "bytes": 2597804,
+      "duration_s": 13.53,
+      "title_ru": "Водяная мельница"
+    },
+    "normis_voice_12_veteran_effort.wav": {
+      "path": "normis/assets/sfx/normis_voice_12_veteran_effort.wav",
+      "role": "mandatory-current-combat-voice",
+      "sha256": "82487cb7c3ce33222334e748a6f0663793e688c365bcef65cbbefbaf70c9d2e4",
+      "pcm_sha256": "8ddcc01f27f22eea46982531b0877ba74b8a0e43590e34b5a46d3cdb76d1f449",
+      "bytes": 137708,
+      "duration_s": 0.717,
+      "title_ru": "Усилие ветерана"
+    }
+  }
+}
