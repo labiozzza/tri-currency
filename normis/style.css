@@ -233,3 +233,15 @@ dialog article{padding:12px}.game-settings{width:320px}.settings-row{display:fle
 .command-talent.chosen{opacity:1;color:#cce6bc;border-color:#88b38a;background:#284532}
 .combat-meta .critical-hp{color:#ffb4a0!important;font-weight:800}
 @media(max-width:500px){.command-talent-options{grid-template-columns:1fr}.command-skill-card{padding:9px}.command-description{font-size:12px}}
+
+/* The new spellbook lives in the battle interface, not below the game field. */
+.spellbook-open{border-color:#c7a7e5!important;background:#49395b!important;color:#f1dcff!important}
+.spellbook-note{font-size:12px;color:#d8d0b5;line-height:1.35;margin:0 0 9px}
+.spellbook-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.spell-card{display:grid;align-content:start;gap:2px;text-align:left;padding:7px 9px;min-height:79px;min-width:0;white-space:normal;line-height:1.2;border:1px solid #ad8ab8;background:#342e41;color:#eee3e9}
+.spell-card.buff{border-color:#8dbb86;background:#293e31;color:#bcebb7}.spell-card.curse{border-color:#b4807b;background:#402e35;color:#ffc5ba}
+.spell-card b{font-size:13px}.spell-card small,.spell-card span,.spell-card em{color:inherit;font-size:11px;font-style:normal;white-space:normal}.spell-card em{opacity:.85}.spell-card:disabled{opacity:.52}
+@media(max-height:440px) and (orientation:landscape){.spell-card{min-height:60px;padding:5px 7px}.spellbook-note{font-size:11px;margin-bottom:5px}}
+@media(max-width:370px){.spellbook-grid{grid-template-columns:1fr}}
+
+.spellbook-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 0 6px}.spellbook-tabs button{font-size:12px;min-height:30px;padding:4px;border:1px solid #8e8051}.spellbook-tabs button[aria-pressed=true]{border-color:#dfc68b;background:#64552e;color:#f8e5b4}.spell-card[hidden]{display:none}
