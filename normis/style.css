@@ -343,3 +343,5 @@ dialog article{padding:12px}.game-settings{width:320px}.settings-row{display:fle
 
 @media(max-height:345px) and (orientation:landscape){.grimoire-tile b{font-size:8px;letter-spacing:-.12px;word-break:normal;overflow-wrap:normal}}
 @media(max-width:360px) and (orientation:portrait){#modal.grimoire-modal #modalTitle{font-size:19px}.grimoire-tile b{font-size:8.5px;letter-spacing:-.12px;word-break:normal;overflow-wrap:normal}}
+
+.campaign-music-track{font-size:.86rem;line-height:1.4;margin:.18rem 0}.campaign-music-choice{display:flex;gap:.5rem;align-items:center;justify-content:space-between;margin:.4rem 0}.campaign-music-choice select{max-width:75%;background:#30271d;color:#f2dfac;border:1px solid #ab8b53;padding:.28rem;border-radius:3px}#campaignMusicPack button,[data-music-pack-action]{margin:.5rem 0;padding:.4rem .65rem}
