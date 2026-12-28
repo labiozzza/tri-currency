@@ -40,6 +40,21 @@ function drawBuilding(z,side,index){
  polygon([[front.x,front.y],[outwardA,front.y],[outwardA,ft],[front.x,ft]],wall,'#243f4c');
  polygon([[front.x,front.y],[back.x,back.y],[back.x,bt],[front.x,ft]],dark,'#263d4b');
  polygon([[front.x,ft],[outwardA,ft],[outwardB,bt],[back.x,bt]],'#d0aaa0');
+ // Road-facing wall texture is projected along depth, rather than screen-space rectangles.
+ const sidePt=(u,h)=>{let x=front.x+(back.x-front.x)*u,y=front.y+(back.y-front.y)*u,pr=pa+(pb-pa)*u;return [x,y-pr*h]};
+ function sideRect(u1,u2,y1,y2,col,outline){polygon([sidePt(u1,y1),sidePt(u2,y1),sidePt(u2,y2),sidePt(u1,y2)],col,outline);}
+ for(let j=0;j<3;j++)for(let k=0;k<4;k++){
+  let u=.08+j*.30,y=54+k*33;if(y+25>height-7)continue;
+  let lit=(v+j+k)%3!==0;
+  sideRect(u,u+.22,y,y+25,'#263e4d');
+  sideRect(u+.019,u+.201,y+3,y+22,lit?'#d8ae79':'#566e79');
+  sideRect(u+.104,u+.117,y+3,y+22,'#526465');
+  sideRect(u-.012,u+.23,y-3,y,'#abb0a2');
+ }
+ sideRect(.04,.95,5,42,'#293f48');sideRect(.08,.45,8,34,v%2?'#c9a16e':'#98b8af');sideRect(.51,.91,8,34,'#a2c0b6');
+ sideRect(.08,.91,35,45,v%2?'#a74f4e':'#467d70');sideRect(.10,.89,36,40,'#e5c898');
+ for(let j=0;j<5;j++){let u=.085+j*.166;sideRect(u,u+.018,9,32,'#486771')}
+
  // cornices, storefront windows and street-facing upper windows projected into a continuous side plane
  for(let f=0;f<3;f++){
   let y=front.y-(46+f*44)*pa, h=31*pa;
