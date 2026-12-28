@@ -70,22 +70,23 @@ export function setRoute(s,target){if(!noBattle(s)||!E.activeLeader(s.roster))re
 export function stopRoute(s,clear=false){if(!s.world.route)return false;if(clear)s.world.route=null;else s.world.route.active=false;return true}
 export function routeInfo(s){let r=s.world.route;if(!r)return null;return preview(s,r.target)}
 export function nextStep(s){if(!noBattle(s)||!s.world.route||!E.activeLeader(s.roster))return null;let p=routeInfo(s);if(!p)return {status:'blocked'};if(!p.steps.length)return {status:'arrive'};let step=p.steps[0];return step.cost<=s.world.moves?{status:'step',...step}:{status:'day',cost:step.cost}}
+export function encounterPreview(s,target){let w=s.world;if(target?.kind==='mob'){const m=w.expansion.mobs.find(q=>q.id===target.id);return m?{name:m.name,keys:m.keys,reward:m.reward}:null}if(target?.kind==='rival'){const a=w.rivals.find(q=>q.owner===target.id&&!q.rest);return a?{name:a.name,keys:['110000','010100','001000']}:null}if(target?.kind==='site'){const n=node(target.id);if(n?.enemies&&w.owners[n.id]!=='player')return {name:n.name,keys:n.enemies,reward:n.income}}return null}
 function arrive(s,target){
  let w=s.world;if(target.kind==='cell'){w.position=null;w.route=null;return true;}
  if(target.kind==='mob'){const m=w.expansion.mobs.find(q=>q.id===target.id);w.route=null;if(!m)return false;return encounter(s,nearestSite(m.cell).id,'mob',null,m);}
  if(target.kind==='rival'){const r=w.rivals.find(r=>r.owner===target.id&&!r.rest);if(!r)return stopRoute(s,true);let site=nearestSite(r.cell);w.route=null;return encounter(s,site.id,'rival',r);}
  const n=node(target.id);if(!n)return false;w.route=null;
  if(n.enemies&&w.owners[n.id]!=='player')return encounter(s,n.id);
- w.position=n.id;log(s,'Дружина прибыла: '+n.name);return true;
+ w.position=n.id;log(s,'Дружина прибыла: '+n.name+(n.income&&w.owners[n.id]==='player'?' · Ваше владение, доход начисляется в следующий день.':n.kind==='pass'||n.kind==='bridge'?' · Проход свободен, ресурсы не начисляются.':''));return true;
 }
-export function advanceRoute(s){
+export function advanceRoute(s,confirmEncounter=true){
  const n=nextStep(s),r=s.world.route;if(!n)return null;const w=s.world;
  if(n.status==='blocked'||n.status==='day'){r.active=false;return n;}
- if(n.status==='arrive'){arrive(s,r.target);return n;}
+ if(n.status==='arrive'){if(!confirmEncounter&&encounterPreview(s,r.target)){r.active=false;return {status:'confirm',target:E.clone(r.target)}}arrive(s,r.target);return n;}
  // One actual grid transition and point charge in a single synchronous commit.
  const cost=G.stepCost(w.cell,n.cell,blockers(s));if(cost!==n.cost||cost>w.moves){r.active=false;return {status:'blocked'}}
  w.cell={...n.cell};w.moves-=cost;w.position=null;w.travelWear=(w.travelWear||0)+1;if(w.travelWear>=10){w.condition=Math.max(0,w.condition-1);w.travelWear=0;}
- let p=routeInfo(s);if(p&&!p.steps.length){arrive(s,r.target);return {status:'arrive',cell:w.cell,cost};}
+ let p=routeInfo(s);if(p&&!p.steps.length){if(!confirmEncounter&&encounterPreview(s,r.target)){r.active=false;return {status:'confirm',target:E.clone(r.target),cell:w.cell,cost}}arrive(s,r.target);return {status:'arrive',cell:w.cell,cost};}
  return {status:'step',cell:w.cell,cost};
 }
 // Synchronous helper for tests/AI, never used to animate player's UI.
