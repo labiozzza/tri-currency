@@ -3,24 +3,38 @@
 const tex=new Image();tex.src='assets/obstacle-textures.webp'; // original ImageGen-derived 3x3 face atlas
 const faceRow={truck:0,van:1,barrier:2};
 const loaded=()=>tex.complete&&tex.naturalWidth>0;
+const tiles=Object.create(null);
+// Crop the exact existing atlas faces once; don't repeatedly transform the
+// full atlas into every clipped triangle.
+function tile(row,col){const key=row*3+col;if(!tiles[key]){const n=tex.naturalWidth/3,m=tex.naturalHeight/3,canvas=document.createElement('canvas');canvas.width=n-2;canvas.height=m-2;canvas.getContext('2d').drawImage(tex,col*n+1,row*m+1,n-2,m-2,0,0,canvas.width,canvas.height);tiles[key]=canvas;}return tiles[key];}
 function polygon(c,p,fill,stroke,width=1){c.beginPath();p.forEach((v,i)=>i?c.lineTo(v.x,v.y):c.moveTo(v.x,v.y));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}}
-function triangle(c,s,t){
+function triangle(c,s,t,img){
  const [a,b,d]=s,[e,f,g]=t,den=(b.x-a.x)*(d.y-a.y)-(d.x-a.x)*(b.y-a.y);
  if(Math.abs(den)<.001)return;
  const u=((f.x-e.x)*(d.y-a.y)-(g.x-e.x)*(b.y-a.y))/den,v=((g.x-e.x)*(b.x-a.x)-(f.x-e.x)*(d.x-a.x))/den;
  const w=((f.y-e.y)*(d.y-a.y)-(g.y-e.y)*(b.y-a.y))/den,k=((g.y-e.y)*(b.x-a.x)-(f.y-e.y)*(d.x-a.x))/den;
- c.save();polygon(c,t);c.clip();c.transform(u,w,v,k,e.x-u*a.x-v*a.y,e.y-w*a.x-k*a.y);c.drawImage(tex,0,0);c.restore();
+ c.save();polygon(c,t);c.clip();c.transform(u,w,v,k,e.x-u*a.x-v*a.y,e.y-w*a.x-k*a.y);c.drawImage(img,0,0);c.restore();
 }
 function textured(c,p,row,col,fallback,shade){
  polygon(c,p,fallback);
  if(loaded()&&row!==undefined){
- const n=tex.naturalWidth/3,m=tex.naturalHeight/3,sx=col*n+1,sy=row*m+1,sw=n-2,sh=m-2;
- const source=(u,v)=>({x:sx+sw*u,y:sy+sh*v});
+ const img=tile(row,col),sw=img.width,sh=img.height;
+ const source=(u,v)=>({x:sw*u,y:sh*v});
  const dest=(u,v)=>{let weights=[(1-u)*(1-v),u*(1-v),u*v,(1-u)*v],sum=0,x=0,y=0;
  for(let i=0;i<4;i++){let q=weights[i]*p[i].depth;sum+=q;x+=q*p[i].x;y+=q*p[i].y;}return {x:x/sum,y:y/sum};};
- const N=3;for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+ // Keep the original 3x3 mesh when needed. Use fewer triangles only
+ // while exact projective mid-edge and centroid deviation is subpixel.
+ function meshError(n){let max=0;for(let a=0;a<n;a++)for(let b=0;b<n;b++){let u=a/n,v=b/n,U=(a+1)/n,V=(b+1)/n;
+  for(let tri of [[[u,v],[U,v],[U,V]],[[u,v],[U,V],[u,V]]]){
+   const d=tri.map(q=>dest(q[0],q[1]));for(let w of [[.5,.5,0],[.5,0,.5],[0,.5,.5],[1/3,1/3,1/3]]){
+    const x=w[0]*tri[0][0]+w[1]*tri[1][0]+w[2]*tri[2][0],y=w[0]*tri[0][1]+w[1]*tri[1][1]+w[2]*tri[2][1],q=dest(x,y);
+    max=Math.max(max,Math.hypot(q.x-(w[0]*d[0].x+w[1]*d[1].x+w[2]*d[2].x),q.y-(w[0]*d[0].y+w[1]*d[1].y+w[2]*d[2].y)));if(max>.42)return max;
+   }
+  }
+ }return max;}
+ const N=meshError(1)<=.42?1:meshError(2)<=.42?2:3;for(let i=0;i<N;i++)for(let j=0;j<N;j++){
  let a=i/N,b=j/N,d=(i+1)/N,e=(j+1)/N,s=[source(a,b),source(d,b),source(d,e),source(a,e)],t=[dest(a,b),dest(d,b),dest(d,e),dest(a,e)];
- triangle(c,[s[0],s[1],s[2]],[t[0],t[1],t[2]]);triangle(c,[s[0],s[2],s[3]],[t[0],t[2],t[3]]);
+ triangle(c,[s[0],s[1],s[2]],[t[0],t[1],t[2]],img);triangle(c,[s[0],s[2],s[3]],[t[0],t[2],t[3]],img);
  }
  }
  if(shade)polygon(c,p,shade);polygon(c,p,null,'#344e52',.8);

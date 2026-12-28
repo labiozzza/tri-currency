@@ -217,7 +217,13 @@ function street(c,project,s,W,H,horizon){
  path(c,cc=>{cc.moveTo(-50,horizon+65);cc.lineTo(-50,226);cc.bezierCurveTo(14,202,51,258,106,223);cc.bezierCurveTo(169,196,190,258,236,227);cc.bezierCurveTo(304,204,345,248,W+60,220);cc.lineTo(W+60,horizon+65)},'#aabfb1');
  const floorStart=project(far,1).y;
  c.fillStyle='#acc0b2';c.fillRect(-340,floorStart,W+680,H+400-floorStart);
- const ground=(z,l)=>{let p=project(z,l);return [p.x,p.y]},quad=(za,zb,la,lb,col)=>poly(c,[ground(za,la),ground(za,lb),ground(zb,lb),ground(zb,la)],col);
+ // Conservative exact viewport clipping. No visible geometry or art is removed.
+ const tr=c.getTransform(),left=(0-tr.e)/tr.a,right=(c.canvas.width-tr.e)/tr.a,top=(0-tr.f)/tr.d,bottom=(c.canvas.height-tr.f)/tr.d;
+ function visible(pts,margin=2){let mnX=Infinity,mxX=-Infinity,mnY=Infinity,mxY=-Infinity;for(let p of pts){mnX=Math.min(mnX,p[0]);mxX=Math.max(mxX,p[0]);mnY=Math.min(mnY,p[1]);mxY=Math.max(mxY,p[1]);}return mxX>=left-margin&&mnX<=right+margin&&mxY>=top-margin&&mnY<=bottom+margin;}
+ // A ground section has the same height and projection scale across its
+ // width. Reuse its center projection instead of recomputing trig per corner.
+ const groundCache=new Map();
+ const ground=(z,l)=>{let p=groundCache.get(z);if(!p){p=project(z,1);groundCache.set(z,p);}return [p.p?W/2+(l-1)*147*p.p:0,p.y]},quad=(za,zb,la,lb,col)=>{const pts=[ground(za,la),ground(za,lb),ground(zb,lb),ground(zb,la)];if(visible(pts))poly(c,pts,col);};
  const objects=[];
  for(let side of [-1,1]){
   for(let o of stations(D,520,near,8400,side===1?238:0))
@@ -228,7 +234,13 @@ function street(c,project,s,W,H,horizon){
  // Road sections sit at persistent world coordinates; the cross section is
  // identical everywhere. Their shared vertices carry asphalt, curb and verge.
  function roadSection(za,zb,id){
-  const n=fog((za+zb)*.5),weave=hash(id*71+2),base=weave>.5?'#5c737c':'#5d747d';
+  const n=fog((za+zb)*.5);
+  // Complete fog means EVERY road band and stripe has exactly the same
+  // RGB as the prepainted background (#acc0b2); avoid 9+ redundant fills.
+  // If a crest projects above the paint boundary, preserve its full quad.
+  if(n===0){if(Math.min(ground(za,1)[1],ground(zb,1)[1])<floorStart)quad(za,zb,-26,28,'#acc0b2');return;}
+  if(Math.min(ground(za,1)[1],ground(zb,1)[1])>bottom+2)return;
+  const weave=hash(id*71+2),base=weave>.5?'#5c737c':'#5d747d';
   quad(za,zb, -26,28,tint('#81967b',n));
   quad(za,zb,ROAD_LEFT,ROAD_RIGHT,tint(base,n));
   quad(za,zb,ROAD_LEFT,-.49,tint('#4a666f',n));
@@ -267,13 +279,13 @@ function street(c,project,s,W,H,horizon){
   const h=134+hash(seed+8)*80+(kind===4?30:0), width=.78+hash(seed+3)*.44,l=1+side*2.04,lout=l+side*width;
   c.save();c.globalAlpha=fog(z)*.98;
   // Each face is a true projection of a world rectangle; all edges share a vanishing point.
-  function pt(z,l,height){
-   const a=roadProject(z,l,W,H,horizon,WORLD_FAR,D,view,height,foundation);
-   return [a.x,a.y];
-  }
+  // Same exact pinhole projection as roadProject, with frame eye and
+  // rigid building foundation reused; avoids thousands of redundant trig calls.
+  const eye=(H-100-horizon)*CAMERA_BACK/FOCAL+elevation(D,view);
+  function pt(z,l,height){const depth=CAMERA_BACK+z;if(depth<100)return [0,0];const q=FOCAL/depth;return [W/2+(l-1)*WORLD_LANE*q,horizon+(eye-foundation-height*CAMERA_BACK/FOCAL)*q];}
   function sidePt(u,v){return pt(z+(back-z)*u,l,v)}
   function frontPt(u,v){return pt(z,l+(lout-l)*u,v)}
-  function rect(fn,u0,u1,v0,v1,col,stroke=null){poly(c,[fn(u0,v0),fn(u1,v0),fn(u1,v1),fn(u0,v1)],col,stroke,Math.max(.45,1.25*pr.p))}
+  function rect(fn,u0,u1,v0,v1,col,stroke=null){const pts=[fn(u0,v0),fn(u1,v0),fn(u1,v1),fn(u0,v1)];const lw=Math.max(.45,1.25*pr.p);if(visible(pts,lw+2))poly(c,pts,col,stroke,lw);}
   // Broad directional cast shadow on the road exists only where the building exists.
   if(side===1&&pr.p>.06){poly(c,[ground(z,2.65),ground(back,2.65),ground(Math.min(far,back+55),1.95),ground(z+55,1.95)],'rgba(45,65,76,.11)')}
   const f0=pt(z,l,0),f1=pt(z,lout,0),f2=pt(z,lout,h),f3=pt(z,l,h),b0=pt(back,l,0),b3=pt(back,l,h),b2=pt(back,lout,h);

@@ -9,7 +9,7 @@ function save(){try{localStorage.setItem('city-runner:progress:v1',JSON.stringif
 function resize(){let r=cvs.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cvs.width=Math.round(r.width*dpr);cvs.height=Math.round(r.height*dpr);scale=Math.min(r.width/W,r.height/H);offX=(r.width-scale*W)/2;offY=(r.height-scale*H)/2}
 addEventListener('resize',resize);resize();
 const runner=new Image(),props=new Image();runner.src='assets/runner.svg';props.src='assets/props.svg';
-let lastDisplay='';const sfx=GameSFX.create(['step','fail','jump','slide','coin','magnet'],{enabled:()=>storage.sound});
+const sfx=GameSFX.create(['step','fail','jump','slide','coin','magnet'],{enabled:()=>storage.sound});
 const PH=RunnerPhysics;
 const atlas=new Image();atlas.src='assets/runner-atlas.webp';
 // Four new native hand-drawn rear poses and four deliberately exact reflections.
@@ -19,7 +19,18 @@ const music=new Audio('assets/audio/rush_chase.mp3');music.loop=true;music.prelo
 let s={},particles=[],mode='menu',last=0,clock=0,toastTime=0;
 function reset(){s={lane:1,x:1,jump:0,slide:0,score:0,coins:0,speed:485,spawn:420,height:0,support:0,vy:0,grounded:true,rows:[],distance:0,magnet:0,seq:0,open:1,frame:0,pursuit:0,stagger:0,grace:0,droneX:280};particles=[]}
 reset();
-function display(){let key=[Math.floor(s.score),s.coins,storage.best,storage.total,storage.sound,storage.music,Math.ceil(s.magnet),Math.ceil(s.pursuit*10),mode].join('|');if(key===lastDisplay)return;lastDisplay=key; $('score').textContent=Math.floor(s.score)+' м';$('coins').textContent=s.coins;$('best').textContent=storage.best+' м';$('total').textContent=storage.total;$('sound').textContent='♪ ЗВУК '+(storage.sound?'ВКЛ':'ВЫКЛ');$('music').textContent='♫ МУЗЫКА '+(storage.music?'ВКЛ':'ВЫКЛ');$('boost').hidden=s.magnet<=0;if(s.magnet>0)$('boostTime').textContent=Math.ceil(s.magnet)+' с';$('pursuit').hidden=mode!=='playing'||s.pursuit<=0;if(s.pursuit>0){$('pursuitTime').textContent=Math.ceil(s.pursuit)+' с';$('pursuitBar').style.width=(100*s.pursuit/CHASE_WINDOW)+'%';}}
+// Update individual HUD fields only when their visible value changes.
+const hudCache=Object.create(null),hudElements=Object.create(null);
+function hudNode(id){return hudElements[id]||(hudElements[id]=$(id));}
+function hudText(id,value){value=String(value);if(hudCache[id]!==value){hudCache[id]=value;hudNode(id).textContent=value;}}
+function hudHidden(id,value){let key=id+':hidden';if(hudCache[key]!==value){hudCache[key]=value;hudNode(id).hidden=value;}}
+function display(){
+ hudText('score',Math.floor(s.score)+' м');hudText('coins',s.coins);hudText('best',storage.best+' м');hudText('total',storage.total);
+ hudText('sound','♪ ЗВУК '+(storage.sound?'ВКЛ':'ВЫКЛ'));hudText('music','♫ МУЗЫКА '+(storage.music?'ВКЛ':'ВЫКЛ'));
+ hudHidden('boost',s.magnet<=0);if(s.magnet>0)hudText('boostTime',Math.ceil(s.magnet)+' с');
+ hudHidden('pursuit',mode!=='playing'||s.pursuit<=0);
+ if(s.pursuit>0){hudText('pursuitTime',Math.ceil(s.pursuit)+' с');const v=Math.max(0,Math.min(1,s.pursuit/CHASE_WINDOW)),key='pursuit:scale';if(hudCache[key]!==v){hudCache[key]=v;hudNode('pursuitBar').style.transform='scaleX('+v+')';}}
+}
 function notify(t){$('toast').textContent=t;toastTime=1.35}
 function start(){sfx.unlock();if(mode!=='paused')reset();mode='playing';playMusic();document.body.classList.add('playing');last=performance.now();sfx.play('step');display()}
 function stop(type){mode=type;music.pause();if(type==='end')music.currentTime=0;document.body.classList.remove('playing');if(type==='end'){storage.best=Math.max(storage.best,Math.floor(s.score));storage.total+=s.coins;save();$('desc').textContent='ДРОН ПОЙМАЛ! '+Math.floor(s.score)+' м · '+s.coins+' жетонов';$('play').innerHTML='ЕЩЁ РАЗ <span>→</span>';sfx.stopAll();sfx.play('fail')}else{sfx.stopAll();$('desc').textContent='Забег на паузе.';$('play').innerHTML='ПРОДОЛЖИТЬ <span>→</span>'}display()}
@@ -81,7 +92,9 @@ for(let r of s.rows){
  }else if(r.type==='magnet'){if(PH.coinOverlap(s,r)){r.hit=true;s.magnet=10;sfx.play('magnet');notify('МАГНИТ!')}}
  else if(PH.collides(s,r)){if(hitObstacle(r))break;}
 }
-s.rows=s.rows.filter(r=>r.flight&&!r.hit||r.z+(PH.shape(r)?.len||0)>-220);display()}
+// A collected token is gone only after its arrival/count/SFX above. Its
+// flight freezes z, so retaining it by z would leak dead rows indefinitely.
+let alive=0;for(let i=0;i<s.rows.length;i++){let r=s.rows[i];if((r.type==='coin'||r.type==='magnet')&&r.hit)continue;if(r.flight||r.z+(PH.shape(r)?.len||0)>-220)s.rows[alive++]=r;}s.rows.length=alive;display()}
 function jumpHeight(){return s.height||0}
 function polygon(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
 function scene(){
