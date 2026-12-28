@@ -1,4 +1,4 @@
-import * as E from '../engine.js?asset=22ac4b841b804e7a4d7322851211c3d6881a71467ed1b2cf640bd12be166cb70';
+import * as E from '../engine.js?asset=64dacb4c0a7d67ad002d369181a8475985dd40f4930bc406dee32d51a6cedc05';
 export function act(b,u,a,t){
  if(!b||b.phase!=='playing'||E.current(b)!==u)return false;
  const rng=E.battleRandom(b);let ok=false;
@@ -9,7 +9,8 @@ export function act(b,u,a,t){
  case 'wait':ok=E.waitTurn(b,u);break;
  case 'flee':ok=E.fleeUnit(b,u);break;
  case 'summon':ok=!!E.summon(b,u,t);break;
- case 'raise':case 'reanimate':ok=!!E.necroRaise(b,u,t,a);break;
+ case 'raise':ok=E.necroCast(b,u,a).length>0;break;
+ case 'reanimate':ok=E.necroCast(b,u,a,Array.isArray(t)?t:[t]).length>0;break;
  case 'cover':ok=E.coverAlly(b,u,t);break;
  case 'quickGuard':ok=E.beginQuickGuard(b,u);break;
  case 'disengage':ok=E.beginDisengage(b,u);break;

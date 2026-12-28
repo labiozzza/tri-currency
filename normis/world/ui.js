@@ -1,7 +1,7 @@
-import {SAVE,attachCampaign} from './campaign.js?asset=d37a8d2c4dfdfbcd259f258fa8bc5d5155056f2d3f022a08ec6e02fd9fa0f2bf';
+import {SAVE,attachCampaign} from './campaign.js?asset=31a3a1c3f4afae6d51720915bd1ac54a6ce005a5198938ec2785d3b88bbcbf8e';
 import {createMusicPack,createCampaignPlayer,mountMusicPackPanel} from '../music-pack.js';
-import * as W from './world.js?asset=ad1027bf2845cfc7df85ca226d322420b2adc26297da1c7d78617b4f35cf8866';
-import {act,aiStep} from './battle.js?asset=bce2d065460d2b54ba925da5c3d6acb9290ed0f627f3cb9882abb8f68cf1c15b';
+import * as W from './world.js?asset=93f47eebbf02eaecd316745f70cd4d056210210a6b02df3f28e31ee0a3f6447a';
+import {act,aiStep} from './battle.js?asset=ad8942eb0d6819f7db8d60dfde65ae8765c826b41bff4a5ba85cdaa39aa411fb';
 import {ART,worldSlots,citySlots,svgSprite,citySprite,cityPanorama} from './art.js?asset=12005599e2aa243474796ec988de00794060ef82ee2d64dd19ce9ab01226fed0';
 import * as Cam from './map-camera.js';
 import {MAP_ART,mapTerrainSVG} from './map-terrain.js';

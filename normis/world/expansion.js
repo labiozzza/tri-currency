@@ -1,5 +1,5 @@
 // Additive strategic progression: purely game-day driven, no real-world timer.
-import * as E from '../engine.js?asset=22ac4b841b804e7a4d7322851211c3d6881a71467ed1b2cf640bd12be166cb70';
+import * as E from '../engine.js?asset=64dacb4c0a7d67ad002d369181a8475985dd40f4930bc406dee32d51a6cedc05';
 import * as G from './nav.js';
 export const EXPANSION_VERSION=1, MOB_CAP=7, SCHOOL_NAMES={melee:'Школа клинка',ranged:'Школа стрелков',arcane:'Башня стихий',defense:'Школа защиты',assassin:'Гильдия теней',support:'Храм света'};
 export function calendar(day){return {day,weekday:(day-1)%7+1,week:Math.floor((day-1)/7)+1,month:Math.floor((day-1)/28)+1,monthWeek:Math.floor((day-1)%28/7)+1}}
@@ -33,7 +33,7 @@ export function guildStudyInfo(s,id,u,a){const spec=E.GUILD_SPELLS[a],t=townProg
 export function guildStudy(s,id,u,a){const info=guildStudyInfo(s,id,u,a);if(!info.ok||!E.learnGuildSpell(u,a))return false;charge(s,info.cost);mutableTown(s,id).guildStudyDay=s.world.day;return true}
 export function schoolInfo(s,id,tree,u){const t=townProgress(s,id),rank=(u?.skills?.[tree]||0)+1,cost={gold:45+rank*25},days=rank+1,def=E.TREES.find(x=>x.id===tree);let reason='';
  if(!def||!u)reason='Выберите бойца';
- else if(u.dead||u.training||u.heroStatus==='tavern'||u.id===s.roster.leaderId||s.roster.squads?.[u.id]?.followers?.length||E.squadOwner(s.roster,u.id))reason='Боец недоступен';
+ else if(u.dead||u.undead||u.training||u.heroStatus==='tavern'||u.id===s.roster.leaderId||s.roster.squads?.[u.id]?.followers?.length||E.squadOwner(s.roster,u.id))reason='Боец недоступен';
  else if(rank>3||E.totalSkills(u)>=6)reason='Достигнут предел';
  else if(!t.built.includes('school-'+tree))reason='Школа не построена';
  else if(rank>=2&&!t.built.includes('hall'+rank))reason='Нужен замок '+rank;

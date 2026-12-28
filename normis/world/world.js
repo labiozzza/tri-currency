@@ -1,7 +1,7 @@
-import * as E from '../engine.js?asset=22ac4b841b804e7a4d7322851211c3d6881a71467ed1b2cf640bd12be166cb70';
-import {aiStep} from './battle.js?asset=bce2d065460d2b54ba925da5c3d6acb9290ed0f627f3cb9882abb8f68cf1c15b';
+import * as E from '../engine.js?asset=64dacb4c0a7d67ad002d369181a8475985dd40f4930bc406dee32d51a6cedc05';
+import {aiStep} from './battle.js?asset=ad8942eb0d6819f7db8d60dfde65ae8765c826b41bff4a5ba85cdaa39aa411fb';
 import * as G from './nav.js';
-import * as X from './expansion.js?asset=5f292f15a33f90ff0db416f1783274919238f9c1417875e7c0169ad9c5cbe15b';
+import * as X from './expansion.js?asset=ee0523f8fd57f484a3083db4d2f30641d76ce31e736a31189b5977cd93180ced';
 export {X};
 export {G};
 export const VERSION=1, SAVE='normis-strategy-prototype-v1';
@@ -51,8 +51,8 @@ function migrateGrid(s){
  if(w.pending){w.pending.originCell={...w.cell};w.pending.approachCell=spawnNear(s,w.pending.id);}
  return s;
 }
-export function validate(s){const w=s?.world;return !!(s&&s.schema===VERSION&&w&&Number.isInteger(w.day)&&w.day>0&&Number.isInteger(w.moves)&&w.moves>=0&&((w.gridVersion===2&&G.valid(w.cell)&&Number.isInteger(w.maxMoves)&&w.moves<=w.maxMoves&&(!w.position||node(w.position)))||(!w.gridVersion&&node(w.position)&&w.moves<=3))&&s.roster?.version===E.SAVE_VERSION&&Array.isArray(s.roster.roster)&&s.roster.roster.length<=500&&Array.isArray(s.roster.heroes)&&w.stock&&['gold','iron','stone'].every(k=>Number.isFinite(w.stock[k])&&w.stock[k]>=0)&&(!w.pending===!s.roster.battle))}
-export function load(raw){try{const s=JSON.parse(raw);if(!validate(s))return null;E.migrateArtifacts(s.roster);migrateGrid(s);if(X.migrate(s))X.spawnGroups(s,NODES.map(n=>siteCell(n.id)),3);return validate(s)?s:null}catch{return null}}
+export function validate(s){const w=s?.world;return !!(s&&s.schema===VERSION&&w&&Number.isInteger(w.day)&&w.day>0&&Number.isInteger(w.moves)&&w.moves>=0&&((w.gridVersion===2&&G.valid(w.cell)&&Number.isInteger(w.maxMoves)&&w.moves<=w.maxMoves&&(!w.position||node(w.position)))||(!w.gridVersion&&node(w.position)&&w.moves<=3))&&s.roster?.version===E.SAVE_VERSION&&Array.isArray(s.roster.roster)&&s.roster.roster.filter(u=>!u.permanentUndead).length<=500&&Array.isArray(s.roster.heroes)&&w.stock&&['gold','iron','stone'].every(k=>Number.isFinite(w.stock[k])&&w.stock[k]>=0)&&(!w.pending===!s.roster.battle))}
+export function load(raw){try{const s=JSON.parse(raw);if(!validate(s))return null;E.migrateNecromancy(s.roster);E.migrateArtifacts(s.roster);migrateGrid(s);if(X.migrate(s))X.spawnGroups(s,NODES.map(n=>siteCell(n.id)),3);return validate(s)?s:null}catch{return null}}
 export const targetSite=id=>({kind:'site',id});
 export const targetCell=cell=>({kind:'cell',cell});
 export const targetRival=id=>({kind:'rival',id});
