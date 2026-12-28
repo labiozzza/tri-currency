@@ -1,6 +1,6 @@
 {
   "pack": "Mahjong Audio",
-  "version": 1,
+  "version": 2,
   "source": "OpenAI Sound",
   "format": {
     "container": "WAV",
@@ -98,6 +98,110 @@
         "verified": true,
         "playback_ru": "Повторять весь файл без паузы. Двухсекундный плавный переход уже встроен в запись. Стык прослушан и проверен по непрерывному участку исходной записи."
       }
+    },
+    {
+      "file": "ambient-forest.wav",
+      "name_ru": "Лес",
+      "duration_ms": 22200,
+      "frames": 1065600,
+      "sha256": "63da3308e93bfdaf59c5da99c9505caaa18cf07594d1ffe50a31817298ede14b",
+      "bytes": 4262444,
+      "sample_peak_dbfs": -16.366,
+      "rms_dbfs": -39.024,
+      "true_peak_dbtp": -16.2,
+      "library_file_id": "libfile_8486e32279f88191b465405988888858",
+      "loop": {
+        "enabled": true,
+        "start_frame": 0,
+        "end_frame_exclusive": 1065600,
+        "continuous_frames_verified_at_wrap": 192000,
+        "wrap_delta_lsb": [
+          22,
+          0
+        ]
+      }
+    },
+    {
+      "file": "ambient-river.wav",
+      "name_ru": "Река",
+      "duration_ms": 19400,
+      "frames": 931200,
+      "sha256": "20bdc39f92297dd6b1894ccca9b5d3b75aa9bac45d3a1c69598ec7f95c722a82",
+      "bytes": 3724844,
+      "sample_peak_dbfs": -17.694,
+      "rms_dbfs": -39.197,
+      "true_peak_dbtp": -17.7,
+      "library_file_id": "libfile_4dac2f5605d48191abf6dadc2ca4107e",
+      "loop": {
+        "enabled": true,
+        "start_frame": 0,
+        "end_frame_exclusive": 931200,
+        "continuous_frames_verified_at_wrap": 192000,
+        "wrap_delta_lsb": [
+          66,
+          24
+        ]
+      }
+    },
+    {
+      "file": "ambient-waterfall.wav",
+      "name_ru": "Водопад",
+      "duration_ms": 19300,
+      "frames": 926400,
+      "sha256": "4a1ed6435ad5490cd6fb0cb2150af99096f7697141101a49d1e4373d27859ff4",
+      "bytes": 3705644,
+      "sample_peak_dbfs": -24.142,
+      "rms_dbfs": -40.718,
+      "true_peak_dbtp": -24.0,
+      "library_file_id": "libfile_b690a8b176588191bd94e94fbb5653fc",
+      "loop": {
+        "enabled": true,
+        "start_frame": 0,
+        "end_frame_exclusive": 926400,
+        "continuous_frames_verified_at_wrap": 192000,
+        "wrap_delta_lsb": [
+          221,
+          148
+        ]
+      }
+    },
+    {
+      "file": "ambient-rain.wav",
+      "name_ru": "Дождь по листве",
+      "duration_ms": 20600,
+      "frames": 988800,
+      "sha256": "77956df4e1d359f9c8635cf1d188d1f55fd99e2cb01d45a6ab93403e8d58da75",
+      "bytes": 3955244,
+      "sample_peak_dbfs": -15.957,
+      "rms_dbfs": -38.907,
+      "true_peak_dbtp": -15.8,
+      "library_file_id": "libfile_d89243c0ee8c8191a07a08ab4550f119",
+      "loop": {
+        "enabled": true,
+        "start_frame": 0,
+        "end_frame_exclusive": 988800,
+        "continuous_frames_verified_at_wrap": 192000,
+        "wrap_delta_lsb": [
+          11,
+          44
+        ]
+      }
+    },
+    {
+      "file": "combo.wav",
+      "name_ru": "Комбо",
+      "duration_ms": 771,
+      "frames": 37007,
+      "sha256": "8aded1c3fdc0be8b93852d63893a5898cb9b0759c2c9473ecb8d6b2e319954ee",
+      "bytes": 148072,
+      "sample_peak_dbfs": -15.984,
+      "rms_dbfs": -29.0,
+      "true_peak_dbtp": -16.0,
+      "library_file_id": "libfile_8a57acba5810819184aa379f05af64c2",
+      "loop": {
+        "enabled": false
+      }
     }
-  ]
+  ],
+  "nature_source_archive": "libfile_3f49913144b081918eb969414f233a35"
 }
