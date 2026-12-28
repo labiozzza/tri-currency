@@ -51,8 +51,27 @@ export function guildEligibility(u,a){const spec=GUILD_SPELLS[a];if(!spec||!u)re
 export function guildLearned(u,a){return Array.isArray(u?.guildSpells)&&u.guildSpells.includes(a)}
 export function guildCanCast(u,a){return guildLearned(u,a)&&guildEligibility(u,a).ok}
 export function learnGuildSpell(u,a){if(!guildEligibility(u,a).ok||guildLearned(u,a))return false;u.guildSpells=Array.isArray(u.guildSpells)?u.guildSpells.filter(k=>!!GUILD_SPELLS[k]):[];u.guildSpells.push(a);return true}
-export const guildManaCap=u=>guildAffinity(u)?4+2*(u.skills[guildAffinity(u)==='light'?'support':'arcane']||0):0;
-export const guildManaLeft=u=>Math.max(0,Math.min(guildManaCap(u),Number.isFinite(u.guildMana)?u.guildMana:guildManaCap(u)));
+// One shared daily spell-slot pool per fighter; the rank is never additive.
+export const SPELL_SLOT_VERSION=1;
+export const SPELL_SLOT_POOLS=[[0,0,0,0,0],[2,1,0,0,0],[3,2,1,1,0],[4,3,2,2,1]];
+export const SPELL_CIRCLES={heal:1,bless:1,curse:1,frailty:1,ward:2,blind:2,focus:3,haste:3,slow:3,cleanse:3,fire:3,raise:2,summon:5,reanimate:5,...Object.fromEntries(Object.entries(GUILD_SPELLS).map(([k,s])=>[k,s.level]))};
+export const spellCircle=a=>SPELL_CIRCLES[a]||0;
+export const spellSlotRank=u=>Math.max(0,Math.min(3,Math.max(u?.skills?.arcane||0,u?.skills?.support||0)));
+export const spellSlotCap=u=>SPELL_SLOT_POOLS[spellSlotRank(u)].slice();
+export function spellSlotSpent(u){return [0,1,2,3,4].map(i=>Math.max(0,Math.min(99,Math.floor(Number(u?.spellSpent?.[i])||0))))}
+export function spellSlots(u){const cap=spellSlotCap(u),spent=spellSlotSpent(u);return cap.map((n,i)=>({circle:i+1,max:n,left:Math.max(0,n-spent[i])}))}
+export const needsSpellSlot=(u,a)=>!!spellCircle(a)&&!u?.illusion;
+export function spellSlotChoice(u,a){if(!needsSpellSlot(u,a))return 0;return spellSlots(u).find(x=>x.circle>=spellCircle(a)&&x.left>0)?.circle||null}
+export function spendSpellSlot(u,a){const circle=spellSlotChoice(u,a);if(circle===null)return null;if(circle){u.spellSpent=spellSlotSpent(u);u.spellSpent[circle-1]++;}return circle}
+export function restoreSpellSlots(state){for(const u of [...(state.roster||[]),...(state.heroes||[])]){u.spellSpent=[0,0,0,0,0];for(const m of u.boundMinions||[])m.spellSpent=[0,0,0,0,0]}return true}
+export function spellDay(state){return state.strategyWorldV1?.day||state.spellRestDay||1}
+export function restSpells(state){if(state.battle||state.strategyWorldV1)return false;restoreSpellSlots(state);state.spellRestDay=spellDay(state)+1;return true}
+export function migrateSpellSlots(state){for(const u of [...(state.roster||[]),...(state.heroes||[])]){u.spellSpent=spellSlotSpent(u);for(const m of u.boundMinions||[])m.spellSpent=spellSlotSpent(m)}
+ // Old in-progress saves had per-battle heal charges and guild timestamps. Preserve
+ // the detectable spent casts; previous days and ordinary old casts cannot be recovered.
+ for(const u of state.battle?.units||[]){if(Array.isArray(u.spellSpent)){u.spellSpent=spellSlotSpent(u);continue}const original=u.side===0&&!u.summoned?findRosterUnit(state,u.id):null;u.spellSpent=spellSlotSpent(original);if(u.illusion)continue;const usedHeals=Math.max(0,2+(u.skills?.support||0)-(Number.isFinite(u.heals)?u.heals:2+(u.skills?.support||0)));if(!u.undead&&u.skills?.support)for(let i=0;i<usedHeals;i++)spendSpellSlot(u,'heal');for(const a of Object.keys(u.guildReady||{}))if(GUILD_SPELLS[a])spendSpellSlot(u,a)}
+ return state}
+
 const GUILD_MAGIC_ACTIONS=new Set(['curse','fire','summon','raise','reanimate','heal','cleanse','bless','ward','focus','haste','frailty','blind','slow',...Object.keys(GUILD_SPELLS)]);
 
 // Each spell owns one flat duration key; old curse/bless saves remain valid.
@@ -78,7 +97,7 @@ export const hasCurse=u=>Object.entries(SPELLS).some(([a,s])=>s.kind==='curse'&&
 // recomputation when a leader is knocked out, replaced, or gains intellect.
 export const SPELL_TURN_CAP=4;
 export function leaderSpellInfluence(u){const intelligence=stats(u).int;return {intelligence,bonus:intelligence>=14?1:0}}
-export function spellDurationInfo(b,u,a=null){if(GUILD_SPELLS[a]){const s=GUILD_SPELLS[a];return {turns:s.duration,summary:s.duration+' собств. ход. цели · мана '+s.mana+' · восстановление '+s.cooldown+' раунд.'}}const intelligence=stats(u).int,casterBonus=intelligence>=15?2:intelligence>=12?1:0;
+export function spellDurationInfo(b,u,a=null){if(GUILD_SPELLS[a]){const s=GUILD_SPELLS[a];return {turns:s.duration,summary:s.duration+' собств. ход. цели · круг '+['','I','II','III','IV','V'][s.level]+' · восстановление '+s.cooldown+' раунд.'}}const intelligence=stats(u).int,casterBonus=intelligence>=15?2:intelligence>=12?1:0;
  const leader=b?.leaderId&&b.units?.find(v=>v.id===b.leaderId&&v.id!==u.id&&v.side===u.side&&v.hp>0&&!v.retreated&&!v.unconscious&&!v.summoned&&!v.undead),li=leader?leaderSpellInfluence(leader):null;
  const leaderBonus=li?Math.min(li.bonus,Math.max(0,SPELL_TURN_CAP-2-casterBonus)):0,turns=Math.min(SPELL_TURN_CAP,2+casterBonus+leaderBonus),fmt=n=>Number(n.toFixed(1));
  return {turns,intelligence,casterBonus,leaderId:leader?.id||null,leaderInt:li?.intelligence??null,leaderBonus,cap:SPELL_TURN_CAP,summary:turns+' собств. ход. цели · ИНТ '+fmt(intelligence)+' (+'+casterBonus+')'+(li?' · лидер '+leader.name+' ИНТ '+fmt(li.intelligence)+' (+'+leaderBonus+(li.bonus>leaderBonus?', предел':'')+')':'')};
@@ -87,7 +106,7 @@ export const spellDuration=(b,u,t,a=null)=>spellDurationInfo(b,u,a).turns+(u.id=
 
 export function spellTargets(b,u,a){const spec=SPELLS[a];if(!spec||!b||!u)return [];return living(b).filter(t=>(spec.kind==='buff'?!hostile(u,t):hostile(u,t))&&(!spec.guild||(!t.illusion&&(spec.kind!=='buff'||!t.undead)))&&(isMassSpell(a,u)||dist(u,t)<=(spec.kind==='buff'?3:4)))}
 export function usefulSpellTarget(b,u,a,t){return !t.status?.[a]||t.status[a]<spellDuration(b,u,t,a)}
-export function spellReady(b,u,a){return !!b&&b.phase==='playing'&&!!u&&u.hp>0&&!u.retreated&&!u.actions&&available(u).includes(a)&&(!GUILD_SPELLS[a]||guildManaLeft(u)>=GUILD_SPELLS[a].mana)&&!spellCooldown(b,u,a)&&spellTargets(b,u,a).some(t=>usefulSpellTarget(b,u,a,t))}
+export function spellReady(b,u,a){return !!b&&b.phase==='playing'&&!!u&&u.hp>0&&!u.retreated&&!u.actions&&available(u).includes(a)&&spellSlotChoice(u,a)!==null&&!spellCooldown(b,u,a)&&spellTargets(b,u,a).some(t=>usefulSpellTarget(b,u,a,t))}
 export const XP=x=>Math.min(MAX_LEVEL,Math.floor(Math.max(0,x)/XP_STEP));
 export const totalSkills=u=>TREES.reduce((n,t)=>n+(u.skills[t.id]||0),0);
 export const rnd=(a,b,rng=Math.random)=>a+Math.floor(rng()*(b-a+1));
@@ -457,7 +476,7 @@ export function flank(attacker,target){
  return diff===0?{name:'спереди',mult:1}:diff===1?{name:'сбоку',mult:ass?1.2:1.1}:diff===2?{name:'сзади сбоку',mult:ass?1.6:1.3}:{name:'в спину',mult:ass?2:1.5}
 }
 export function battleUnit(u,side,p){
- const v=clone(u);Object.assign(v,p,{side,facing:side===0?0:3,hp:stats(u).hp,maxHp:stats(u).hp,status:{},heals:2+(u.skills.support||0),moved:false,summoned:false,defending:false,quickGuard:false,actions:0,bonusUsed:false,reactionSpent:0,guildMana:guildManaCap(u),guildReady:{}});
+ const v=clone(u);Object.assign(v,p,{side,facing:side===0?0:3,hp:stats(u).hp,maxHp:stats(u).hp,status:{},spellSpent:spellSlotSpent(u),moved:false,summoned:false,defending:false,quickGuard:false,actions:0,bonusUsed:false,reactionSpent:0,guildReady:{}});
  return v;
 }
 function enemyFor(u,i,rng){
@@ -536,10 +555,10 @@ export function paths(b,u,max=stats(u).move){
  while(queue.length){const p=queue.shift(),path=map.get(key(p));if(path.length>=max)continue;for(let d=0;d<6;d++){const n=moveDir(p,d);if(!valid(n)||occupied(b,n,u.id)||map.has(key(n)))continue;map.set(key(n),[...path,n]);queue.push(n)}}
  return map;
 }
-export function available(u){
+export function available(u,{ignoreSlots=false}={}){
  if(u.illusion)return [u.illusionAttack||'melee','guard','end'];const s=u.skills,a=['melee'];
  if(s.ranged)a.push('shot');if(s.arcane>=2)a.push('fire');if(necroRank(u)){a.push('raise');if(necroRank(u)>=3)a.push('reanimate')}else if(!u.undead&&s.arcane>=3&&!u.status?.summoned)a.push('summon');
- if(s.assassin>=2)a.push('throw');if(!u.undead&&s.support&&(u.heals===undefined||u.heals>0))a.push('heal');if(s.support>=2)a.push('cleanse');for(const [spell,spec] of Object.entries(SPELLS))if((spec.guild?guildCanCast(u,spell):s[spec.school]>=spec.rank)&&(!u.wild||spec.kind==='curse'))a.push(spell);a.push('guard','end');return u.status?.['guild-silence']>0?a.filter(k=>!GUILD_MAGIC_ACTIONS.has(k)):a;
+ if(s.assassin>=2)a.push('throw');if(!u.undead&&s.support)a.push('heal');if(s.support>=2)a.push('cleanse');for(const [spell,spec] of Object.entries(SPELLS))if((spec.guild?guildCanCast(u,spell):s[spec.school]>=spec.rank)&&(!u.wild||spec.kind==='curse'))a.push(spell);a.push('guard','end');const unlocked=u.status?.['guild-silence']>0?a.filter(k=>!GUILD_MAGIC_ACTIONS.has(k)):a;return ignoreSlots?unlocked:unlocked.filter(k=>spellSlotChoice(u,k)!==null);
 }
 export const LONG_RANGE=['shot','fire','throw'];
 export const range=(a,u)=>isSpell(a)?(isMassSpell(a,u)?COLS+ROWS:SPELLS[a].kind==='buff'?3:4):({melee:1,shot:COLS+ROWS,curse:4,fire:COLS+ROWS,heal:3,cleanse:3,bless:3,throw:COLS+ROWS,summon:ILLUSION_RANGE,raise:NECRO_RANGE,reanimate:NECRO_RANGE}[a]||0);
@@ -646,11 +665,11 @@ export function resolveCounter(b,attacker,defender,event,rng=Math.random){if(!co
 export function resolve(b,u,a,t,rng=Math.random,opts={}){
  if(a==='summon')return null;const reaction=!!opts.reaction,counter=!!opts.counter,special=opts.special;
  if(special==='sweep'){if(a!=='melee'||u.hp<=0||u.retreated||!u.actions||!u.sweepTargets?.includes(t.id)||!hostile(u,t)||t.hp<=0||t.retreated||dist(u,t)!==1)return null;u.sweepTargets=u.sweepTargets.filter(id=>id!==t.id);}else if(counter){if(a!=='melee'||u.hp<=0||t.hp<=0||!hostile(u,t)||u.skills.melee<3||reactionsLeft(u)<=0||dist(u,t)!==1)return null;u.reactionSpent=reactionCap(u)-reactionsLeft(u)+1;u.counterUsed=true;addLog(b,u.name+' отвечает контратакой по '+t.name+'.')}
- else if(reaction){if(a!=='melee'||u.hp<=0||t.hp<=0||!hostile(u,t)||u.skills.melee<2||reactionsLeft(u)<=0||dist(u,t)!==1)return null;u.reactionSpent=reactionCap(u)-reactionsLeft(u)+1;u.reactionUsed=true;addLog(b,u.name+' перехватывает отход '+t.name+'.')}else{if(!canTarget(b,u,a,t))return null;u.actions++;}u.facing=same(u,t)?u.facing:angleDirection(u,t);let e={a,actor:u.id,target:t.id,reaction,counter,special,damage:0,heal:0,miss:false,kill:false};
+ else if(reaction){if(a!=='melee'||u.hp<=0||t.hp<=0||!hostile(u,t)||u.skills.melee<2||reactionsLeft(u)<=0||dist(u,t)!==1)return null;u.reactionSpent=reactionCap(u)-reactionsLeft(u)+1;u.reactionUsed=true;addLog(b,u.name+' перехватывает отход '+t.name+'.')}else{if(!canTarget(b,u,a,t))return null;const slot=spendSpellSlot(u,a);if(slot===null)return null;u.actions++;}u.facing=same(u,t)?u.facing:angleDirection(u,t);let e={a,actor:u.id,target:t.id,reaction,counter,special,damage:0,heal:0,miss:false,kill:false};
  if(a==='heal'){
-  u.heals=(u.heals??2+u.skills.support)-1;e.heal=Math.min(t.maxHp-t.hp,Math.round((8+stats(u).int*.60+u.skills.support*2)*Math.max(.5,1+effectModifier(t,'healing'))*moraleProfile(u,b).damage*(u.side===0&&u.id===b.leaderId&&perkActive(b,'medicine','healer')?1.10:t.side===0&&ordinaryBattleUnit(t)&&t.id!==b.leaderId&&perkActive(b,'medicine','care')?1.05:1)));t.hp+=e.heal;xpFor(u,12);addLog(b,`${u.name}: лечит ${t.name} на ${e.heal} HP.`);
+  e.heal=Math.min(t.maxHp-t.hp,Math.round((8+stats(u).int*.60+u.skills.support*2)*Math.max(.5,1+effectModifier(t,'healing'))*moraleProfile(u,b).damage*(u.side===0&&u.id===b.leaderId&&perkActive(b,'medicine','healer')?1.10:t.side===0&&ordinaryBattleUnit(t)&&t.id!==b.leaderId&&perkActive(b,'medicine','care')?1.05:1)));t.hp+=e.heal;xpFor(u,12);addLog(b,`${u.name}: лечит ${t.name} на ${e.heal} HP.`);
  }else if(a==='cleanse'){for(const [key,spec] of Object.entries(SPELLS))if(spec.kind==='curse')delete t.status[key];delete t.status.poison;delete t.status.poisonSource;xpFor(u,12);addLog(b,`${u.name}: очищает ${t.name}.`)}
- else if(isSpell(a)){const spec=SPELLS[a],mass=isMassSpell(a,u),targets=mass?spellTargets(b,u,a):[t];e.effectTargets=targets.map(v=>v.id);e.mass=mass;e.duration=spellDurationInfo(b,u,a).turns;for(const target of targets){target.status??={};target.status[a]=Math.max(target.status[a]||0,spellDuration(b,u,target,a));}if(spec.guild){u.guildMana=guildManaLeft(u)-spec.mana;u.guildReady??={};u.guildReady[a]=b.round+spec.cooldown;e.mana=spec.mana;}if(mass){u.spellReady??={};u.spellReady[spec.school]=b.round+3;}xpFor(u,12);addLog(b,`${u.name}: ${ACTIONS[a][0]}${mass?' (массовое)':''} — ${targets.map(x=>x.name).join(', ')}. ${spec.desc}. Длительность ${e.duration} собств. ход. цели.`)}
+ else if(isSpell(a)){const spec=SPELLS[a],mass=isMassSpell(a,u),targets=mass?spellTargets(b,u,a):[t];e.effectTargets=targets.map(v=>v.id);e.mass=mass;e.duration=spellDurationInfo(b,u,a).turns;for(const target of targets){target.status??={};target.status[a]=Math.max(target.status[a]||0,spellDuration(b,u,target,a));}if(spec.guild){u.guildReady??={};u.guildReady[a]=b.round+spec.cooldown;}if(mass){u.spellReady??={};u.spellReady[spec.school]=b.round+3;}xpFor(u,12);addLog(b,`${u.name}: ${ACTIONS[a][0]}${mass?' (массовое)':''} — ${targets.map(x=>x.name).join(', ')}. ${spec.desc}. Длительность ${e.duration} собств. ход. цели.`)}
  else {
   const p=predict(u,a,t,b,opts);e.flank=p.flank.name;e.hitChance=p.hit;e.damageType=p.type;e.resistance=p.resistance;
   const outcome=attackOutcome(u,a,t,b,rng(),opts);e.outcome=outcome;e.variant=attackVariant(u,a,t,b);e.evade=outcome==='evade'||outcome==='glance-evade';e.block=outcome==='block'||outcome==='glance-block';e.partial=outcome.startsWith('glance-');
@@ -668,12 +687,12 @@ export const ILLUSION_RANGE=4,ILLUSION_TTL=3;
 export const ILLUSION_DESCRIPTION='Копирует живого союзника или врага в радиусе 4; появляется на свободном соседнем гексе. 75% базового урона оригинала с пределом по уровню заклинателя, одна атака (даже промах) или первое пробившее попадание рассеивают копию. Без особых приёмов и реакций, максимум 3 её хода. Один призыв за бой.';
 export function illusionBasicAttack(t){const s=t.skills||{},options=[['melee',s.melee||0],['shot',s.ranged||0],['fire',(s.arcane||0)>=2?s.arcane:0],['throw',(s.assassin||0)>=2?s.assassin:0]];options.sort((a,b)=>b[1]-a[1]||(a[0]==='melee'?1:b[0]==='melee'?-1:0));return options[0][1]>0?options[0][0]:'melee'}
 export function illusionPosition(b,u,t){if(!u||!t)return null;return DIR.map((_,i)=>moveDir(u,i)).filter(p=>valid(p)&&!occupied(b,p)).sort((a,z)=>dist(a,t)-dist(z,t))[0]||null}
-export function illusionEligible(b,u,t){return !!(b&&b.phase==='playing'&&u&&t&&u.hp>0&&t.hp>0&&!u.actions&&!u.retreated&&!t.retreated&&!u.undead&&!u.illusion&&!u.wild&&!necroRank(u)&&u.skills.arcane>=3&&!u.status?.summoned&&!t.summoned&&!t.illusion&&!t.undead&&!t.wild&&dist(u,t)<=ILLUSION_RANGE&&illusionPosition(b,u,t))}
+export function illusionEligible(b,u,t){return !!(b&&b.phase==='playing'&&u&&t&&u.hp>0&&t.hp>0&&!u.actions&&!u.retreated&&!t.retreated&&!u.undead&&!u.illusion&&!u.wild&&!necroRank(u)&&u.skills.arcane>=3&&spellSlotChoice(u,'summon')!==null&&!u.status?.['guild-silence']&&!u.status?.summoned&&!t.summoned&&!t.illusion&&!t.undead&&!t.wild&&dist(u,t)<=ILLUSION_RANGE&&illusionPosition(b,u,t))}
 export function illusionTargets(b,u){return living(b).filter(t=>illusionEligible(b,u,t))}
 export function dissolveIllusion(b,v,reason='hit'){if(!v?.illusion||v.dissolved)return false;v.hp=0;v.dissolved=true;v.corpseConsumed=true;delete v.status?.expires;v.illusionEnd=reason;addLog(b,v.name+' рассеивается '+(reason==='attack'?'после своей первой атаки.':reason==='hit'?'после попадания.':'по истечении срока.'));return true}
 export function summon(b,u,t,point=illusionPosition(b,u,t)){
  if(!illusionEligible(b,u,t)||!point||!valid(point)||occupied(b,point)||dist(u,point)!==1)return null;
- const seq=b.nextSummon??0;b.nextSummon=seq+1;
+ if(spendSpellSlot(u,'summon')===null)return null;const seq=b.nextSummon??0;b.nextSummon=seq+1;
  const source={id:'illusion-'+seq,name:'Иллюзия · '+t.name,skills:clone(t.skills),stats:clone(t.stats),traits:clone(t.traits||[]),xp:t.xp||0,dead:false,training:null};
  const v=battleUnit(source,u.side,point);
  Object.assign(v,{summoned:true,illusion:true,illusionSource:t.id,illusionClass:unitClass(t),illusionFamily:family(t),illusionVisualFamily:sharedFallbackFamily(t),illusionPureMagic:pureMagicProfile(t),illusionVector:vectorKey(t),illusionHeroArtKey:immortalHero(t)?'hero-'+t.heroId:null,illusionAttack:illusionBasicAttack(t),illusionArtifactBonus:artifactBonus(t),illusionDamageCap:25+XP(u.xp)*2,ownerId:u.id,hp:1,maxHp:1,heals:0,facing:u.facing});
@@ -685,14 +704,14 @@ export function migrateIllusions(b){let changed=0;if(!b)return changed;for(const
 // A corpse is the exact dead entity in the battle journal; one use per death.
 export function necroMinions(b,u){return living(b).filter(x=>x.undead&&x.ownerId===u.id).sort((a,z)=>(a.raisedOrder??0)-(z.raisedOrder??0))}
 export function corpseCandidate(b,u,c,action='raise'){
- const nr=necroRank(u);if(!nr||u.hp<=0||u.retreated||u.actions||b.phase!=='playing'||!c||immortalHero(c)||c.unconscious||c.hp>0||c.retreated||c.corpseConsumed||c.dissolved||c.illusion||c.undead==='skeleton'||c.summoned&&!c.undead||c.undead==='warrior'&&(action!=='reanimate'||!c.wild&&(c.ownerId!==u.id||!ownerAlive(b,c))))return false;
+ const nr=necroRank(u);if(!nr||u.hp<=0||u.retreated||u.actions||u.status?.['guild-silence']||spellSlotChoice(u,action)===null||b.phase!=='playing'||!c||immortalHero(c)||c.unconscious||c.hp>0||c.retreated||c.corpseConsumed||c.dissolved||c.illusion||c.undead==='skeleton'||c.summoned&&!c.undead||c.undead==='warrior'&&(action!=='reanimate'||!c.wild&&(c.ownerId!==u.id||!ownerAlive(b,c))))return false;
  if(action==='reanimate'&&nr<3)return false;
  return ['raise','reanimate'].includes(action)&&!occupied(b,c);
 }
 export function corpseEligible(b,u,c,action='raise'){return corpseCandidate(b,u,c,action)&&dist(u,c)===NECRO_RANGE}
 export function corpsesAt(b,u,p,action){return b.units.filter(c=>same(c,p)&&corpseEligible(b,u,c,action));}
 export function necroRaise(b,u,c,action='raise'){
- if(!corpseEligible(b,u,c,action))return null;
+ if(!corpseEligible(b,u,c,action)||spendSpellSlot(u,action)===null)return null;
  const nr=necroRank(u),active=necroMinions(b,u),seq=b.nextSummon??0;b.nextSummon=seq+1;
  let v;
  if(action==='reanimate'){
@@ -719,10 +738,10 @@ export function finishBattle(state){
  const b=state.battle;if(!b||b.phase!=='done')return null;
  const result={result:b.result,round:b.round,fallen:[],retreated:[],experience:0,at:Date.now()};migrateArtifacts(state);const artifact=grantArtifactReward(state,b);if(artifact)result.artifactReward=artifact;matureBonds(state,b);const commandGain=matureCommand(state,b);if(commandGain)result.commandGain=commandGain;
  for(const v of b.units.filter(u=>u.side===0&&!u.summoned)){
-  const u=findRosterUnit(state,v.id);if(!u)continue;
+  const u=findRosterUnit(state,v.id);if(!u)continue;u.spellSpent=spellSlotSpent(v);
   if(immortalHero(u)){u.dead=false;u.training=null;delete u.unconscious;if(v.hp<=0){(result.unconscious??=[]).push(u.name);delete u.boundSkeletons;delete u.boundMinions;}if(b.result==='defeat'){delete u.boundSkeletons;delete u.boundMinions;u.heroStatus='tavern';(result.tavern??=[]).push(u.name);}else u.heroStatus='available';if(v.retreated)result.retreated.push(u.name);result.experience+=awardXP(u,(v.earned||0)+(!v.retreated&&b.result==='victory'?55:!v.retreated&&b.result==='draw'?35:0));if(v.hp<=0||b.result==='defeat')continue;}
   if(v.hp<=0){u.dead=true;u.training=null;delete u.artifactKit;delete u.boundSkeletons;delete u.boundMinions;result.fallen.push(u.name);continue;}
-  if(NECRO_PERSIST&&necroRank(v)>=2){delete u.boundSkeletons;u.boundMinions=necroMinions(b,v).filter(x=>!x.wild&&!x.battleOnly).map(x=>({name:x.name,traits:clone(x.traits),stats:clone(x.stats),skills:clone(x.skills),xp:x.xp,hp:x.hp,maxHp:x.maxHp,undead:x.undead,...(x.undead==='warrior'?{originalClass:x.originalClass,originalFamily:x.originalFamily,originalName:x.originalName}:{})}));}
+  if(NECRO_PERSIST&&necroRank(v)>=2){delete u.boundSkeletons;u.boundMinions=necroMinions(b,v).filter(x=>!x.wild&&!x.battleOnly).map(x=>({name:x.name,traits:clone(x.traits),stats:clone(x.stats),skills:clone(x.skills),xp:x.xp,hp:x.hp,maxHp:x.maxHp,spellSpent:spellSlotSpent(x),undead:x.undead,...(x.undead==='warrior'?{originalClass:x.originalClass,originalFamily:x.originalFamily,originalName:x.originalName}:{})}));}
   if(!immortalHero(u)){if(v.retreated){result.retreated.push(u.name);result.experience+=awardXP(u,v.earned||0);}else result.experience+=awardXP(u,Math.round(((v.earned||0)+(b.result==='victory'?55:b.result==='draw'?35:20))*(v.id!==b.leaderId&&perkActive(b,'leadership','mentor')?1.10:1)));}
  }
  state.team=state.team.filter(id=>!state.roster.find(u=>u.id===id)?.dead);

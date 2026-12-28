@@ -1,7 +1,7 @@
-import * as E from '../engine.js?asset=797da368e173b774b5498d7c23327bedea9800cd43799a6062492a02d0418fe6';
-import {aiStep} from './battle.js';
+import * as E from '../engine.js?asset=22ac4b841b804e7a4d7322851211c3d6881a71467ed1b2cf640bd12be166cb70';
+import {aiStep} from './battle.js?asset=bce2d065460d2b54ba925da5c3d6acb9290ed0f627f3cb9882abb8f68cf1c15b';
 import * as G from './nav.js';
-import * as X from './expansion.js';
+import * as X from './expansion.js?asset=5f292f15a33f90ff0db416f1783274919238f9c1417875e7c0169ad9c5cbe15b';
 export {X};
 export {G};
 export const VERSION=1, SAVE='normis-strategy-prototype-v1';
@@ -135,7 +135,7 @@ export function tryRivalCapture(s,r){
 }
 export function nextDay(s){
  if(!noBattle(s))return false;
- const w=s.world;w.day++;w.condition=Math.min(4,w.condition+1);w.maxMoves=movementBudget(s);w.moves=w.maxMoves;w.travelWear=0;if(w.route)w.route.active=false;
+ const w=s.world;w.day++;E.restoreSpellSlots(s.roster);w.condition=Math.min(4,w.condition+1);w.maxMoves=movementBudget(s);w.moves=w.maxMoves;w.travelWear=0;if(w.route)w.route.active=false;
  const i=income(s);Object.entries(i).forEach(([k,v])=>w.stock[k]+=v);X.completeDay(s,msg=>log(s,msg));const xp=[...s.roster.roster,...s.roster.heroes].filter(u=>!u.dead&&u.training?.kind==='campaign-day').reduce((n,u)=>n+E.collectTraining(u,now(s)),0);
  for(const r of w.rivals){r.lastPath=[];r.maxMoves=budgetFor(r.speed);r.moves=r.maxMoves;
   if(r.nextPatrol&&r.nextPatrol>w.day)continue;delete r.nextPatrol;if(r.rest&&r.rest>w.day)continue;delete r.rest;

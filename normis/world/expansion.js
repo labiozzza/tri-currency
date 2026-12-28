@@ -1,5 +1,5 @@
 // Additive strategic progression: purely game-day driven, no real-world timer.
-import * as E from '../engine.js?asset=797da368e173b774b5498d7c23327bedea9800cd43799a6062492a02d0418fe6';
+import * as E from '../engine.js?asset=22ac4b841b804e7a4d7322851211c3d6881a71467ed1b2cf640bd12be166cb70';
 import * as G from './nav.js';
 export const EXPANSION_VERSION=1, MOB_CAP=7, SCHOOL_NAMES={melee:'Школа клинка',ranged:'Школа стрелков',arcane:'Башня стихий',defense:'Школа защиты',assassin:'Гильдия теней',support:'Храм света'};
 export function calendar(day){return {day,weekday:(day-1)%7+1,week:Math.floor((day-1)/7)+1,month:Math.floor((day-1)/28)+1,monthWeek:Math.floor((day-1)%28/7)+1}}
@@ -23,12 +23,13 @@ export const priceText=cost=>Object.entries(cost).filter(([,v])=>v).map(([k,v])=
 export function affordable(s,cost){return Object.entries(cost).every(([k,v])=>s.world.stock[k]>=v)}
 function charge(s,cost){for(const [k,v] of Object.entries(cost))s.world.stock[k]-=v}
 export function buildInfo(s,id,key){const b=BUILDINGS[key],t=townProgress(s,id);if(!b)return {ok:false,reason:'Неизвестное здание'};
- if(t.built.includes(key))return {ok:false,reason:'Построено'};if(t.construction)return {ok:false,reason:'Идёт строительство'};
+ if(s.world.owners[id]!=='player')return {ok:false,reason:'Нужен собственный город'};if(t.lastBuildDay===s.world.day)return {ok:false,reason:'Сегодня уже начали строительство'};if(t.built.includes(key))return {ok:false,reason:'Построено'};if(t.construction)return {ok:false,reason:'Идёт строительство'};
  if(!b.required.every(k=>t.built.includes(k)))return {ok:false,reason:'Требуется '+b.required.map(k=>BUILDINGS[k]?.name||'Замок I').join(', ')};
  if(!affordable(s,b.cost))return {ok:false,reason:'Недостаточно ресурсов'};return {ok:true,reason:''}}
-export function startBuild(s,id,key){if(!buildInfo(s,id,key).ok)return false;let b=BUILDINGS[key],t=mutableTown(s,id);charge(s,b.cost);t.construction={key,started:s.world.day,finish:s.world.day+b.days,cost:{...b.cost}};return true}
+export function startBuild(s,id,key){if(!buildInfo(s,id,key).ok)return false;let b=BUILDINGS[key],t=mutableTown(s,id);charge(s,b.cost);t.lastBuildDay=s.world.day;t.construction={key,started:s.world.day,finish:s.world.day+b.days,cost:{...b.cost}};return true}
 export function mageGuildLevel(s,id){const t=townProgress(s,id);let level=0;for(let i=1;i<=5;i++){if(!t.built.includes('mage-guild-'+i))break;level=i}return level}
-export function guildStudyInfo(s,id,u,a){const spec=E.GUILD_SPELLS[a],t=townProgress(s,id),elig=E.guildEligibility(u,a),cost={gold:spec?25+spec.level*25:0};let reason='';if(!spec)reason='Неизвестное заклинание';else if(s.world.owners[id]!=='player')reason='Нужен союзный город';else if(!elig.ok)reason=elig.reason;else if(E.guildLearned(u,a))reason='Уже изучено';else if(mageGuildLevel(s,id)<spec.level)reason='Нужна гильдия '+['','I','II','III','IV','V'][spec.level];else if(t.guildStudyDay===s.world.day)reason='Гильдия уже обучала сегодня';else if(!affordable(s,cost))reason='Недостаточно золота';return {ok:!reason,reason,cost}}
+export function guildMembers(s){const leader=E.activeLeader(s.roster);if(!leader||leader.dead||leader.heroStatus==='tavern')return [];return E.battleParty(s.roster).filter(u=>u&&!u.dead&&!u.training&&!u.undead&&!u.illusion&&!u.summoned&&!u.wild&&u.heroStatus!=='tavern')}
+export function guildStudyInfo(s,id,u,a){const spec=E.GUILD_SPELLS[a],t=townProgress(s,id),elig=E.guildEligibility(u,a),cost={gold:spec?25+spec.level*25:0};let reason='';if(!spec)reason='Неизвестное заклинание';else if(s.world.owners[id]!=='player')reason='Нужен союзный город';else if(!guildMembers(s).includes(u))reason='Боец не входит в дружину вошедшего героя';else if(!elig.ok)reason=elig.reason;else if(E.guildLearned(u,a))reason='Уже изучено';else if(mageGuildLevel(s,id)<spec.level)reason='Нужна гильдия '+['','I','II','III','IV','V'][spec.level];else if(t.guildStudyDay===s.world.day)reason='Гильдия уже обучала сегодня';else if(!affordable(s,cost))reason='Недостаточно золота';return {ok:!reason,reason,cost}}
 export function guildStudy(s,id,u,a){const info=guildStudyInfo(s,id,u,a);if(!info.ok||!E.learnGuildSpell(u,a))return false;charge(s,info.cost);mutableTown(s,id).guildStudyDay=s.world.day;return true}
 export function schoolInfo(s,id,tree,u){const t=townProgress(s,id),rank=(u?.skills?.[tree]||0)+1,cost={gold:45+rank*25},days=rank+1,def=E.TREES.find(x=>x.id===tree);let reason='';
  if(!def||!u)reason='Выберите бойца';
