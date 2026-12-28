@@ -1,16 +1,18 @@
-const prefix='bus-loop-pwa-',name=prefix+'v16',base=new URL('./',self.location.href);
-const files=['./','./index.html','./style.css','./app.js?v=16','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',"./cat/idle-0.png","./cat/idle-1.png","./cat/idle-2.png","./cat/jump-0.png","./cat/jump-1.png","./cat/jump-2.png","./cat/jump-3.png","./cat/play-0.png","./cat/play-1.png","./cat/play-2.png","./cat/play-3.png","./cat/run-0.png","./cat/run-1.png","./cat/run-2.png","./cat/run-3.png","./cat/run-4.png"];
-const indexHash='2c5527499c72f3f7c4aa9927bca425368902ba16e7dce8104442166cddca192e',appHash='5aa3573a380c07eb4167e5c39dd17b6be04b31e94600fef5c8a77fd8ffe8ff31';
+const prefix='bus-loop-pwa-',name=prefix+'v17-sfx',base=new URL('./',self.location.href);
+const files=['./','./index.html','./style.css','./app.js?v=17-sfx','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',"./cat/idle-0.png","./cat/idle-1.png","./cat/idle-2.png","./cat/jump-0.png","./cat/jump-1.png","./cat/jump-2.png","./cat/jump-3.png","./cat/play-0.png","./cat/play-1.png","./cat/play-2.png","./cat/play-3.png","./cat/run-0.png","./cat/run-1.png","./cat/run-2.png","./cat/run-3.png","./cat/run-4.png","./sfx.js?v=17-sfx","./assets/audio/start.wav","./assets/audio/steps.wav","./assets/audio/door.wav","./assets/audio/brake.wav","./assets/audio/impact.wav","./assets/audio/blocked.wav","./assets/audio/engine.wav","./assets/audio/departed.wav"];
+const indexHash='6139ce36342c32f6615c04bf12fd58fd8e55289355a3973ae436c489c9ed166b',appHash='eb50b03337e0dfc0ebe0bf17290bd3cf532343622b5337011552c87d95c416b5';
 const styleHash='e3b655ed7ef7afa1e92a9cfbad71054dc82af09a57f8109f67973fa5aac6c677';
 async function matches(response,expected){
  if(!response?.ok)return false;
  const digest=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer());
  return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')===expected;
 }
+const audioHashes={"./sfx.js?v=17-sfx":"e3c64c1257c30ea725909a16d0d17b45cbdb2b120f11f118fbfa24aaedd9fdc2","./assets/audio/start.wav":"8832c6cbcc523fea513f0315209b823ce3926b47cba064c26320babebaf73974","./assets/audio/steps.wav":"a430b8da026304f5e89301e956efe8768a5d2ed13967c879ab0627838dc8cd66","./assets/audio/door.wav":"029f980e13d7a9110f0fc7b9077899582027ef4a4cc34e10baa9b8fe6cc6b3fc","./assets/audio/brake.wav":"c3e0ebf5d986dbbf0844f256e75e343a9764a3d66570dd2738dd66fa27bb8bea","./assets/audio/impact.wav":"151233a2b05dd89c85f4c2d0efb12e1fdfdd60c409c0902a84af9387cfcaa2a2","./assets/audio/blocked.wav":"b0955fa6e94158e9ba2c3855b6ff9a9c55f68867245a2c8cd7e6feba6f4095f3","./assets/audio/engine.wav":"e427c5ea171f951e198839da6e6eb0025e8acf4c94bd53b6030ee482b795fee7","./assets/audio/departed.wav":"4acb43724e8e0daa174d46d3edf6918a4c435c48127d47cbf6f60f8cf49100da"};
 async function coherent(cache){
+ for(const [path,expected] of Object.entries(audioHashes))if(!await matches(await cache.match(path),expected))return false;
  return await matches(await cache.match('./'),indexHash)&&
    await matches(await cache.match('./index.html'),indexHash)&&
-   await matches(await cache.match('./app.js?v=16'),appHash)&&
+   await matches(await cache.match('./app.js?v=17-sfx'),appHash)&&
    await matches(await cache.match('./style.css'),styleHash);
 }
 // Cache.addAll's default fetch mode may reuse the prior HTTP-cached HTML.

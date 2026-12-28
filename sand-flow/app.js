@@ -1,6 +1,7 @@
+import './sfx.js';
 import {start,launch,step,hint,pos,COLUMNS,TRACK,plan} from './engine.js';
-import {mix,clamp,ease,belt,entering,exitDuration,exiting,queueAdvance,queuePose,settle} from './motion.js?v=sand-detail-9';
-import {samplePhoto,makePhoto,photoPreview,safeTexture,decodedPhoto,forgetPhoto} from './photo.js?v=sand-detail-9';
+import {mix,clamp,ease,belt,entering,exitDuration,exiting,queueAdvance,queuePose,settle} from './motion.js?v=sand-detail-10';
+import {samplePhoto,makePhoto,photoPreview,safeTexture,decodedPhoto,forgetPhoto} from './photo.js?v=sand-detail-10';
 const $=id=>document.getElementById(id), stage=$('stage'),d=document.querySelector('dialog'), canvas=document.querySelector('canvas');let c=canvas.getContext('2d');
 const W=440,H=650, size=7.5, X=70,Y=41, baseY=Y+COLUMNS*size, r=window.devicePixelRatio||1;canvas.width=W*Math.min(r,3);canvas.height=H*Math.min(r,3);c.scale(Math.min(r,3),Math.min(r,3));
 
@@ -24,8 +25,8 @@ let records=timedState.records&&typeof timedState.records==='object'?timedState.
 const labelTime=ms=>{const n=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
 const duration=(art,cups,pal)=>1000*Math.max(55,Math.ceil(22+cups.length*3.2+pal.length*2.5+art.reduce((a,l)=>a+l.length,0)/160));
 let guide=false,texture=null,activeRaster=null,appearance='mosaic';
-let level=0,unlocked=Math.max(0,Math.min(9,Math.max(+normalState.unlocked||0,+timedState.unlocked||0))),g,art,cups,name,pal,ppu=[],last=0,acc=0,frame=0,mode='intro',blink=-1,ttl=0,vol=!!old.vol,ac,visible=!document.hidden,visual=0,dust=[];
-let heights=[],previous=[],shifts=[],fading=new Map(),fills=new Map(),nextSandSound=0,noise;
+let level=0,unlocked=Math.max(0,Math.min(9,Math.max(+normalState.unlocked||0,+timedState.unlocked||0))),g,art,cups,name,pal,ppu=[],last=0,acc=0,frame=0,mode='intro',blink=-1,ttl=0,vol=!!old.vol,visible=!document.hidden,visual=0,dust=[];
+let heights=[],previous=[],shifts=[],fading=new Map(),fills=new Map(),nextSandSound=0;
 const ids=Array.from({length:10},(_,i)=>i);
 const file=i=>new URL(`./levels/${i+1}.json`,import.meta.url);
 const levels=await Promise.all(ids.map(i=>fetch(file(i)).then(r=>{if(!r.ok)throw new Error('Level asset unavailable');return r.json()})));
@@ -90,14 +91,8 @@ function bucket(k,x,y,scale=1,fill=0,met=''){
  word(marks[k],0,8,10.5,color(k,-.73));if(met)word(met,0,27,10);
  c.restore();
 }
-function blip(long=false){
- if(!vol||!ac||ac.state!=='running')return;
- if(!noise){noise=ac.createBuffer(1,Math.round(.34*ac.sampleRate),ac.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
- const length=long?.165:.132,src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain(),now=ac.currentTime;
- src.buffer=noise;filter.type='bandpass';filter.frequency.value=long?850:1820+Math.random()*370;filter.Q.value=long?.67:.43;
- gain.gain.setValueAtTime(.002,now);gain.gain.linearRampToValueAtTime(long?.19:.069,now+.026);gain.gain.exponentialRampToValueAtTime(.0007,now+length);
- src.connect(filter).connect(gain).connect(ac.destination);src.start(now,Math.random()*.129,length);
-}
+const sandSfx=window.GameSFX.create(['launch','sand','blocked','win','timeout'],{enabled:()=>vol&&!document.hidden,volume:.60});
+function blip(cue){sandSfx.play(cue)}
 function beltPose(b,f=0){return belt(pos(g,b)+f)}
 function rememberExit(b){
  if(fading.has(b.id))return;
@@ -333,7 +328,7 @@ function modeControls(reason){
  $('mode-info').textContent=timed?'Время идёт только в игре. Максимум для этой картины: '+labelTime(g.timer.limit)+(Number.isFinite(records[level])?' · Рекорд: '+labelTime(records[level]):'')+'.':'Без ограничения времени. Прогресс режима сохраняется отдельно.';
 }
 function modal(reason){
- mode=reason;last=acc=0;
+ sandSfx.loop('sand',false);if(!['win','blocked','timeout'].includes(reason))sandSfx.stopAll();mode=reason;last=acc=0;
  const prompts={intro:['Песочный поток','Нажимай верхние вёдра. На ленте мало мест: ведро забирает только свой цвет и уходит, когда наполнится. Очисти картину целиком.','Играть'],pause:['Пауза','Партия сохранена на этом устройстве.','Продолжить'],reset:['Начать заново?','Сбросится только текущая картина.','Заново'],blocked:['Лента перегружена','Ни одно ведро не подходит к песку на нижнем крае. При новом запуске начни с открытого цвета.','Заново'],timeout:['Время вышло!','Не удалось очистить картину вовремя. Попробуй снова или выбери спокойный режим в меню уровней.','Заново'],win:[level===9?'Все картины очищены!':'Картина очищена!',name+(timed&&g.timer?' · Время '+labelTime(g.timer.limit-g.timer.remaining):''),level>=9?'К уровням':'Дальше'],choose:['Галерея','Выбери готовую или создай свою.','Закрыть'],upload:['Своя картина','Сделай головоломку из фото.','Создать и играть'],delete:['Удалить картину?','Мозаика и её партия будут удалены с устройства.','Удалить']};
  modeControls(reason);const build=$('build-info');build.hidden=!['intro','pause'].includes(reason);$('version').textContent='Версия '+BUILD;
  const detail=$('current-photo-detail');detail.hidden=reason!=='pause'||level<10;
@@ -355,9 +350,9 @@ function reset(){boardSig='';load(level);play()}
 function result(){if(g.status==='win'){
  if(level<10)unlocked=Math.max(unlocked,Math.min(9,level+1));
  if(timed&&g.timer){const spent=Math.round(g.timer.limit-g.timer.remaining);if(!Number.isFinite(records[level])||spent<records[level])records[level]=spent}
- blip(true);modal('win')
- }else if(g.status==='blocked')modal('blocked');else if(g.status==='timeout')modal('timeout')}
-function add(lane){if(mode!=='play')return;if(launch(g,lane)){shifts[lane]=visual;blink=-1;blip(true);update();save()}else{ttl=40;$('stats').textContent='Лента занята — дождись свободного места'}}
+ blip('win');modal('win')
+ }else if(g.status==='blocked'){blip('blocked');modal('blocked')}else if(g.status==='timeout'){blip('timeout');modal('timeout')}}
+function add(lane){if(mode!=='play')return;if(launch(g,lane)){shifts[lane]=visual;blink=-1;blip('launch');update();save()}else{blip('blocked');ttl=40;$('stats').textContent='Лента занята — дождись свободного места'}}
 function captures(i,y,b){
  const pipe=baseY-size*.15, detail=reduced.matches?1:3;
  for(let j=0;j<detail&&ppu.length<480;j++){
@@ -366,11 +361,11 @@ function captures(i,y,b){
    land:(Math.random()-.5)*11,dx:(Math.random()-.5)*13,fill:color(b.color,Math.round((Math.random()-.34)*31)/59),
    sz:.49+Math.random()*.69,trail:j===0,target:b,impact:j===0});
  }
- if(visual>=nextSandSound){blip();nextSandSound=visual+8}
+ nextSandSound=visual+8
 }
 function tick(){
  const n=g.left,t=g.track.length;
- step(g,art,captures);
+ step(g,art,captures);sandSfx.loop('sand',mode==='play'&&visual<nextSandSound);
  for(const b of g.track)if(b.out)rememberExit(b);
  previous=heights;
  heights=g.h.map((goal,x)=>reduced.matches?goal:settle(previous[x],goal));
@@ -400,7 +395,7 @@ function loop(now){frame=0;if(!visible)return;
  // Do not change play/pause state, spend timer time, or allow a result modal
  // to rise above the readiness dialog while its user is preparing offline.
  if($('offline-ready-dialog')?.open){
-  if(!offlineDialogWasOpen){offlineDialogWasOpen=true;save()}
+  if(!offlineDialogWasOpen){offlineDialogWasOpen=true;sandSfx.stopAll();save()}
   last=acc=0;arm();return;
  }
  if(offlineDialogWasOpen){offlineDialogWasOpen=false;last=acc=0}
@@ -410,15 +405,15 @@ function loop(now){frame=0;if(!visible)return;
  }else if(!last){last=now;render()}
  arm()}
 function arm(){if(visible&&!frame)frame=requestAnimationFrame(loop)}
-function suspend(){visible=false;cancelAnimationFrame(frame);frame=last=acc=0;if(g)resetMotion();save();ac?.suspend().catch(()=>{})}
-function resume(){if(document.hidden)return;visible=true;last=acc=0;if(vol)ac?.resume().catch(()=>{});arm()}
-function audio(){try{ac||=new AudioContext();ac.resume().catch(()=>{})}catch{}}
+function suspend(){visible=false;cancelAnimationFrame(frame);frame=last=acc=0;if(g)resetMotion();save();sandSfx.stopAll()}
+function resume(){if(document.hidden)return;visible=true;last=acc=0;arm()}
+function audio(){sandSfx.unlock()}
 for(let i=0;i<4;i++){const b=document.createElement('button');b.style.left=(i*25.22+1.8)+'%';b.onclick=()=>{if(vol)audio();add(i)};$('buttons').append(b)}
-$('untimed-mode').onclick=()=>changeDifficulty(false);$('timed-mode').onclick=()=>changeDifficulty(true);$('level').onclick=()=>modal('choose');$('pause').onclick=()=>modal('pause');$('reset').onclick=()=>modal('reset');$('back').onclick=()=>{if(mode==='upload'){clearDraft();modal('choose')}else if(mode==='delete'){deleting=-1;modal('choose')}else play()};$('sound').onclick=()=>{vol=!vol;if(vol){audio();blip(true)}else ac?.suspend().catch(()=>{});update();save()};
+$('untimed-mode').onclick=()=>changeDifficulty(false);$('timed-mode').onclick=()=>changeDifficulty(true);$('level').onclick=()=>modal('choose');$('pause').onclick=()=>modal('pause');$('reset').onclick=()=>modal('reset');$('back').onclick=()=>{if(mode==='upload'){clearDraft();modal('choose')}else if(mode==='delete'){deleting=-1;modal('choose')}else play()};$('sound').onclick=()=>{vol=!vol;if(vol)sandSfx.unmute();else sandSfx.mute();update();save()};
 $('colors').onclick=()=>{if(mode!=='play'||!texture)return;guide=!guide;update()};
 $('hint').onclick=()=>{if(mode!=='play')return;blink=hint(g,art);update();if(blink<0){ttl=100;$('stats').textContent='Дождись, пока открывается новый цвет.'}};
 $('photo-file').onchange=e=>{pending=e.target.files?.[0]||null;samples.clear();importPreview()};$('photo-colors').oninput=importPreview;$('photo-fit').onchange=importPreview;$('photo-look').onchange=importPreview;
-$('go').onclick=()=>{if(mode==='upload')createPhoto();else if(mode==='delete')removePhoto();else if(mode==='win'){if(level<9){load(level+1,timed);g.status==='play'?play():result()}else modal('choose')}else if(mode==='blocked'||mode==='timeout'||mode==='reset')reset();else if(g.status!=='play')result();else play()};
+$('go').onclick=()=>{if(vol)audio();if(mode==='upload')createPhoto();else if(mode==='delete')removePhoto();else if(mode==='win'){if(level<9){load(level+1,timed);g.status==='play'?play():result()}else modal('choose')}else if(mode==='blocked'||mode==='timeout'||mode==='reset')reset();else if(g.status!=='play')result();else play()};
 d.addEventListener('cancel',e=>{e.preventDefault();if(mode==='upload'||mode==='delete')$('back').click();else if(g.status==='play')play()});
 document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
 for(const e of ['gesturestart','gesturechange'])document.addEventListener(e,v=>v.preventDefault(),{capture:true,passive:false});
