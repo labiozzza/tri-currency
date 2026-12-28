@@ -1,7 +1,7 @@
-const prefix='bus-loop-pwa-',name=prefix+'v17-sfx',base=new URL('./',self.location.href);
-const files=['./','./index.html','./style.css','./app.js?v=17-sfx','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',"./cat/idle-0.png","./cat/idle-1.png","./cat/idle-2.png","./cat/jump-0.png","./cat/jump-1.png","./cat/jump-2.png","./cat/jump-3.png","./cat/play-0.png","./cat/play-1.png","./cat/play-2.png","./cat/play-3.png","./cat/run-0.png","./cat/run-1.png","./cat/run-2.png","./cat/run-3.png","./cat/run-4.png","./sfx.js?v=17-sfx","./assets/audio/start.wav","./assets/audio/steps.wav","./assets/audio/door.wav","./assets/audio/brake.wav","./assets/audio/impact.wav","./assets/audio/blocked.wav","./assets/audio/engine.wav","./assets/audio/departed.wav"];
-const indexHash='6139ce36342c32f6615c04bf12fd58fd8e55289355a3973ae436c489c9ed166b',appHash='eb50b03337e0dfc0ebe0bf17290bd3cf532343622b5337011552c87d95c416b5';
-const styleHash='e3b655ed7ef7afa1e92a9cfbad71054dc82af09a57f8109f67973fa5aac6c677';
+const prefix='bus-loop-pwa-',name=prefix+'v18-campaign100',base=new URL('./',self.location.href);
+const files=['./','./index.html','./style.css','./app.js?v=100','./levels.js?v=100','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',"./cat/idle-0.png","./cat/idle-1.png","./cat/idle-2.png","./cat/jump-0.png","./cat/jump-1.png","./cat/jump-2.png","./cat/jump-3.png","./cat/play-0.png","./cat/play-1.png","./cat/play-2.png","./cat/play-3.png","./cat/run-0.png","./cat/run-1.png","./cat/run-2.png","./cat/run-3.png","./cat/run-4.png","./sfx.js?v=17-sfx","./assets/audio/start.wav","./assets/audio/steps.wav","./assets/audio/door.wav","./assets/audio/brake.wav","./assets/audio/impact.wav","./assets/audio/blocked.wav","./assets/audio/engine.wav","./assets/audio/departed.wav"];
+const indexHash='084fda56ec98f5f642bb506c4515ee8e58363ad3d20d9c5fa27781cddbe50b98',appHash='1771c24db34333ea0b0f54370d0cb8f6db9af17f76cb3b9de4ae0139ad824278';
+const styleHash='d7473118aa1c3f0e66368f3423c9c27f8d59e737d1912edefb2acb8eaefbe6c7',levelsHash='dbe31ae0f16b664e5a119f813ac28a77400cc81f8ee38872657576676ca53c11';
 async function matches(response,expected){
  if(!response?.ok)return false;
  const digest=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer());
@@ -12,8 +12,9 @@ async function coherent(cache){
  for(const [path,expected] of Object.entries(audioHashes))if(!await matches(await cache.match(path),expected))return false;
  return await matches(await cache.match('./'),indexHash)&&
    await matches(await cache.match('./index.html'),indexHash)&&
-   await matches(await cache.match('./app.js?v=17-sfx'),appHash)&&
-   await matches(await cache.match('./style.css'),styleHash);
+   await matches(await cache.match('./app.js?v=100'),appHash)&&
+   await matches(await cache.match('./style.css'),styleHash)&&
+   await matches(await cache.match('./levels.js?v=100'),levelsHash);
 }
 // Cache.addAll's default fetch mode may reuse the prior HTTP-cached HTML.
 // Explicit reload + exact shell/runtime fingerprints prevent a mixed release

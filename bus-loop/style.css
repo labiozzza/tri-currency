@@ -2,3 +2,20 @@
 #bus-cat{top:0;left:0}
 
 .status{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.status #notice{flex:none}.status #refill-status{font-size:10px;line-height:1;color:#91e8bb;font-weight:700}
+
+/* Finite campaign HUD and level picker, all within the game screen. */
+#level-select{padding:3px 6px;font-size:10px;font-weight:850;white-space:nowrap;color:#b9f1d3;min-height:31px}
+header{gap:4px;padding:4px 5px}
+.meter strong{font-size:clamp(12px,4vw,18px)}
+#levels-modal{width:min(94vw,410px);max-width:94vw;max-height:88dvh;text-align:left;padding:13px;border:2px solid #7998a8;overflow:hidden}
+#levels-modal .level-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.level-head h2,.level-head p{margin:0}.level-head p{color:#a7d8c6;font-size:12px}
+#level-close{padding:0 10px;font-size:22px}
+#levels-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;max-height:min(65dvh,520px);overflow:auto;padding:2px;touch-action:pan-y}
+#levels-grid .level-tile{min-width:0;min-height:42px;padding:5px;background:#354f64;font-size:13px;font-weight:800;border:1px solid #60879d}
+#levels-grid .level-tile:disabled{opacity:.42;cursor:default;background:#25343f}
+#levels-grid .level-tile.done{background:#356e58;color:#b9f1c8}
+#levels-grid .level-tile.current{outline:2px solid #f4d17c;outline-offset:-2px;color:#ffe1a1}
+.modal-actions{display:flex;flex-direction:column;gap:8px}.modal-actions button{width:100%}.modal-actions button[hidden]{display:none}
+@media(max-width:375px) and (orientation:portrait){header{gap:3px}.id b{font-size:17px}.id small{font-size:6px}#level-select{font-size:9px;padding:3px}.meter span{font-size:6px}.meter strong{font-size:14px}#sound,#pause{min-width:27px}}
+@media(orientation:landscape) and (max-height:590px){header{gap:5px;padding:6px 4px}#level-select{width:100%;font-size:11px}#levels-grid{grid-template-columns:repeat(10,minmax(0,1fr));max-height:64dvh}#levels-modal{width:min(92vw,650px)}#levels-grid .level-tile{min-height:34px;font-size:11px}}
