@@ -6,7 +6,7 @@ let dpr=1,scale=1,offX=0,offY=0,storage={};
 function load(){try{return JSON.parse(localStorage.getItem('city-runner:progress:v1')||'{}')}catch(e){return {}}}
 storage=load();storage.best=+storage.best||0;storage.total=+storage.total||0;storage.sound=storage.sound!==false;
 function save(){try{localStorage.setItem('city-runner:progress:v1',JSON.stringify(storage))}catch(e){}}
-function resize(){let r=cvs.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cvs.width=Math.round(r.width*dpr);cvs.height=Math.round(r.height*dpr);scale=Math.max(r.width/W,r.height/H);offX=(r.width-scale*W)/2;offY=(r.height-scale*H)/2}
+function resize(){let r=cvs.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cvs.width=Math.round(r.width*dpr);cvs.height=Math.round(r.height*dpr);scale=Math.min(r.width/W,r.height/H);offX=(r.width-scale*W)/2;offY=(r.height-scale*H)/2}
 addEventListener('resize',resize);resize();
 const runner=new Image(),props=new Image();runner.src='assets/runner.svg';props.src='assets/props.svg';
 let audio;function tone(f,end,dt){if(!storage.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+dt);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+dt);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+dt)}catch(e){}}
