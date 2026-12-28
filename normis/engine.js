@@ -32,6 +32,29 @@ const SURN=['из Дубравы','Тихий','из Вязов','Ясный','�
 export const TRAITS={wise:['Умный','Опыт ×1,25'],fast:['Быстрый','+4 скорости: раньше ходит и дальше перемещается'],tough:['Выносливый','+10 HP, +3 HP за уровень']};
 export const CURSE_DESCRIPTION='−15 процентных пунктов точности и −25% урона на 2–4 собственных хода цели. Длительность зависит от интеллекта и лидера. Снимается Очищением.';
 export const ACTIONS={melee:['Удар','⚔'],shot:['Выстрел','➶'],curse:['Проклятие','✶'],fire:['Стихия','✷'],summon:['Иллюзия','◈'],raise:['Поднять скелета','☠'],reanimate:['Воскресить нежить','✵'],throw:['Бросок','✧'],heal:['Лечение','✚'],cleanse:['Очищение','✦'],bless:['Благословение','☀'],ward:['Покров','⬟'],focus:['Сосредоточение','◎'],haste:['Порыв','➤'],frailty:['Хрупкость','◇'],blind:['Ослепление','◉'],slow:['Скованность','⧗'],guard:['Защита','⬟'],quickGuard:['Быстрая защита','◈'],wait:['Подождать','◷'],sweep:['Круговой удар','⟳'],cover:['Прикрытие','⛨'],disengage:['Безопасный отход','↤'],flee:['Бегство','⇤'],end:['Закончить ход','⌛']};
+
+export const GUILD_SPELLS={
+ 'guild-grace':{name:'Грация света',icon:'✧',affinity:'light',level:1,school:'support',kind:'buff',desc:'Уклонение +10 п.п.',dodge:.10,duration:2,mana:2,cooldown:2},
+ 'guild-resolve':{name:'Каменная воля',icon:'⬟',affinity:'light',level:2,school:'support',kind:'buff',desc:'Рубящий, колющий и дробящий урон: сопротивление +12 п.п.',physicalResist:.12,duration:2,mana:3,cooldown:2},
+ 'guild-clarity':{name:'Кристальный разум',icon:'◇',affinity:'light',level:3,school:'support',kind:'buff',desc:'Сопротивление огню, льду и молнии +18 п.п.',magicResist:.18,duration:2,mana:4,cooldown:3},
+ 'guild-vigor':{name:'Живой щит',icon:'⛨',affinity:'light',level:4,school:'support',kind:'buff',desc:'+1 ответное действие за раунд, до 4; не открывает приёмы без навыка',reactions:1,duration:2,mana:5,cooldown:3},
+ 'guild-sanctuary':{name:'Светилище',icon:'☀',affinity:'light',level:5,school:'support',kind:'buff',desc:'Любой прямой входящий урон −25%. Не отменяет яд и не воскрешает',incoming:-.25,duration:2,mana:6,cooldown:4},
+ 'guild-dread':{name:'Ужас',icon:'☠',affinity:'dark',level:1,school:'arcane',kind:'curse',desc:'На 1 ответное действие меньше, минимум 0',reactions:-1,duration:2,mana:2,cooldown:2},
+ 'guild-silence':{name:'Безмолвие',icon:'◉',affinity:'dark',level:2,school:'arcane',kind:'curse',desc:'Запрещает магические действия на один собственный ход цели',duration:1,mana:3,cooldown:3},
+ 'guild-wither':{name:'Увядание',icon:'✶',affinity:'dark',level:3,school:'arcane',kind:'curse',desc:'Получаемое обычное лечение −50%',healing:-.5,duration:2,mana:4,cooldown:3},
+ 'guild-fracture':{name:'Разлом стихий',icon:'ϟ',affinity:'dark',level:4,school:'arcane',kind:'curse',desc:'Сопротивление огню, льду и молнии −15 п.п.',magicResist:-.15,duration:2,mana:5,cooldown:3},
+ 'guild-torment':{name:'Печать мучений',icon:'✵',affinity:'dark',level:5,school:'arcane',kind:'curse',desc:'Прямой входящий урон +25%',incoming:.25,duration:2,mana:6,cooldown:4}
+};
+const guildRankForLevel=level=>level<=2?1:level<=4?2:3;
+export function guildAffinity(u){if(!u||u.dead||u.undead||u.illusion||u.summoned||u.wild)return null;const s=u.skills||{};if(s.arcane>0&&s.assassin>0&&s.support===0)return 'dark';if(s.support>0&&!s.assassin&&alignment(u)==='white')return 'light';return null}
+export function guildEligibility(u,a){const spec=GUILD_SPELLS[a];if(!spec||!u)return {ok:false,reason:'Неизвестное заклинание'};if(u.dead||u.training||u.heroStatus==='tavern'||u.undead||u.illusion||u.summoned||u.wild)return {ok:false,reason:'Боец недоступен'};if(guildAffinity(u)!==spec.affinity)return {ok:false,reason:spec.affinity==='light'?'Только белые маги света без Пути тени':'Только тёмные маги (тайная магия + Путь тени, без Света)'};const rank=u.skills?.[spec.school]||0,required=guildRankForLevel(spec.level);return rank>=required?{ok:true,reason:''}:{ok:false,reason:'Нужна школа '+['','I','II','III'][required]}}
+export function guildLearned(u,a){return Array.isArray(u?.guildSpells)&&u.guildSpells.includes(a)}
+export function guildCanCast(u,a){return guildLearned(u,a)&&guildEligibility(u,a).ok}
+export function learnGuildSpell(u,a){if(!guildEligibility(u,a).ok||guildLearned(u,a))return false;u.guildSpells=Array.isArray(u.guildSpells)?u.guildSpells.filter(k=>!!GUILD_SPELLS[k]):[];u.guildSpells.push(a);return true}
+export const guildManaCap=u=>guildAffinity(u)?4+2*(u.skills[guildAffinity(u)==='light'?'support':'arcane']||0):0;
+export const guildManaLeft=u=>Math.max(0,Math.min(guildManaCap(u),Number.isFinite(u.guildMana)?u.guildMana:guildManaCap(u)));
+const GUILD_MAGIC_ACTIONS=new Set(['curse','fire','summon','raise','reanimate','heal','cleanse','bless','ward','focus','haste','frailty','blind','slow',...Object.keys(GUILD_SPELLS)]);
+
 // Each spell owns one flat duration key; old curse/bless saves remain valid.
 export const SPELLS={
  bless:{school:'support',rank:1,kind:'buff',desc:'+20% урона, +3 защиты',damage:.20,def:3},
@@ -41,28 +64,30 @@ export const SPELLS={
  curse:{school:'arcane',rank:1,kind:'curse',desc:'−25% урона, −15 п.п. точности',damage:-.25,hit:-.15},
  frailty:{school:'arcane',rank:1,kind:'curse',desc:'−5 защиты (не ниже 0)',def:-5},
  blind:{school:'arcane',rank:2,kind:'curse',desc:'−12 п.п. уклонения (не ниже 0)',dodge:-.12},
- slow:{school:'arcane',rank:2,kind:'curse',desc:'−4 скорости (дальность хода сразу, инициатива со следующего раунда)',speed:-4}
+ slow:{school:'arcane',rank:2,kind:'curse',desc:'−4 скорости (дальность хода сразу, инициатива со следующего раунда)',speed:-4},
+ ...Object.fromEntries(Object.entries(GUILD_SPELLS).map(([key,s])=>[key,{...s,rank:guildRankForLevel(s.level),guild:true}]))
 };
+for(const [key,s] of Object.entries(GUILD_SPELLS))ACTIONS[key]=[s.name,s.icon];
 export const isSpell=a=>!!SPELLS[a];
-export const isMassSpell=(a,u)=>!!SPELLS[a]&&(u?.skills?.[SPELLS[a].school]||0)>=3;
-export const spellCooldown=(b,u,a)=>isMassSpell(a,u)?Math.max(0,(u.spellReady?.[SPELLS[a].school]||0)-(b?.round||1)):0;
-export const spellDescription=(a,u,b=null)=>SPELLS[a]?SPELLS[a].desc+' · '+spellDurationInfo(b,u).summary+' · '+(isMassSpell(a,u)?(SPELLS[a].kind==='buff'?'Вся команда':'Вся вражеская команда')+', без ограничения дальности; общее восстановление 3 раунда.':'Одна цель, радиус '+(SPELLS[a].kind==='buff'?3:4)+'.'):'';
-export const effectModifier=(u,key)=>Object.entries(SPELLS).reduce((sum,[a,s])=>sum+(u.status?.[a]>0?(s[key]||0):0),0);
+export const isMassSpell=(a,u)=>!!SPELLS[a]&&!SPELLS[a].guild&&(u?.skills?.[SPELLS[a].school]||0)>=3;
+export const spellCooldown=(b,u,a)=>GUILD_SPELLS[a]?Math.max(0,(u.guildReady?.[a]||0)-(b?.round||1)):isMassSpell(a,u)?Math.max(0,(u.spellReady?.[SPELLS[a].school]||0)-(b?.round||1)):0;
+export const spellDescription=(a,u,b=null)=>SPELLS[a]?SPELLS[a].desc+' · '+spellDurationInfo(b,u,a).summary+' · '+(isMassSpell(a,u)?(SPELLS[a].kind==='buff'?'Вся команда':'Вся вражеская команда')+', без ограничения дальности; общее восстановление 3 раунда.':'Одна цель, радиус '+(SPELLS[a].kind==='buff'?3:4)+'.'):'';
+export const effectModifier=(u,key)=>Object.entries(SPELLS).reduce((sum,[a,s])=>sum+(u?.status?.[a]>0?(s[key]||0):0),0);
 export const hasCurse=u=>Object.entries(SPELLS).some(([a,s])=>s.kind==='curse'&&u?.status?.[a]>0)||u?.status?.poison>0;
 // Spell effects retain their actual remaining-turn snapshot; no retroactive
 // recomputation when a leader is knocked out, replaced, or gains intellect.
 export const SPELL_TURN_CAP=4;
 export function leaderSpellInfluence(u){const intelligence=stats(u).int;return {intelligence,bonus:intelligence>=14?1:0}}
-export function spellDurationInfo(b,u){const intelligence=stats(u).int,casterBonus=intelligence>=15?2:intelligence>=12?1:0;
+export function spellDurationInfo(b,u,a=null){if(GUILD_SPELLS[a]){const s=GUILD_SPELLS[a];return {turns:s.duration,summary:s.duration+' собств. ход. цели · мана '+s.mana+' · восстановление '+s.cooldown+' раунд.'}}const intelligence=stats(u).int,casterBonus=intelligence>=15?2:intelligence>=12?1:0;
  const leader=b?.leaderId&&b.units?.find(v=>v.id===b.leaderId&&v.id!==u.id&&v.side===u.side&&v.hp>0&&!v.retreated&&!v.unconscious&&!v.summoned&&!v.undead),li=leader?leaderSpellInfluence(leader):null;
  const leaderBonus=li?Math.min(li.bonus,Math.max(0,SPELL_TURN_CAP-2-casterBonus)):0,turns=Math.min(SPELL_TURN_CAP,2+casterBonus+leaderBonus),fmt=n=>Number(n.toFixed(1));
  return {turns,intelligence,casterBonus,leaderId:leader?.id||null,leaderInt:li?.intelligence??null,leaderBonus,cap:SPELL_TURN_CAP,summary:turns+' собств. ход. цели · ИНТ '+fmt(intelligence)+' (+'+casterBonus+')'+(li?' · лидер '+leader.name+' ИНТ '+fmt(li.intelligence)+' (+'+leaderBonus+(li.bonus>leaderBonus?', предел':'')+')':'')};
 }
-export const spellDuration=(b,u,t)=>spellDurationInfo(b,u).turns+(u.id===t.id?1:0);
+export const spellDuration=(b,u,t,a=null)=>spellDurationInfo(b,u,a).turns+(u.id===t.id?1:0);
 
-export function spellTargets(b,u,a){const spec=SPELLS[a];if(!spec||!b||!u)return [];return living(b).filter(t=>(spec.kind==='buff'?!hostile(u,t):hostile(u,t))&&(isMassSpell(a,u)||dist(u,t)<=(spec.kind==='buff'?3:4)))}
-export function usefulSpellTarget(b,u,a,t){return !t.status?.[a]||t.status[a]<spellDuration(b,u,t)}
-export function spellReady(b,u,a){return !!b&&b.phase==='playing'&&!!u&&u.hp>0&&!u.retreated&&!u.actions&&available(u).includes(a)&&!spellCooldown(b,u,a)&&spellTargets(b,u,a).some(t=>usefulSpellTarget(b,u,a,t))}
+export function spellTargets(b,u,a){const spec=SPELLS[a];if(!spec||!b||!u)return [];return living(b).filter(t=>(spec.kind==='buff'?!hostile(u,t):hostile(u,t))&&(!spec.guild||(!t.illusion&&(spec.kind!=='buff'||!t.undead)))&&(isMassSpell(a,u)||dist(u,t)<=(spec.kind==='buff'?3:4)))}
+export function usefulSpellTarget(b,u,a,t){return !t.status?.[a]||t.status[a]<spellDuration(b,u,t,a)}
+export function spellReady(b,u,a){return !!b&&b.phase==='playing'&&!!u&&u.hp>0&&!u.retreated&&!u.actions&&available(u).includes(a)&&(!GUILD_SPELLS[a]||guildManaLeft(u)>=GUILD_SPELLS[a].mana)&&!spellCooldown(b,u,a)&&spellTargets(b,u,a).some(t=>usefulSpellTarget(b,u,a,t))}
 export const XP=x=>Math.min(MAX_LEVEL,Math.floor(Math.max(0,x)/XP_STEP));
 export const totalSkills=u=>TREES.reduce((n,t)=>n+(u.skills[t.id]||0),0);
 export const rnd=(a,b,rng=Math.random)=>a+Math.floor(rng()*(b-a+1));
@@ -432,7 +457,7 @@ export function flank(attacker,target){
  return diff===0?{name:'спереди',mult:1}:diff===1?{name:'сбоку',mult:ass?1.2:1.1}:diff===2?{name:'сзади сбоку',mult:ass?1.6:1.3}:{name:'в спину',mult:ass?2:1.5}
 }
 export function battleUnit(u,side,p){
- const v=clone(u);Object.assign(v,p,{side,facing:side===0?0:3,hp:stats(u).hp,maxHp:stats(u).hp,status:{},heals:2+(u.skills.support||0),moved:false,summoned:false,defending:false,quickGuard:false,actions:0,bonusUsed:false,reactionSpent:0});
+ const v=clone(u);Object.assign(v,p,{side,facing:side===0?0:3,hp:stats(u).hp,maxHp:stats(u).hp,status:{},heals:2+(u.skills.support||0),moved:false,summoned:false,defending:false,quickGuard:false,actions:0,bonusUsed:false,reactionSpent:0,guildMana:guildManaCap(u),guildReady:{}});
  return v;
 }
 function enemyFor(u,i,rng){
@@ -470,7 +495,7 @@ export function battleRandom(b){
 export const living=b=>b.units.filter(u=>u.hp>0&&!u.retreated);
 export const hostile=(u,t)=>u.id!==t.id&&(u.wild||t.wild||u.side!==t.side);
 export const ACTION_ECONOMY_VERSION=1;
-export const reactionCap=u=>u?.illusion?0:Math.max(1,Math.min(3,u?.skills?.melee||0));
+export const reactionCap=u=>u?.illusion?0:Math.max(0,Math.min(4,Math.max(1,Math.min(3,u?.skills?.melee||0))+effectModifier(u,'reactions')));
 export const reactionsLeft=u=>Math.max(0,reactionCap(u)-Math.max(0,u.reactionSpent??(Number(!!u.reactionUsed)+Number(!!u.counterUsed))));
 export function migrateActionEconomy(b){
  if(!b||b.actionEconomyVersion===1)return false;
@@ -514,7 +539,7 @@ export function paths(b,u,max=stats(u).move){
 export function available(u){
  if(u.illusion)return [u.illusionAttack||'melee','guard','end'];const s=u.skills,a=['melee'];
  if(s.ranged)a.push('shot');if(s.arcane>=2)a.push('fire');if(necroRank(u)){a.push('raise');if(necroRank(u)>=3)a.push('reanimate')}else if(!u.undead&&s.arcane>=3&&!u.status?.summoned)a.push('summon');
- if(s.assassin>=2)a.push('throw');if(!u.undead&&s.support&&(u.heals===undefined||u.heals>0))a.push('heal');if(s.support>=2)a.push('cleanse');for(const [spell,spec] of Object.entries(SPELLS))if(s[spec.school]>=spec.rank&&(!u.wild||spec.kind==='curse'))a.push(spell);a.push('guard','end');return a;
+ if(s.assassin>=2)a.push('throw');if(!u.undead&&s.support&&(u.heals===undefined||u.heals>0))a.push('heal');if(s.support>=2)a.push('cleanse');for(const [spell,spec] of Object.entries(SPELLS))if((spec.guild?guildCanCast(u,spell):s[spec.school]>=spec.rank)&&(!u.wild||spec.kind==='curse'))a.push(spell);a.push('guard','end');return u.status?.['guild-silence']>0?a.filter(k=>!GUILD_MAGIC_ACTIONS.has(k)):a;
 }
 export const LONG_RANGE=['shot','fire','throw'];
 export const range=(a,u)=>isSpell(a)?(isMassSpell(a,u)?COLS+ROWS:SPELLS[a].kind==='buff'?3:4):({melee:1,shot:COLS+ROWS,curse:4,fire:COLS+ROWS,heal:3,cleanse:3,bless:3,throw:COLS+ROWS,summon:ILLUSION_RANGE,raise:NECRO_RANGE,reanimate:NECRO_RANGE}[a]||0);
@@ -560,7 +585,7 @@ export function resistance(u,type){const d=u.skills?.defense||0,arc=u.skills?.ar
  if(['fire','ice','lightning'].includes(type))v=arc>=2?.08+(arc===3?.04:0):s>=2?.05:0;
  if(u.undead==='skeleton'){if(type==='pierce')v+=.30;if(type==='slash')v+=.10;if(type==='blunt')v-=.22;if(type==='fire')v-=.10;}
  else if(u.undead==='warrior'){if(type==='ice')v+=.12;if(type==='fire')v-=.10;}
- return Math.max(-.25,Math.min(.5,v));
+ if(['slash','blunt','pierce'].includes(type))v+=effectModifier(u,'physicalResist');if(['fire','ice','lightning'].includes(type))v+=effectModifier(u,'magicResist');return Math.max(-.25,Math.min(.5,v));
 }
 export function resistanceProfile(u){return Object.fromEntries(Object.keys(DAMAGE_TYPES).map(t=>[t,resistance(u,t)]))}
 export const SPECIALS={sweep:{label:'Круговой удар',desc:'Ближний бой III · все соседние враги, 65% обычного урона; расходует действие, восстановление 2 раунда.'},cover:{label:'Прикрытие',desc:'Защита II + Исцеление I · соседний союзник перенаправляет 40% получаемого урона вам до вашего следующего хода; действие, восстановление 3 раунда.'},disengage:{label:'Безопасный отход',desc:'Путь убийцы II · одно перемещение без перехвата; расходует движение и бонусное действие, восстановление 3 раунда.'},quickGuard:{label:'Быстрая защита',desc:'Защита II · бонусное действие: +1,5 защиты, −15% урона и половина бонуса блока до следующего хода; не складывается с полной защитой.'}};
@@ -592,7 +617,7 @@ export function predict(u,a,t,battle=null,opts={}){
  const mult=['melee','throw','shot'].includes(a)?f.mult:1;
  let defense=(a==='fire'?Math.max(0,Math.max(0,v.def-effectModifier(t,'def'))*.20+effectModifier(t,'def')):v.def)+(t.defending?3:t.quickGuard?1.5:0)+(b.defense>=2&&f.name==='спереди'?3:0);
  const type=damageType(u,a,battle),resist=resistance(t,type);let damage=Math.max(2,Math.round((base*mult-defense)*(1-resist)));
- if(t.defending||t.quickGuard)damage=Math.max(1,Math.round(damage*(t.defending?.70:.85)));if(t.illusion)damage=1;
+ damage=Math.max(1,Math.round(damage*Math.max(.65,Math.min(1.35,1+effectModifier(t,'incoming')))));if(t.defending||t.quickGuard)damage=Math.max(1,Math.round(damage*(t.defending?.70:.85)));if(t.illusion)damage=1;
  const evadeChance=a==='melee'?1-hit:Math.max(0,aim-hit);
  const physical=['melee','shot','throw'].includes(a),facing=f.name==='спереди'?1:f.name==='сбоку'?.55:f.name==='сзади сбоку'?.18:0;
  const armor=b.defense||0,guard=t.defending?1:t.quickGuard?.5:0;
@@ -623,9 +648,9 @@ export function resolve(b,u,a,t,rng=Math.random,opts={}){
  if(special==='sweep'){if(a!=='melee'||u.hp<=0||u.retreated||!u.actions||!u.sweepTargets?.includes(t.id)||!hostile(u,t)||t.hp<=0||t.retreated||dist(u,t)!==1)return null;u.sweepTargets=u.sweepTargets.filter(id=>id!==t.id);}else if(counter){if(a!=='melee'||u.hp<=0||t.hp<=0||!hostile(u,t)||u.skills.melee<3||reactionsLeft(u)<=0||dist(u,t)!==1)return null;u.reactionSpent=reactionCap(u)-reactionsLeft(u)+1;u.counterUsed=true;addLog(b,u.name+' отвечает контратакой по '+t.name+'.')}
  else if(reaction){if(a!=='melee'||u.hp<=0||t.hp<=0||!hostile(u,t)||u.skills.melee<2||reactionsLeft(u)<=0||dist(u,t)!==1)return null;u.reactionSpent=reactionCap(u)-reactionsLeft(u)+1;u.reactionUsed=true;addLog(b,u.name+' перехватывает отход '+t.name+'.')}else{if(!canTarget(b,u,a,t))return null;u.actions++;}u.facing=same(u,t)?u.facing:angleDirection(u,t);let e={a,actor:u.id,target:t.id,reaction,counter,special,damage:0,heal:0,miss:false,kill:false};
  if(a==='heal'){
-  u.heals=(u.heals??2+u.skills.support)-1;e.heal=Math.min(t.maxHp-t.hp,Math.round((8+stats(u).int*.60+u.skills.support*2)*moraleProfile(u,b).damage*(u.side===0&&u.id===b.leaderId&&perkActive(b,'medicine','healer')?1.10:t.side===0&&ordinaryBattleUnit(t)&&t.id!==b.leaderId&&perkActive(b,'medicine','care')?1.05:1)));t.hp+=e.heal;xpFor(u,12);addLog(b,`${u.name}: лечит ${t.name} на ${e.heal} HP.`);
+  u.heals=(u.heals??2+u.skills.support)-1;e.heal=Math.min(t.maxHp-t.hp,Math.round((8+stats(u).int*.60+u.skills.support*2)*Math.max(.5,1+effectModifier(t,'healing'))*moraleProfile(u,b).damage*(u.side===0&&u.id===b.leaderId&&perkActive(b,'medicine','healer')?1.10:t.side===0&&ordinaryBattleUnit(t)&&t.id!==b.leaderId&&perkActive(b,'medicine','care')?1.05:1)));t.hp+=e.heal;xpFor(u,12);addLog(b,`${u.name}: лечит ${t.name} на ${e.heal} HP.`);
  }else if(a==='cleanse'){for(const [key,spec] of Object.entries(SPELLS))if(spec.kind==='curse')delete t.status[key];delete t.status.poison;delete t.status.poisonSource;xpFor(u,12);addLog(b,`${u.name}: очищает ${t.name}.`)}
- else if(isSpell(a)){const spec=SPELLS[a],mass=isMassSpell(a,u),targets=mass?spellTargets(b,u,a):[t];e.effectTargets=targets.map(v=>v.id);e.mass=mass;e.duration=spellDurationInfo(b,u).turns;for(const target of targets){target.status??={};target.status[a]=Math.max(target.status[a]||0,spellDuration(b,u,target));}if(mass){u.spellReady??={};u.spellReady[spec.school]=b.round+3;}xpFor(u,12);addLog(b,`${u.name}: ${ACTIONS[a][0]}${mass?' (массовое)':''} — ${targets.map(x=>x.name).join(', ')}. ${spec.desc}. Длительность ${e.duration} собств. ход. цели.`)}
+ else if(isSpell(a)){const spec=SPELLS[a],mass=isMassSpell(a,u),targets=mass?spellTargets(b,u,a):[t];e.effectTargets=targets.map(v=>v.id);e.mass=mass;e.duration=spellDurationInfo(b,u,a).turns;for(const target of targets){target.status??={};target.status[a]=Math.max(target.status[a]||0,spellDuration(b,u,target,a));}if(spec.guild){u.guildMana=guildManaLeft(u)-spec.mana;u.guildReady??={};u.guildReady[a]=b.round+spec.cooldown;e.mana=spec.mana;}if(mass){u.spellReady??={};u.spellReady[spec.school]=b.round+3;}xpFor(u,12);addLog(b,`${u.name}: ${ACTIONS[a][0]}${mass?' (массовое)':''} — ${targets.map(x=>x.name).join(', ')}. ${spec.desc}. Длительность ${e.duration} собств. ход. цели.`)}
  else {
   const p=predict(u,a,t,b,opts);e.flank=p.flank.name;e.hitChance=p.hit;e.damageType=p.type;e.resistance=p.resistance;
   const outcome=attackOutcome(u,a,t,b,rng(),opts);e.outcome=outcome;e.variant=attackVariant(u,a,t,b);e.evade=outcome==='evade'||outcome==='glance-evade';e.block=outcome==='block'||outcome==='glance-block';e.partial=outcome.startsWith('glance-');
@@ -706,7 +731,7 @@ export function finishBattle(state){
 }
 // Approximate one-round tactical value: effective recipients, relevance to current
 // combat, and no reward for refreshing an almost-full duration.
-export function bestStatusSpell(b,u,all=available(u)){let best=null;for(const a of all){if(!isSpell(a)||!spellReady(b,u,a))continue;const spec=SPELLS[a],mass=isMassSpell(a,u),eligible=spellTargets(b,u,a).filter(t=>usefulSpellTarget(b,u,a,t));const value=t=>{const near=living(b).filter(v=>hostile(t,v)).some(v=>dist(t,v)<=stats(t).move+1),physical=!!(t.skills.melee||t.skills.ranged||t.skills.assassin),magic=!!t.skills.arcane;let v=(a==='bless'||a==='curse')?9+(physical||magic?3:0):a==='ward'||a==='frailty'?6+(near?3:0):a==='focus'||a==='blind'?7+(physical||magic?2:0):5+(near?0:3);if(t.status?.[a])v*=.35;if(t.summoned)v*=.65;if(t.hp/t.maxHp<.25)v*=.6;return v;};const ranked=eligible.map(t=>({t,score:value(t)})).sort((x,y)=>y.score-x.score||x.t.id.localeCompare(y.t.id));if(!ranked.length)continue;const score=(mass?ranked.reduce((n,t)=>n+t.score,0)*1.1:ranked[0].score)*(.7+.15*spellDurationInfo(b,u).turns);if(!best||score>best.score)best={action:a,target:ranked[0].t,score};}return best}
+export function bestStatusSpell(b,u,all=available(u)){let best=null;for(const a of all){if(!isSpell(a)||!spellReady(b,u,a))continue;const spec=SPELLS[a],mass=isMassSpell(a,u),eligible=spellTargets(b,u,a).filter(t=>usefulSpellTarget(b,u,a,t));const value=t=>{const near=living(b).filter(v=>hostile(t,v)).some(v=>dist(t,v)<=stats(t).move+1),physical=!!(t.skills.melee||t.skills.ranged||t.skills.assassin),magic=!!t.skills.arcane;let v=(a==='bless'||a==='curse')?9+(physical||magic?3:0):a==='ward'||a==='frailty'?6+(near?3:0):a==='focus'||a==='blind'?7+(physical||magic?2:0):5+(near?0:3);if(t.status?.[a])v*=.35;if(t.summoned)v*=.65;if(t.hp/t.maxHp<.25)v*=.6;return v;};const ranked=eligible.map(t=>({t,score:value(t)})).sort((x,y)=>y.score-x.score||x.t.id.localeCompare(y.t.id));if(!ranked.length)continue;const score=(mass?ranked.reduce((n,t)=>n+t.score,0)*1.1:ranked[0].score)*(.7+.15*spellDurationInfo(b,u,a).turns);if(!best||score>best.score)best={action:a,target:ranked[0].t,score};}return best}
 export function bestIllusionChoice(b,u){let best=null;for(const t of illusionTargets(b,u)){const at=illusionPosition(b,u,t),attack=illusionBasicAttack(t),copy={...t,...at,id:'preview-copy',side:u.side,illusion:true,illusionFamily:family(t),illusionArtifactBonus:artifactBonus(t),illusionDamageCap:25+XP(u.xp)*2,status:{},summoned:true};const foes=living(b).filter(e=>hostile(u,e));let score=0;for(const foe of foes){const d=dist(at,foe),value=predict(copy,attack,foe,b).expectedDamage*(attack==='melee'&&d>1?Math.max(.25,1-d*.13):1);score=Math.max(score,value)}score+=8; // one successful incoming hit consumes the decoy
  if(!best||score>best.score)best={action:'summon',target:t,point:at,score}}return best}
 export function aiAction(b,u,rng=Math.random){

@@ -1,4 +1,4 @@
-import * as E from '../engine.js?asset=495b0f120621a0e0cdf7b782e5cb2a6c53ee675fa9aa331e599fe627c33fe8bb';
+import * as E from '../engine.js?asset=797da368e173b774b5498d7c23327bedea9800cd43799a6062492a02d0418fe6';
 import {aiStep} from './battle.js';
 import * as G from './nav.js';
 import * as X from './expansion.js';
@@ -162,6 +162,7 @@ export function buyArtifact(s,key){if(!town(s)||!noBattle(s)||!once(s,'artifact'
  s.roster.artifactInventory.owned.push(key);commit(s,'artifact');log(s,'Куплен артефакт: '+E.ARTIFACTS[key].name);return true}
 export const engine=E;
 
+export function guildStudy(s,id,a){const n=town(s),u=E.findRosterUnit(s.roster,id);if(!n||!noBattle(s)||!u||!X.guildStudy(s,n.id,u,a))return false;log(s,u.name+' изучил '+E.GUILD_SPELLS[a].name+' в гильдии магов.');return true}
 export function construct(s,key){let n=town(s);if(!n||!noBattle(s)||!X.startBuild(s,n.id,key))return false;log(s,'Начато строительство: '+X.BUILDINGS[key].name);return true}
 export function enrollSchool(s,id,tree){let n=town(s),u=E.findRosterUnit(s.roster,id);if(!n||!noBattle(s)||!X.enroll(s,n.id,tree,u))return false;log(s,u.name+' отправлен в '+X.SCHOOL_NAMES[tree]+'.');return true}
 export function cancelSchool(s,id){let n=town(s);if(!n||!noBattle(s)||!X.cancelCourse(s,n.id,id))return false;log(s,'Обучение отменено. Оплата не возвращается.');return true}

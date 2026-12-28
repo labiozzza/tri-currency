@@ -1,4 +1,4 @@
-import * as E from '../engine.js?asset=495b0f120621a0e0cdf7b782e5cb2a6c53ee675fa9aa331e599fe627c33fe8bb';
+import * as E from '../engine.js?asset=797da368e173b774b5498d7c23327bedea9800cd43799a6062492a02d0418fe6';
 export function act(b,u,a,t){
  if(!b||b.phase!=='playing'||E.current(b)!==u)return false;
  const rng=E.battleRandom(b);let ok=false;
