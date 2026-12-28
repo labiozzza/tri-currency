@@ -210,3 +210,10 @@ dialog { overflow:auto; touch-action:pan-y; }
  .tile.frozen{padding-top:clamp(6px,calc(1.4 * var(--legacy-cqw)),10px)}
  .ice-badge{font-size:clamp(.52rem,calc(2.5 * var(--legacy-cqw)),.75rem)}
 }
+
+/* Transient, non-interactive merge effects; no layout shift, no score mutation. */
+.tile.pending .ice-badge{visibility:hidden}
+.merge-ring{position:absolute;border:2px solid var(--burst-color,#f5c46e);border-radius:25%;box-shadow:0 0 7px var(--burst-color,#f5c46e);pointer-events:none;z-index:3}
+.merge-spark{position:absolute;border-radius:35%;pointer-events:none;z-index:4;box-shadow:0 0 3px #ffffff80}
+.merge-combo{position:fixed;white-space:nowrap;pointer-events:none;z-index:5;padding:6px 12px;border:1px solid #fff3bd;border-radius:999px;background:#614b29;color:#fff4c2;font-size:clamp(.65rem,3.8vw,1.05rem);font-weight:850;box-shadow:0 3px 8px #0003;letter-spacing:.025em}
+@media(prefers-reduced-motion:reduce){.merge-ring,.merge-spark,.merge-combo{display:none!important}}

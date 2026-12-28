@@ -1,7 +1,7 @@
-import { MODES, MODE_KEY, modeKey, restoreGame, newGame, moveGame, canMove, canThaw } from './game.js?v=20261228-native-sfx-2048';
-import { startCat } from './cat.js?v=20261228-native-sfx-2048';
-import { createTileMotion } from './animation.js?v=20261228-native-sfx-2048';
-import { createSounds } from './audio.js?v=20261228-native-sfx-2048';
+import { MODES, MODE_KEY, modeKey, restoreGame, newGame, moveGame, canMove, canThaw } from './game.js?v=20261228-merge-wow-2048';
+import { startCat } from './cat.js?v=20261228-merge-wow-2048';
+import { createTileMotion } from './animation.js?v=20261228-merge-wow-2048';
+import { createSounds } from './audio.js?v=20261228-merge-wow-2048';
 
 const THEME_KEY = 'moneyflip-2048-theme-v1';
 const SOUND_KEY = 'moneyflip-2048-sound-v1';
@@ -135,15 +135,18 @@ function move(direction) {
   const result = moveGame(game, direction);
   if (!result.changed) return;
   const newWin = result.game.won && !game.won;
+  const scoreDelta=result.game.score-game.score;
   game = result.game;
   const finish = newWin || game.over;
   render(finish);
   clearTimeout(finishTimer);
-  if (finish) finishTimer = window.setTimeout(() => render(), 650);
-  void motion.animate(result.animation);
-  audio.play(result.merges ? 'merge' : 'move');
-  if (!result.waited) audio.play('spawn', .12);
-  if (newWin || game.over) audio.play(newWin ? 'win' : 'over', .18);
+  if (finish) finishTimer = window.setTimeout(() => render(), 820);
+  void motion.animate(result.animation,{scoreDelta});
+  const peak=Math.max(0,...(result.animation?.merged||[]).map(i=>game.board[i]));
+  const cue=peak>=1024?'merge_milestone':result.merges>=2?'merge_combo':peak>=128?'merge_high':result.merges?'merge':'move';
+  audio.play(cue,result.merges ? .105 : 0);
+  if (!result.waited) audio.play('spawn', .15);
+  if (newWin || game.over) audio.play(newWin ? 'win' : 'over', .26);
   $('#announcement').textContent = (result.waited ? 'Лёд тает. ' : '') + 'Счёт ' + game.score + (newWin ? '. Победа!' : game.over ? '. Игра окончена.' : '');
   if (result.merges || newWin) window.dispatchEvent(new Event('cat-react'));
 }
