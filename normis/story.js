@@ -3,7 +3,7 @@ export const STORY_ACTS=Object.freeze({
  1:{title:'Акт I. Ворота королевства',cap:2,locations:[
   {id:'yard',title:'Спасти деревню',part:'Урок I',training:true,prologue:true,threeFactions:true,arena:'arena',enemies:[{key:'100000',level:1,name:'Мечник-разбойник'},{key:'100000',level:1,name:'Мечник-наёмник'},{key:'100000',level:1,name:'Мечник-бандит'}],party:['story-recruit'],deploy:true,goals:['move','attack'],gold:20,story:'Трое вооружённых мечников атакуют деревню. Ваш герой входит с третьего направления. Управляйте героем; крестьяне действуют самостоятельно, защищаются и могут отступить в безопасное место. Не бросайтесь в одиночку: поддержите жителей, атакуйте вместе с ними. Победите разбойников и спасите хотя бы одного крестьянина. За каждого спасённого — дополнительная награда.'},
   {id:'watch',title:'Часовой у ворот',part:'урок II',training:true,arena:'arena',enemies:[{key:'200000',level:2,name:'Старший инструктор'}],party:['story-guard'],setup:'reaction',goals:['reaction','bonus'],gold:25,story:'Часовой намеренно становится рядом с вами. Он покажет, почему уходить из зоны ближнего боя опасно. Щитоносец отряда знает быструю защиту.'},
-  {id:'chapel',title:'Двор храмовой школы',part:'урок III',training:true,arena:'arena',enemies:[{key:'000000',level:0,name:'Ученик с посохом'},{key:'010000',level:1,name:'Ученик-стрелок'}],party:['story-guard','story-healer'],setup:'magic',goals:['buff'],gold:25,story:'Послушница показывает, как благословения помогают соратникам. Используйте её заклинание на союзнике и выиграйте учебную схватку.'},
+  {id:'chapel',title:'Двор храмовой школы',part:'урок III',training:true,arena:'arena',enemies:[{key:'000000',level:0,name:'Ученик с посохом'},{key:'010000',level:1,name:'Ученик-стрелок'}],party:['story-guard','story-healer'],setup:'magic',goals:['buff'],gold:25,story:'Послушник показывает, как благословения помогают соратникам. Используйте его заклинание на союзнике и выиграйте учебную схватку.'},
   {id:'road',title:'Лесная дорога',part:'испытание I',training:false,arena:'arena-forest',enemies:[{key:'100000',level:1,name:'Дорожный налётчик'},{key:'010000',level:1,name:'Лесной стрелок'}],deploy:true,goals:[],gold:40,story:'Настоящее поручение капитана: сопроводить обоз и освободить дорогу. Теперь потери отряда настоящие.'},
   {id:'bridge',title:'Старый мост',part:'испытание II',training:false,arena:'arena-forest',enemies:[{key:'100100',level:2,name:'Предводитель налётчиков'},{key:'010000',level:1,name:'Лучник'},{key:'000100',level:1,name:'Охранник моста'}],deploy:true,goals:[],gold:65,story:'Последняя преграда перед столицей. Победите небольшой отряд на мосту и принесите весть капитану.'}
  ]},
@@ -26,13 +26,15 @@ export const GOALS={
  attack:['Основное действие','Выберите удар или выстрел и выберите подходящую цель.'],
  reaction:['Ответное действие','На первом ходу отойдите обычным движением от соседнего инструктора: он совершит перехват. Реакции ограничены за раунд.'],
  bonus:['Бонусное действие','На ходу щитоносца нажмите «Быстрая защита». Основное действие останется доступно.'],
- buff:['Благословение','На ходу послушницы откройте книгу заклинаний и примените «Благословение» к союзнику. Нажмите союзника, чтобы увидеть эффект.']
+ buff:['Благословение','На ходу послушника откройте книгу заклинаний и примените «Благословение» к союзнику. Нажмите союзника, чтобы увидеть эффект.']
 };
 export const storyAct=state=>STORY_ACTS[state.story?.act]||STORY_ACTS[1];
 export const storyNode=state=>storyAct(state).locations[state.story?.node??0]||null;
 const capXP=s=>storyAct(s).cap*100;
 export function enforceStoryCap(state){
  if(!state.story||state.story.schema!==STORY_SCHEMA)return;
+ // Story companion's canonical display label, preserving ids, XP and user names.
+ for(const u of [...state.roster,...(state.battle?.units||[]),...(state.battle?.storyCheckpoint?.roster||[])])if(u.id==='story-healer'&&u.name==='Послушница Лада')u.name='Послушник Лад';
  const cap=capXP(state);
  for(const u of [...state.roster,...(state.heroes||[])]){
   if(u.undead)continue;
@@ -50,7 +52,7 @@ export function createStory(E,settings={}){
  const state=E.newState(()=>.5);state.roster=[
   makeFollower(E,'story-recruit','Мирон','100000',['tough','fast'],{hp:39,str:10,dex:8,def:3,int:7}),
   makeFollower(E,'story-guard','Ратник Богдан','000200',['tough','fast'],{hp:40,str:9,dex:8,def:3,int:7}),
-  makeFollower(E,'story-healer','Послушница Лада','000001',['wise','fast'],{hp:36,str:7,dex:8,def:2,int:12})
+  makeFollower(E,'story-healer','Послушник Лад','000001',['wise','fast'],{hp:36,str:7,dex:8,def:2,int:12})
  ];state.team=[];state.next=100;E.migrateHeroes(state);for(const h of state.heroes){h.skills=E.vectorSkills(HERO_START[h.heroId]);h.xp=100;h.storyXPBank=0;h.storyCap=200;}E.migrateArtifacts(state);state.settings={...state.settings,...settings};state.story={schema:STORY_SCHEMA,act:1,node:0,heroId:null,completed:[],gold:0,attempts:{},lastOutcome:null,finished:false};return state
 }
 export function chooseStoryHero(state,E,id){
