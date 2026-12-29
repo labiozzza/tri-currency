@@ -205,3 +205,9 @@
  #game[data-mode=city] #status,#game[data-mode=construction] #status,#game[data-mode=guild] #status{display:none}
  #game[data-mode=city] #tabs,#game[data-mode=construction] #tabs,#game[data-mode=guild] #tabs{width:100%;justify-content:center}
 }
+
+/* Lock the world viewport, not map drag or intentional city/detail scroll. */
+html,body{position:fixed;inset:0;min-width:0;min-height:0;max-width:100%;max-height:100%;overflow:hidden!important;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#game{height:100%;height:100dvh;min-height:0;max-height:100%;overflow:hidden;overscroll-behavior:none}
+#detail,.roster,.city-panorama-scroll,.city-service-body,.town-building-grid,dialog{overscroll-behavior:contain}
+input,textarea{user-select:text;-webkit-user-select:text}

@@ -22,3 +22,23 @@ body.mode-pending>#masthead,body.mode-pending>#camp,body.mode-pending>#battle,bo
 @media(max-height:520px) and (orientation:landscape){#modeMenu{padding:8px}.mode-wrap{padding:13px 18px}.mode-brand img{width:30px;height:30px}.mode-brand small{display:none}#mode-title{font-size:25px;margin:7px 0 4px}.mode-intro{margin:3px 0 9px}.mode-card{min-height:100px;padding:10px;grid-template-columns:42px 1fr;gap:8px}.mode-symbol{width:40px;height:40px;font-size:25px}.mode-card h2{font-size:20px;margin:4px 0}.mode-card p{font-size:12px;margin-bottom:6px}.mode-separate{margin:8px 0 3px}}
 
 #menuUpdaterLink{font-size:12px;color:#e8d28f;text-decoration:underline;padding:8px;white-space:nowrap}#menuUpdaterLink[hidden]{display:none}.mode-offline{flex-wrap:wrap}
+
+/* Viewport stays fixed. Only the content well may scroll; header stays visible. */
+#modeMenu{overflow:hidden;overscroll-behavior:none;grid-template-rows:minmax(0,1fr)}
+#modeMenu .mode-wrap{min-height:0;max-height:100%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#storyPanel:not(.explore-mode){overflow:hidden;overscroll-behavior:none}
+#storyPanel:not(.explore-mode)>.story-wrap{height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#storyPanel:not(.explore-mode)>.story-wrap>.story-header{position:sticky;top:0;z-index:5}
+@media(max-width:650px) and (max-height:740px) and (orientation:portrait){
+ #modeMenu{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ #modeMenu .mode-wrap{padding:12px}
+ .mode-brand{font-size:18px;gap:5px}.mode-brand img{width:30px;height:30px}.mode-brand small{font-size:9px}
+ #mode-title{font-size:24px;margin:10px 0 4px}.mode-intro{font-size:12px;margin:5px 0 9px}
+ .mode-cards{gap:7px}.mode-card{min-height:0;padding:9px;grid-template-columns:34px minmax(0,1fr);gap:6px}
+ .mode-symbol{width:32px;height:32px;font-size:18px}.mode-card h2{font-size:19px;margin:3px 0 4px}.mode-card small{font-size:9px}.mode-card p{font-size:11px;line-height:1.3;margin:0 0 5px}.mode-card b{font-size:11px}
+ .mode-separate{font-size:11px;margin:8px 0 5px}.mode-offline{font-size:10px;gap:4px}
+}
+@media(max-height:380px) and (orientation:landscape){
+ #modeMenu .mode-wrap{padding:7px 12px}.mode-brand{font-size:17px}.mode-brand img{width:23px;height:23px}#mode-title{font-size:21px;margin:4px 0 2px}.mode-intro{font-size:11px;margin:3px 0 6px}
+ .mode-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.mode-card{min-height:0;padding:6px;grid-template-columns:30px minmax(0,1fr);gap:5px}.mode-symbol{width:28px;height:28px;font-size:17px}.mode-card h2{font-size:17px;margin:3px 0}.mode-card p,.mode-card b{font-size:10px;line-height:1.25;margin-bottom:4px}.mode-card small{font-size:8px}.mode-separate{font-size:10px;margin:5px 0 3px}.mode-offline{font-size:10px}
+}
