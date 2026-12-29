@@ -534,7 +534,7 @@ function ensureBattleArt(b){const job=Promise.allSettled([...new Set([...b.units
 
 // Art registry and its referenced vector pages are one versioned payload.
 // A cached bare JSON must not silently downgrade a freshly loaded shell.
-const ART_MANIFEST_SHA='0853ffa6fb5773024834b2e2b1ba8f242a4f5b1e86b7febfc1ce9b34b2dbd453';
+const ART_MANIFEST_SHA='3566c793ba4e993992f6359960d62b4a1305cb21d5ce7f05d3eb8317a14d0615';
 async function fetchArtManifest(){const response=await fetch('./assets/art.json?asset='+ART_MANIFEST_SHA);if(response.ok===false)throw Error('Art manifest unavailable');const bytes=await response.arrayBuffer();if(globalThis.crypto?.subtle){const actual=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');if(actual!==ART_MANIFEST_SHA)throw Error('Art manifest integrity mismatch; update game cache')}return JSON.parse(new TextDecoder().decode(bytes))}
 async function loadArt(){
  // Scene and occluders are decoded before any of the many character atlases.
