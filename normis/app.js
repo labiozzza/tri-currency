@@ -1,5 +1,5 @@
-import * as X from './exploration.js?asset=6260f47efa605dc92fb4ec89f71c20832766aeb0e658d9648d5b40d780dce6a1';
-import * as S from './story.js?asset=f9c4e0221e3c5655915e3b7a3264911bf552ee3386fa7c6efac92a28f6bf2570';
+import * as X from './exploration.js?asset=d3193dc827575cfe4db1ab061b7e82ff973dcd281c051bd92808bf9efb99cfbf';
+import * as S from './story.js?asset=6996d85a2b75c854bd5c73b0d7ae9cde3c81f657f68cf9b95fc18f4977c1aa66';
 import {finishCampaignBattle} from './world/campaign.js?asset=31a3a1c3f4afae6d51720915bd1ac54a6ce005a5198938ec2785d3b88bbcbf8e';
 import {createMusicPack,MUSIC_TRACKS,mountMusicPackPanel} from './music-pack.js';
 import * as E from './engine.js?asset=c3b861ea0c2585d62fe4cae43c18214a61d21116b8183c6f1cde678d7781108c';
@@ -28,8 +28,8 @@ async function openCampaign(){if(STORY){storyVisible=true;renderStoryPanel();ret
 function storyEntry(){const u=new URL('./',document.baseURI);u.searchParams.set('mode','campaign');location.assign(u.href)}
 function exitToModeMenu(){if(busy){toast('Дождитесь завершения действия.');return}if(testMain)leaveTestBattle();if(save()){clearTimeout(aiTimer);location.assign(new URL('./',document.baseURI).href)}}
 function exitStory(){exitToModeMenu()}
-function storyChoose(id){if(!STORY||state.story.heroId||state.battle)return;const previous=state,candidate=E.clone(state);if(!S.chooseStoryHero(candidate,E,id))return;state=candidate;selected=state.leaderId;if(!save()){state=previous;return}$('filter').value='team';storyVisible=true;renderCamp()}
-function startStoryBattle(){if(!STORY||busy||state.battle||!state.story.heroId||state.story.finished)return false;const node=S.storyNode(state);if(node?.training&&X.activeScene(state.story,node.id)&&!X.canBegin(state.story,node.id))return false;const previous=state,candidate=E.clone(state),b=S.beginStoryNode(candidate,E,Math.random);if(!b)return false;state=candidate;selected=state.leaderId;storyVisible=false;if(!save()){state=previous;storyVisible=true;renderStoryPanel();return false}$('storyPanel').hidden=true;showBattle();return true}
+function storyChoose(id){if(!STORY||state.story.heroId||state.battle)return;const previous=state,candidate=E.clone(state);if(!S.chooseStoryHero(candidate,E,id))return;state=candidate;X.ensureExplore(state.story).view='map';selected=state.leaderId;if(!save()){state=previous;return}$('filter').value='team';storyVisible=true;renderCamp()}
+function startStoryBattle(){if(!STORY||busy||state.battle||!state.story.heroId||state.story.finished)return false;const node=S.storyNode(state);if(node?.nonCombat||X.activeScene(state.story,node?.id)&&!X.canBegin(state.story,node.id))return false;const previous=state,candidate=E.clone(state),b=S.beginStoryNode(candidate,E,Math.random);if(!b)return false;state=candidate;selected=state.leaderId;storyVisible=false;if(!save()){state=previous;storyVisible=true;renderStoryPanel();return false}$('storyPanel').hidden=true;showBattle();return true}
 function storyControls(){
  if(!STORY)return;
  document.body.classList.add('story-mode');
@@ -44,10 +44,10 @@ function storyControls(){
 function renderStoryPanel(){
  const panel=$('storyPanel');if(!panel)return;if(STORY&&storyVisible&&screen!=='battle'&&!state.battle&&explorationView&&explorationState===state&&explorationNode===S.storyNode(state)?.id&&!panel.hidden)return;explorationView?.dispose();explorationView=null;explorationState=null;explorationNode=null;panel.classList.remove("explore-mode");if(!STORY||!storyVisible||screen==='battle'){panel.hidden=true;return}
  const st=state.story,act=S.storyAct(state),node=S.storyNode(state),hero=state.heroes.find(x=>x.heroId===st.heroId),selectedHero=!!hero;
- if(selectedHero&&node?.training&&X.activeScene(st,node.id)&&!state.battle){
-  const had=!!st.explore,e=X.ensureExplore(st);if(!had&&!save()){delete st.explore;return}
+ if(selectedHero&&!st.finished&&X.activeScene(st,node?.id)&&!state.battle){
+  const had=!!st.explore,beforeExplore=had?JSON.stringify(st.explore):null,e=X.ensureExplore(st);if((!had||JSON.stringify(e)!==beforeExplore)&&!save()){if(!had)delete st.explore;else st.explore=JSON.parse(beforeExplore);return}
   const commit=fn=>{const before=E.clone(e);fn(e);if(save())return true;for(const k of Object.keys(e))delete e[k];Object.assign(e,before);return false};
-  panel.hidden=false;panel.classList.add("explore-mode");explorationState=state;explorationNode=node.id;explorationView=X.mountExploration(panel,{state,node:node.id,hero,portrait:portraitFile(hero),family:E.sharedFallbackFamily(hero),commit,onBattle:()=>{if(startStoryBattle()){explorationView?.dispose();explorationView=null}},onCamp:()=>{storyVisible=false;panel.hidden=true},onExit:exitStory});
+  panel.hidden=false;panel.classList.add("explore-mode");explorationState=state;explorationNode=node.id;explorationView=X.mountExploration(panel,{state,node:node.id,hero,portrait:portraitFile(hero),family:E.sharedFallbackFamily(hero),commit,onBattle:()=>{if(startStoryBattle()){explorationView?.dispose();explorationView=null}},onCamp:()=>{storyVisible=false;panel.hidden=true},onNavigate:()=>{explorationView?.dispose();explorationView=null;explorationState=null;explorationNode=null;renderStoryPanel()},onReport:()=>{const prev=E.clone(state);if(S.finishStoryReport(state,E)){if(!save()){state=prev;return}explorationView?.dispose();explorationView=null;explorationState=null;explorationNode=null;renderStoryPanel()}},onExit:exitStory});
   return
  }
 

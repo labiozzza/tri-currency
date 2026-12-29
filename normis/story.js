@@ -4,8 +4,9 @@ export const STORY_ACTS=Object.freeze({
   {id:'yard',title:'Спасти деревню',part:'Урок I',training:true,prologue:true,threeFactions:true,arena:'arena',enemies:[{key:'100000',level:1,name:'Мечник-разбойник'},{key:'100000',level:1,name:'Мечник-наёмник'},{key:'100000',level:1,name:'Мечник-бандит'}],party:['story-recruit'],deploy:true,goals:['move','attack'],gold:20,story:'Трое вооружённых мечников атакуют деревню. Ваш герой входит с третьего направления. Управляйте героем; крестьяне действуют самостоятельно, защищаются и могут отступить в безопасное место. Не бросайтесь в одиночку: поддержите жителей, атакуйте вместе с ними. Победите разбойников и спасите хотя бы одного крестьянина. За каждого спасённого — дополнительная награда.'},
   {id:'watch',title:'Часовой у ворот',part:'урок II',training:true,arena:'arena',enemies:[{key:'200000',level:2,name:'Старший инструктор'}],party:['story-guard'],setup:'reaction',goals:['reaction','bonus'],gold:25,story:'Часовой намеренно становится рядом с вами. Он покажет, почему уходить из зоны ближнего боя опасно. Щитоносец отряда знает быструю защиту.'},
   {id:'chapel',title:'Двор храмовой школы',part:'урок III',training:true,arena:'arena',enemies:[{key:'000000',level:0,name:'Ученик с посохом'},{key:'010000',level:1,name:'Ученик-стрелок'}],party:['story-guard','story-healer'],setup:'magic',goals:['buff'],gold:25,story:'Послушник показывает, как благословения помогают соратникам. Используйте его заклинание на союзнике и выиграйте учебную схватку.'},
-  {id:'road',title:'Лесная дорога',part:'испытание I',training:false,arena:'arena-forest',enemies:[{key:'100000',level:1,name:'Дорожный налётчик'},{key:'010000',level:1,name:'Лесной стрелок'}],deploy:true,goals:[],gold:40,story:'Настоящее поручение капитана: сопроводить обоз и освободить дорогу. Теперь потери отряда настоящие.'},
-  {id:'bridge',title:'Старый мост',part:'испытание II',training:false,arena:'arena-forest',enemies:[{key:'100100',level:2,name:'Предводитель налётчиков'},{key:'010000',level:1,name:'Лучник'},{key:'000100',level:1,name:'Охранник моста'}],deploy:true,goals:[],gold:65,story:'Последняя преграда перед столицей. Победите небольшой отряд на мосту и принесите весть капитану.'}
+  {id:'road',title:'Лесная дорога',part:'испытание I',training:false,arena:'arena-forest',party:['story-recruit','story-guard','story-healer'],enemies:[{key:'100000',level:1,name:'Дорожный налётчик'},{key:'010000',level:1,name:'Лесной стрелок'}],deploy:true,goals:[],gold:40,story:'Настоящее поручение капитана: Мирон возвращается в дружину вместе с Богданом и Ладом. Освободите дорогу. Теперь потери отряда настоящие.'},
+  {id:'bridge',title:'Старый мост',part:'испытание II',training:false,arena:'arena-forest',enemies:[{key:'100100',level:2,name:'Предводитель налётчиков'},{key:'010000',level:1,name:'Лучник'},{key:'000100',level:1,name:'Охранник моста'}],deploy:true,goals:[],gold:65,story:'Последняя преграда перед столицей. Победите небольшой отряд на мосту и принесите весть капитану.'},
+  {id:'report',title:'Вернуться к Богдану',part:'отчёт',training:false,nonCombat:true,goals:[],gold:10,story:'Вернитесь через лес к заставе и доложите Богдану о наёмниках.'}
  ]},
  2:{title:'Акт II. За стеной',cap:4,locations:[]},
  3:{title:'Акт III. Судьба королевства',cap:6,locations:[]}
@@ -67,7 +68,7 @@ function storyFormation(state,E,ids){
  if(!ids)return;state.team=ids.filter(id=>state.roster.some(u=>u.id===id&&!u.dead&&!u.training));E.migrateHeroes(state)
 }
 export function beginStoryNode(state,E,rng=Math.random){
- const st=state.story,node=storyNode(state);if(!st?.heroId||st.finished||!node||state.battle||state.leaderId!=='hero-'+st.heroId)return null;
+ const st=state.story,node=storyNode(state);if(!st?.heroId||st.finished||!node||node.nonCombat||state.battle||state.leaderId!=='hero-'+st.heroId)return null;
  enforceStoryCap(state);
  if(!node.prologue){storyFormation(state,E,node.party);E.restoreSpellSlots(state);}
  const checkpoint=E.clone(state),battleState=node.prologue?E.clone(state):state;
@@ -121,13 +122,14 @@ export function finishStoryNode(state,E){
  const result=E.finishBattle(state);if(!result)return null;
  if(node.training){for(const u of state.roster.filter(u=>u.dead)){const before=checkpoint.roster.find(v=>v.id===u.id);if(before&&!before.dead){u.dead=false;u.training=null;delete u.hp;delete u.maxHp;}}E.migrateHeroes(state)}
  enforceStoryCap(state);
- const st=state.story;st.lastOutcome={node:node.id,success:out.success,missing:out.missing,result:out.result,retry:!out.success,events,experience:result.experience,gold:out.success?node.gold:0};
+ const st=state.story,reward=node.gold+(node.id==='road'?(st.explore?.flags?.suppliesChoice==='return'?10:st.explore?.flags?.suppliesChoice==='keep'?20:0):node.id==='bridge'&&st.explore?.flags?.suppliesChoice==='return'?5:0);st.lastOutcome={node:node.id,success:out.success,missing:out.missing,result:out.result,retry:!out.success,events,experience:result.experience,gold:out.success?reward:0};
  if(out.success){
-  if(!st.completed.some(x=>x.id===node.id)){st.completed.push({id:node.id,events,round:result.round,gold:node.gold});st.gold+=node.gold;st.node++;}
+  if(!st.completed.some(x=>x.id===node.id)){st.completed.push({id:node.id,events,round:result.round,gold:reward});st.gold+=reward;st.node++;}
   if(st.node>=storyAct(state).locations.length)st.finished=true;
  }else if(!state.leaderId){const hero='hero-'+st.heroId;E.recoverHero(state,hero);enforceStoryCap(state)}
  return state
 }
+export function finishStoryReport(state,E){const st=state.story,node=storyNode(state);if(!st||st.finished||node?.id!=='report'||state.battle||!st.explore?.flags?.reportReady)return false;if(!st.completed.some(c=>c.id==='bridge'))return false;if(!st.completed.some(c=>c.id==='report')){st.completed.push({id:'report',gold:node.gold,events:{report:true}});st.gold+=node.gold;}st.lastOutcome={node:'report',success:true,gold:node.gold,result:'reported',missing:[],retry:false};st.node=storyAct(state).locations.length;st.finished=true;enforceStoryCap(state);return true}
 export function storyHint(state){
  const b=state.battle,node=storyNode(state);if(!node?.training||!b?.storyNode)return null;
  const pending=node.goals.filter(k=>!b.storyEvents?.[k]);return {title:node.id==='yard'&&!b.storyPrologue?'Тренировочный двор':node.title,text:pending.length?(b.storyPrologue&&pending[0]==='move'?(b.factions?'Вы управляете героем. Жители действуют самостоятельно. ':'Трое крестьян защищают деревню. ')+GOALS.move[1]:GOALS[pending[0]][1]):'Все учебные действия выполнены. Завершите бой победой.',done:node.goals.length-pending.length,total:node.goals.length}
