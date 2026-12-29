@@ -1,0 +1,967 @@
+{
+  "source": "OpenAI Sound original assets supplied by user-approved Work task",
+  "files": {
+    "normis_01_sword_swing.wav": {
+      "duration": 0.52,
+      "sha256": "276af85975c164f76f8157ac4202f23975a340ee8d29c1481f135ecef6188b2d"
+    },
+    "normis_02_sword_shield.wav": {
+      "duration": 0.51,
+      "sha256": "06fd707d753073fb0c196257ed55790b2780ed6119fef430829f93f3ff96ac27"
+    },
+    "normis_03_armor_glance.wav": {
+      "duration": 0.52,
+      "sha256": "0f715a01affd73b744ee91e24b1b158367bf499fc8446173a68fe656ef29e6df"
+    },
+    "normis_04_dodge_step.wav": {
+      "duration": 0.65,
+      "sha256": "55f02fd744cdab419614a7f713a68aaae05024ffd05e410d06eee3591c3cd8ff"
+    },
+    "normis_05_bow_release.wav": {
+      "duration": 1.28,
+      "sha256": "17581b9b3533d62b1f61e8511c7d245e373ee9e493868f6130d0cf92e0efced3"
+    },
+    "normis_06_dark_curse.wav": {
+      "duration": 1.04,
+      "sha256": "1a977dd0b21d73efae94fcf0862e8286e284d99bdf9a642b2c240aa642e5900b"
+    },
+    "normis_07_skeleton_rise.wav": {
+      "duration": 2.0,
+      "sha256": "6eded902da225829169212e172bc4d269d179459882447696fde500de7ffdd6a"
+    },
+    "normis_08_skeleton_collapse.wav": {
+      "duration": 2.32,
+      "sha256": "3b6ebfc560f334c7ef0d85465bfe3bbd9d3d836d1e8b838bdc9593c0410e44c0"
+    },
+    "normis_ranged_01_hunting_shortbow.wav": {
+      "duration": 0.45,
+      "sha256": "bc77b0e7ed92aaa4f2f58ce3210362e1447a847186906922d46b422925563015"
+    },
+    "normis_ranged_02_english_longbow.wav": {
+      "duration": 0.77,
+      "sha256": "f276940080f11f530eda1bdad5c39820f579b2d2c220822715cf2392ec86236d"
+    },
+    "normis_ranged_03_mechanical_crossbow.wav": {
+      "duration": 0.33,
+      "sha256": "77eabbe4906307125327fa82c2039269870f0b6817adb371d97e53402f2c4900"
+    },
+    "normis_ranged_04_shield_crossbow.wav": {
+      "duration": 0.51,
+      "sha256": "3e26e27617f811395d1faba2cca985472bdda07ddf3d71c180c2388eaee62c60"
+    },
+    "normis_ranged_05_runic_bow.wav": {
+      "duration": 0.84,
+      "sha256": "04f7f06235cc3111927ef64db436037f9d18fa560a7ec30e7feb12880a13e534"
+    },
+    "normis_ranged_06_temple_crossbow.wav": {
+      "duration": 0.7,
+      "sha256": "4a96508df3e3e2b250f72c0eac393175466447c0c10e36c2859739242a78e301"
+    },
+    "normis_voice_01_effort_sharp.wav": {
+      "duration": 0.49,
+      "sha256": "d7b982066917961c8467fddd605195756b0cbf494231b240fb535c2a8b50ec74",
+      "source": "OpenAI Sound original supplied voice batch 02",
+      "peakDbFS": -5.0
+    },
+    "normis_voice_02_effort_low.wav": {
+      "duration": 0.48,
+      "sha256": "d71559bf18ea7e6f69c5a5b6d2605c125dd313d8b6411ffd77fa8c9564f3508d",
+      "source": "OpenAI Sound original supplied voice batch 02",
+      "peakDbFS": -7.0
+    },
+    "normis_voice_03_effort_breath.wav": {
+      "duration": 0.67,
+      "sha256": "add78585ba5b602dc2bf65fa8d6889c79137e4ae5c0cc491fdec3cd0021e836f",
+      "source": "OpenAI Sound original supplied voice batch 02",
+      "peakDbFS": -12.0
+    },
+    "normis_voice_04_hurt_light.wav": {
+      "duration": 0.44,
+      "sha256": "b44bcea287f6c56dc269aab86013c8a1e1cc5c12c72aacd95462e31cfb444fd5",
+      "source": "OpenAI Sound original supplied voice batch 02",
+      "peakDbFS": -9.0
+    },
+    "normis_voice_05_hurt_mid.wav": {
+      "duration": 0.61,
+      "sha256": "6decd84ed937e6f8d699c7780503c17cae8eaaf8331bd797e082fea59708d730",
+      "source": "OpenAI Sound original supplied voice batch 02",
+      "peakDbFS": -6.0
+    },
+    "normis_voice_06_hurt_heavy.wav": {
+      "duration": 0.58,
+      "sha256": "f95bfcf04531d085c844d1ed9854dde5b69a3305ed37b41cbe730e78b1544a0d",
+      "source": "OpenAI Sound original supplied voice batch 02",
+      "peakDbFS": -5.0
+    },
+    "normis_spell_01_fire_comet.wav": {
+      "duration": 2.15,
+      "sha256": "77966520f0c55cbd01df953f16830f0694c6add56c5dc4c6c87ec4ea94195ccd",
+      "source": "OpenAI Sound original supplied spell batch 01",
+      "peakDbTP": -5.43,
+      "castMs": 120,
+      "impactMs": 705,
+      "libraryFileId": "libfile_d79de192a1d48191b80abe7c330ea0c7",
+      "impactType": "contact"
+    },
+    "normis_spell_02_frost_orb.wav": {
+      "duration": 1.45,
+      "sha256": "4c3765733f5a1a0504e07d336695986884570ab288553f0a65fbbd538a3354ae",
+      "source": "OpenAI Sound original supplied spell batch 01",
+      "peakDbTP": -4.92,
+      "castMs": 105,
+      "impactMs": 500,
+      "libraryFileId": "libfile_86087f6b703881918b66eeb1b854b184",
+      "impactType": "contact"
+    },
+    "normis_spell_03_lightning_spear.wav": {
+      "duration": 1.5,
+      "sha256": "2d14106e574435e019567bff6ccb21f49a7f31289c1b3c2071fe34225c94327d",
+      "source": "OpenAI Sound original supplied spell batch 01",
+      "peakDbTP": -5.92,
+      "castMs": 50,
+      "impactMs": 630,
+      "libraryFileId": "libfile_7263c62ef5488191b5a3cab4a49da5c7",
+      "impactType": "contact"
+    },
+    "normis_spell_04_heal.wav": {
+      "duration": 1.15,
+      "sha256": "1cb5cc5484aab26c7956b764a816ba9b4889a768c0d21a2d1930e028fe28915e",
+      "source": "OpenAI Sound original supplied spell batch 01",
+      "peakDbTP": -9.49,
+      "castMs": 30,
+      "impactMs": 185,
+      "libraryFileId": "libfile_b402cc2b26008191adbe9b51358f8c9f",
+      "impactType": "activation"
+    },
+    "normis_spell_05_cleanse.wav": {
+      "duration": 1.05,
+      "sha256": "26ff1d5f6e47cef87861f39766c38e8262cbbf5c54d3b70c36eeeb0bf7202e39",
+      "source": "OpenAI Sound original supplied spell batch 01",
+      "peakDbTP": -4.48,
+      "castMs": 65,
+      "impactMs": 350,
+      "libraryFileId": "libfile_b6a21769ccc0819181c99c1e2a602243",
+      "impactType": "activation"
+    },
+    "normis_spell_06_bless.wav": {
+      "duration": 1.7,
+      "sha256": "8f045302b76614dc27ca278b3887e94d14987579278ae629de4cdb49f72fc07e",
+      "source": "OpenAI Sound original supplied spell batch 01",
+      "peakDbTP": -6.61,
+      "castMs": 60,
+      "impactMs": 290,
+      "libraryFileId": "libfile_16ed5ba7bef481919f5bc9adeefc698d",
+      "impactType": "activation"
+    },
+    "normis_summon_01_spectral_guardian.wav": {
+      "file": "normis_summon_01_spectral_guardian.wav",
+      "duration_ms": 2800,
+      "start_ms": 70,
+      "peak_dbtp": -5.66,
+      "library_file_id": "libfile_43899ead73008191ac7625d3e2523fc5",
+      "name_ru": "Спектральный защитник",
+      "file_start_ms": 0,
+      "release_ms": 650,
+      "manifestation_ms": 1120,
+      "flyby_peak_ms": null,
+      "cue_ru": "Первый воздушный всплеск переходит в яркое проявление защитника",
+      "duration": 2.8,
+      "sha256": "44d75b22a25b861622e8b5e98fcf8f40e5105e4f67337bd341b250bfa133224d"
+    },
+    "normis_summon_02_greater_reanimate.wav": {
+      "file": "normis_summon_02_greater_reanimate.wav",
+      "duration_ms": 2050,
+      "start_ms": 150,
+      "peak_dbtp": -4.49,
+      "library_file_id": "libfile_264c7bc77e4c8191996bc03921400ae7",
+      "name_ru": "Воскрешение павшего воина",
+      "file_start_ms": 0,
+      "release_ms": 720,
+      "manifestation_ms": 1180,
+      "flyby_peak_ms": null,
+      "cue_ru": "Тёмный гул усиливается, затем слышен тяжёлый толчок и лязг доспехов",
+      "duration": 2.05,
+      "sha256": "e7eba220c7bb26a6ecd46a18a26c88642897860acf6ec5f8d6c6d7a0a1f0ae0d"
+    },
+    "normis_throw_01_knife.wav": {
+      "file": "normis_throw_01_knife.wav",
+      "duration_ms": 400,
+      "start_ms": 50,
+      "peak_dbtp": -5.99,
+      "library_file_id": "libfile_3582901830cc8191b05c523bb382f6cc",
+      "name_ru": "Кинжал",
+      "file_start_ms": 0,
+      "release_ms": 115,
+      "manifestation_ms": null,
+      "flyby_peak_ms": 195,
+      "cue_ru": "Резкий свист лезвия",
+      "duration": 0.4,
+      "sha256": "693605068fa0d77d9bd4fded063c9367040c6981f1620de6adcde96e4a80eafa"
+    },
+    "normis_throw_02_axe.wav": {
+      "file": "normis_throw_02_axe.wav",
+      "duration_ms": 1940,
+      "start_ms": 40,
+      "peak_dbtp": -5.99,
+      "library_file_id": "libfile_927ca5bc725081918ddc527ff262a969",
+      "name_ru": "Метательный топор",
+      "file_start_ms": 0,
+      "release_ms": 225,
+      "manifestation_ms": null,
+      "flyby_peak_ms": 605,
+      "cue_ru": "Первый отчётливый взмах вращающегося топора",
+      "duration": 1.94,
+      "sha256": "3c29b232662af0ab69a0cd667ad1ff0252532dc71d2f3f2d4ede505f34a9aca4"
+    },
+    "normis_throw_03_poison_dart.wav": {
+      "file": "normis_throw_03_poison_dart.wav",
+      "duration_ms": 690,
+      "start_ms": 85,
+      "peak_dbtp": -7.07,
+      "library_file_id": "libfile_a071bf8659a08191a360d54896d41582",
+      "name_ru": "Ядовитый дротик",
+      "file_start_ms": 0,
+      "release_ms": 175,
+      "manifestation_ms": null,
+      "flyby_peak_ms": 260,
+      "cue_ru": "Тонкая короткая струя воздуха",
+      "duration": 0.69,
+      "sha256": "43060e1cb8e7f59d285f87cd32c85f605022b002fbe33c3606894e0bc4715c39"
+    },
+    "normis_throw_04_javelin.wav": {
+      "file": "normis_throw_04_javelin.wav",
+      "duration_ms": 1830,
+      "start_ms": 210,
+      "peak_dbtp": -4.99,
+      "library_file_id": "libfile_6572f784eec08191b0c7abd8ea9c9446",
+      "name_ru": "Метательное копьё",
+      "file_start_ms": 0,
+      "release_ms": 405,
+      "manifestation_ms": null,
+      "flyby_peak_ms": 660,
+      "cue_ru": "Долгий свист с падением тона",
+      "duration": 1.83,
+      "sha256": "d9c3cd7801708c61f0c43a467d380eb38d70ce487b168b1b2ce0d942352e7f21"
+    },
+    "normis_music_01_medieval_tactics.wav": {
+      "duration": 57.25,
+      "sha256": "314089bd73c28b391494cc251dad63b92a01b86eb9af85ab0a30206a714f6119",
+      "source": "OpenAI Sound",
+      "library_file_id": "libfile_bff7ff9d2e9c81919bd08b14d91ee9e4",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 16,
+      "sample_peak_dbfs": -7.1,
+      "rms_dbfs": -31,
+      "frames": 2748000,
+      "loop": {
+        "enabled": true,
+        "start_frame": 0,
+        "end_frame_exclusive": 2748000,
+        "start_ms": 0,
+        "end_ms_exclusive": 57250,
+        "verified": true,
+        "playback_ru": "Воспроизводить весь файл по кругу без паузы. Плавное перекрытие в 1,7 с уже встроено. Стык прослушан и проверен по непрерывному фрагменту исходной записи."
+      }
+    },
+    "normis_step_01_light_boot.wav": {
+      "duration": 0.54,
+      "sha256": "e9806400d5ce79f57b8feeddc68ea892324149f3c3369021fe2b187dc989fbf3",
+      "source": "OpenAI Sound",
+      "library_file_id": "libfile_566db2f5958881918c2f8f693ac4b4c2",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 16,
+      "sample_peak_dbfs": -10,
+      "rms_dbfs": -34.33,
+      "frames": 25920,
+      "loop": {
+        "enabled": false
+      },
+      "contact_ms": 70
+    },
+    "normis_step_02_armored_boot.wav": {
+      "duration": 0.83,
+      "sha256": "d159b43e586a0242c63a6d1ae5771c6e0f432b38751487f0b7e1c1764c1b4753",
+      "source": "OpenAI Sound",
+      "library_file_id": "libfile_a4f49d8c1c248191901228619771c7df",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 16,
+      "sample_peak_dbfs": -8,
+      "rms_dbfs": -29.49,
+      "frames": 39840,
+      "loop": {
+        "enabled": false
+      },
+      "contact_ms": 50
+    },
+    "normis_step_03_bone.wav": {
+      "duration": 0.37,
+      "sha256": "11217aa99cd79c23b0f13b4b872f8dc829da3a3762ead88cff09eeaea79a2288",
+      "source": "OpenAI Sound",
+      "library_file_id": "libfile_5b24f4e4d2bc8191a80727bb576964b5",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 16,
+      "sample_peak_dbfs": -10,
+      "rms_dbfs": -39.6,
+      "frames": 17760,
+      "loop": {
+        "enabled": false
+      },
+      "contact_ms": 65
+    },
+    "normis_entry_01_martial.wav": {
+      "duration": 1.91,
+      "sha256": "4c9f8e1c0d7568d9b676e75d8ff478af41711837dc2cc3a5fb15c58bebb34224",
+      "source": "OpenAI Sound",
+      "library_file_id": "libfile_fcbb370d5ee48191b292bcedacf7f7d0",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 16,
+      "sample_peak_dbfs": -6,
+      "rms_dbfs": -29.91,
+      "frames": 91680,
+      "loop": {
+        "enabled": false
+      },
+      "accent_ms": 1305,
+      "motion_peaks_ms": [
+        100,
+        725
+      ],
+      "blade_onset_ms": 1085
+    },
+    "normis_entry_02_mystic.wav": {
+      "duration": 1.51,
+      "sha256": "5f1cfbcdf896d877767413fa4c1fa9704a62d0d86fefea2c272a48d9893a8fef",
+      "source": "OpenAI Sound",
+      "library_file_id": "libfile_cf4a8b944d108191be3914928acd41bc",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 16,
+      "sample_peak_dbfs": -7,
+      "rms_dbfs": -26.24,
+      "frames": 72480,
+      "loop": {
+        "enabled": false
+      },
+      "accent_ms": 520,
+      "sparkle_ms": 595
+    },
+    "normis_music_02_battle_tactics.wav": {
+      "duration": 55.71429166666667,
+      "sha256": "3835018a4cdeba755f32b093dee5fffa19a70d283891863e9502cdcc1f403a3f",
+      "source": "OpenAI Sound",
+      "library_file_id": "libfile_a838a7c7ce7081919c6b078b3a080f4e",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 16,
+      "frames": 2674286,
+      "sample_peak_dbfs": -11.22,
+      "rms_dbfs": -30.0,
+      "true_peak_dbtp": -11.21,
+      "integrated_lufs": -27.8,
+      "approx_tempo_bpm": 112,
+      "loop": {
+        "enabled": true,
+        "start_frame": 0,
+        "end_frame_exclusive": 2674286,
+        "start_sample_per_channel": 0,
+        "end_sample_exclusive_per_channel": 2674286,
+        "verified": true,
+        "playback_ru": "Повторять весь файл без паузы. Нумерация с нуля. Для плееров с включённой конечной точкой последний индекс равен 2674285. Плавный переход уже встроен в WAV."
+      },
+      "checks": {
+        "listened_full": true,
+        "listened_wrap": true,
+        "verified_boundary_continuity": true
+      }
+    },
+    "normis_music_03_battle_advance.wav": {
+      "duration": 57.6,
+      "sha256": "c6a9fb24c9439053acddf151ab0defe77e5c4b0f339341d48ec2506f8c78f21c",
+      "source": "OpenAI Sound",
+      "library_file_id": "libfile_b068912864348191a8a6a1d540952e44",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 16,
+      "frames": 2764800,
+      "sample_peak_dbfs": -12.41,
+      "rms_dbfs": -29.7,
+      "true_peak_dbtp": -12.4,
+      "integrated_lufs": -27.8,
+      "approx_tempo_bpm": 100,
+      "loop": {
+        "enabled": true,
+        "start_frame": 0,
+        "end_frame_exclusive": 2764800,
+        "start_sample_per_channel": 0,
+        "end_sample_exclusive_per_channel": 2764800,
+        "verified": true,
+        "playback_ru": "Повторять весь файл без паузы. Нумерация с нуля. Для плееров с включённой конечной точкой последний индекс равен 2764799. Плавный переход уже встроен в WAV."
+      },
+      "checks": {
+        "listened_full": true,
+        "listened_wrap": true,
+        "verified_boundary_continuity": true
+      }
+    },
+    "normis_status_01_poison_tick.wav": {
+      "file": "normis_status_01_poison_tick.wav",
+      "duration": 0.73,
+      "duration_ms": 730,
+      "frames": 35040,
+      "bytes": 140204,
+      "sha256": "172ccab55cb82df7ce9f2984bded4ac6dfc7bb17ca095364e09b2d6730f9d885",
+      "peak_dbfs": -7,
+      "peak_ms": 141.5,
+      "rms_dbfs": -35.36,
+      "true_peak_dbtp": -6.98,
+      "clipped_samples": 0,
+      "preservation": {
+        "source": "OpenAI Sound",
+        "native_source_wav_sha256": "3c05c5bce78e4f1560ee331e2b37d5e0bc580274fe9e490c932a7d3e4a89a639",
+        "native_source_frames": 48000,
+        "start_frame": 3120,
+        "end_frame_exclusive": 38160,
+        "gain_linear": 1.0134972959148845,
+        "verified_pcm_match": true
+      },
+      "event": "poisonTick",
+      "hook": "engine.js:508 · turnEnd",
+      "when": "u.status.poison && u.hp > 0 && resistance(u,'poison') < 1 && dmg > 0",
+      "sync_ru": "Один раз сразу после u.hp -= dmg в ветке яда. Не запускать при наложении, очищении или иммунитете. Не выводить из общей потери HP в конце хода.",
+      "library_file_id": "libfile_edc645450ee48191a3e478b8f121ad52"
+    },
+    "normis_miss_01_arrow_earth.wav": {
+      "file": "normis_miss_01_arrow_earth.wav",
+      "duration": 0.43,
+      "duration_ms": 430,
+      "frames": 20640,
+      "bytes": 82604,
+      "sha256": "254285dc6a7e234677ba0fddc9465d63b5606668384268f162a3ad6dbc525991",
+      "peak_dbfs": -12,
+      "peak_ms": 28.1,
+      "rms_dbfs": -31.32,
+      "true_peak_dbtp": -11.99,
+      "clipped_samples": 0,
+      "preservation": {
+        "source": "OpenAI Sound",
+        "native_source_wav_sha256": "3a48636ff36c14aa2b1aa64ba84aee96b949473cce17812b6eba1041666ae3b4",
+        "native_source_frames": 52800,
+        "start_frame": 5760,
+        "end_frame_exclusive": 26400,
+        "gain_linear": 0.5487665483545965,
+        "verified_pcm_match": true
+      },
+      "event": "arrowMissEarth",
+      "hook": "app.js:459 · displayEvent / ground-dust",
+      "when": "ev.a === 'shot' && ev.outcome === 'miss' && ev.miss && !ev.evade && !ev.block && !ev.partial && !ev.damage && style && (!style.sprite || style.sprite === 'enchanted-arrow')",
+      "sync_ru": "В конце полёта стрелы в момент появления пыли за целью. Не связывать со звуком выпуска.",
+      "library_file_id": "libfile_a27edb2c57c4819191cfc8bd903d1a4e"
+    },
+    "normis_miss_02_bolt_ground.wav": {
+      "file": "normis_miss_02_bolt_ground.wav",
+      "duration": 0.52,
+      "duration_ms": 520,
+      "frames": 24960,
+      "bytes": 99884,
+      "sha256": "483a9cf8c7ef2fcea68d868ab66f620ebbcba161d887fb67308945c82823b0e8",
+      "peak_dbfs": -7.5,
+      "peak_ms": 21.6,
+      "rms_dbfs": -33.26,
+      "true_peak_dbtp": -7.49,
+      "clipped_samples": 0,
+      "preservation": {
+        "source": "OpenAI Sound",
+        "native_source_wav_sha256": "929f98a4e8fdfcbc21673c108ab6bfcc2fb4849ccf625919cec714a3f2e8e283",
+        "native_source_frames": 52800,
+        "start_frame": 1584,
+        "end_frame_exclusive": 26544,
+        "gain_linear": 0.6430935460672864,
+        "verified_pcm_match": true
+      },
+      "event": "boltMissGround",
+      "hook": "app.js:459 · displayEvent / ground-dust",
+      "when": "ev.a === 'shot' && ev.outcome === 'miss' && ev.miss && !ev.evade && !ev.block && !ev.partial && !ev.damage && style?.sprite === 'heavy-bolt'",
+      "sync_ru": "В конце полёта болта в момент появления пыли за целью. Только один звук земли на снаряд.",
+      "library_file_id": "libfile_6a86b1662e1881918cd9bad7707f4f00"
+    },
+    "normis_impact_01_heavy_melee.wav": {
+      "file": "normis_impact_01_heavy_melee.wav",
+      "duration": 0.49,
+      "duration_ms": 490,
+      "frames": 23520,
+      "bytes": 94124,
+      "sha256": "fd203850bc8d272e3e8d29114e4154ff6bc21100ab2cf1308f7154e548347b4a",
+      "peak_dbfs": -6.5,
+      "peak_ms": 83.15,
+      "rms_dbfs": -23.62,
+      "true_peak_dbtp": -6.49,
+      "clipped_samples": 0,
+      "preservation": {
+        "source": "OpenAI Sound",
+        "native_source_wav_sha256": "b23baa6c23a533bcdff5ac8a3d2aac7022c25caf35ba3c5a8e0ecb31da91acad",
+        "native_source_frames": 48000,
+        "start_frame": 8064,
+        "end_frame_exclusive": 31584,
+        "gain_linear": 0.5434547461758138,
+        "verified_pcm_match": true
+      },
+      "event": "heavyMeleeImpact",
+      "hook": "app.js:460–461 · displayEvent",
+      "when": "ev.a === 'melee' && ev.outcome === 'hit' && ev.damage > 18 && !ev.miss && !ev.evade && !ev.block && !ev.partial && !ev.cover",
+      "sync_ru": "Один раз после подтверждённого тяжёлого попадания по цели. Порог соответствует ветке сильного визуального эффекта. При прикрытии оставить звук щита. Не заменять взмах или голос.",
+      "library_file_id": "libfile_e914f461317c8191b5829b34fba2d895"
+    },
+    "normis_stance_01_guard.wav": {
+      "file": "normis_stance_01_guard.wav",
+      "duration": 1.26,
+      "duration_ms": 1260,
+      "frames": 60480,
+      "bytes": 241964,
+      "sha256": "7c438e2d5fa5824aa5d581e9631eea3d6f91c7dc21feae9a9f8ef020548368f0",
+      "peak_dbfs": -10,
+      "peak_ms": 357.71,
+      "rms_dbfs": -37.42,
+      "true_peak_dbtp": -9.99,
+      "clipped_samples": 0,
+      "preservation": {
+        "source": "OpenAI Sound",
+        "native_source_wav_sha256": "22baeebd57fe97ecabb28532a54943ea86aa84ab799d2263ed10c74be5870907",
+        "native_source_frames": 72000,
+        "start_frame": 3600,
+        "end_frame_exclusive": 64080,
+        "gain_linear": 0.6422157692494419,
+        "verified_pcm_match": true
+      },
+      "event": "guardStance",
+      "hook": "app.js:499 · performGuard",
+      "when": "a === 'guard' && u.defending === true",
+      "sync_ru": "Один раз при принятии защитной стойки после u.defending = true. Отдельно от ожидания, прикрытия, парирования и попадания в щит.",
+      "library_file_id": "libfile_1bc152ffd3a881918d39d3207a56157d"
+    },
+    "normis_summon_03_guardian_expire.wav": {
+      "file": "normis_summon_03_guardian_expire.wav",
+      "duration": 1.62,
+      "duration_ms": 1620,
+      "frames": 77760,
+      "bytes": 311084,
+      "sha256": "c29ea5e53601f5cf32718e2a2ea7fc8d29c4a3db4288aecf44b347405dcb4ea6",
+      "peak_dbfs": -10,
+      "peak_ms": 230.17,
+      "rms_dbfs": -31.61,
+      "true_peak_dbtp": -9.68,
+      "clipped_samples": 0,
+      "preservation": {
+        "source": "OpenAI Sound",
+        "native_source_wav_sha256": "dfb80396c6d9152262c057c059e0607a7f19cb42dad27c0aba9b53a58090e40d",
+        "native_source_frames": 110400,
+        "start_frame": 1152,
+        "end_frame_exclusive": 78912,
+        "gain_linear": 1.1696750690641997,
+        "verified_pcm_match": true
+      },
+      "event": "guardianExpire",
+      "hook": "engine.js:509 · turnEnd",
+      "when": "u.summoned && u.undead !== 'skeleton' && u.hp > 0 && u.status.expires === 1",
+      "sync_ru": "Условие проверять после обработки яда непосредственно перед уменьшением expires. Воспроизводить при переходе 1 → 0, когда срок призыва действительно истёк. Исключить смерть от урона и уход хозяина.",
+      "library_file_id": "libfile_b3201abbcbe48191b592cf9e21a5b6bd"
+    },
+    "normis_block_01_shield_blunt.wav": {
+      "file": "normis_block_01_shield_blunt.wav",
+      "duration": 0.62,
+      "duration_ms": 620,
+      "frames": 29760,
+      "bytes": 119084,
+      "sha256": "89f13a0b06f74c2eb8f8dcd76f21d4a6badb79186bc4d0a9568454d5fda64a3e",
+      "peak_dbfs": -5,
+      "peak_ms": 34.02,
+      "rms_dbfs": -24.04,
+      "true_peak_dbtp": -4.99,
+      "clipped_samples": 0,
+      "preservation": {
+        "source": "OpenAI Sound",
+        "native_source_wav_sha256": "011b331f3624e5a1cf6b1d765dfdd44ff3dd8616a384891394445723e0816e0f",
+        "native_source_frames": 52800,
+        "start_frame": 432,
+        "end_frame_exclusive": 30192,
+        "gain_linear": 1.1347250781351905,
+        "verified_pcm_match": true
+      },
+      "event": "shieldBluntBlock",
+      "hook": "app.js:459 displayEvent",
+      "engine": "engine.js:248,388,438,464–465",
+      "when": "ev.a === 'melee' && ev.damageType === 'blunt' && ev.outcome === 'block' && ev.block && ev.miss && !ev.partial && !ev.evade && ev.damage === 0 && !ev.cover && t.undead !== 'skeleton' && E.appearance(t).wear.some(g => g.slot === 'shield')",
+      "replace": "shield",
+      "trigger_ru": "На полном блоке дробящего удара щитом. В этой ветке ev.miss выставлен движком даже при блоке. Заменить только общий звук щита, не запускать попадание.",
+      "library_file_id": "libfile_12cfbe139a3481918704dda501206b6c"
+    },
+    "normis_block_02_shield_deflect.wav": {
+      "file": "normis_block_02_shield_deflect.wav",
+      "duration": 0.74,
+      "duration_ms": 740,
+      "frames": 35520,
+      "bytes": 142124,
+      "sha256": "6a1d86ad70f9031ee6469a3b83cedf2cfba63f292a7635d8beb5710b157dd0d9",
+      "peak_dbfs": -9.5,
+      "peak_ms": 83.54,
+      "rms_dbfs": -27.72,
+      "true_peak_dbtp": -9.49,
+      "clipped_samples": 0,
+      "preservation": {
+        "source": "OpenAI Sound",
+        "native_source_wav_sha256": "12c62b70d5052cedaff6c0fc98664935c6131393172a53fad248a06c91d02739",
+        "native_source_frames": 52800,
+        "start_frame": 480,
+        "end_frame_exclusive": 36000,
+        "gain_linear": 0.5221018651155257,
+        "verified_pcm_match": true
+      },
+      "event": "shieldDeflect",
+      "hook": "app.js:460 displayEvent",
+      "engine": "engine.js:248,388,438,464–466",
+      "when": "ev.a === 'melee' && ev.damageType === 'slash' && ev.outcome === 'glance-block' && ev.block && ev.partial && !ev.miss && !ev.evade && ev.damage > 0 && !ev.cover && t.undead !== 'skeleton' && E.appearance(t).wear.some(g => g.slot === 'shield')",
+      "replace": "glance",
+      "trigger_ru": "При частичном блоке клинка щитом заменить общий звук скользящего удара. Исключить уклонение, включая glance-evade.",
+      "library_file_id": "libfile_227731952c4c81919dadabf2e86b7edf"
+    },
+    "normis_impact_02_light_cloth.wav": {
+      "file": "normis_impact_02_light_cloth.wav",
+      "duration": 0.41,
+      "duration_ms": 410,
+      "frames": 19680,
+      "bytes": 78764,
+      "sha256": "36af381ae7cde0ba7711e33fbcea0334c8d80e76ff8132dc4127b401d10217a9",
+      "peak_dbfs": -10.5,
+      "peak_ms": 38.77,
+      "rms_dbfs": -32.28,
+      "true_peak_dbtp": -10.35,
+      "clipped_samples": 0,
+      "preservation": {
+        "source": "OpenAI Sound",
+        "native_source_wav_sha256": "75e6024f531b7acef860267abc572328a7d4be49562aa8ae3731d0c7fe8f5ab3",
+        "native_source_frames": 38400,
+        "start_frame": 2400,
+        "end_frame_exclusive": 22080,
+        "gain_linear": 0.41137517938058743,
+        "verified_pcm_match": true
+      },
+      "event": "lightClothImpact",
+      "hook": "app.js:460–461 displayEvent",
+      "engine": "engine.js:241–252,438,464–466",
+      "when": "ev.a === 'melee' && ev.outcome === 'hit' && ev.damage > 0 && ev.damage <= 18 && !ev.miss && !ev.partial && !ev.block && !ev.evade && !ev.cover && !t.undead && !t.summoned && !E.appearance(t).wear.some(g => g.slot === 'armor')",
+      "trigger_ru": "Короткий мягкий контакт только при подтверждённом попадании по живой цели без слота брони. Ткань — характер звука. Движок не хранит материал одежды. Порог согласован с heavyMeleeImpact первой партии.",
+      "library_file_id": "libfile_103365ebeb5481918ad68be59db33f4f"
+    },
+    "normis_impact_03_projectile_armor.wav": {
+      "file": "normis_impact_03_projectile_armor.wav",
+      "duration": 0.21,
+      "duration_ms": 210,
+      "frames": 10080,
+      "bytes": 40364,
+      "sha256": "6da9d7785f2ec47cd50d3151e907a21babb023da8cf0dad9c9c505b1f7bf7ff6",
+      "peak_dbfs": -8,
+      "peak_ms": 30.12,
+      "rms_dbfs": -28.88,
+      "true_peak_dbtp": -7.45,
+      "clipped_samples": 0,
+      "preservation": {
+        "source": "OpenAI Sound",
+        "native_source_wav_sha256": "5ee33149c1d0079f63b73b3d216c5c1c398642d6cb6f0e8ebd992c85331f72ca",
+        "native_source_frames": 48000,
+        "start_frame": 576,
+        "end_frame_exclusive": 10656,
+        "gain_linear": 0.5934750814201809,
+        "verified_pcm_match": true
+      },
+      "event": "projectileArmorImpact",
+      "hook": "app.js:461 displayEvent / armor-sparks",
+      "engine": "engine.js:247,388,438,464–466 · app.js:446",
+      "when": "ev.a === 'shot' && ev.damageType === 'pierce' && ev.outcome === 'hit' && ev.damage > 0 && !ev.miss && !ev.partial && !ev.block && !ev.evade && !ev.cover && t.undead !== 'skeleton' && t.skills.defense >= 2 && style && (!style.sprite || ['enchanted-arrow','heavy-bolt'].includes(style.sprite))",
+      "trigger_ru": "При подтверждённом попадании стрелы или болта в защищённую цель, одновременно с искрами. Исключить броски, пращу, копьё и промахи. Сохранить выпуск снаряда.",
+      "library_file_id": "libfile_c9fcf31aafec819187cc7e8a67245efd"
+    },
+    "normis_status_02_curse_expire.wav": {
+      "file": "normis_status_02_curse_expire.wav",
+      "duration": 1.3,
+      "duration_ms": 1300,
+      "frames": 62400,
+      "bytes": 249644,
+      "sha256": "2038acc80d19b2c092bf9fc03c5117b4408fbbdecde9bb36f7d90b9557d89157",
+      "peak_dbfs": -14,
+      "peak_ms": 333.73,
+      "rms_dbfs": -29.5,
+      "true_peak_dbtp": -13.91,
+      "clipped_samples": 0,
+      "preservation": {
+        "source": "OpenAI Sound",
+        "native_source_wav_sha256": "c05b88b0d5b947b4d7a60ddd656c0f348615bd113c04b7e0d8ee7b55445dda26",
+        "native_source_frames": 62400,
+        "start_frame": 0,
+        "end_frame_exclusive": 62400,
+        "gain_linear": 9.273866033602873,
+        "verified_pcm_match": true
+      },
+      "event": "curseExpire",
+      "hook": "engine.js:507 turnEnd",
+      "engine": "engine.js:459–461,505–508",
+      "when": "b.phase !== 'done' && u && s === 'curse' && u.status[s] === 1",
+      "trigger_ru": "Один раз при естественном окончании проклятия. Проверить значение до уменьшения, затем проиграть только после удаления при переходе 1 → 0 в цикле turnEnd. Исключить наложение, обновление и отдельное действие cleanse.",
+      "library_file_id": "libfile_363160775a248191a114d515dad2be33"
+    },
+    "normis_status_03_bless_expire.wav": {
+      "file": "normis_status_03_bless_expire.wav",
+      "duration": 1.14,
+      "duration_ms": 1140,
+      "frames": 54720,
+      "bytes": 218924,
+      "sha256": "37de45e00b0d4cc4b6740f200c28a35d2cf83bb089083bfae33d1faaf10f0a58",
+      "peak_dbfs": -12,
+      "peak_ms": 202.9,
+      "rms_dbfs": -31.85,
+      "true_peak_dbtp": -11.99,
+      "clipped_samples": 0,
+      "preservation": {
+        "source": "OpenAI Sound",
+        "native_source_wav_sha256": "00ff7497d8040ad7cb05f2cf070c25c3eb8a234fc3a9a24c6077b399b41a1d5d",
+        "native_source_frames": 67200,
+        "start_frame": 480,
+        "end_frame_exclusive": 55200,
+        "gain_linear": 2.5349397778782237,
+        "verified_pcm_match": true
+      },
+      "event": "blessExpire",
+      "hook": "engine.js:507 turnEnd",
+      "engine": "engine.js:459–461,505–508",
+      "when": "b.phase !== 'done' && u && s === 'bless' && u.status[s] === 1",
+      "trigger_ru": "Один раз при естественном окончании благословения. Проверить значение до уменьшения, затем проиграть только после удаления при переходе 1 → 0 в цикле turnEnd. Исключить наложение, обновление и отдельное действие cleanse.",
+      "library_file_id": "libfile_bdb1b371d3388191887a9621a48f24f7"
+    },
+    "normis_001000_staff_01_swing.wav": {
+      "file": "normis_001000_staff_01_swing.wav",
+      "sha256": "693e7b7ea84672d852eee1ee1da80d1bdedef6e4f99e0e7f78c948258af31515",
+      "source_wav_sha256": "693e7b7ea84672d852eee1ee1da80d1bdedef6e4f99e0e7f78c948258af31515",
+      "bytes": 211244,
+      "frames": 52800,
+      "duration_ms": 1100,
+      "peak_dbfs": -4.09,
+      "true_peak_dbtp": -4.09,
+      "rms_dbfs": -29.83,
+      "peak_ms": 506.25,
+      "clipped_samples": 0,
+      "playback": {
+        "start_frame": 14880,
+        "end_frame_exclusive": 43200,
+        "start_ms": 310,
+        "end_ms": 900,
+        "duration_ms": 590,
+        "accent_in_file_ms": 506,
+        "accent_from_playback_start_ms": 196
+      },
+      "event": "mageStaffSwing",
+      "hook": "animateAttack(u,a,t)",
+      "when": "a === 'melee' && E.vectorKey(u) === '001000'",
+      "replace": [
+        "swing"
+      ],
+      "trigger_ru": "Один взмах в начале анимации ближней атаки Чародея. Допустим и при промахе. Использовать playback.start_ms. Не запускать при колдовстве.",
+      "library_file_id": "libfile_87c7df60e0688191a46c2d97ce67571e",
+      "duration": 1.1
+    },
+    "normis_001000_staff_02_cloth_hit.wav": {
+      "file": "normis_001000_staff_02_cloth_hit.wav",
+      "sha256": "ab88ad207de8026348012f79c0bee4f9d662a0f6695fe8271d3a9373a8092865",
+      "source_wav_sha256": "ab88ad207de8026348012f79c0bee4f9d662a0f6695fe8271d3a9373a8092865",
+      "bytes": 192044,
+      "frames": 48000,
+      "duration_ms": 1000,
+      "peak_dbfs": -4.04,
+      "true_peak_dbtp": -3.97,
+      "rms_dbfs": -25.24,
+      "peak_ms": 152.73,
+      "clipped_samples": 0,
+      "playback": {
+        "start_frame": 6048,
+        "end_frame_exclusive": 25728,
+        "start_ms": 126,
+        "end_ms": 536,
+        "duration_ms": 410,
+        "accent_in_file_ms": 148,
+        "accent_from_playback_start_ms": 22
+      },
+      "event": "mageStaffClothHit",
+      "hook": "displayEvent(ev,t,style)",
+      "when": "ev.a === 'melee' && E.vectorKey(u) === '001000' && ev.outcome === 'hit' && ev.damage > 0 && !ev.miss && !ev.partial && !ev.evade && !ev.block && !ev.cover && !t.undead && !t.summoned && !E.appearance(t).wear.some(g => g.slot === 'armor')",
+      "replace": [
+        "lightClothImpact",
+        "heavyMeleeImpact"
+      ],
+      "trigger_ru": "В момент подтверждённого попадания Чародея по живой цели без брони. Здесь u — атакующий по ev.actor. Ткань описывает звук, отдельного поля материала нет. Не дублировать общие контакты. Не менять расчёт урона.",
+      "library_file_id": "libfile_cc3603b1efd881919540a370a74bf79d",
+      "duration": 1.0
+    },
+    "normis_001000_staff_03_parry.wav": {
+      "file": "normis_001000_staff_03_parry.wav",
+      "sha256": "97738b3563fc3480609240450026683819a6e6137414d756275f8f12d2beb8fe",
+      "source_wav_sha256": "97738b3563fc3480609240450026683819a6e6137414d756275f8f12d2beb8fe",
+      "bytes": 230444,
+      "frames": 57600,
+      "duration_ms": 1200,
+      "peak_dbfs": -4.97,
+      "true_peak_dbtp": -4.83,
+      "rms_dbfs": -41.59,
+      "peak_ms": 229.6,
+      "clipped_samples": 0,
+      "playback": {
+        "start_frame": 9888,
+        "end_frame_exclusive": 19680,
+        "start_ms": 206,
+        "end_ms": 410,
+        "duration_ms": 204,
+        "accent_in_file_ms": 225,
+        "accent_from_playback_start_ms": 19
+      },
+      "event": "mageStaffFullParry",
+      "hook": "displayEvent(ev,t,style)",
+      "when": "ev.a === 'melee' && E.vectorKey(t) === '001000' && ev.outcome === 'block' && ev.block && !ev.evade && !ev.partial && !ev.cover && ev.damage === 0",
+      "replace": [
+        "shield"
+      ],
+      "trigger_ru": "Чародей защищается. Использовать один раз при полном блоке ближней атаки вместо звука щита. При block движок также выставляет ev.miss. Проверять точный исход, не воспроизводить при miss, evade, glance-block, glance-evade или принятии стойки.",
+      "library_file_id": "libfile_71cd28e3b8d08191bf855965f51baf27",
+      "duration": 1.2
+    },
+    "normis_001000_staff_04_thrust.wav": {
+      "file": "normis_001000_staff_04_thrust.wav",
+      "sha256": "4dba724181166fd634da51c5e648fe3d7e315a43fd6a8b9fad7fd309f7e616a5",
+      "pcm_sha256": "930192fa8bc759c8cddf6f27b7b3ccdb160003edf1e29ca44ba78ed1ef67351c",
+      "source_wav_sha256": "4dba724181166fd634da51c5e648fe3d7e315a43fd6a8b9fad7fd309f7e616a5",
+      "bytes": 153644,
+      "frames": 38400,
+      "duration_ms": 800,
+      "peak_dbfs": -3.76,
+      "true_peak_dbtp": -3.75,
+      "rms_dbfs": -31.99,
+      "peak_ms": 135.69,
+      "clipped_samples": 0,
+      "playback": {
+        "start_frame": 1920,
+        "end_frame_exclusive": 24960,
+        "start_ms": 40,
+        "end_ms": 520,
+        "duration_ms": 480,
+        "accent_in_file_ms": 135,
+        "accent_from_playback_start_ms": 95,
+        "accent_frame": 6480,
+        "first_ms_above_minus_40_dbfs": 124
+      },
+      "event": "mageStaffThrust",
+      "hook": "animateAttack(u,a,t)",
+      "when": "a === 'melee' && E.vectorKey(u) === '001000' && variant === 'thrust'",
+      "replace": [
+        "swing",
+        "mageStaffSwing"
+      ],
+      "phase": "windup",
+      "material": [
+        "hardwood staff",
+        "air"
+      ],
+      "outcome": "any",
+      "contact": false,
+      "trigger_ru": "Один раз при старте прямого выпада. Использовать уже рассчитанный variant. При промахе разрешён только звук движения. Для overhead остаётся широкий взмах Staff 01.",
+      "listen_ru": "Короткий сухой свист с резкой атакой. Нет отдельного звука попадания.",
+      "library_file_id": "libfile_d99688e9455c8191bdceeb81ab9f40b7",
+      "duration": 0.8
+    },
+    "normis_001000_staff_05_armor_hit.wav": {
+      "file": "normis_001000_staff_05_armor_hit.wav",
+      "sha256": "bcbe567b74190e462621b051e5aa79dedbfe74f1e325ebb9c727ade046bf3824",
+      "pcm_sha256": "e8eca920cb1d4b23aeba170ff34591ad51769805f4d15310436b64a9493ebfa8",
+      "source_wav_sha256": "bcbe567b74190e462621b051e5aa79dedbfe74f1e325ebb9c727ade046bf3824",
+      "bytes": 192044,
+      "frames": 48000,
+      "duration_ms": 1000,
+      "peak_dbfs": -3.16,
+      "true_peak_dbtp": -3.14,
+      "rms_dbfs": -25.87,
+      "peak_ms": 92.33,
+      "clipped_samples": 0,
+      "playback": {
+        "start_frame": 2064,
+        "end_frame_exclusive": 20640,
+        "start_ms": 43,
+        "end_ms": 430,
+        "duration_ms": 387,
+        "accent_in_file_ms": 90,
+        "accent_from_playback_start_ms": 47,
+        "accent_frame": 4320,
+        "first_ms_above_minus_40_dbfs": 82
+      },
+      "event": "mageStaffArmorHit",
+      "hook": "displayEvent(ev,t,style)",
+      "when": "ev.a === 'melee' && E.vectorKey(u) === '001000' && ev.outcome === 'hit' && ev.damage > 0 && !ev.partial && !ev.block && !ev.evade && !ev.miss && !ev.cover && t.undead !== 'skeleton' && E.appearance(t).wear.some(g => g.slot === 'armor' && g.tier >= 2)",
+      "replace": [
+        "heavyMeleeImpact",
+        "lightClothImpact",
+        "mageStaffClothHit"
+      ],
+      "phase": "resolved_contact",
+      "material": [
+        "hardwood staff",
+        "metal body armor"
+      ],
+      "outcome": "hit",
+      "contact": true,
+      "trigger_ru": "Атакует Чародей. Один контакт после подтверждённого прямого попадания с уроном по доспеху цели при любом варианте замаха. Отдельный щит цели сам по себе не означает блок. Исключить звук при блоке, уклонении, промахе и перехвате урона.",
+      "listen_ru": "Плотный низкий стук с коротким глухим резонансом. Металлическая окраска сдержанная.",
+      "library_file_id": "libfile_17b189a0dd388191b9ebf8e3e2ef67f0",
+      "duration": 1.0
+    },
+    "normis_001000_staff_06_glance_block.wav": {
+      "file": "normis_001000_staff_06_glance_block.wav",
+      "sha256": "8385e55df517629d48fc6f0f102facd4e52cdaaa2f6a1fad06c4161563c3f020",
+      "pcm_sha256": "5811429834e4cb5da781b217277b3fbc440c421a14bacfa42046320f94e10c63",
+      "source_wav_sha256": "8385e55df517629d48fc6f0f102facd4e52cdaaa2f6a1fad06c4161563c3f020",
+      "bytes": 172844,
+      "frames": 43200,
+      "duration_ms": 900,
+      "peak_dbfs": -9.71,
+      "true_peak_dbtp": -9.3,
+      "rms_dbfs": -45.75,
+      "peak_ms": 129.98,
+      "clipped_samples": 0,
+      "playback": {
+        "start_frame": 5136,
+        "end_frame_exclusive": 12480,
+        "start_ms": 107,
+        "end_ms": 260,
+        "duration_ms": 153,
+        "accent_in_file_ms": 125,
+        "accent_from_playback_start_ms": 18,
+        "accent_frame": 6000,
+        "first_ms_above_minus_40_dbfs": 124
+      },
+      "event": "mageStaffGlanceBlock",
+      "hook": "displayEvent(ev,t,style)",
+      "when": "ev.a === 'melee' && E.vectorKey(t) === '001000' && ev.outcome === 'glance-block' && ev.partial && ev.block && !ev.miss && !ev.evade && ev.damage > 0 && !ev.cover && !E.appearance(t).wear.some(g => g.slot === 'shield')",
+      "replace": [
+        "glance"
+      ],
+      "phase": "resolved_contact",
+      "material": [
+        "defender hardwood staff",
+        "grazing weapon"
+      ],
+      "outcome": "glance-block",
+      "contact": true,
+      "trigger_ru": "Чародей защищается посохом. Только при состоявшемся частичном блоке с потерей здоровья. Исключить стойку, щит, полное парирование, обычное и частичное уклонение, промах и перехват урона.",
+      "listen_ru": "Короткий тихий щелчок без сильного отскока. Скольжение едва различимо.",
+      "library_file_id": "libfile_47ba3cfb5344819191b4638293348ded",
+      "duration": 0.9
+    }
+  }
+}
