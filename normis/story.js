@@ -1,7 +1,7 @@
 export const STORY_SCHEMA=1;
 export const STORY_ACTS=Object.freeze({
  1:{title:'Акт I. Ворота королевства',cap:2,locations:[
-  {id:'yard',title:'Оборона деревни',part:'Урок I',training:true,prologue:true,arena:'arena',enemies:[{key:'100000',level:2,name:'Опытный наёмник'},{key:'100000',level:2,name:'Воин-разбойник'}],party:['story-recruit'],deploy:true,goals:['move','attack'],gold:20,story:'На окраине королевства двое опытных воинов нападают на деревню. Защищайте жителей: на время первого урока вы командуете тремя крестьянами, а выбранный предводитель наблюдает за событиями. Держитесь вместе, перемещайтесь и бейте одного противника за другим. После обороны вы вернётесь к своему герою и его отряду.'},
+  {id:'yard',title:'Спасти деревню',part:'Урок I',training:true,prologue:true,threeFactions:true,arena:'arena',enemies:[{key:'100000',level:1,name:'Мечник-разбойник'},{key:'100000',level:1,name:'Мечник-наёмник'},{key:'100000',level:1,name:'Мечник-бандит'}],party:['story-recruit'],deploy:true,goals:['move','attack'],gold:20,story:'Трое вооружённых мечников атакуют деревню. Ваш герой входит с третьего направления. Управляйте героем; крестьяне действуют самостоятельно, защищаются и могут отступить в безопасное место. Не бросайтесь в одиночку: поддержите жителей, атакуйте вместе с ними. Победите разбойников и спасите хотя бы одного крестьянина. За каждого спасённого — дополнительная награда.'},
   {id:'watch',title:'Часовой у ворот',part:'урок II',training:true,arena:'arena',enemies:[{key:'200000',level:2,name:'Старший инструктор'}],party:['story-guard'],setup:'reaction',goals:['reaction','bonus'],gold:25,story:'Часовой намеренно становится рядом с вами. Он покажет, почему уходить из зоны ближнего боя опасно. Щитоносец отряда знает быструю защиту.'},
   {id:'chapel',title:'Двор храмовой школы',part:'урок III',training:true,arena:'arena',enemies:[{key:'000000',level:0,name:'Ученик с посохом'},{key:'010000',level:1,name:'Ученик-стрелок'}],party:['story-guard','story-healer'],setup:'magic',goals:['buff'],gold:25,story:'Послушница показывает, как благословения помогают соратникам. Используйте её заклинание на союзнике и выиграйте учебную схватку.'},
   {id:'road',title:'Лесная дорога',part:'испытание I',training:false,arena:'arena-forest',enemies:[{key:'100000',level:1,name:'Дорожный налётчик'},{key:'010000',level:1,name:'Лесной стрелок'}],deploy:true,goals:[],gold:40,story:'Настоящее поручение капитана: сопроводить обоз и освободить дорогу. Теперь потери отряда настоящие.'},
@@ -16,8 +16,9 @@ export const YARD_DEFENDERS=Object.freeze([
  {id:'yard-villager-3',name:'Крестьянин Твердислав',traits:['tough','precise'],stats:{hp:41,str:10,dex:9,def:3,int:7}}
 ]);
 const YARD_ATTACKERS=[
- {traits:['precise','keen'],stats:{hp:35,str:9,dex:10,def:2,int:8}},
- {traits:['fast','keen'],stats:{hp:36,str:9,dex:9,def:2,int:8}}
+ {traits:['precise','keen'],stats:{hp:36,str:9,dex:9,def:2,int:8}},
+ {traits:['fast','keen'],stats:{hp:36,str:10,dex:8,def:2,int:8}},
+ {traits:['resolute','keen'],stats:{hp:37,str:9,dex:8,def:2,int:8}}
 ];
 const HERO_START={sviat:'100000',kisa:'000001',steroidhead:'001000',loki:'000010',perun:'100000'};
 export const GOALS={
@@ -68,16 +69,18 @@ export function beginStoryNode(state,E,rng=Math.random){
  enforceStoryCap(state);
  if(!node.prologue){storyFormation(state,E,node.party);E.restoreSpellSlots(state);}
  const checkpoint=E.clone(state),battleState=node.prologue?E.clone(state):state;
- if(node.prologue){
-  battleState.roster=YARD_DEFENDERS.map(d=>makeFollower(E,d.id,d.name,'000000',d.traits.slice(),{...d.stats}));
-  battleState.heroes=[];battleState.squads={};battleState.leaderId=null;battleState.team=battleState.roster.map(u=>u.id);battleState.bonds={};
- }
- const b=E.beginBattle(battleState,rng,{deploy:!!node.deploy,tactics:true,testEnemies:node.enemies.map(({key,level})=>({key,level}))});if(!b)return null;
- if(node.prologue){
-  b.storyPrologue=true;delete b.leaderId;b.commandPerks={};b.cover=[];
-  b.units.filter(u=>u.side===1).forEach((u,i)=>{Object.assign(u,{traits:YARD_ATTACKERS[i].traits.slice(),stats:{...YARD_ATTACKERS[i].stats}});u.hp=u.maxHp=E.stats(u).hp;});
-  b.log=['Двое опытных воинов напали на деревню. Расставьте троих крестьян и отбейте нападение.'];
-  E.orderRound(b);state.battle=b;
+ let b;
+ if(node.threeFactions){
+  const leader=battleState.heroes.find(x=>x.id===state.leaderId);if(!leader)return null;const companion=['kisa','steroidhead','loki'].includes(leader.heroId)?battleState.roster.find(u=>u.id==='story-recruit'&&!u.dead):null;
+  const defenders=YARD_DEFENDERS.map(d=>makeFollower(E,d.id,d.name,'000000',d.traits.slice(),{...d.stats}));
+  const enemies=node.enemies.map((d,i)=>{const v=makeFollower(E,'yard-raider-'+(i+1),d.name,d.key,YARD_ATTACKERS[i].traits.slice(),{...YARD_ATTACKERS[i].stats});v.xp=d.level*100;return v});
+  b=E.beginFactionBattle(battleState,rng,{layout:E.THREE_PETAL_LAYOUT,objective:'protect-villagers',protectFaction:3,deploy:true,factions:[
+   {side:0,alliance:0,controller:'player',role:'hero',units:companion?[leader,companion]:[leader],positions:companion?[{q:4,r:2},{q:4,r:3}]:[{q:4,r:2}]},
+   {side:1,alliance:1,controller:'ai',role:'raider',units:enemies,positions:[{q:7,r:5},{q:8,r:5},{q:7,r:6}]},
+   {side:3,alliance:0,controller:'ai',role:'villager',units:defenders,positions:[{q:3,r:7},{q:2,r:8},{q:3,r:8}]}
+  ]});if(!b)return null;b.storyPrologue=true;b.log=['Спасите деревню. Герой под вашим управлением. Мечники нападают, жители защищаются самостоятельно.'];state.battle=b;
+ }else{
+  b=E.beginBattle(state,rng,{deploy:!!node.deploy,tactics:true,testEnemies:node.enemies.map(({key,level})=>({key,level}))});if(!b)return null;
  }
  b.storyNode=node.id;b.storyAct=st.act;b.storyTraining=!!node.training;b.storyEvents={};b.storyCheckpoint=checkpoint;b.arena=node.arena;
  b.units.filter(u=>u.side===1).forEach((u,i)=>{u.name=node.enemies[i].name});
@@ -107,8 +110,10 @@ export function finishStoryNode(state,E){
  }
  if(b.storyPrologue){
   const saved=E.clone(checkpoint),st=saved.story;st.attempts=attempts;saved.settings={...state.settings};
-  st.lastOutcome={node:node.id,success:true,result:b.result,missing:[],retry:false,prologue:true,events,experience:0,gold:node.gold};
-  if(!st.completed.some(x=>x.id===node.id)){st.completed.push({id:node.id,events,round:b.round,gold:node.gold});st.gold+=node.gold;st.node++;}
+  const rescued=b.factions?E.factionRescued(b,3):null,gold=node.gold+(rescued??0)*5,hero=saved.heroes.find(h=>h.id===saved.leaderId),participant=b.units.find(x=>x.id===saved.leaderId);
+  const xp=b.factions&&hero&&participant?E.awardXP(hero,(participant.earned||0)+55):0;enforceStoryCap(saved);
+  st.lastOutcome={node:node.id,success:true,result:b.result,missing:[],retry:false,prologue:true,events,experience:xp,gold,...(rescued===null?{}:{rescued,totalVillagers:3})};
+  if(!st.completed.some(x=>x.id===node.id)){st.completed.push({id:node.id,events,round:b.round,gold,...(rescued===null?{}:{rescued})});st.gold+=gold;st.node++;}
   return saved;
  }
  const result=E.finishBattle(state);if(!result)return null;
@@ -123,5 +128,5 @@ export function finishStoryNode(state,E){
 }
 export function storyHint(state){
  const b=state.battle,node=storyNode(state);if(!node?.training||!b?.storyNode)return null;
- const pending=node.goals.filter(k=>!b.storyEvents?.[k]);return {title:node.id==='yard'&&!b.storyPrologue?'Тренировочный двор':node.title,text:pending.length?(b.storyPrologue&&pending[0]==='move'?'Трое крестьян защищают деревню. '+GOALS.move[1]:GOALS[pending[0]][1]):'Все учебные действия выполнены. Завершите бой победой.',done:node.goals.length-pending.length,total:node.goals.length}
+ const pending=node.goals.filter(k=>!b.storyEvents?.[k]);return {title:node.id==='yard'&&!b.storyPrologue?'Тренировочный двор':node.title,text:pending.length?(b.storyPrologue&&pending[0]==='move'?(b.factions?'Вы управляете героем. Жители действуют самостоятельно. ':'Трое крестьян защищают деревню. ')+GOALS.move[1]:GOALS[pending[0]][1]):'Все учебные действия выполнены. Завершите бой победой.',done:node.goals.length-pending.length,total:node.goals.length}
 }
