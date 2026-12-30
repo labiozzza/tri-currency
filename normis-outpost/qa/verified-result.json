@@ -1,33 +1,69 @@
 {
-  "unit": 8,
-  "browser": {
-    "initial_art_20_assets": true,
-    "blocked_occupied": true,
-    "blocked_forest": true,
-    "rotation": true,
-    "reload_mid_build": true,
-    "wood_credited_at_depot": true,
-    "offline_reload_and_during_simulation": true,
+  "verified": "2026-12-30",
+  "actualBrowser": "Google Chrome desktop 1440x900 and mobile touch emulation 390x844",
+  "unitTests": {
+    "passed": 10,
+    "total": 10
+  },
+  "checks": {
+    "initial_four_workers_and_assets": true,
+    "blocked_occupied_and_forest": true,
+    "reload_mid_construction": true,
+    "wood_deposited": true,
+    "food_deposited": true,
+    "metal_deposited": true,
+    "ore_deposited": true,
+    "explicit_assignment": true,
+    "offline_reload_and_production": true,
     "mobile_touch_and_no_overflow": true,
+    "browser_m1_save_migration": true,
     "no_page_or_http_errors": true
   },
-  "phases": [
-    "toBuild",
-    "build",
-    "toTree",
-    "chop",
-    "toMill",
-    "saw",
-    "toStock"
-  ],
-  "cachedFiles": 26,
-  "finalResources": {
-    "wood": 30,
-    "food": 30,
-    "metal": 12,
+  "phases": {
+    "w1": [
+      "build",
+      "chop",
+      "toMill"
+    ],
+    "w2": [
+      "harvest"
+    ],
+    "w3": [
+      "gather",
+      "toMine",
+      "sortOre"
+    ],
+    "w4": [
+      "gather",
+      "toMine",
+      "sortOre"
+    ]
+  },
+  "cachedFiles": 32,
+  "errors": [],
+  "httpErrors": [],
+  "delivered": {
+    "wood": 35,
+    "food": 40,
+    "metal": 15,
     "ore": 2
   },
-  "firstDeliveryCount": 1,
-  "pageErrors": 0,
-  "httpErrors": 0
+  "resources": {
+    "wood": 14,
+    "food": 65,
+    "metal": 19,
+    "ore": 4
+  },
+  "screens": [
+    "01-map.png",
+    "02-construction.png",
+    "03-chop.png",
+    "04-farm-harvest.png",
+    "05-iron-miner.png",
+    "06-crystal-miner.png",
+    "07-working-settlement.png",
+    "08-offline.png",
+    "09-mobile.png"
+  ],
+  "complete": true
 }

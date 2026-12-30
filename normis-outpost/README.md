@@ -1,11 +1,12 @@
-# Normis — Лесной аванпост M1
+# Normis Outpost M2 — four-resource economy
 
-Stand-alone candidate; the campaign and live site are not modified. Open via localhost static server: `python -m http.server 4219 --bind 127.0.0.1`, then `http://127.0.0.1:4219/normis-outpost/` from its parent directory. Node `npm test` runs model regression tests. 
+Isolated local candidate only. M1 is preserved at commit 3a748a5 and a distinct worktree on port 4219; no changes to campaign or public game. Launch from normis-outpost with python -m http.server 4220 --bind 127.0.0.1, open http://127.0.0.1:4220/.
 
-- 91 projected axial hexes; one-, two-, three-hex footprints, six-way rotation, validation of paths and resources.
-- One worker, actual pathfinding and simulation; queued construction, construction progress only when arrived, forest extraction, mill processing, cargo delivery to storage. Resources added only at a warehouse, no passive farming. Trees have 4 loads each; stumps appear when exhausted. Wood capacity 120 initially; a built depot increases it by 45.
-- Resources: wood, food, metal, magical ore. Food/metal/ore production, training, magic slots/rest, honor, PvP and campaign intentionally not implemented in M1. Existing Normis combat animation atlases adapted for work (temporary animation reuse, not a claim of new custom work-specific character sheets).
-- Saved locally to isolated key. Game clock pauses when closed or hidden, resumes persisted positions and progress; service worker caches only this sub-app. No server, external connections, or publication.
-- Artwork: original ImageGen prop atlas (8 separate props, generated 2026-12-30); separate crops normalized for sprite use. Existing Normis artwork sourced from verified campaign clone at 688414f… for sawmill, warehouse, townhall, resource images, peasant motion and portrait. All assets are local, no emoji art or remote CDN.
+- Four separately assignable peasants, free placement/rotation of the existing sawmill and warehouse plus farm, iron mine and magical ore mine.
+- Actual map paths and construction; resource-specific deliveries. Wood: forest, sawmill, stock. Food: farm harvest, stock. Metal and ore: finite natural vein, processing facility, warehouse. Nothing increments before deposit.
+- Initial W45 F30 M18 O2; each stock has independent cap (120,75,60,22) raised by finished warehouse. Resource reservations prevent overharvesting; reassignment will finish already-carried cargo.
+- Save v2 migrates same-origin M1 save locally, retaining costs/progress/path/cargo. Local time pauses while hidden or closed. No backend, no online PvP, no schools, no hero altars, no DnD rest implemented.
+- Original M1 project sprite art and newly generated original M2 sprites. Existing peasant walk/overhead animations are reused for work rather than falsely described as custom action-specific animations.
+- Unit tests: node --test normis-outpost/core.test.js. Real Chrome QA: python normis-outpost/qa/browser.py (Playwright required); actual verification output will be recorded separately.
 
-Real-browser rerun: 8 unit tests and 9 browser checks PASS, 26 cached URLs, seven movement/work phases observed in Chrome and deposit confirmed by wood increase; all eight phases exercised by unit test, actual Chrome desktop 1440×900 and mobile touch 390×844; no JS/HTTP errors. Offline reload continued harvesting. Browser QA: python normis-outpost/qa/browser.py from repo root (Playwright and local Chrome or Playwright Chromium); optional NORMIS_CHROME and NORMIS_QA_DIR.
+Real Chrome QA passed all 12 checks; 32 cached URLs, all four resource deliveries and M1 migration verified, no JS/HTTP errors. Screenshots and test data in the local QA directory; summarized evidence in qa/verified-result.json.
