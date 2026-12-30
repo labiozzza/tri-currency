@@ -1,0 +1,47 @@
+{
+  "generated": "OpenAI ImageGen original Normis Outpost M3 sprite atlas 2026-12-30",
+  "originalSha256": "b55d393580134279f62a3cb5709735457ddff71673ae1f0decd74a6989cd218b",
+  "sourceSize": [
+    1536,
+    1024
+  ],
+  "cropRule": "Split two 768x1024 cells; crop by alpha > 14, max edge 360, WebP quality 80; alpha preserved",
+  "crops": {
+    "ristalishche": {
+      "sourceCrop": [
+        6,
+        144,
+        757,
+        940
+      ],
+      "outputSize": [
+        340,
+        360
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    "archeryrange": {
+      "sourceCrop": [
+        773,
+        133,
+        1532,
+        941
+      ],
+      "outputSize": [
+        338,
+        360
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    }
+  },
+  "outputSha256": {
+    "ristalishche.webp": "0910d765d6edd636c873a0c392a85d94f343ceae570cdf42ac326721f7620279",
+    "archeryrange.webp": "2dd0f78809606fdd8946da5862ac5d24db5172403ded9742c8519b760a36c4d6"
+  }
+}

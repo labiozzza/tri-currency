@@ -1,12 +1,14 @@
-# Normis Outpost M2 — four-resource economy
+# Normis Outpost M3 — schools and timed character training
 
-Isolated local candidate only. M1 is preserved at commit 3a748a5 and a distinct worktree on port 4219; no changes to campaign or public game. Launch from normis-outpost with python -m http.server 4220 --bind 127.0.0.1, open http://127.0.0.1:4220/.
+Local standalone milestone based on M2 commit cf4c937. M1, M2, existing Normis campaign, public PWA and save data unchanged. Serve normis-outpost directory via python -m http.server 4221 --bind 127.0.0.1. Local preview http://127.0.0.1:4221/.
 
-- Four separately assignable peasants, free placement/rotation of the existing sawmill and warehouse plus farm, iron mine and magical ore mine.
-- Actual map paths and construction; resource-specific deliveries. Wood: forest, sawmill, stock. Food: farm harvest, stock. Metal and ore: finite natural vein, processing facility, warehouse. Nothing increments before deposit.
-- Initial W45 F30 M18 O2; each stock has independent cap (120,75,60,22) raised by finished warehouse. Resource reservations prevent overharvesting; reassignment will finish already-carried cargo.
-- Save v2 migrates same-origin M1 save locally, retaining costs/progress/path/cargo. Local time pauses while hidden or closed. No backend, no online PvP, no schools, no hero altars, no DnD rest implemented.
-- Original M1 project sprite art and newly generated original M2 sprites. Existing peasant walk/overhead animations are reused for work rather than falsely described as custom action-specific animations.
-- Unit tests: node --test normis-outpost/core.test.js. Real Chrome QA: python normis-outpost/qa/browser.py (Playwright required); actual verification output will be recorded separately.
+- Place real two-hex Ristalishche and Archery Range buildings. Ristalishche costs 14 wood and 4 metal; archery range costs 12 wood and 3 metal. Each provides one training slot. Select completed building on map, choose one person and course.
+- Each peasant has canonical six-field skill data, with melee/ranged available. School skill rank max III; total character level max VI. This preserves existing Normis class-alchemy data, including Swordman/Duelist/Veteran, Archer/Crossbowman/Marksman and combined Ranger classes. No XP.
+- Level duration is based on TOTAL acquired skill points: I five minutes; II one hour; III five hours; IV one day; V three days; VI seven days. Resource costs shown before enrollment and charged once. Training starts when worker arrives. A learner cannot work or enroll elsewhere; course ends by actual wall clock and on reopening after deadline. Cancel explicitly confirms and grants neither skill nor refund. Work assignment resumes after completion/cancel.
+- Resource simulation remains paused when hidden/closed. Offline training time continues locally; production must use authoritative server timestamps in future PvP mode. Local clock is not cheat-resistant.
+- Future magic/thief schools are displayed as locked with quest conditions; quests, hero altars, camp/rest, combat integration, honor and PvP are not implemented in this milestone.
+- Original ImageGen school buildings with provenance. Existing original Normis class atlases and combat/archer motion frames reused unchanged with source hashes; no claim of new dedicated training/working pose sheets. Character class art follows acquired skills.
+- Save v3 migrates v1 and v2 without changing old resource balances or placements/jobs; isolated own service worker.
+- Tests: node --test normis-outpost/core.test.js; real Chrome Playwright: python normis-outpost/qa/browser.py. Long-time tests use browser clock only in QA, no production fast-forward API.
 
-Real Chrome QA passed all 12 checks; 32 cached URLs, all four resource deliveries and M1 migration verified, no JS/HTTP errors. Screenshots and test data in the local QA directory; summarized evidence in qa/verified-result.json.
+Real-browser QA: 13/13 checks passed; unit 17/17, 51 local URLs cached, no JS/HTTP errors. Verified genuine frame changes in both schools before clock jump. See qa/verified-result.json.

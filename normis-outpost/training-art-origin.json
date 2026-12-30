@@ -1,0 +1,387 @@
+{
+  "sourceCommit": "688414f185fbb153222007ab2675f92202ff8dde",
+  "source": "existing original Normis class artwork; no newly generated animation sheets",
+  "art": {
+    "class-sword.webp": {
+      "source": "sword.webp",
+      "sha256": "2ca7a50ddff928a68c660e68f973dca57a8d58c7f7ac4cd7c6ed6def5be8fc01",
+      "unchanged": true
+    },
+    "class-sword-portrait.webp": {
+      "source": "sword-portrait.webp",
+      "sha256": "9e373aaa17df4636567dce29f7b20965d2851658b0eec0e039d5f3f15169f800",
+      "unchanged": true
+    },
+    "class-sword-combat.webp": {
+      "source": "sword-combat.webp",
+      "sha256": "a2cdd9f039bc1ebea5dd7bc53d8df506891853af2a4d33014a2932efbf1e63be",
+      "unchanged": true
+    },
+    "class-duelist.webp": {
+      "source": "duelist.webp",
+      "sha256": "ed62f3c3dca46d305d11d697d1cf206177a27559a18b2ea4804861653f423806",
+      "unchanged": true
+    },
+    "class-duelist-portrait.webp": {
+      "source": "duelist-portrait.webp",
+      "sha256": "99878fe197bbd158496248856277be810b364063ada5e9ce71065aa045a7ccf5",
+      "unchanged": true
+    },
+    "class-duelist-combat.webp": {
+      "source": "duelist-combat.webp",
+      "sha256": "a80895b25801f4367fb7b673cece7e15bd989bb3ff6150aee7fc0d2575a4a6d0",
+      "unchanged": true
+    },
+    "class-veteran.webp": {
+      "source": "veteran.webp",
+      "sha256": "1ac8724bf3f25363919119b2ec25963b002ee473479504bd8e42181c7ac6add3",
+      "unchanged": true
+    },
+    "class-veteran-portrait.webp": {
+      "source": "veteran-portrait.webp",
+      "sha256": "d421ef26b6a97451a272b24d4aba77c95134a9d8203b02841ad5019108359a2f",
+      "unchanged": true
+    },
+    "class-veteran-combat.webp": {
+      "source": "veteran-combat.webp",
+      "sha256": "b6da54151553d4369091bcf0e2523828ebe0e1b003eed73f0bb3103c70bfbd6a",
+      "unchanged": true
+    },
+    "class-archer.webp": {
+      "source": "archer.webp",
+      "sha256": "3b4b9deb1d36608c21786179cd474714dc904fe03279c98b09fda603ce28070b",
+      "unchanged": true
+    },
+    "class-archer-portrait.webp": {
+      "source": "archer-portrait.webp",
+      "sha256": "48215add98974516b5e4b251d686612113a21ef694d72a43418b407c5ac61a4f",
+      "unchanged": true
+    },
+    "class-crossbowman.webp": {
+      "source": "crossbowman.webp",
+      "sha256": "9531db3ca797691b122f816ab4be05b09f1789d8aee2d67694b405678ad9d57f",
+      "unchanged": true
+    },
+    "class-crossbowman-portrait.webp": {
+      "source": "crossbowman-portrait.webp",
+      "sha256": "1624096810680ee5e6b36c4268361ea739328bfc50126ccc444bda43cc154ca9",
+      "unchanged": true
+    },
+    "class-marksman.webp": {
+      "source": "marksman.webp",
+      "sha256": "c1914c13b06c8560e158c6cef846c634a610e9819dad466b8cc376fd11989c7f",
+      "unchanged": true
+    },
+    "class-marksman-portrait.webp": {
+      "source": "marksman-portrait.webp",
+      "sha256": "9522e6bb1024b38a216ae71fb3c738b7c1b847760390bfc17b6193b1c904b6ae",
+      "unchanged": true
+    },
+    "class-battle-ranger.webp": {
+      "source": "battle-ranger.webp",
+      "sha256": "7f284f22100140002894427b529ce0d16673ea7e4b1d357709b80d929a1a84c4",
+      "unchanged": true
+    },
+    "class-battle-ranger-portrait.webp": {
+      "source": "battle-ranger-portrait.webp",
+      "sha256": "8e75b50d60f1427eb1ae755716cf6f116765c6ca06aab99073715a8ce05daf1c",
+      "unchanged": true
+    }
+  },
+  "frameReferences": {
+    "sword": {
+      "anchor": [
+        128,
+        212
+      ],
+      "frameNames": [
+        "idle A",
+        "idle B",
+        "walk A",
+        "walk B",
+        "walk C",
+        "walk D",
+        "windup",
+        "strike",
+        "follow-through",
+        "release",
+        "defense",
+        "hit",
+        "collapse A",
+        "collapse B",
+        "downed",
+        "ready"
+      ],
+      "combatPoses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ]
+    },
+    "duelist": {
+      "anchor": [
+        128,
+        212
+      ],
+      "frameNames": [
+        "idle A",
+        "idle B",
+        "walk A",
+        "walk B",
+        "walk C",
+        "walk D",
+        "windup",
+        "strike",
+        "follow-through",
+        "release",
+        "defense",
+        "hit",
+        "collapse A",
+        "collapse B",
+        "downed",
+        "ready"
+      ],
+      "combatPoses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ]
+    },
+    "veteran": {
+      "anchor": [
+        128,
+        212
+      ],
+      "frameNames": [
+        "idle A",
+        "idle B",
+        "walk A",
+        "walk B",
+        "walk C",
+        "walk D",
+        "windup",
+        "strike",
+        "follow-through",
+        "release",
+        "defense",
+        "hit",
+        "collapse A",
+        "collapse B",
+        "downed",
+        "ready"
+      ],
+      "combatPoses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ]
+    },
+    "archer": {
+      "anchor": [
+        128,
+        212
+      ],
+      "frameNames": [
+        "idle A",
+        "idle B",
+        "walk A",
+        "walk B",
+        "walk C",
+        "walk D",
+        "windup",
+        "strike",
+        "follow-through",
+        "release",
+        "defense",
+        "hit",
+        "collapse A",
+        "collapse B",
+        "downed",
+        "ready"
+      ],
+      "combatPoses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ]
+    },
+    "crossbowman": {
+      "anchor": [
+        128,
+        212
+      ],
+      "frameNames": [
+        "idle A",
+        "idle B",
+        "walk A",
+        "walk B",
+        "walk C",
+        "walk D",
+        "windup",
+        "strike",
+        "follow-through",
+        "release",
+        "defense",
+        "hit",
+        "collapse A",
+        "collapse B",
+        "downed",
+        "ready"
+      ],
+      "combatPoses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ]
+    },
+    "marksman": {
+      "anchor": [
+        128,
+        212
+      ],
+      "frameNames": [
+        "idle A",
+        "idle B",
+        "walk A",
+        "walk B",
+        "walk C",
+        "walk D",
+        "windup",
+        "strike",
+        "follow-through",
+        "release",
+        "defense",
+        "hit",
+        "collapse A",
+        "collapse B",
+        "downed",
+        "ready"
+      ],
+      "combatPoses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ]
+    },
+    "battle-ranger": {
+      "anchor": [
+        128,
+        212
+      ],
+      "frameNames": [
+        "idle A",
+        "idle B",
+        "walk A",
+        "walk B",
+        "walk C",
+        "walk D",
+        "windup",
+        "strike",
+        "follow-through",
+        "release",
+        "defense",
+        "hit",
+        "collapse A",
+        "collapse B",
+        "downed",
+        "ready"
+      ],
+      "combatPoses": [
+        "idle A2",
+        "idle B2",
+        "overhead windup",
+        "overhead impact",
+        "thrust windup",
+        "thrust impact",
+        "follow-through",
+        "low duck",
+        "sidestep",
+        "duck peak",
+        "glance evade",
+        "recover",
+        "block anticipate",
+        "solid block",
+        "glance block",
+        "block recover"
+      ]
+    }
+  }
+}

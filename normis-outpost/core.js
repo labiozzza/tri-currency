@@ -7,6 +7,8 @@ export const TYPES={
   farm:{title:'Ферма',cells:[[0,0],[1,0]],cost:{wood:12,metal:2},seconds:7,cap:0,resource:'food'},
   metalmine:{title:'Железная шахта',cells:[[0,0],[1,0]],cost:{wood:16,food:5},seconds:8,cap:0,resource:'metal'},
   oremine:{title:'Магическая шахта',cells:[[0,0],[1,0],[0,1]],cost:{wood:18,metal:6},seconds:10,cap:0,resource:'ore'},
+  ristalishche:{title:"Ристалище",cells:[[0,0],[1,0]],cost:{wood:14,metal:4},seconds:8,school:"melee",cap:0},
+  archeryrange:{title:"Стрельбище",cells:[[0,0],[1,0]],cost:{wood:12,metal:3},seconds:8,school:"ranged",cap:0},
   sawmill:{resource:'wood',title:'Лесопилка',cells:[[0,0],[1,0]],cost:{wood:20,metal:6},seconds:8,cap:0}
 };
 export const RESOURCE_KEYS=['wood','food','metal','ore'];
@@ -59,10 +61,19 @@ export const AMOUNTS={wood:5,food:4,metal:3,ore:2};
 export const JOB_TYPES={wood:'sawmill',food:'farm',metal:'metalmine',ore:'oremine'};
 export const storageCapacity=(s,k='wood')=>STORAGE[k]+s.buildings.filter(b=>b.type==='depot'&&b.finished).reduce((n,b)=>n+(k==='wood'?45:k==='food'?30:k==='metal'?25:10),0);
 export const capacities=s=>Object.fromEntries(RESOURCE_KEYS.map(k=>[k,storageCapacity(s,k)]));
-const worker=(id,q,r,assignment='auto')=>({id,q,r,phase:'idle',path:[],step:0,elapsed:0,jobId:null,treeKey:null,nodeKey:null,cargo:0,cargoType:null,dir:1,assignment});
+export const SKILL_NAMES={melee:'Ближний бой',ranged:'Дальний бой',arcane:'Тёмная магия',defense:'Защита',assassin:'Воровские приёмы',support:'Светлая магия'};
+export const SCHOOL_SKILLS={melee:['Боевые искусства I','Боевые искусства II','Боевые искусства III'],ranged:['Дальнобойное оружие I','Дальнобойное оружие II','Дальнобойное оружие III']};
+export const TRAINING_DURATIONS=[0,300000,3600000,18000000,86400000,259200000,604800000];
+export const SCHOOL_BY_TYPE={ristalishche:'melee',archeryrange:'ranged'};
+export const emptySkills=()=>Object.fromEntries(Object.keys(SKILL_NAMES).map(k=>[k,0]));
+export const totalLevel=w=>Object.values(w.skills||{}).reduce((a,b)=>a+b,0);
+const SINGLE={melee:[['Мечник','sword'],['Дуэлянт','duelist'],['Ветеран меча','veteran']],ranged:[['Лучник','archer'],['Арбалетчик','crossbowman'],['Мастер лука','marksman']]};
+export function classFor(w){const m=w.skills?.melee||0,r=w.skills?.ranged||0,n=m+r;if(!n)return {name:'Крестьянин',family:'peasant',level:0};if(!m||!r){const [name,family]=SINGLE[m?'melee':'ranged'][(m||r)-1];return{name,family,level:n}}const [name,family]=n===2?['Стрелок-мечник','sword']:n===3?['Боевой рейнджер','battle-ranger']:n===4?['Ветеран рейнджеров','battle-ranger']:n===5?['Оружейный мастер','battle-ranger']:['Грандмастер оружия','battle-ranger'];return{name,family,level:n}}
+export function trainingCost(school,level){return {wood:(school==='melee'?[0,3,5,8,12,16,22]:[0,5,7,10,14,18,24])[level],food:[0,5,9,15,22,35,50][level],metal:(school==='melee'?[0,2,3,5,8,12,18]:[0,1,3,4,6,10,14])[level]}}
+const worker=(id,q,r,assignment='auto')=>({skills:emptySkills(),training:null,id,q,r,phase:'idle',path:[],step:0,elapsed:0,jobId:null,treeKey:null,nodeKey:null,cargo:0,cargoType:null,dir:1,assignment});
 const newNodes=()=>Object.fromEntries(['metal','ore'].map(k=>[k,Object.fromEntries(RESOURCE_NODES[k].map(c=>[key(...c),k==='metal'?12:8]))]));
 export function newState(){
- return{version:2,resources:{wood:45,food:30,metal:18,ore:2},trees:Object.fromEntries(FORESTS.map(p=>[key(...p),4])),nodes:newNodes(),
+ return{version:3,wallMs:0,resources:{wood:45,food:30,metal:18,ore:2},trees:Object.fromEntries(FORESTS.map(p=>[key(...p),4])),nodes:newNodes(),
   buildings:[{id:'hall-0',type:'hall',q:-1,r:0,rotation:0,finished:true,progress:1},{id:'depot-0',type:'depot',q:1,r:1,rotation:0,finished:true,progress:1}],
   workers:[worker('w1',-2,1),worker('w2',0,-1,'food'),worker('w3',2,0,'metal'),worker('w4',1,-1,'ore')],
   serial:1,deliveries:0,delivered:{wood:0,food:0,metal:0,ore:0},clock:0,events:['Поселение основано. Постройте лесопилку и назначьте работников.']};
@@ -73,7 +84,7 @@ const isResource=k=>RESOURCE_KEYS.includes(k);
 const amountAt=(s,r,c)=>r==='wood'?s.trees[key(...c)]:s.nodes[r]?.[key(...c)];
 function candidates(s,r){return RESOURCE_NODES[r]?.filter(c=>amountAt(s,r,c)>0)||[];}
 export function validatePlacement(s,type,q,r,rotation){
- if(!['sawmill','depot','farm','metalmine','oremine'].includes(type)||!Number.isInteger(rotation)||rotation<0||rotation>5)return {ok:false,reason:'Неизвестная постройка'};
+ if(!['sawmill','depot','farm','metalmine','oremine','ristalishche','archeryrange'].includes(type)||!Number.isInteger(rotation)||rotation<0||rotation>5)return {ok:false,reason:'Неизвестная постройка'};
  const spec=TYPES[type],cells=footprint(type,q,r,rotation);
  if(cells.some(c=>!inBounds(...c)))return {ok:false,reason:'Граница поселения'};
  if(cells.some(c=>tile(...c).terrain!=='grass'))return {ok:false,reason:'Лес, скалы или вода'};
@@ -103,12 +114,41 @@ const activeJob=(s,b,w)=>s.workers.some(o=>o.id!==w.id&&o.jobId===b.id&&['toBuil
 const occupiedNode=(s,w,k)=>s.workers.some(o=>o.id!==w.id&&o.nodeKey===k&&['toNode','gather','toTree','chop'].includes(o.phase));
 export function setAssignment(s,id,a){
  if(!['auto','build','idle',...RESOURCE_KEYS].includes(a))return false;
- const w=s.workers.find(w=>w.id===id);if(!w)return false;
+ const w=s.workers.find(w=>w.id===id);if(!w||w.training)return false;
  w.assignment=a;
  // Do not discard cargo; pending assignment takes effect after delivery.
  if(!w.cargo)settle(w);
  notice(s,'Рабочий #'+id.slice(1)+' — '+({auto:'авто',build:'строительство',idle:'без работы',...RESOURCE_NAMES}[a])+'.');return true;
 }
+export function trainingOffer(s,id,bid){
+ const w=s.workers.find(w=>w.id===id),b=s.buildings.find(b=>b.id===bid),school=b&&SCHOOL_BY_TYPE[b.type];
+ if(!w||!b||!school||!b.finished)return {ok:false,reason:'Школа ещё не построена'};
+ const level=totalLevel(w)+1,rank=(w.skills[school]||0)+1;
+ if(w.training)return {ok:false,reason:'Уже учится'};
+ if(rank>3||level>6)return {ok:false,reason:'Достигнут предел школы или уровня'};
+ const cost=trainingCost(school,level),duration=TRAINING_DURATIONS[level],skill=SCHOOL_SKILLS[school][rank-1],next=classFor({...w,skills:{...w.skills,[school]:rank}});
+ const offer={school,rank,level,cost,duration,skill,nextClass:next.name};
+ if(s.workers.some(o=>o.training?.buildingId===bid))return {...offer,ok:false,reason:'Место у наставника занято'};
+ if(w.cargo)return {...offer,ok:false,reason:'Сначала доставит груз'};
+ if(Object.entries(cost).some(([k,v])=>s.resources[k]<v))return {...offer,ok:false,reason:'Не хватает ресурсов'};
+ if(pathTo(s,pos(w),adjacent(s,cellsOf(b)))===null)return {...offer,ok:false,reason:'Нет пути до школы'};
+ return {...offer,ok:true,reason:'Готов к обучению'};
+}
+export function startTraining(s,id,bid){
+ const o=trainingOffer(s,id,bid);if(!o.ok)return o;
+ const w=s.workers.find(w=>w.id===id),b=s.buildings.find(b=>b.id===bid);
+ if(!go(s,w,'toTraining',b))return {ok:false,reason:'Нет пути'};
+ for(const [k,v] of Object.entries(o.cost))s.resources[k]-=v;
+ w.jobId=bid;w.nodeKey=null;w.treeKey=null;
+ w.training={school:o.school,rank:o.rank,level:o.level,buildingId:bid,cost:o.cost,duration:o.duration,startMs:null,finishMs:null};
+ notice(s,'Рабочий #'+id.slice(1)+' записан: '+o.skill+'.');return {ok:true};
+}
+export function cancelTraining(s,id){const w=s.workers.find(w=>w.id===id);if(!w?.training)return false;w.training=null;settle(w);notice(s,'Обучение #'+id.slice(1)+' отменено. Ресурсы не возвращаются.');return true}
+export function effectiveWall(s,now=Date.now()){const n=Number.isFinite(now)?Math.floor(now):Date.now();s.wallMs=Math.max(s.wallMs||0,n);return s.wallMs}
+function finishTraining(s,w,now){const t=w.training;if(!t||t.startMs===null||now<t.finishMs)return false;
+ w.skills[t.school]=t.rank;w.training=null;settle(w);notice(s,'#'+w.id.slice(1)+' обучен: '+classFor(w).name+' · уровень '+totalLevel(w)+'.');return true;
+}
+export function reconcileTraining(s,now=Date.now()){const wall=effectiveWall(s,now);for(const w of s.workers)finishTraining(s,w,wall);return s}
 const room=(s,w,k)=>storageCapacity(s,k)-s.resources[k]-s.workers.filter(o=>o.id!==w.id&&o.cargoType===k).reduce((n,o)=>n+o.cargo,0);
 function production(s,w,k){
  const b=s.buildings.find(b=>b.type===JOB_TYPES[k]&&b.finished);
@@ -120,6 +160,7 @@ function production(s,w,k){
  w.nodeKey=key(...n);w.treeKey=k==='wood'?w.nodeKey:null;return move(s,w,k==='wood'?'toTree':'toNode',adjacent(s,[n]));
 }
 function dispatch(s,w){
+ if(w.training)return;
  if(w.cargo>0){const d=depot(s,w);if(d&&storageCapacity(s,w.cargoType)>s.resources[w.cargoType])go(s,w,'toStock',d);return}
  if(w.assignment==='idle')return;
  if(w.assignment==='auto'||w.assignment==='build'){
@@ -130,16 +171,17 @@ function dispatch(s,w){
  if(isResource(w.assignment)){production(s,w,w.assignment);return}
  for(const k of RESOURCE_KEYS)if(production(s,w,k))return;
 }
-const arrivals={toBuild:'build',toTree:'chop',toNode:'gather',toFarm:'harvest',toMill:'saw',toMine:'sortOre',toStock:'deposit'};
+const arrivals={toBuild:'build',toTree:'chop',toNode:'gather',toFarm:'harvest',toMill:'saw',toMine:'sortOre',toStock:'deposit',toTraining:'training'};
 export const MOVEMENT_PHASES=new Set(Object.keys(arrivals));
 export const STEP_SECONDS=.43;
 export const PHASE_SECONDS={chop:2.6,gather:3.1,saw:2.2,sortOre:2.0,harvest:4,deposit:.42};
 const resourceOf=(s,w)=>TYPES[s.buildings.find(b=>b.id===w.jobId)?.type]?.resource;
 function toStock(s,w){const d=depot(s,w);if(d)go(s,w,'toStock',d);else settle(w)}
-function tickWorker(s,w,dt){
+function tickWorker(s,w,dt,now){
+ if(w.phase==='training'){finishTraining(s,w,now);return}
  if(w.phase==='idle'){dispatch(s,w);return}
  if(MOVEMENT_PHASES.has(w.phase)){
-  if(!w.path.length){w.phase=arrivals[w.phase];w.elapsed=0;w.step=0;return}
+  if(!w.path.length){w.phase=arrivals[w.phase];w.elapsed=0;w.step=0;if(w.phase==='training'&&w.training){w.training.startMs=now;w.training.finishMs=now+w.training.duration;notice(s,'#'+w.id.slice(1)+' начал тренировку.')}return}
   const next=w.path[0];w.dir=next[0]===w.q?(next[1]>w.r?-1:1):(next[0]>w.q?1:-1);
   w.step+=dt/STEP_SECONDS;if(w.step>=1){[w.q,w.r]=w.path.shift();w.step=0}return;
  }
@@ -165,18 +207,27 @@ function tickWorker(s,w,dt){
   if(!w.cargo)w.cargoType=null;settle(w);return;
  }
 }
-export function advance(s,dt){dt=Math.max(0,Math.min(dt,.1));s.clock+=dt;for(const w of s.workers)tickWorker(s,w,dt)}
-export const phaseLabel={idle:'Ожидает',toBuild:'Идёт строить',build:'Строит',toTree:'Идёт к дереву',chop:'Рубит дерево',toNode:'Идёт к жиле',gather:'Добывает руду',toFarm:'Идёт к полю',harvest:'Собирает урожай',toMill:'Несёт брёвна',saw:'Обрабатывает дерево',toMine:'Несёт добычу в шахту',sortOre:'Сортирует руду',toStock:'Несёт на склад',deposit:'Сдаёт груз'};
-function migrate(s){
+export function advance(s,dt,now=Date.now()){const wall=effectiveWall(s,now);dt=Math.max(0,Math.min(dt,.1));s.clock+=dt;for(const w of s.workers)tickWorker(s,w,dt,wall)}
+export const phaseLabel={idle:'Ожидает',toBuild:'Идёт строить',build:'Строит',toTree:'Идёт к дереву',chop:'Рубит дерево',toNode:'Идёт к жиле',gather:'Добывает руду',toFarm:'Идёт к полю',harvest:'Собирает урожай',toMill:'Несёт брёвна',saw:'Обрабатывает дерево',toMine:'Несёт добычу в шахту',sortOre:'Сортирует руду',toStock:'Несёт на склад',deposit:'Сдаёт груз',toTraining:'Идёт к наставнику',training:'Тренируется'};
+function migrateM1(s){
  if(s.version!==1)return s;
  const w=s.worker;if(!w)return null;const result={...s,version:2,nodes:newNodes(),delivered:{wood:s.deliveries*5,food:0,metal:0,ore:0},workers:[{...worker('w1',w.q,w.r),...w,id:'w1',assignment:'auto',nodeKey:w.treeKey,cargoType:w.cargo?'wood':null}]};delete result.worker;
  for(const [id,a,preferred] of [['w2','food',[0,-1]],['w3','metal',[2,0]],['w4','ore',[1,-1]]]){const positions=[preferred,...MAP.map(t=>[t.q,t.r])];const p=positions.find(c=>passable(result,...c)&&pathTo(result,[w.q,w.r],[c])!==null&&!result.workers.some(w=>equal(c,pos(w))||w.path.some(p=>equal(c,p))));if(!p)return null;result.workers.push(worker(id,...p,a))}
  return result;
 }
-export function loadState(raw){
+function migrate(s){s=migrateM1(s);if(!s||s.version!==2)return s;return {...s,version:3,wallMs:0,workers:s.workers.map(w=>({...w,skills:emptySkills(),training:null}))}}
+function validTraining(s,w){
+ if(!w.skills||Object.keys(w.skills).length!==Object.keys(SKILL_NAMES).length||Object.keys(SKILL_NAMES).some(k=>!Number.isInteger(w.skills[k])||w.skills[k]<0||w.skills[k]>3)||['arcane','defense','assassin','support'].some(k=>w.skills[k]!==0)||totalLevel(w)>6)return false;
+ const t=w.training;if(!t)return !['training','toTraining'].includes(w.phase);
+ const b=s.buildings.find(b=>b.id===t.buildingId);
+ if(!b?.finished||SCHOOL_BY_TYPE[b.type]!==t.school||t.level!==totalLevel(w)+1||t.rank!==w.skills[t.school]+1||t.rank>3||t.level>6||t.duration!==TRAINING_DURATIONS[t.level]||w.cargo||w.jobId!==b.id||!t.cost||Object.keys(t.cost).length!==3||Object.entries(trainingCost(t.school,t.level)).some(([k,v])=>t.cost[k]!==v))return false;
+ if(w.phase==='toTraining')return t.startMs===null&&t.finishMs===null;
+ return w.phase==='training'&&Number.isFinite(t.startMs)&&t.startMs>=0&&t.startMs<=s.wallMs&&w.path.length===0&&t.finishMs===t.startMs+t.duration;
+}
+export function loadState(raw,now=Date.now()){
  if(!raw)return null;
  try{
- const s=migrate(JSON.parse(raw));if(!s||s.version!==2||!s.resources||!RESOURCE_KEYS.every(k=>Number.isInteger(s.resources[k])&&s.resources[k]>=0&&s.resources[k]<1000000)||!Array.isArray(s.buildings)||s.buildings.length>60)return null;
+ const s=migrate(JSON.parse(raw));if(!s||s.version!==3||!Number.isFinite(s.wallMs)||s.wallMs<0||!s.resources||!RESOURCE_KEYS.every(k=>Number.isInteger(s.resources[k])&&s.resources[k]>=0&&s.resources[k]<1000000)||!Array.isArray(s.buildings)||s.buildings.length>60)return null;
  const all=new Set(),ids=new Set();
  for(const b of s.buildings){if(!TYPES[b.type]||!Number.isInteger(b.rotation)||b.rotation<0||b.rotation>5||typeof b.id!=='string'||ids.has(b.id)||typeof b.finished!=='boolean'||!Number.isFinite(b.progress)||b.progress<0||b.progress>1)return null;ids.add(b.id);
   for(const c of cellsOf(b)){const k=key(...c);if(!inBounds(...c)||tile(...c).terrain!=='grass'||all.has(k))return null;all.add(k)}
@@ -184,9 +235,10 @@ export function loadState(raw){
  if(s.buildings.filter(b=>b.type==='hall'&&b.finished).length!==1||!s.buildings.some(b=>b.type==='depot'&&b.finished))return null;
  if(!Array.isArray(s.workers)||s.workers.length!==4||new Set(s.workers.map(w=>w.id)).size!==4)return null;
  for(const w of s.workers)if(!passable(s,w.q,w.r)||!Object.hasOwn(phaseLabel,w.phase)||!Array.isArray(w.path)||w.path.length>MAP.length||w.path.some(c=>!Array.isArray(c)||c.length!==2||!passable(s,...c))||!Number.isFinite(w.step)||w.step<0||w.step>1||!Number.isFinite(w.elapsed)||!Number.isInteger(w.cargo)||w.cargo<0||w.cargo>5||w.cargo&&!isResource(w.cargoType)||!['auto','build','idle',...RESOURCE_KEYS].includes(w.assignment))return null;
+ if(s.workers.some(w=>!validTraining(s,w))||new Set(s.workers.filter(w=>w.training).map(w=>w.training.buildingId)).size!==s.workers.filter(w=>w.training).length)return null;
  if(!s.trees||!FORESTS.every(c=>Number.isInteger(s.trees[key(...c)])&&s.trees[key(...c)]>=0&&s.trees[key(...c)]<=4))return null;
  for(const r of ['metal','ore'])if(!s.nodes?.[r]||!RESOURCE_NODES[r].every(c=>Number.isInteger(s.nodes[r][key(...c)])&&s.nodes[r][key(...c)]>=0&&s.nodes[r][key(...c)]<=(r==='metal'?12:8)))return null;
  if(!s.delivered||!RESOURCE_KEYS.every(k=>Number.isInteger(s.delivered[k])&&s.delivered[k]>=0)||!Number.isInteger(s.serial)||s.serial<1||!Number.isInteger(s.deliveries)||s.deliveries<0||!Number.isFinite(s.clock)||!Array.isArray(s.events))return null;
- return s;
+ return reconcileTraining(s,now);
  }catch{return null}
 }

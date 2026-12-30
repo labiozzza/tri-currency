@@ -1,11 +1,11 @@
-import {MAP,TYPES,RESOURCE_KEYS,footprint,key,coords,occupied,validatePlacement,place,newState,loadState,advance,storageCapacity,phaseLabel,MOVEMENT_PHASES,RESOURCE_NODES,RESOURCE_NAMES,PHASE_SECONDS,setAssignment} from './core.js';
+import {MAP,TYPES,RESOURCE_KEYS,footprint,key,coords,occupied,validatePlacement,place,newState,loadState,advance,storageCapacity,phaseLabel,MOVEMENT_PHASES,RESOURCE_NODES,RESOURCE_NAMES,PHASE_SECONDS,setAssignment,trainingOffer,startTraining,cancelTraining,classFor,totalLevel,SKILL_NAMES,SCHOOL_SKILLS,SCHOOL_BY_TYPE,TRAINING_DURATIONS} from './core.js';
 const $=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d'),SAVE='normis.outpost.m1.v1';
 let state=newState(),storageOK=true;
 try{const raw=localStorage.getItem(SAVE),saved=loadState(raw);if(saved)state=saved;else if(raw){localStorage.setItem(SAVE+'.corrupt-backup',raw);state.events.unshift('Предыдущее сохранение повреждено; резервная копия оставлена.');}}
 catch{storageOK=false}
-let active=null,rotation=0,selected=null,hover=null,showGrid=true;let mapTransform={scale:1,dx:0,dy:0};const RAD=54,SQUASH=.54,OX=500,OY=371,W=1000,H=680;
+let active=null,rotation=0,selected=null,hover=null,showGrid=true,schoolOpen=null,confirmCancel=null;let mapTransform={scale:1,dx:0,dy:0};const RAD=54,SQUASH=.54,OX=500,OY=371,W=1000,H=680;
 const sorted=MAP.slice().sort((a,b)=>a.r+a.q/2-b.r-b.q/2||a.q-b.q);
-const imgNames=['hall','depot','sawmill','spruce','oak','stump','logs','construction','tools','rocks','grass','food','metal','ore','peasant','peasant-walk','peasant-work','peasant-portrait','farm','metalmine','oremine','harvest','metalnode','orenode'];
+const imgNames=['hall','depot','sawmill','spruce','oak','stump','logs','construction','tools','rocks','grass','food','metal','ore','peasant','peasant-walk','peasant-work','peasant-portrait','farm','metalmine','oremine','harvest','metalnode','orenode','ristalishche','archeryrange',...['sword','duelist','veteran','archer','crossbowman','marksman','battle-ranger'].flatMap(f=>['class-'+f,'class-'+f+'-portrait']),...['sword','duelist','veteran'].map(f=>'class-'+f+'-combat')];
 const art={};let assetFail=0;
 await Promise.all(imgNames.map(n=>new Promise(resolve=>{const img=new Image();img.onload=()=>{art[n]=img;resolve()};img.onerror=()=>{assetFail++;resolve()};img.src='assets/'+n+'.webp'})));
 if(assetFail){$('mapHint').textContent='Не удалось загрузить часть игровых ресурсов. Обновите страницу.'}
@@ -35,15 +35,22 @@ function terrain(t){
  if(showGrid)strokePoly(v,'#2b422d80',1);
 }
 function buildingCenter(b){const cells=footprint(b.type,b.q,b.r,b.rotation),ps=cells.map(c=>point(...c));return[ps.reduce((a,p)=>a+p[0],0)/ps.length,ps.reduce((a,p)=>a+p[1],0)/ps.length]}
-function workerRenderPos(w){const p=point(w.q,w.r);if(w.path.length&&MOVEMENT_PHASES.has(w.phase)){const n=point(...w.path[0]);return[p[0]+(n[0]-p[0])*w.step,p[1]+(n[1]-p[1])*w.step,w.dir]}let goal=null,remaining=0,reach=.48;if(['chop','gather'].includes(w.phase)&&w.nodeKey){goal=point(...coords(w.nodeKey));remaining=PHASE_SECONDS[w.phase]-w.elapsed;reach=.65}else if(['build','saw','harvest','sortOre'].includes(w.phase)){const b=state.buildings.find(b=>b.id===w.jobId);if(b){const pts=footprint(b.type,b.q,b.r,b.rotation).map(c=>point(...c));goal=pts.sort((a,b)=>Math.hypot(a[0]-p[0],a[1]-p[1])-Math.hypot(b[0]-p[0],b[1]-p[1]))[0];remaining=w.phase==='build'?(1-b.progress)*TYPES[b.type].seconds:PHASE_SECONDS[w.phase]-w.elapsed;reach=.51}}if(goal){const ease=Math.max(0,Math.min(1,w.elapsed/.27,remaining/.27)),shift=reach*ease;return[p[0]+(goal[0]-p[0])*shift,p[1]+(goal[1]-p[1])*shift,Math.abs(goal[0]-p[0])<2?w.dir:goal[0]>p[0]?1:-1]}return[p[0],p[1],w.dir]}
+function workerRenderPos(w){const p=point(w.q,w.r);if(w.phase==='training'&&w.training){const b=state.buildings.find(b=>b.id===w.training.buildingId);if(b){const center=buildingCenter(b),t=Math.max(0,Math.min(1,(Math.max(Date.now(),state.wallMs)-w.training.startMs)/350));const target=[center[0]-26,center[1]-30];return[p[0]+(target[0]-p[0])*t,p[1]+(target[1]-p[1])*t,1]}}if(w.path.length&&MOVEMENT_PHASES.has(w.phase)){const n=point(...w.path[0]);return[p[0]+(n[0]-p[0])*w.step,p[1]+(n[1]-p[1])*w.step,w.dir]}let goal=null,remaining=0,reach=.48;if(['chop','gather'].includes(w.phase)&&w.nodeKey){goal=point(...coords(w.nodeKey));remaining=PHASE_SECONDS[w.phase]-w.elapsed;reach=.65}else if(['build','saw','harvest','sortOre','training'].includes(w.phase)){const b=state.buildings.find(b=>b.id===w.jobId);if(b){const pts=footprint(b.type,b.q,b.r,b.rotation).map(c=>point(...c));goal=pts.sort((a,b)=>Math.hypot(a[0]-p[0],a[1]-p[1])-Math.hypot(b[0]-p[0],b[1]-p[1]))[0];remaining=w.phase==='build'?(1-b.progress)*TYPES[b.type].seconds:w.phase==='training'?99:PHASE_SECONDS[w.phase]-w.elapsed;reach=w.phase==='training'?.45:.51}}if(goal){const ease=w.phase==='training'?1:Math.max(0,Math.min(1,w.elapsed/.27,remaining/.27)),shift=reach*ease;return[p[0]+(goal[0]-p[0])*shift,p[1]+(goal[1]-p[1])*shift,Math.abs(goal[0]-p[0])<2?w.dir:goal[0]>p[0]?1:-1]}return[p[0],p[1],w.dir]}
 function drawWorker(w,x,y,face){
  const walking=MOVEMENT_PHASES.has(w.phase)&&w.path.length>0,work=['build','chop','saw','harvest','gather','sortOre'].includes(w.phase);let im,i;
- if(walking){im=art['peasant-walk'];i=Math.floor(state.clock*18)%12}else if(work){im=art['peasant-work'];i=Math.floor(state.clock*12)%12}else{im=art.peasant;i=Math.floor(state.clock*2)%2;}
+ const family=classFor(w).family;
+ if(w.phase==='training'&&w.training){
+  const t=w.training,trainFamily=(t.school==='melee'?['sword','duelist','veteran']:['archer','crossbowman','marksman'])[t.rank-1];
+  const frames=t.school==='melee'?[0,0,2,2,3,3,6,6,0,0,4,4,5,6,0,0]:[15,15,6,6,7,7,8,8,9,9,15,15];
+  im=art['class-'+trainFamily+(t.school==='melee'?'-combat':'')];i=frames[Math.floor(state.clock*8)%frames.length];
+ }else if(walking){im=family==='peasant'?art['peasant-walk']:art['class-'+family];i=family==='peasant'?Math.floor(state.clock*18)%12:2+Math.floor(state.clock*10)%4}
+ else if(work){im=family==='peasant'?art['peasant-work']:art['class-'+family];i=family==='peasant'?Math.floor(state.clock*12)%12:[0,1,15,1][Math.floor(state.clock*6)%4]}
+ else{im=family==='peasant'?art.peasant:art['class-'+family];i=Math.floor(state.clock*2)%2;}
  shadow(x,y+1,15,5,.55);
  if(w.cargo)sprite({wood:'logs',food:'harvest',metal:'metalnode',ore:'orenode'}[w.cargoType]||'logs',x-face*10,y-24,35,24);
  if(im){ctx.save();ctx.translate(x,y);ctx.scale(face||1,1);const cell=256,D=85;ctx.drawImage(im,(i%4)*cell,Math.floor(i/4)*cell,cell,cell,-D/2,-D*212/256,D,D);ctx.restore()}
  if(work){const u=(state.clock*3)%1;ctx.fillStyle='#edd399b5';for(let j=0;j<3;j++){const px=x+(face||1)*(15+j*4+u*14),py=y-24-u*14+j*4;ctx.fillRect(px,py,2,2);}}
- if(active||w.phase!=='idle'){const label=w.cargo?'+'+w.cargo+' '+RESOURCE_NAMES[w.cargoType]:phaseLabel[w.phase];textLabel(x,y-67,'#'+w.id.slice(1)+' '+label,w.cargo?'#dbeeb2':'#f4d7a1',10)}
+ if(active||w.phase!=='idle'||family!=='peasant'){const label=w.phase==='training'?formatTime(remainingTraining(w)):w.cargo?'+'+w.cargo+' '+RESOURCE_NAMES[w.cargoType]:w.phase==='idle'?classFor(w).name:phaseLabel[w.phase];textLabel(x,y-67,'#'+w.id.slice(1)+' '+label,w.cargo?'#dbeeb2':'#f4d7a1',10)}
 }
 function render(){
  const cw=canvas.clientWidth,ch=canvas.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
@@ -68,15 +75,37 @@ function render(){
    sprite(b.type,x,y+13,w);
    if(b.type==='depot'){sprite('logs',x+24,y+16,39,24);textLabel(x,y+24,'Склад','#efdb9f',10)}
    if(b.type==='sawmill'){textLabel(x,y+22,'Лесопилка','#efdb9f',10);if(state.workers.some(w=>w.phase==='saw')){const px=x+29,py=y-27;ctx.strokeStyle='#e0cb8760';ctx.beginPath();ctx.arc(px,py,9,0,Math.PI*2);ctx.stroke();}}
-   if(['farm','metalmine','oremine'].includes(b.type))textLabel(x,y+22,TYPES[b.type].title,'#efdb9f',10);if(b.type==='hall')textLabel(x,y+24,'Ратуша','#efdb9f',10)
+   if(SCHOOL_BY_TYPE[b.type]){const learner=state.workers.find(w=>w.training?.buildingId===b.id);textLabel(x,y+22,TYPES[b.type].title+(learner?' · #'+learner.id.slice(1):' · открыть'),'#efdb9f',10)}if(['farm','metalmine','oremine'].includes(b.type))textLabel(x,y+22,TYPES[b.type].title,'#efdb9f',10);if(b.type==='hall')textLabel(x,y+24,'Ратуша','#efdb9f',10)
   }}});
  }
- for(const w of state.workers){const pos=workerRenderPos(w);const peers=state.workers.filter(o=>o.q===w.q&&o.r===w.r);if(peers.length>1){const i=peers.indexOf(w);pos[0]+=(i-(peers.length-1)/2)*21;pos[1]+=(i%2)*6}draw.push({y:pos[1]+3,fn:()=>drawWorker(w,...pos)})}draw.sort((a,b)=>a.y-b.y);for(const d of draw)d.fn();
+ for(const w of state.workers){const pos=workerRenderPos(w);const peers=state.workers.filter(o=>o.q===w.q&&o.r===w.r);if(peers.length>1&&w.phase!=='training'){const i=peers.indexOf(w);pos[0]+=(i-(peers.length-1)/2)*21;pos[1]+=(i%2)*6}const trainB=w.phase==='training'&&state.buildings.find(b=>b.id===w.training?.buildingId);draw.push({y:trainB?buildingCenter(trainB)[1]+21:pos[1]+3,fn:()=>drawWorker(w,...pos)})}draw.sort((a,b)=>a.y-b.y);for(const d of draw)d.fn();
  // Active selection overlay above scene, retains unobscured hex boundaries.
  const t=hover||selected;if(active&&t){const v=validatePlacement(state,active,t.q,t.r,rotation);const cells=footprint(active,t.q,t.r,rotation);
   for(const c of cells){fillPoly(vertices(...c),v.ok?'#b1d98740':'#e45f4442');strokePoly(vertices(...c),v.ok?'#c6ec93':'#ff846b',3)}
   if(selected&&selected.k===t.k&&v.ok){const b={type:active,q:t.q,r:t.r,rotation};const [x,y]=buildingCenter(b);sprite(active,x,y+12,TYPES[active].cells.length>1?147:100,null,.48);}
- }else if(selected){strokePoly(vertices(selected.q,selected.r),'#f2d997',3)}
+ }else if(selected){const b=state.buildings.find(b=>b.id===schoolOpen);for(const c of b?footprint(b.type,b.q,b.r,b.rotation):[[selected.q,selected.r]])strokePoly(vertices(...c),'#f2d997',3)}
+}
+function formatTime(ms){let n=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(n/86400),h=Math.floor(n%86400/3600),m=Math.floor(n%3600/60),sec=n%60;return (d?d+'д ':'')+(h?h+'ч ':'')+m+'м '+String(sec).padStart(2,'0')+'с'}
+function remainingTraining(w){return w.training?.finishMs===null?w.training.duration:Math.max(0,(w.training?.finishMs||0)-Math.max(Date.now(),state.wallMs))}
+function formatCost(cost){return Object.entries(cost||{}).map(([k,v])=>v+' '+RESOURCE_NAMES[k]).join(' · ')}
+function openSchool(b){schoolOpen=b.id;confirmCancel=null;$('schoolPanel').hidden=false;info();$('schoolPanel').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function updateSchool(){
+ const b=state.buildings.find(b=>b.id===schoolOpen);if(!b||!SCHOOL_BY_TYPE[b.type]){$('schoolPanel').hidden=true;return}
+ $('schoolPanel').hidden=false;$('schoolName').textContent=TYPES[b.type].title;
+ const school=SCHOOL_BY_TYPE[b.type],learner=state.workers.find(w=>w.training?.buildingId===b.id);
+ $('schoolStatus').textContent=b.finished?(learner?'Занято: рабочий #'+learner.id.slice(1):'Одно место свободно'):'Строится '+Math.floor(b.progress*100)+'%';
+ const list=$('schoolWorkers');if(!b.finished){list.replaceChildren();list.textContent='Сначала заверши строительство.';return}
+ // Stable nodes preserve keyboard focus while countdowns refresh.
+ for(const w of state.workers){let row=list.querySelector('[data-person="'+w.id+'"]');if(!row){row=document.createElement('article');row.className='school-row';row.dataset.person=w.id;row.innerHTML='<img alt=""><div><b class="person"></b><span class="lesson"></span><small class="cost"></small><small class="reason"></small></div><button class="gold action"></button>';list.append(row)}
+  const c=classFor(w),off=trainingOffer(state,w.id,b.id),mine=w.training?.buildingId===b.id;
+  row.querySelector('img').src='assets/'+(c.family==='peasant'?'peasant':'class-'+c.family)+'-portrait.webp';
+  row.querySelector('.person').textContent='#'+w.id.slice(1)+' '+c.name+' · ур. '+c.level+' · Б '+w.skills.melee+' / Д '+w.skills.ranged;
+  row.querySelector('.lesson').textContent=mine?(w.phase==='toTraining'?'Идёт к школе · '+formatTime(w.training.duration):'Учится · '+formatTime(remainingTraining(w))):off.skill?off.skill+' → '+off.nextClass:'Нет свободного курса';
+  row.querySelector('.cost').textContent=mine?'Оплачено · '+formatCost(w.training.cost):(off.cost?formatCost(off.cost)+' · '+formatTime(off.duration):'');
+  row.querySelector('.reason').textContent=mine?'При отмене ресурсы не возвращаются.':off.reason;
+  const btn=row.querySelector('.action');btn.textContent=mine?(confirmCancel===w.id?'Подтвердить отмену':'Прервать'):'Учить';btn.disabled=mine?false:!off.ok;
+  btn.onclick=()=>{if(mine){if(confirmCancel!==w.id){confirmCancel=w.id;updateSchool();return}cancelTraining(state,w.id);confirmCancel=null}else{startTraining(state,w.id,b.id)}persist();info()};
+ }
 }
 function info(){
  for(const k of RESOURCE_KEYS){$(k).textContent=state.resources[k];$(k+'Cap').textContent='/ '+storageCapacity(state,k)}
@@ -84,9 +113,9 @@ function info(){
  $('objective').textContent=done.length===4?'Поселение работает':'Развивай добычу';
  $('objectiveHint').textContent='Ресурсы начисляются только при доставке на склад. Назначай рабочих на постройки или добычу.';
  Array.from($('checklist').children).forEach((el,i)=>{const k=RESOURCE_KEYS[i];el.classList.toggle('done',state.delivered[k]>0);el.textContent=RESOURCE_NAMES[k]+' · '+(state.delivered[k]>0?'доставлено '+state.delivered[k]:built.some(b=>TYPES[b.type].resource===k)?'добыча готова':'нужно построить');});
- for(const w of state.workers){const row=$('worker-'+w.id);if(!row)continue;row.querySelector('.phase').textContent=phaseLabel[w.phase];row.querySelector('.cargo').textContent=w.cargo?'Носит '+w.cargo+' '+RESOURCE_NAMES[w.cargoType]:'Без груза';const sel=row.querySelector('select');if(sel.value!==w.assignment)sel.value=w.assignment;const job=state.buildings.find(b=>b.id===w.jobId),pc=w.phase==='build'?(job?.progress||0)*100:PHASE_SECONDS[w.phase]?Math.min(100,w.elapsed/PHASE_SECONDS[w.phase]*100):MOVEMENT_PHASES.has(w.phase)?w.step*100:0;row.querySelector('.progress span').style.width=pc+'%';}
+ for(const w of state.workers){const row=$('worker-'+w.id);if(!row)continue;row.querySelector('.phase').textContent=phaseLabel[w.phase];row.querySelector('.cargo').textContent=w.cargo?'Носит '+w.cargo+' '+RESOURCE_NAMES[w.cargoType]:'Без груза';const c=classFor(w);row.querySelector('b').textContent='#'+w.id.slice(1)+' '+c.name+' · ур. '+c.level;const portrait='assets/'+(c.family==='peasant'?'peasant':'class-'+c.family)+'-portrait.webp';if(!row.querySelector('img').src.endsWith(portrait))row.querySelector('img').src=portrait;if(w.training)row.querySelector('.cargo').textContent=w.phase==='training'?formatTime(remainingTraining(w)):'Идёт к школе';const sel=row.querySelector('select');sel.disabled=!!w.training;if(sel.value!==w.assignment)sel.value=w.assignment;const job=state.buildings.find(b=>b.id===w.jobId),pc=w.phase==='training'?100*(1-remainingTraining(w)/w.training.duration):w.phase==='build'?(job?.progress||0)*100:PHASE_SECONDS[w.phase]?Math.min(100,w.elapsed/PHASE_SECONDS[w.phase]*100):MOVEMENT_PHASES.has(w.phase)?w.step*100:0;row.querySelector('.progress span').style.width=pc+'%';}
  const journal=state.events.join('\n');if(journal!==$('log').dataset.journal){$('log').replaceChildren(...state.events.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));$('log').dataset.journal=journal}
- updatePlacement();
+ updatePlacement();updateSchool();
 }
 function updatePlacement(){
  for(const b of document.querySelectorAll('[data-build]')){b.classList.toggle('active',b.dataset.build===active);b.setAttribute('aria-pressed',b.dataset.build===active?'true':'false');if(b.dataset.build!=='depot')b.disabled=state.buildings.some(x=>x.type===b.dataset.build);}
@@ -98,16 +127,16 @@ function updatePlacement(){
  if(active)$('mapHint').textContent=TYPES[active].title+' · '+(selected?'Подтвердите размещение':'Выберите гекс');else $('mapHint').textContent=state.buildings.some(b=>b.type==='sawmill')?'Рабочий выполняет задание':'Выберите постройку и свободный участок';
 }
 function persist(){if(!storageOK)return;try{localStorage.setItem(SAVE,JSON.stringify(state));$('saveState').textContent='Сохранено';}catch{$('saveState').textContent='Сохранение недоступно';storageOK=false}}
-for(const btn of document.querySelectorAll('[data-build]'))btn.addEventListener('click',()=>{active=btn.dataset.build;rotation=0;selected=null;hover=null;updatePlacement();if(innerWidth<760)canvas.scrollIntoView({block:'nearest',behavior:'smooth'})});
+for(const btn of document.querySelectorAll('[data-build]'))btn.addEventListener('click',()=>{active=btn.dataset.build;rotation=0;selected=null;hover=null;schoolOpen=null;updateSchool();updatePlacement();if(innerWidth<760)canvas.scrollIntoView({block:'nearest',behavior:'smooth'})});
 canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')hover=cellAt(e.clientX,e.clientY)});
 canvas.addEventListener('pointerleave',()=>hover=null);
-canvas.addEventListener('pointerup',e=>{if(e.button!==0)return;selected=cellAt(e.clientX,e.clientY);hover=null;updatePlacement()});
+canvas.addEventListener('pointerup',e=>{if(e.button!==0)return;selected=cellAt(e.clientX,e.clientY);hover=null;if(!active&&selected){const b=state.buildings.find(b=>SCHOOL_BY_TYPE[b.type]&&footprint(b.type,b.q,b.r,b.rotation).some(c=>c[0]===selected.q&&c[1]===selected.r));if(b){openSchool(b);updatePlacement();return}}if(!active){schoolOpen=null;updateSchool()}updatePlacement()});
 $('rotate').addEventListener('click',()=>{rotation=(rotation+1)%6;updatePlacement()});
 $('cancel').addEventListener('click',()=>{active=null;selected=null;hover=null;updatePlacement()});
 $('confirm').addEventListener('click',()=>{if(!active||!selected)return;const result=place(state,active,selected.q,selected.r,rotation);if(result.ok){active=null;selected=null;hover=null;persist();info()}else updatePlacement()});
 $('grid').addEventListener('click',()=>{showGrid=!showGrid;$('grid').textContent='Гексы: '+(showGrid?'вкл.':'выкл.');$('grid').setAttribute('aria-pressed',String(showGrid))});
 canvas.addEventListener('keydown',e=>{if(e.key==='Escape'){$('cancel').click();return}if(e.key.toLowerCase()==='r'&&!$('rotate').disabled){$('rotate').click();return}const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(delta){e.preventDefault();const t=selected||MAP.find(p=>p.q===2&&p.r===0);selected=MAP.find(p=>p.q===t.q+delta[0]&&p.r===t.r+delta[1])||selected||t;updatePlacement()}if(e.key==='Enter'&&!$('confirm').disabled){e.preventDefault();$('confirm').click()}});
-$('mapRotate').addEventListener('click',()=>$('rotate').click());$('mapConfirm').addEventListener('click',()=>$('confirm').click());$('mapCancel').addEventListener('click',()=>$('cancel').click());
+$('mapRotate').addEventListener('click',()=>$('rotate').click());$('mapConfirm').addEventListener('click',()=>$('confirm').click());$('schoolClose').addEventListener('click',()=>{schoolOpen=null;confirmCancel=null;updateSchool()});$('mapCancel').addEventListener('click',()=>$('cancel').click());
 function connectivity(){$('connection').textContent=navigator.onLine?'Онлайн':'Офлайн';$('connection').style.color=navigator.onLine?'#b8d0a3':'#e0c28c'}
 addEventListener('online',connectivity);addEventListener('offline',connectivity);connectivity();
 addEventListener('pagehide',persist);document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
@@ -116,4 +145,4 @@ function loop(t){const dt=Math.min(.1,(t-prev)/1000);prev=t;if(!document.hidden)
 for(const w of state.workers){const row=document.createElement('article');row.className='worker-row';row.id='worker-'+w.id;row.innerHTML='<img src="assets/peasant-portrait.webp" alt=""><div><b>Рабочий #'+w.id.slice(1)+'</b><span class="phase"></span><span class="cargo"></span><div class="progress"><span></span></div></div><select aria-label="Назначение рабочего '+w.id.slice(1)+'"><option value="auto">Авто</option><option value="build">Строить</option><option value="wood">Дерево</option><option value="food">Еда</option><option value="metal">Металл</option><option value="ore">Руда</option><option value="idle">Без работы</option></select>';row.querySelector('select').addEventListener('change',e=>{setAssignment(state,w.id,e.target.value);persist();info()});$('workerList').append(row);}
 info();persist();requestAnimationFrame(loop);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{$('connection').textContent='Кэш недоступен'});
-if(new URLSearchParams(location.search).has('qa'))window.__normisOutpostQA={snapshot:()=>JSON.parse(JSON.stringify(state)),cellPoint:(q,r)=>{const b=canvas.getBoundingClientRect(),p=point(q,r);return[b.left+mapTransform.dx+p[0]*mapTransform.scale,b.top+mapTransform.dy+p[1]*mapTransform.scale]},getPlacement:()=>({active,rotation,selected,valid:!!(active&&selected&&validatePlacement(state,active,selected.q,selected.r,rotation).ok)}),validSites:(type,rotation=0)=>MAP.filter(t=>validatePlacement(state,type,t.q,t.r,rotation).ok).map(t=>[t.q,t.r]),assetFail:()=>assetFail};
+if(new URLSearchParams(location.search).has('qa'))window.__normisOutpostQA={snapshot:()=>JSON.parse(JSON.stringify(state)),cellPoint:(q,r)=>{const b=canvas.getBoundingClientRect(),p=point(q,r);return[b.left+mapTransform.dx+p[0]*mapTransform.scale,b.top+mapTransform.dy+p[1]*mapTransform.scale]},getPlacement:()=>({active,rotation,selected,valid:!!(active&&selected&&validatePlacement(state,active,selected.q,selected.r,rotation).ok)}),validSites:(type,rotation=0)=>MAP.filter(t=>validatePlacement(state,type,t.q,t.r,rotation).ok).map(t=>[t.q,t.r]),workerPoint:id=>{const w=state.workers.find(w=>w.id===id);const b=canvas.getBoundingClientRect(),p=workerRenderPos(w);return[b.left+mapTransform.dx+p[0]*mapTransform.scale,b.top+mapTransform.dy+p[1]*mapTransform.scale]},trainingOffer:(id,bid)=>trainingOffer(state,id,bid),assetFail:()=>assetFail};
