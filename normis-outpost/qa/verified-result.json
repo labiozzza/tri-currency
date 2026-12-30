@@ -1,369 +1,198 @@
 {
-  "verified": "2026-12-30",
-  "actualBrowser": "Chrome desktop 1440x900 and mobile touch emulation 390x844",
-  "unitTests": {
-    "passed": 27,
-    "total": 27
-  },
-  "checks": {
-    "exact_m4_active_battle_migration": true,
-    "light_only_unlocked_after_actual_rescue": true,
-    "real_gathering_and_light_school_built": true,
-    "timed_actual_light_skill_and_class": true,
-    "timed_canonical_light_spell_no_extra_level": true,
-    "spell_rank_cap_enforced": true,
-    "contextual_dialogue_gates_bandits": true,
-    "real_guild_cast_in_bandit_battle": true,
-    "exact_trained_browser_checkpoint_restored": true,
-    "real_bandit_victory_only_unlocks_rogue": true,
-    "battle_hp_spell_slots_preserved": true,
-    "necromancer_clue_only_dark_locked": true,
-    "offline_m5_quest_skill_restore": true,
-    "mobile_light_school_touch": true,
-    "no_page_or_http_errors": true
-  },
-  "firstAttempt": {
-    "result": "real defeat after light cast; no forced victory; replayed from exact previously saved genuine trained browser checkpoint",
-    "battles": [
-      {
-        "kind": "patrol",
-        "result": "victory",
-        "round": 7,
-        "actions": 46,
-        "manualActions": 27,
-        "firstDamage": [
-          [
-            "w2",
-            43,
-            43
-          ],
-          [
-            "w3",
-            19,
-            41
-          ],
-          [
-            "healer",
-            40,
-            40
-          ]
+  "milestone": "M6",
+  "parent": "4eaadc699681eae0dd630dff0402a8aac8b3b949",
+  "unitPass": 33,
+  "desktopChrome": {
+    "exactM5Migration": true,
+    "economicRecovery": true,
+    "firstBossVictory": {
+      "kind": "necromancer",
+      "result": "victory",
+      "round": 11,
+      "actions": 96,
+      "manualActions": 44,
+      "firstDamage": [
+        [
+          "w2",
+          58,
+          58
         ],
-        "units": [
-          {
-            "id": "w2",
-            "hp": 0,
-            "maxHp": 43,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "w3",
-            "hp": 0,
-            "maxHp": 41,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "healer",
-            "hp": 27,
-            "maxHp": 40,
-            "spellSpent": [
-              2,
-              1,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "foe-0",
-            "hp": 0,
-            "maxHp": 36,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "foe-1",
-            "hp": 0,
-            "maxHp": 38,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          }
-        ]
-      },
-      {
-        "kind": "bandits",
-        "result": "defeat",
-        "round": 9,
-        "actions": 76,
-        "manualActions": 36,
-        "firstDamage": [
-          [
-            "w2",
-            43,
-            43
-          ],
-          [
-            "w3",
-            9,
-            41
-          ],
-          [
-            "w4",
-            44,
-            44
-          ]
+        [
+          "w3",
+          42,
+          56
         ],
-        "units": [
-          {
-            "id": "w2",
-            "hp": 0,
-            "maxHp": 43,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "w3",
-            "hp": 0,
-            "maxHp": 41,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "w4",
-            "hp": 0,
-            "maxHp": 44,
-            "spellSpent": [
-              2,
-              1,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "foe-0",
-            "hp": 0,
-            "maxHp": 28,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "foe-1",
-            "hp": 0,
-            "maxHp": 24,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "foe-2",
-            "hp": 3,
-            "maxHp": 28,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          }
+        [
+          "w4",
+          57,
+          59
         ]
-      }
-    ],
-    "actualCast": {
-      "actor": "w4",
-      "action": "guild-grace",
-      "from": {
-        "q": 5,
-        "r": 2
-      },
-      "to": {
-        "q": 5,
-        "r": 2
-      },
-      "target": "w4",
-      "damage": 0,
-      "heal": 0,
-      "miss": false,
-      "effectTargets": [
-        "w4"
       ],
-      "spellSpentBefore": [
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "spellSpentAfter": [
-        1,
-        0,
-        0,
-        0,
-        0
-      ],
-      "status": {},
-      "seq": 5
-    }
-  },
-  "successfulReplay": {
-    "battles": [
-      {
-        "kind": "bandits",
-        "result": "victory",
-        "round": 5,
-        "actions": 48,
-        "manualActions": 28,
-        "firstDamage": [
-          [
-            "w2",
-            43,
-            43
-          ],
-          [
-            "w3",
+      "units": [
+        {
+          "id": "w2",
+          "hp": 46,
+          "maxHp": 58,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "w3",
+          "hp": 0,
+          "maxHp": 56,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "w4",
+          "hp": 48,
+          "maxHp": 59,
+          "spellSpent": [
+            4,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "foe-necro",
+          "hp": 0,
+          "maxHp": 58,
+          "spellSpent": [
+            4,
+            3,
             2,
-            41
-          ],
-          [
-            "w4",
-            44,
-            44
+            2,
+            1
           ]
-        ],
-        "units": [
-          {
-            "id": "w2",
-            "hp": 32,
-            "maxHp": 43,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "w3",
-            "hp": 2,
-            "maxHp": 41,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "w4",
-            "hp": 44,
-            "maxHp": 44,
-            "spellSpent": [
-              2,
-              1,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "foe-0",
-            "hp": 0,
-            "maxHp": 28,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "foe-1",
-            "hp": 0,
-            "maxHp": 24,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "foe-2",
-            "hp": 0,
-            "maxHp": 28,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          }
-        ]
-      }
+        },
+        {
+          "id": "foe-1",
+          "hp": 0,
+          "maxHp": 28,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "foe-archer",
+          "hp": 0,
+          "maxHp": 24,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "undead-0",
+          "hp": 0,
+          "maxHp": 25,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "bossEventCapNote": "Initial runner assertion missed first-round summon after 96 actions; actual start image and replay saved victory verified independently.",
+    "replayVictory": {
+      "kind": "necromancer",
+      "result": "victory",
+      "round": 10,
+      "wounds": [
+        {
+          "id": "w2",
+          "hp": 54,
+          "maxHp": 58,
+          "priorHP": 58,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "w3",
+          "hp": 47,
+          "maxHp": 56,
+          "priorHP": 56,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "w4",
+          "hp": 39,
+          "maxHp": 59,
+          "priorHP": 59,
+          "spellSpent": [
+            3,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "healerRescued": false,
+      "banditsDefeated": false,
+      "necromancerDefeated": true,
+      "retained": [],
+      "actions": 88,
+      "healerHP": null,
+      "healerSlots": null
+    },
+    "genuineCheckpointChain": [
+      "exact M5 final",
+      "real trained boss-ready",
+      "real boss-won",
+      "real dark and rogue school buildings",
+      "actual dark training and spell cast"
     ],
-    "actualCast": {
-      "actor": "w4",
-      "action": "guild-grace",
+    "cast": {
+      "actor": "w1",
+      "action": "guild-dread",
       "from": {
-        "q": 5,
-        "r": 2
+        "q": 6,
+        "r": 3
       },
       "to": {
-        "q": 5,
-        "r": 2
+        "q": 6,
+        "r": 3
       },
-      "target": "w2",
+      "target": "foe-0",
       "damage": 0,
       "heal": 0,
       "miss": false,
       "effectTargets": [
-        "w2"
+        "foe-0"
       ],
       "spellSpentBefore": [
         0,
@@ -380,370 +209,117 @@
         0
       ],
       "status": {
-        "guild-grace": 2
+        "guild-dread": 2
       },
       "seq": 6
-    }
-  },
-  "cachedFiles": 84,
-  "errors": [],
-  "httpErrors": [],
-  "questFinal": {
-    "banditDisclosed": true,
-    "banditsDefeated": true,
-    "necroDisclosed": true,
-    "healerRescued": true,
-    "attempts": 4,
-    "completedPatrols": 2,
-    "history": [
-      {
-        "kind": "bandits",
-        "result": "victory",
-        "round": 5,
-        "wounds": [
-          {
-            "id": "w2",
-            "hp": 32,
-            "maxHp": 43,
-            "priorHP": 43,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "w3",
-            "hp": 2,
-            "maxHp": 41,
-            "priorHP": 41,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "w4",
-            "hp": 44,
-            "maxHp": 44,
-            "priorHP": 44,
-            "spellSpent": [
-              2,
-              1,
-              0,
-              0,
-              0
-            ]
-          }
-        ],
-        "healerRescued": false,
-        "banditsDefeated": true,
-        "actions": 48,
-        "healerHP": null,
-        "healerSlots": null
-      },
-      {
-        "kind": "patrol",
-        "result": "victory",
-        "round": 7,
-        "wounds": [
-          {
-            "id": "w2",
-            "hp": 0,
-            "maxHp": 43,
-            "priorHP": 43,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "w3",
-            "hp": 0,
-            "maxHp": 41,
-            "priorHP": 19,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "healer",
-            "hp": 27,
-            "maxHp": 40,
-            "priorHP": 40,
-            "spellSpent": [
-              2,
-              1,
-              0,
-              0,
-              0
-            ]
-          }
-        ],
-        "healerRescued": false,
-        "banditsDefeated": false,
-        "actions": 46,
-        "healerHP": null,
-        "healerSlots": null
-      },
-      {
-        "kind": "patrol",
-        "result": "victory",
-        "round": 5,
-        "wounds": [
-          {
-            "id": "w2",
-            "hp": 43,
-            "maxHp": 43,
-            "priorHP": 43,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "w3",
-            "hp": 4,
-            "maxHp": 41,
-            "priorHP": 41,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "healer",
-            "hp": 40,
-            "maxHp": 40,
-            "priorHP": 40,
-            "spellSpent": [
-              2,
-              1,
-              0,
-              0,
-              0
-            ]
-          }
-        ],
-        "healerRescued": false,
-        "actions": 42,
-        "healerHP": null,
-        "healerSlots": null
-      },
-      {
-        "kind": "rescue",
-        "result": "victory",
-        "round": 3,
-        "wounds": [
-          {
-            "id": "w2",
-            "hp": 43,
-            "maxHp": 43,
-            "priorHP": 43,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "w3",
-            "hp": 41,
-            "maxHp": 41,
-            "priorHP": 41,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          }
-        ],
-        "healerRescued": true,
-        "actions": 25,
-        "healerHP": 40,
-        "healerSlots": [
-          2,
-          0,
-          0,
-          0,
-          0
-        ]
-      }
-    ]
-  },
-  "skillsFinal": {
-    "w1": {
-      "skills": {
-        "melee": 0,
-        "ranged": 0,
-        "arcane": 0,
-        "defense": 0,
-        "assassin": 0,
-        "support": 0
-      },
-      "guildSpells": [],
-      "combat": {
-        "hp": 41,
-        "maxHp": 41,
-        "spellSpent": [
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      }
     },
-    "w2": {
-      "skills": {
-        "melee": 1,
-        "ranged": 0,
-        "arcane": 0,
-        "defense": 0,
-        "assassin": 0,
-        "support": 0
-      },
-      "guildSpells": [],
-      "combat": {
-        "hp": 32,
-        "maxHp": 43,
-        "spellSpent": [
-          0,
-          0,
-          0,
-          0,
-          0
+    "patrol": {
+      "kind": "patrol",
+      "result": "victory",
+      "round": 3,
+      "actions": 24,
+      "manualActions": 14,
+      "firstDamage": [
+        [
+          "w1",
+          41,
+          51
+        ],
+        [
+          "w2",
+          52,
+          58
+        ],
+        [
+          "w3",
+          56,
+          56
         ]
-      }
-    },
-    "w3": {
-      "skills": {
-        "melee": 0,
-        "ranged": 1,
-        "arcane": 0,
-        "defense": 0,
-        "assassin": 0,
-        "support": 0
-      },
-      "guildSpells": [],
-      "combat": {
-        "hp": 2,
-        "maxHp": 41,
-        "spellSpent": [
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      }
-    },
-    "w4": {
-      "skills": {
-        "melee": 0,
-        "ranged": 0,
-        "arcane": 0,
-        "defense": 0,
-        "assassin": 0,
-        "support": 1
-      },
-      "guildSpells": [
-        "guild-grace"
       ],
-      "combat": {
-        "hp": 44,
-        "maxHp": 44,
-        "spellSpent": [
-          2,
-          1,
-          0,
-          0,
-          0
-        ]
-      }
+      "units": [
+        {
+          "id": "w1",
+          "hp": 30,
+          "maxHp": 51,
+          "spellSpent": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "w2",
+          "hp": 44,
+          "maxHp": 58,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "w3",
+          "hp": 56,
+          "maxHp": 56,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "foe-0",
+          "hp": 0,
+          "maxHp": 36,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "foe-1",
+          "hp": 0,
+          "maxHp": 38,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
     },
-    "healer": {
-      "skills": {
-        "melee": 0,
-        "ranged": 0,
-        "arcane": 0,
-        "defense": 0,
-        "assassin": 0,
-        "support": 1
-      },
-      "guildSpells": [],
-      "combat": {
-        "hp": 27,
-        "maxHp": 40,
-        "spellSpent": [
-          2,
-          1,
-          0,
-          0,
-          0
-        ]
-      }
-    }
+    "checks": {
+      "exact_save_migration": true,
+      "dark_school_actual_build": true,
+      "dark_training_and_alignment": true,
+      "dark_actual_cast": true,
+      "cold_offline": true
+    },
+    "errors": [],
+    "httpErrors": [],
+    "cache": 120
   },
-  "screensFirst": [
-    "01-migrated-patrol-start.png",
-    "01-migrated-patrol-damage.png",
-    "01-migrated-patrol-result.png",
-    "02-light-school.png",
-    "training-light-skill.png",
-    "training-guild-grace.png",
-    "camp-long-w2.png",
-    "camp-long-w3.png",
-    "03-healer-dialogue.png",
-    "04-bandits-start.png",
-    "04-bandits-damage.png",
-    "04-bandits-result.png"
-  ],
-  "screensReplay": [
-    "camp-long-w2.png",
-    "camp-long-w3.png",
-    "03-healer-dialogue.png",
-    "04-bandits-start.png",
-    "04-bandits-actual-light-cast.png",
-    "04-bandits-damage.png",
-    "04-bandits-actual-light-cast.png",
-    "04-bandits-result.png",
-    "05-prisoner-dialogue.png",
-    "06-mobile-school.png"
-  ],
-  "complete": true,
-  "screensFinal": [
-    "camp-long-w2.png",
-    "camp-long-w3.png",
-    "03-healer-dialogue.png",
-    "04-bandits-start.png",
-    "04-bandits-actual-light-cast.png",
-    "04-bandits-damage.png",
-    "04-bandits-actual-light-cast.png",
-    "04-bandits-result.png",
-    "05-prisoner-dialogue.png",
-    "06-mobile-school.png"
-  ]
+  "mobileChrome": {
+    "checks": {
+      "touch_school": true,
+      "affinity_label": true,
+      "no_overflow": true,
+      "cold_offline": true,
+      "exact_wounds": true
+    },
+    "errors": [],
+    "cache": 120
+  },
+  "scope": "Original unchanged tactics engine; necromancer rank and corpse resurrection, permanent reserve persisted and redeployed verified via original combat/fixture unit tests. Actual hands-on boss and dark guild spell in Chrome. No real server/PvP or publication; physical iPhone not tested. Training timer accelerated test-only."
 }

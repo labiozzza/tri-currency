@@ -9,6 +9,7 @@ export const TYPES={
   metalmine:{title:'Железная шахта',cells:[[0,0],[1,0]],cost:{wood:16,food:5},seconds:8,cap:0,resource:'metal'},
   oremine:{title:'Магическая шахта',cells:[[0,0],[1,0],[0,1]],cost:{wood:18,metal:6},seconds:10,cap:0,resource:'ore'},
   'light-school':{title:'Светлая школа',cells:[[0,0],[1,0]],cost:{wood:10,metal:2},seconds:8,school:'support',cap:0},
+  'dark-school':{title:'Тёмная школа',cells:[[0,0],[1,0],[0,1]],cost:{wood:14,metal:4,ore:2},seconds:10,school:'arcane',cap:0},
   'rogue-school':{title:'Школа тени',cells:[[0,0],[1,0]],cost:{wood:12,metal:3},seconds:8,school:'assassin',cap:0},
   camp:{title:'Лагерь отдыха',cells:[[0,0],[1,0]],cost:{wood:10,metal:2},seconds:6,cap:0},
   ristalishche:{title:"Ристалище",cells:[[0,0],[1,0]],cost:{wood:14,metal:4},seconds:8,school:"melee",cap:0},
@@ -37,7 +38,8 @@ function rotate([q,r],n){for(let i=0;i<n;i++) [q,r]=[-r,q+r];return[q,r]}
 export const footprint=(type,q,r,rotation=0)=>TYPES[type].cells.map(c=>rotate(c,rotation)).map(([a,b])=>[q+a,r+b]);
 const cellsOf=b=>footprint(b.type,b.q,b.r,b.rotation);
 export function occupied(s,q,r,extra=[]){return s.buildings.some(b=>cellsOf(b).some(c=>c[0]===q&&c[1]===r))||extra.some(c=>c[0]===q&&c[1]===r)}
-export function passable(s,q,r,extra=[]){const t=tile(q,r);return !!t&&t.terrain==='grass'&&!occupied(s,q,r,extra)}
+export function clearedTerrain(s,q,r){const t=tile(q,r);return !!t&&(t.terrain==='grass'||t.terrain==='forest'&&s.trees?.[t.k]===0)}
+export function passable(s,q,r,extra=[]){const t=tile(q,r);return clearedTerrain(s,q,r)&&!occupied(s,q,r,extra)}
 function neighbors(q,r){return DIRECTIONS.map(([a,b])=>[q+a,r+b])}
 function equal(a,b){return a&&b&&a[0]===b[0]&&a[1]===b[1]}
 export function pathTo(s,start,goals,extra=[]){
@@ -66,24 +68,26 @@ export const JOB_TYPES={wood:'sawmill',food:'farm',metal:'metalmine',ore:'oremin
 export const storageCapacity=(s,k='wood')=>STORAGE[k]+s.buildings.filter(b=>b.type==='depot'&&b.finished).reduce((n,b)=>n+(k==='wood'?45:k==='food'?30:k==='metal'?25:10),0);
 export const capacities=s=>Object.fromEntries(RESOURCE_KEYS.map(k=>[k,storageCapacity(s,k)]));
 export const SKILL_NAMES={melee:'Ближний бой',ranged:'Дальний бой',arcane:'Тёмная магия',defense:'Защита',assassin:'Воровские приёмы',support:'Светлая магия'};
-export const SCHOOL_SKILLS=Object.fromEntries(E.TREES.filter(t=>['melee','ranged','support','assassin'].includes(t.id)).map(t=>[t.id,t.skills.map(x=>x[0])]));
+export const SCHOOL_SKILLS=Object.fromEntries(E.TREES.filter(t=>['melee','ranged','support','assassin','arcane'].includes(t.id)).map(t=>[t.id,t.skills.map(x=>x[0])]));
 export const LIGHT_SPELLS=Object.fromEntries(Object.entries(E.GUILD_SPELLS).filter(([,v])=>v.affinity==='light'));
+export const DARK_SPELLS=Object.fromEntries(Object.entries(E.GUILD_SPELLS).filter(([,v])=>v.affinity==='dark'));
+export const GUILD_SPELLS={...LIGHT_SPELLS,...DARK_SPELLS};
 export const TRAINING_DURATIONS=[0,300000,3600000,18000000,86400000,259200000,604800000];
-export const SCHOOL_BY_TYPE={ristalishche:'melee',archeryrange:'ranged','light-school':'support','rogue-school':'assassin'};
+export const SCHOOL_BY_TYPE={ristalishche:'melee',archeryrange:'ranged','light-school':'support','rogue-school':'assassin','dark-school':'arcane'};
 export const emptySkills=()=>Object.fromEntries(Object.keys(SKILL_NAMES).map(k=>[k,0]));
 export const totalLevel=w=>Object.values(w.skills||{}).reduce((a,b)=>a+b,0);
 export function classFor(w){return {name:E.classTitle(w),family:E.family(w),level:totalLevel(w),alignment:E.alignment(w)}}
 export function trainingCost(school,level){
- if(school==='support')return{wood:[0,2,4,6,9,12,16][level],food:[0,4,8,14,20,32,46][level],ore:[0,1,1,2,3,4,6][level]};
+ if(school==='support'||school==='arcane')return{wood:[0,2,4,6,9,12,16][level],food:[0,4,8,14,20,32,46][level],ore:[0,1,1,2,3,4,6][level]};
  if(school==='assassin')return{wood:[0,4,6,9,12,16,22][level],food:[0,5,9,15,22,35,50][level],metal:[0,1,2,4,6,10,14][level]};
  return {wood:(school==='melee'?[0,3,5,8,12,16,22]:[0,5,7,10,14,18,24])[level],food:[0,5,9,15,22,35,50][level],metal:(school==='melee'?[0,2,3,5,8,12,18]:[0,1,3,4,6,10,14])[level]};
 }
-const spellCost=id=>{const l=LIGHT_SPELLS[id].level;return {wood:l,food:l+2,ore:Math.ceil(l/2)}};
-export function schoolUnlocked(s,type){return type==='light-school'?s.quest.healerRescued:type==='rogue-school'?s.quest.banditsDefeated:true}
+const spellCost=id=>{const l=GUILD_SPELLS[id].level;return {wood:l,food:l+2,ore:Math.ceil(l/2)}};
+export function schoolUnlocked(s,type){return type==='light-school'?s.quest.healerRescued:type==='rogue-school'?s.quest.banditsDefeated:type==='dark-school'?s.quest.necroDefeated:true}
 const worker=(id,q,r,assignment='auto')=>ensureCombat({skills:emptySkills(),guildSpells:[],training:null,rest:null,id,q,r,phase:'idle',path:[],step:0,elapsed:0,jobId:null,treeKey:null,nodeKey:null,cargo:0,cargoType:null,dir:1,assignment});
 const newNodes=()=>Object.fromEntries(['metal','ore'].map(k=>[k,Object.fromEntries(RESOURCE_NODES[k].map(c=>[key(...c),k==='metal'?12:8]))]));
 export function newState(){
- return{version:5,quest:newQuest(),expedition:null,wallMs:0,resources:{wood:45,food:30,metal:18,ore:2},trees:Object.fromEntries(FORESTS.map(p=>[key(...p),4])),nodes:newNodes(),
+ return{version:6,quest:newQuest(),undeadReserve:[],undeadSerial:0,expedition:null,wallMs:0,resources:{wood:45,food:30,metal:18,ore:2},trees:Object.fromEntries(FORESTS.map(p=>[key(...p),4])),nodes:newNodes(),
   buildings:[{id:'hall-0',type:'hall',q:-1,r:0,rotation:0,finished:true,progress:1},{id:'depot-0',type:'depot',q:1,r:1,rotation:0,finished:true,progress:1}],
   workers:[worker('w1',-2,1),worker('w2',0,-1,'food'),worker('w3',2,0,'metal'),worker('w4',1,-1,'ore')],
   serial:1,deliveries:0,delivered:{wood:0,food:0,metal:0,ore:0},clock:0,events:['Поселение основано. Постройте лесопилку и назначьте работников.']};
@@ -94,11 +98,11 @@ const isResource=k=>RESOURCE_KEYS.includes(k);
 const amountAt=(s,r,c)=>r==='wood'?s.trees[key(...c)]:s.nodes[r]?.[key(...c)];
 function candidates(s,r){return RESOURCE_NODES[r]?.filter(c=>amountAt(s,r,c)>0)||[];}
 export function validatePlacement(s,type,q,r,rotation){
- if(!['sawmill','depot','farm','metalmine','oremine','ristalishche','archeryrange','camp','light-school','rogue-school'].includes(type)||!Number.isInteger(rotation)||rotation<0||rotation>5)return {ok:false,reason:'Неизвестная постройка'};
+ if(!['sawmill','depot','farm','metalmine','oremine','ristalishche','archeryrange','camp','light-school','rogue-school','dark-school'].includes(type)||!Number.isInteger(rotation)||rotation<0||rotation>5)return {ok:false,reason:'Неизвестная постройка'};
  if(!schoolUnlocked(s,type))return {ok:false,reason:'Сначала пройди нужный квест'};
  const spec=TYPES[type],cells=footprint(type,q,r,rotation);
  if(cells.some(c=>!inBounds(...c)))return {ok:false,reason:'Граница поселения'};
- if(cells.some(c=>tile(...c).terrain!=='grass'))return {ok:false,reason:'Лес, скалы или вода'};
+ if(cells.some(c=>!clearedTerrain(s,...c)))return {ok:false,reason:'Лес, скалы или вода'};
  if(cells.some(c=>occupied(s,...c)))return {ok:false,reason:'Участок занят зданием'};
  if(cells.some(c=>s.workers.some(w=>equal(c,pos(w))||w.path.some(p=>equal(c,p)))))return {ok:false,reason:'Путь рабочего'};
  if(type!=='depot'&&s.buildings.some(b=>b.type===type))return {ok:false,reason:'Здание уже есть'};
@@ -138,13 +142,14 @@ export function trainingOffer(s,id,bid,spellId=null){
  if(w.id==='healer'&&school!=='support')return {ok:false,reason:'Целитель — наставник света'};if(w.training)return {ok:false,reason:'Уже учится'};if(w.rest||w.combat.hp<=0||['toExpedition','expeditionWait','deployed','toReturn'].includes(w.phase))return {ok:false,reason:'Сейчас недоступен'};
  let offer;
  if(spellId){
-  const spec=LIGHT_SPELLS[spellId];if(school!=='support'||!spec)return{ok:false,reason:'Эта школа не учит такому заклинанию'};
+  const spec=GUILD_SPELLS[spellId];if(!spec||spec.school!==school)return{ok:false,reason:'Эта школа не учит такому заклинанию'};
   const eligible=E.guildEligibility({...w,dead:false},spellId);if(!eligible.ok)return eligible;if(E.guildLearned(w,spellId))return{ok:false,reason:'Заклинание уже известно'};
   offer={kind:'spell',school,spellId,cost:spellCost(spellId),duration:TRAINING_DURATIONS[spec.level],skill:spec.name,nextClass:classFor(w).name,circle:spec.level};
  }else{
   if(rank>3||level>6)return {ok:false,reason:'Достигнут предел школы или уровня'};
   if(school==='support'&&(w.skills.assassin||w.skills.arcane))return {ok:false,reason:'Свет несовместим с Тенью и тёмной школой'};
-  if(school==='assassin'&&w.skills.support)return {ok:false,reason:'Служитель Света не изучает Путь тени'};
+  if(school==='arcane'&&w.skills.support)return {ok:false,reason:'Служитель Света не изучает тёмную магию'};
+   if(school==='assassin'&&w.skills.support)return {ok:false,reason:'Служитель Света не изучает Путь тени'};
   const cost=trainingCost(school,level),duration=TRAINING_DURATIONS[level],skill=SCHOOL_SKILLS[school][rank-1],next=classFor({...w,skills:{...w.skills,[school]:rank}});
   offer={kind:'skill',school,rank,level,cost,duration,skill,nextClass:next.name};
  }
@@ -166,7 +171,7 @@ export function startTraining(s,id,bid,spellId=null){
 export function cancelTraining(s,id){const w=s.workers.find(w=>w.id===id);if(!w?.training)return false;w.training=null;settle(w);notice(s,'Обучение #'+id.slice(1)+' отменено. Ресурсы не возвращаются.');return true}
 export function effectiveWall(s,now=Date.now()){const n=Number.isFinite(now)?Math.floor(now):Date.now();s.wallMs=Math.max(s.wallMs||0,n);return s.wallMs}
 function finishTraining(s,w,now){const t=w.training;if(!t||t.startMs===null||now<t.finishMs)return false;
- w.training=null;if(t.kind==='spell'){if(E.learnGuildSpell(w,t.spellId))notice(s,'Изучено: '+LIGHT_SPELLS[t.spellId].name);settle(w);return true}w.skills[t.school]=t.rank;ensureCombat(w);settle(w);notice(s,'#'+w.id.slice(1)+' обучен: '+classFor(w).name+' · уровень '+totalLevel(w)+'.');return true;
+ w.training=null;if(t.kind==='spell'){if(E.learnGuildSpell(w,t.spellId))notice(s,'Изучено: '+GUILD_SPELLS[t.spellId].name);settle(w);return true}w.skills[t.school]=t.rank;ensureCombat(w);settle(w);notice(s,'#'+w.id.slice(1)+' обучен: '+classFor(w).name+' · уровень '+totalLevel(w)+'.');return true;
 }
 export function reconcileTraining(s,now=Date.now()){const wall=effectiveWall(s,now);for(const w of s.workers)finishTraining(s,w,wall);return s}
 export const REST_RULES={short:{food:4,seconds:4,fraction:.35},long:{food:7,seconds:8,fraction:1}};
@@ -189,7 +194,7 @@ function finishRest(s,w){const t=w.rest,rule=REST_RULES[t.kind];w.combat.hp=t.ki
 const exitCells=s=>MAP.filter(t=>t.terrain==='grass'&&Math.max(Math.abs(t.q),Math.abs(t.r),Math.abs(t.q+t.r))===RADIUS&&passable(s,t.q,t.r)).map(t=>[t.q,t.r]);
 export function dialogueChoice(s,choice){if(choice==='ask-bandits'&&s.quest.healerRescued){s.quest.banditDisclosed=true;notice(s,'Лад указал путь к лагерю разбойников.');return true}if(choice==='ask-necromancer'&&s.quest.banditsDefeated){s.quest.necroDisclosed=true;notice(s,'Пленник рассказал о некроманте. Тёмная школа пока закрыта.');return true}return false}
 export function launchExpedition(s,ids,kind=null){
- kind=kind||(s.quest.healerRescued?'patrol':'rescue');if(!['rescue','patrol','bandits'].includes(kind)||(kind==='rescue'&&s.quest.healerRescued)||(kind==='patrol'&&!s.quest.healerRescued)||(kind==='bandits'&&(!s.quest.banditDisclosed||s.quest.banditsDefeated)))return{ok:false,reason:'Поход пока закрыт'};
+ kind=kind||(s.quest.healerRescued?'patrol':'rescue');if(!['rescue','patrol','bandits','necromancer'].includes(kind)||(kind==='rescue'&&s.quest.healerRescued)||(kind==='patrol'&&!s.quest.healerRescued)||(kind==='bandits'&&(!s.quest.banditDisclosed||s.quest.banditsDefeated))||(kind==='necromancer'&&(!s.quest.necroDisclosed||s.quest.necroDefeated)))return{ok:false,reason:'Поход пока закрыт'};
  if(s.expedition||!Array.isArray(ids)||ids.length<2||ids.length>3||new Set(ids).size!==ids.length)return {ok:false,reason:'Выбери 2–3 свободных обученных бойцов'};
  const selected=ids.map(id=>s.workers.find(w=>w.id===id));if(selected.some(w=>!canDeploy(w)))return {ok:false,reason:'Все бойцы должны быть обучены, свободны и иметь HP'};
  const goals=exitCells(s),paths=selected.map(w=>pathTo(s,pos(w),goals));if(paths.some(p=>p===null))return {ok:false,reason:'Нет выхода из поселения'};
@@ -271,16 +276,16 @@ function migrateM1(s){
  for(const [id,a,preferred] of [['w2','food',[0,-1]],['w3','metal',[2,0]],['w4','ore',[1,-1]]]){const positions=[preferred,...MAP.map(t=>[t.q,t.r])];const p=positions.find(c=>passable(result,...c)&&pathTo(result,[w.q,w.r],[c])!==null&&!result.workers.some(w=>equal(c,pos(w))||w.path.some(p=>equal(c,p))));if(!p)return null;result.workers.push(worker(id,...p,a))}
  return result;
 }
-function migrate(s){s=migrateM1(s);if(s?.version===2)s={...s,version:3,wallMs:0,workers:s.workers.map(w=>({...w,skills:emptySkills(),training:null}))};if(s?.version===3)s={...s,version:4,quest:newQuest(),expedition:null,workers:s.workers.map(w=>ensureCombat({...w,rest:null,combat:null}))};if(s?.version===4)s={...s,version:5,quest:{banditDisclosed:false,banditsDefeated:false,necroDisclosed:false,...s.quest},workers:s.workers.map(w=>({...w,guildSpells:[],training:w.training?{kind:'skill',...w.training}:null}))};return s}
+function migrate(s){s=migrateM1(s);if(s?.version===2)s={...s,version:3,wallMs:0,workers:s.workers.map(w=>({...w,skills:emptySkills(),training:null}))};if(s?.version===3)s={...s,version:4,quest:newQuest(),expedition:null,workers:s.workers.map(w=>ensureCombat({...w,rest:null,combat:null}))};if(s?.version===4)s={...s,version:5,quest:{banditDisclosed:false,banditsDefeated:false,necroDisclosed:false,...s.quest},workers:s.workers.map(w=>({...w,guildSpells:[],training:w.training?{kind:'skill',...w.training}:null}))};if(s?.version===5)s={...s,version:6,undeadReserve:[],undeadSerial:0,quest:{necroDefeated:false,...s.quest}};return s}
 function validTraining(s,w){
- if(!w.skills||Object.keys(w.skills).length!==Object.keys(SKILL_NAMES).length||Object.keys(SKILL_NAMES).some(k=>!Number.isInteger(w.skills[k])||w.skills[k]<0||w.skills[k]>3)||w.skills.arcane||w.skills.defense||w.skills.assassin&&w.skills.support||totalLevel(w)>6||w.skills.support&&!s.quest.healerRescued||w.skills.assassin&&!s.quest.banditsDefeated)return false;
- if(!Array.isArray(w.guildSpells)||new Set(w.guildSpells).size!==w.guildSpells.length||w.guildSpells.some(id=>!LIGHT_SPELLS[id]||!E.guildEligibility({...w,training:null},id).ok))return false;
+ if(!w.skills||Object.keys(w.skills).length!==Object.keys(SKILL_NAMES).length||Object.keys(SKILL_NAMES).some(k=>!Number.isInteger(w.skills[k])||w.skills[k]<0||w.skills[k]>3)||w.skills.defense||w.skills.support&&(w.skills.assassin||w.skills.arcane)||w.skills.arcane&&!s.quest.necroDefeated||totalLevel(w)>6||w.skills.support&&!s.quest.healerRescued||w.skills.assassin&&!s.quest.banditsDefeated)return false;
+ if(!Array.isArray(w.guildSpells)||new Set(w.guildSpells).size!==w.guildSpells.length||w.guildSpells.some(id=>!GUILD_SPELLS[id]||!E.guildEligibility({...w,training:null},id).ok))return false;
  const t=w.training;if(!t)return !['training','toTraining'].includes(w.phase);
  const b=s.buildings.find(b=>b.id===t.buildingId);
  if(!b?.finished||!schoolUnlocked(s,b.type)||SCHOOL_BY_TYPE[b.type]!==t.school||w.cargo||w.jobId!==b.id||!t.cost)return false;
  let expected,duration;
- if(t.kind==='spell'){const spec=LIGHT_SPELLS[t.spellId];if(t.school!=='support'||!spec||E.guildLearned(w,t.spellId)||!E.guildEligibility({...w,training:null},t.spellId).ok||t.circle!==spec.level)return false;expected=spellCost(t.spellId);duration=TRAINING_DURATIONS[spec.level]}
- else if(t.kind==='skill'){if(t.level!==totalLevel(w)+1||t.rank!==w.skills[t.school]+1||t.rank>3||t.level>6||t.school==='support'&&w.skills.assassin||t.school==='assassin'&&w.skills.support)return false;expected=trainingCost(t.school,t.level);duration=TRAINING_DURATIONS[t.level]}
+ if(t.kind==='spell'){const spec=GUILD_SPELLS[t.spellId];if(!spec||t.school!==spec.school||E.guildLearned(w,t.spellId)||!E.guildEligibility({...w,training:null},t.spellId).ok||t.circle!==spec.level)return false;expected=spellCost(t.spellId);duration=TRAINING_DURATIONS[spec.level]}
+ else if(t.kind==='skill'){if(t.level!==totalLevel(w)+1||t.rank!==w.skills[t.school]+1||t.rank>3||t.level>6||t.school==='support'&&(w.skills.assassin||w.skills.arcane)||['assassin','arcane'].includes(t.school)&&w.skills.support)return false;expected=trainingCost(t.school,t.level);duration=TRAINING_DURATIONS[t.level]}
  else return false;
  if(t.duration!==duration||Object.keys(t.cost).length!==Object.keys(expected).length||Object.entries(expected).some(([k,v])=>t.cost[k]!==v))return false;
  if(w.phase==='toTraining')return t.startMs===null&&t.finishMs===null;
@@ -290,18 +295,19 @@ function validRest(s,w){const r=w.rest;if(!r)return !['toRest','resting'].includ
 export function loadState(raw,now=Date.now()){
  if(!raw)return null;
  try{
- const s=migrate(JSON.parse(raw));if(!s||s.version!==5||!Number.isFinite(s.wallMs)||s.wallMs<0||!s.resources||!RESOURCE_KEYS.every(k=>Number.isInteger(s.resources[k])&&s.resources[k]>=0&&s.resources[k]<1000000)||!Array.isArray(s.buildings)||s.buildings.length>60)return null;
+ const s=migrate(JSON.parse(raw));if(!s||s.version!==6||!Number.isFinite(s.wallMs)||s.wallMs<0||!s.resources||!RESOURCE_KEYS.every(k=>Number.isInteger(s.resources[k])&&s.resources[k]>=0&&s.resources[k]<1000000)||!Array.isArray(s.buildings)||s.buildings.length>60)return null;
  const all=new Set(),ids=new Set();
  for(const b of s.buildings){if(!TYPES[b.type]||!Number.isInteger(b.rotation)||b.rotation<0||b.rotation>5||typeof b.id!=='string'||ids.has(b.id)||typeof b.finished!=='boolean'||!Number.isFinite(b.progress)||b.progress<0||b.progress>1)return null;ids.add(b.id);
-  for(const c of cellsOf(b)){const k=key(...c);if(!inBounds(...c)||tile(...c).terrain!=='grass'||all.has(k))return null;all.add(k)}
+  for(const c of cellsOf(b)){const k=key(...c);if(!inBounds(...c)||!clearedTerrain(s,...c)||all.has(k))return null;all.add(k)}
  }
  if(s.buildings.filter(b=>b.type==='hall'&&b.finished).length!==1||!s.buildings.some(b=>b.type==='depot'&&b.finished))return null;
- if(!Array.isArray(s.workers)||!s.quest||typeof s.quest.healerRescued!=='boolean'||typeof s.quest.banditDisclosed!=='boolean'||typeof s.quest.banditsDefeated!=='boolean'||typeof s.quest.necroDisclosed!=='boolean'||s.quest.banditDisclosed&&!s.quest.healerRescued||s.quest.banditsDefeated&&!s.quest.banditDisclosed||s.quest.necroDisclosed&&!s.quest.banditsDefeated||!Number.isInteger(s.quest.attempts)||!Array.isArray(s.quest.history)||s.workers.length!==(s.quest.healerRescued?5:4)||new Set(s.workers.map(w=>w.id)).size!==s.workers.length)return null;
+ if(!Array.isArray(s.workers)||!s.quest||typeof s.quest.healerRescued!=='boolean'||typeof s.quest.banditDisclosed!=='boolean'||typeof s.quest.banditsDefeated!=='boolean'||typeof s.quest.necroDisclosed!=='boolean'||typeof s.quest.necroDefeated!=='boolean'||s.quest.necroDefeated&&!s.quest.necroDisclosed||s.quest.banditDisclosed&&!s.quest.healerRescued||s.quest.banditsDefeated&&!s.quest.banditDisclosed||s.quest.necroDisclosed&&!s.quest.banditsDefeated||!Number.isInteger(s.quest.attempts)||!Array.isArray(s.quest.history)||s.workers.length!==(s.quest.healerRescued?5:4)||new Set(s.workers.map(w=>w.id)).size!==s.workers.length)return null;
  for(const w of s.workers)if(!passable(s,w.q,w.r)||!Object.hasOwn(phaseLabel,w.phase)||!Array.isArray(w.path)||w.path.length>MAP.length||w.path.some(c=>!Array.isArray(c)||c.length!==2||!passable(s,...c))||!Number.isFinite(w.step)||w.step<0||w.step>1||!Number.isFinite(w.elapsed)||!Number.isInteger(w.cargo)||w.cargo<0||w.cargo>5||w.cargo&&!isResource(w.cargoType)||!['auto','build','idle',...RESOURCE_KEYS].includes(w.assignment))return null;
- if(!validExpedition(s)||s.workers.some(w=>!validCombat(w)||!validRest(s,w)||!validTraining(s,w))||new Set(s.workers.filter(w=>w.training).map(w=>w.training.buildingId)).size!==s.workers.filter(w=>w.training).length)return null;
+ if(!Array.isArray(s.undeadReserve)||!Number.isInteger(s.undeadSerial)||s.undeadSerial<0||new Set(s.undeadReserve.map(u=>u.id)).size!==s.undeadReserve.length||s.undeadReserve.some(u=>!u.permanentUndead||!['skeleton','warrior'].includes(u.undead)||!s.workers.some(w=>w.id===u.necroOwnerId&&E.necroRank(w)===3)||!Number.isFinite(u.hp)||u.hp<=0||u.hp>u.maxHp||!u.stats||!u.skills)||!validExpedition(s)||s.workers.some(w=>!validCombat(w)||!validRest(s,w)||!validTraining(s,w))||new Set(s.workers.filter(w=>w.training).map(w=>w.training.buildingId)).size!==s.workers.filter(w=>w.training).length)return null;
  if(!s.trees||!FORESTS.every(c=>Number.isInteger(s.trees[key(...c)])&&s.trees[key(...c)]>=0&&s.trees[key(...c)]<=4))return null;
  for(const r of ['metal','ore'])if(!s.nodes?.[r]||!RESOURCE_NODES[r].every(c=>Number.isInteger(s.nodes[r][key(...c)])&&s.nodes[r][key(...c)]>=0&&s.nodes[r][key(...c)]<=(r==='metal'?12:8)))return null;
  if(!s.delivered||!RESOURCE_KEYS.every(k=>Number.isInteger(s.delivered[k])&&s.delivered[k]>=0)||!Number.isInteger(s.serial)||s.serial<1||!Number.isInteger(s.deliveries)||s.deliveries<0||!Number.isFinite(s.clock)||!Array.isArray(s.events))return null;
  return reconcileTraining(s,now);
  }catch{return null}
 }
+

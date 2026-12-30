@@ -1,0 +1,30 @@
+{
+  "generated": "OpenAI ImageGen original Normis Outpost M6 dark magic school 2026-12-30",
+  "originalSha256": "35cba4bcf5e30f86c47c92860a93280eddd90ab40697f18a345205a7b5cd0ea1",
+  "sourceSize": [
+    1312,
+    1199
+  ],
+  "cropRule": "Crop by alpha > 14, max edge 400, WebP quality 80; alpha preserved",
+  "crops": {
+    "dark-school": {
+      "sourceCrop": [
+        91,
+        0,
+        1233,
+        1172
+      ],
+      "outputSize": [
+        390,
+        400
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    }
+  },
+  "outputSha256": {
+    "dark-school.webp": "52ee55a12723eea9ba8292b7ce2a9c7df91d6a9a9e88df93bf3deaf2bc2b4f37"
+  }
+}
