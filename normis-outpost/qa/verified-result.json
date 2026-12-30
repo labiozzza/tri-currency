@@ -1,72 +1,200 @@
 {
   "verified": "2026-12-30",
-  "actualBrowser": "Google Chrome desktop 1440x900 + mobile touchscreen emulation 390x844",
+  "actualBrowser": "Google Chrome desktop 1440x900 and actual mobile touchscreen interaction emulation 390x844",
   "unitTests": {
-    "passed": 17,
-    "total": 17
+    "passed": 21,
+    "total": 21
   },
   "checks": {
-    "initial_m3_art_and_roster": true,
-    "future_schools_locked": true,
-    "school_placement_collision": true,
-    "each_actual_school_built": true,
-    "paid_once_skill_not_early_busy_school": true,
-    "two_real_action_loops": true,
-    "pending_training_reload": true,
-    "offline_wall_clock_completion_no_duplicate_cost": true,
-    "actual_class_names_and_art": true,
-    "next_rank_one_hour_and_cancel_no_refund": true,
-    "mobile_touch_contextual_enrollment": true,
-    "browser_m2_migration": true,
-    "no_page_or_http_errors": true
+    "actual_m3_save_migration": true,
+    "actual_placeable_camp": true,
+    "actual_departure_and_original_engine": true,
+    "real_protected_healer_rescue_unlock": true,
+    "exact_battle_hp_return_no_auto_heal": true,
+    "rescued_healer_slots_preserved": true,
+    "short_food_rest_actual_hp": true,
+    "short_rest_one_actual_spell_slot": true,
+    "long_food_rest_full_hp_slots": true,
+    "rest_and_wounds_saved_reload": true,
+    "new_battle_exact_prior_hp_and_slots": true,
+    "active_battle_cold_offline_restore": true,
+    "mobile_touch_tactical_view": true,
+    "no_page_or_http_errors": true,
+    "mobile_real_tactical_action": true
   },
-  "meleeDistinctCanvasFrames": 6,
-  "rangedDistinctCanvasFrames": 6,
-  "cachedFiles": 51,
+  "battles": [
+    {
+      "kind": "rescue",
+      "result": "victory",
+      "round": 3,
+      "actions": 25,
+      "manualActions": 11,
+      "firstDamage": null,
+      "units": [
+        {
+          "id": "w2",
+          "hp": 43,
+          "maxHp": 43,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "w3",
+          "hp": 41,
+          "maxHp": 41,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "foe-0",
+          "hp": 0,
+          "maxHp": 30,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "foe-1",
+          "hp": 0,
+          "maxHp": 32,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "healer-objective",
+          "hp": 40,
+          "maxHp": 40,
+          "spellSpent": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "patrol",
+      "result": "victory",
+      "round": 5,
+      "actions": 42,
+      "manualActions": 28,
+      "firstDamage": [
+        [
+          "w2",
+          35,
+          43
+        ],
+        [
+          "w3",
+          36,
+          41
+        ],
+        [
+          "healer",
+          40,
+          40
+        ]
+      ],
+      "units": [
+        {
+          "id": "w2",
+          "hp": 43,
+          "maxHp": 43,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "w3",
+          "hp": 4,
+          "maxHp": 41,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "healer",
+          "hp": 40,
+          "maxHp": 40,
+          "spellSpent": [
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "foe-0",
+          "hp": 0,
+          "maxHp": 36,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "foe-1",
+          "hp": 0,
+          "maxHp": 38,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "cachedFiles": 59,
   "errors": [],
   "httpErrors": [],
-  "trainedSkills": {
-    "w1": {
-      "melee": 0,
-      "ranged": 0,
-      "arcane": 0,
-      "defense": 0,
-      "assassin": 0,
-      "support": 0
-    },
-    "w2": {
-      "melee": 1,
-      "ranged": 0,
-      "arcane": 0,
-      "defense": 0,
-      "assassin": 0,
-      "support": 0
-    },
-    "w3": {
-      "melee": 0,
-      "ranged": 1,
-      "arcane": 0,
-      "defense": 0,
-      "assassin": 0,
-      "support": 0
-    },
-    "w4": {
-      "melee": 0,
-      "ranged": 0,
-      "arcane": 0,
-      "defense": 0,
-      "assassin": 0,
-      "support": 0
-    }
-  },
-  "testTimeMethod": "Playwright page.clock only; real-time animation screenshots before deterministic browser-clock advance; no production fast forward",
   "screens": [
-    "01-initial.png",
-    "02-schools.png",
-    "03-melee-school.png",
-    "04-ranged-school.png",
-    "05-graduated.png",
-    "06-mobile.png"
+    "01-camp-built.png",
+    "02-rescue-start.png",
+    "02-rescue-result.png",
+    "03-patrol-before-rest-start.png",
+    "03-patrol-before-rest-damage.png",
+    "03-patrol-before-rest-result.png",
+    "camp-short-w3.png",
+    "camp-short-healer.png",
+    "camp-long-healer.png",
+    "04-new-battle.png",
+    "05-mobile-tactical.png"
   ],
   "complete": true
 }
