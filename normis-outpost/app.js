@@ -2,6 +2,8 @@ import {HERO_ART,heroFrame,drawHero} from './hero-art.js';
 import {createBattleUI} from './battle-ui.js';
 import {E,canDeploy,slotStatus,QUESTS} from './expedition.js';
 import {MAP,TYPES,RESOURCE_KEYS,footprint,key,coords,occupied,validatePlacement,place,newState,loadState,advance,storageCapacity,phaseLabel,MOVEMENT_PHASES,RESOURCE_NODES,RESOURCE_NAMES,PHASE_SECONDS,setAssignment,trainingOffer,startTraining,cancelTraining,classFor,totalLevel,SKILL_NAMES,SCHOOL_SKILLS,SCHOOL_BY_TYPE,TRAINING_DURATIONS,launchExpedition,returnFromBattle,restOffer,startRest,REST_RULES,schoolUnlocked,GUILD_SPELLS,LIGHT_SPELLS,DARK_SPELLS,dialogueChoice,heroDef,personName,recruitOffer,recruitHero,guardOffer,guardRoster,setGuard,botCandidates,attackOffer,launchRaid,chooseFate} from './core.js';
+// New module can briefly arrive under a legacy cached HTML shell during a PWA upgrade.
+if(!document.getElementById('raidShortcut')){const u=new URL(location.href);if(u.searchParams.get('shellUpgrade')!=='m8-v4'){u.searchParams.set('shellUpgrade','m8-v4');location.replace(u)}else{const status=document.getElementById('saveState');if(status)status.textContent='Обновите страницу игры';}}else{
 const $=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d'),SAVE='normis.outpost.m1.v1';
 let state=newState(),storageOK=true;
 try{const raw=localStorage.getItem(SAVE),saved=loadState(raw);if(saved)state=saved;else if(raw){localStorage.setItem(SAVE+'.corrupt-backup',raw);state.events.unshift('Предыдущее сохранение повреждено; резервная копия оставлена.');}}
@@ -183,3 +185,5 @@ info();persist();requestAnimationFrame(loop);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{$('connection').textContent='Кэш недоступен'});
 if(new URLSearchParams(location.search).has('qa'))window.__normisOutpostQA={snapshot:()=>JSON.parse(JSON.stringify(state)),cellPoint:(q,r)=>{const b=canvas.getBoundingClientRect(),p=point(q,r);return[b.left+mapTransform.dx+p[0]*mapTransform.scale,b.top+mapTransform.dy+p[1]*mapTransform.scale]},getPlacement:()=>({active,rotation,selected,valid:!!(active&&selected&&validatePlacement(state,active,selected.q,selected.r,rotation).ok)}),validSites:(type,rotation=0)=>MAP.filter(t=>validatePlacement(state,type,t.q,t.r,rotation).ok).map(t=>[t.q,t.r]),workerPoint:id=>{const w=state.workers.find(w=>w.id===id);const b=canvas.getBoundingClientRect(),p=workerRenderPos(w);return[b.left+mapTransform.dx+p[0]*mapTransform.scale,b.top+mapTransform.dy+p[1]*mapTransform.scale]},trainingOffer:(id,bid,spell)=>trainingOffer(state,id,bid,spell),battlePoint:(q,r)=>battleUI.point(q,r),battleHint:()=>battleUI.suggested(),battleInfo:()=>battleUI.info(),battleBusy:()=>battleUI.busy(),guardRoster:()=>guardRoster(state),heroOffer:bid=>recruitOffer(state,bid),assetFail:()=>assetFail};
 
+
+}
