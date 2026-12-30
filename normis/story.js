@@ -1,3 +1,4 @@
+import * as A2 from './act2.js?asset=4de7e72af5f3615474ede2c8c111cfae6fa9e16919b52105c82933cfd9ef4cab';
 export const STORY_SCHEMA=1;
 export const STORY_ACTS=Object.freeze({
  1:{title:'Акт I. Ворота королевства',cap:2,locations:[
@@ -30,7 +31,7 @@ export const GOALS={
  buff:['Благословение','На ходу послушника откройте книгу заклинаний и примените «Благословение» к союзнику. Нажмите союзника, чтобы увидеть эффект.']
 };
 export const storyAct=state=>STORY_ACTS[state.story?.act]||STORY_ACTS[1];
-export const storyNode=state=>storyAct(state).locations[state.story?.node??0]||null;
+export const storyNode=state=>state.story?.act===2?A2.currentBattle(state):storyAct(state).locations[state.story?.node??0]||null;
 const capXP=s=>storyAct(s).cap*100;
 export function enforceStoryCap(state){
  if(!state.story||state.story.schema!==STORY_SCHEMA)return;
@@ -68,6 +69,7 @@ function storyFormation(state,E,ids){
  if(!ids)return;state.team=ids.filter(id=>state.roster.some(u=>u.id===id&&!u.dead&&!u.training));E.migrateHeroes(state)
 }
 export function beginStoryNode(state,E,rng=Math.random){
+ if(state.story?.act===2)return A2.beginAct2Battle(state,E,rng);
  const st=state.story,node=storyNode(state);if(!st?.heroId||st.finished||!node||node.nonCombat||state.battle||state.leaderId!=='hero-'+st.heroId)return null;
  enforceStoryCap(state);
  if(!node.prologue){storyFormation(state,E,node.party);E.restoreSpellSlots(state);}
@@ -106,6 +108,7 @@ export function storyBattleResult(state){
  const missing=node.goals.filter(k=>!b.storyEvents?.[k]);return {success:b.result==='victory'&&!missing.length,missing,result:b.result}
 }
 export function finishStoryNode(state,E){
+ if(state.story?.act===2){const next=A2.finishAct2Battle(state,E);if(next)enforceStoryCap(next);return next}
  const b=state.battle,node=storyNode(state),out=storyBattleResult(state);if(!out||b.phase!=='done'||!b.storyCheckpoint)return null;
  const checkpoint=b.storyCheckpoint,attempts={...state.story.attempts},events={...b.storyEvents};
  if(!out.success&&node.training){
