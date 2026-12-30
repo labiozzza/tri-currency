@@ -143,14 +143,20 @@ export function setAssignment(s,id,a){
  if(!w.cargo)settle(w);
  notice(s,'Рабочий #'+id.slice(1)+' — '+({auto:'авто',build:'строительство',idle:'без работы',...RESOURCE_NAMES}[a])+'.');return true;
 }
+const isHerbalist=w=>E.vectorKey(w)==='000011';
+function herbalismRoute(s,w,b,school){return !!w&&!!b&&s.quest.healerRescued&&s.quest.banditsDefeated&&w.id!=='healer'&&!w.guildSpells?.length&&((school==='assassin'&&b.type==='rogue-school'&&E.vectorKey(w)==='000001')||(school==='support'&&b.type==='light-school'&&E.vectorKey(w)==='000010'))}
 export function trainingOffer(s,id,bid,spellId=null){
- const w=s.workers.find(w=>w.id===id),b=s.buildings.find(b=>b.id===bid),defense=spellId==='defense'&&b?.type==='ristalishche',school=defense?'defense':b&&SCHOOL_BY_TYPE[b.type];
- if(defense)spellId=null;
+ const w=s.workers.find(w=>w.id===id),b=s.buildings.find(b=>b.id===bid),defense=spellId==='defense'&&b?.type==='ristalishche',herbalism=spellId==='herbalism',school=defense?'defense':b&&SCHOOL_BY_TYPE[b.type];
+ if(defense||herbalism)spellId=null;
  if(!w||!b||!school||!b.finished||!schoolUnlocked(s,b.type))return {ok:false,reason:'Школа ещё не построена или закрыта'};
  const level=totalLevel(w)+1,rank=(w.skills[school]||0)+1;
  if(heroDef(w))return {ok:false,reason:'Герой имеет собственный путь и навыки'};if(w.guard)return {ok:false,reason:'Боец назначен в охрану'};if(w.id==='healer'&&school!=='support')return {ok:false,reason:'Целитель — наставник света'};if(w.training)return {ok:false,reason:'Уже учится'};if(w.rest||w.combat.hp<=0||['toExpedition','expeditionWait','deployed','toReturn'].includes(w.phase))return {ok:false,reason:'Сейчас недоступен'};
  let offer;
- if(spellId){
+ if(herbalism){
+  if(!herbalismRoute(s,w,b,school))return{ok:false,reason:'Серый путь доступен только ученику I ранга Света или Тени без гильдейских заклинаний, после спасения целителя и победы над шайкой'};
+  offer={kind:'skill',school,rank:1,level:2,herbalism:true,cost:trainingCost('support',2),duration:TRAINING_DURATIONS[2],skill:'Травничество · серый путь',nextClass:'Травник'};
+ }else if(isHerbalist(w))return{ok:false,reason:'Травник — завершённый нейтральный путь. Гильдейские заклинания ему недоступны.'};
+ else if(spellId){
   const spec=GUILD_SPELLS[spellId];if(!spec||spec.school!==school)return{ok:false,reason:'Эта школа не учит такому заклинанию'};
   const eligible=E.guildEligibility({...w,dead:false},spellId);if(!eligible.ok)return eligible;if(E.guildLearned(w,spellId))return{ok:false,reason:'Заклинание уже известно'};
   offer={kind:'spell',school,spellId,cost:spellCost(spellId),duration:TRAINING_DURATIONS[spec.level],skill:spec.name,nextClass:classFor(w).name,circle:spec.level};
@@ -174,7 +180,7 @@ export function startTraining(s,id,bid,spellId=null){
  if(!go(s,w,'toTraining',b))return {ok:false,reason:'Нет пути'};
  for(const [k,v] of Object.entries(o.cost))s.resources[k]-=v;
  w.jobId=bid;w.nodeKey=null;w.treeKey=null;
- w.training={kind:o.kind,school:o.school,...(o.kind==='spell'?{spellId:o.spellId,circle:o.circle}:{rank:o.rank,level:o.level}),buildingId:bid,cost:o.cost,duration:o.duration,startMs:null,finishMs:null};
+ w.training={kind:o.kind,school:o.school,...(o.kind==='spell'?{spellId:o.spellId,circle:o.circle}:{rank:o.rank,level:o.level,...(o.herbalism?{herbalism:true}:{})}),buildingId:bid,cost:o.cost,duration:o.duration,startMs:null,finishMs:null};
  notice(s,'Рабочий #'+id.slice(1)+' записан: '+o.skill+'.');return {ok:true};
 }
 export function cancelTraining(s,id){const w=s.workers.find(w=>w.id===id);if(!w?.training)return false;w.training=null;settle(w);notice(s,'Обучение #'+id.slice(1)+' отменено. Ресурсы не возвращаются.');return true}
@@ -297,14 +303,14 @@ function migrateM1(s){
 function migrate(s){s=migrateM1(s);if(s?.version===2)s={...s,version:3,wallMs:0,workers:s.workers.map(w=>({...w,skills:emptySkills(),training:null}))};if(s?.version===3)s={...s,version:4,quest:newQuest(),expedition:null,workers:s.workers.map(w=>ensureCombat({...w,rest:null,combat:null}))};if(s?.version===4)s={...s,version:5,quest:{banditDisclosed:false,banditsDefeated:false,necroDisclosed:false,...s.quest},workers:s.workers.map(w=>({...w,guildSpells:[],training:w.training?{kind:'skill',...w.training}:null}))};if(s?.version===5)s={...s,version:6,undeadReserve:[],undeadSerial:0,quest:{necroDefeated:false,...s.quest}};if(s?.version===6)s={...s,version:7};if(s?.version===7)s={...s,version:8,pvp:newPvp()};return s}
 function validTraining(s,w){
  const def=heroDef(w);if(w.heroId||w.immortal)return !!def&&w.immortal===true&&w.assignment==='idle'&&!w.training&&w.guildSpells?.length===0&&Object.keys(E.emptySkills()).every(k=>w.skills[k]===E.vectorSkills(def.key)[k])&&s.buildings.some(b=>b.finished&&TYPES[b.type]?.hero===def.heroId);
- if(!w.skills||Object.keys(w.skills).length!==Object.keys(SKILL_NAMES).length||Object.keys(SKILL_NAMES).some(k=>!Number.isInteger(w.skills[k])||w.skills[k]<0||w.skills[k]>3)||w.skills.support&&(w.skills.assassin||w.skills.arcane)||w.skills.arcane&&!s.quest.necroDefeated||totalLevel(w)>6||w.skills.support&&!s.quest.healerRescued||w.skills.assassin&&!s.quest.banditsDefeated)return false;
- if(!Array.isArray(w.guildSpells)||new Set(w.guildSpells).size!==w.guildSpells.length||w.guildSpells.some(id=>!GUILD_SPELLS[id]||!E.guildEligibility({...w,training:null},id).ok))return false;
+ if(!w.skills||Object.keys(w.skills).length!==Object.keys(SKILL_NAMES).length||Object.keys(SKILL_NAMES).some(k=>!Number.isInteger(w.skills[k])||w.skills[k]<0||w.skills[k]>3)||w.skills.support&&(w.skills.assassin||w.skills.arcane)&&!isHerbalist(w)||w.skills.arcane&&!s.quest.necroDefeated||totalLevel(w)>6||w.skills.support&&!s.quest.healerRescued||w.skills.assassin&&!s.quest.banditsDefeated)return false;
+ if(!Array.isArray(w.guildSpells)||isHerbalist(w)&&w.guildSpells.length||new Set(w.guildSpells).size!==w.guildSpells.length||w.guildSpells.some(id=>!GUILD_SPELLS[id]||!E.guildEligibility({...w,training:null},id).ok))return false;
  const t=w.training;if(!t)return !['training','toTraining'].includes(w.phase);
  const b=s.buildings.find(b=>b.id===t.buildingId);
  if(!b?.finished||!schoolUnlocked(s,b.type)||(SCHOOL_BY_TYPE[b.type]!==t.school&&!(b.type==='ristalishche'&&t.school==='defense'))||w.cargo||w.jobId!==b.id||!t.cost)return false;
  let expected,duration;
  if(t.kind==='spell'){const spec=GUILD_SPELLS[t.spellId];if(!spec||t.school!==spec.school||E.guildLearned(w,t.spellId)||!E.guildEligibility({...w,training:null},t.spellId).ok||t.circle!==spec.level)return false;expected=spellCost(t.spellId);duration=TRAINING_DURATIONS[spec.level]}
- else if(t.kind==='skill'){if(t.level!==totalLevel(w)+1||t.rank!==w.skills[t.school]+1||t.rank>3||t.level>6||t.school==='support'&&(w.skills.assassin||w.skills.arcane)||['assassin','arcane'].includes(t.school)&&w.skills.support)return false;expected=trainingCost(t.school,t.level);duration=TRAINING_DURATIONS[t.level]}
+ else if(t.kind==='skill'){if(t.herbalism===true){if(!herbalismRoute(s,w,b,t.school)||t.level!==2||t.rank!==1)return false;expected=trainingCost('support',2);duration=TRAINING_DURATIONS[2]}else{if(t.herbalism!==undefined||isHerbalist(w)||t.level!==totalLevel(w)+1||t.rank!==w.skills[t.school]+1||t.rank>3||t.level>6||t.school==='support'&&(w.skills.assassin||w.skills.arcane)||['assassin','arcane'].includes(t.school)&&w.skills.support)return false;expected=trainingCost(t.school,t.level);duration=TRAINING_DURATIONS[t.level]}}
  else return false;
  if(t.duration!==duration||Object.keys(t.cost).length!==Object.keys(expected).length||Object.entries(expected).some(([k,v])=>t.cost[k]!==v))return false;
  if(w.phase==='toTraining')return t.startMs===null&&t.finishMs===null;

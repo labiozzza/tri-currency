@@ -80,3 +80,26 @@ test('defense is an explicit Ristalishche course with unchanged training clock, 
  const saved=loadState(JSON.stringify(s),now);assert(saved);assert.equal(E.vectorKey(saved.workers[1]),'020100');assert(!('xp' in w));
  assert(!trainingOffer(s,w.id,b.id,'defense').ok);
 });
+
+test('neutral herbalism is explicitly gated to exact 000011, both quest victories and no guild spells; preserves old restrictions',()=>{
+ const s=unlocked();assert(dialogueChoice(s,'ask-bandits'));const w=s.workers[3];w.skills.support=1;ensureCombat(w);
+ assert(launchExpedition(s,['w2','w3',w.id],'bandits').ok);
+ for(let i=0;i<1000&&s.expedition.status!=='battle';i++)advance(s,.05);
+ const b=s.expedition.battle;for(let i=0;i<1200&&b.phase!=='done';i++){const u=currentUnit(s),h=suggestedAction(s);if(u.side===0){if(!performBattle(s,h.action,h.path||h.target))performBattle(s,'end')}else stepBattleAI(s)}
+ assert.equal(b.result,'victory');returnFromBattle(s);step(s,15);s.resources={wood:100,food:100,metal:100,ore:20};
+ const rogue=add(s,'rogue-school'),light=add(s,'light-school');step(s,35);assert(rogue.finished&&light.finished);
+ const h=s.workers.find(x=>x.id==='healer');assert(!trainingOffer(s,h.id,rogue.id,'herbalism').ok);assert(!trainingOffer(s,w.id,rogue.id).ok);
+ w.guildSpells=['guild-grace'];assert(!trainingOffer(s,w.id,rogue.id,'herbalism').ok);w.guildSpells=[];
+ assert(!trainingOffer(s,'w2',rogue.id,'herbalism').ok);const held=s.quest.banditsDefeated;s.quest.banditsDefeated=false;assert(!trainingOffer(s,w.id,rogue.id,'herbalism').ok);s.quest.banditsDefeated=held;
+ const o=trainingOffer(s,w.id,rogue.id,'herbalism');assert(o.ok&&o.herbalism&&o.duration===3600000&&o.nextClass==='Травник');const before={...s.resources};assert(startTraining(s,w.id,rogue.id,'herbalism').ok);
+ for(const [k,n] of Object.entries(o.cost))assert.equal(s.resources[k],before[k]-n);
+ arrive(s,w.id,s.wallMs+10000);const t=w.training;assert(t.herbalism&&t.rank===1&&t.level===2);const validRaw=JSON.stringify(s);assert(loadState(validRaw,s.wallMs));
+ const corrupt=JSON.parse(validRaw);corrupt.workers.find(x=>x.id===w.id).training.herbalism=false;assert.equal(loadState(JSON.stringify(corrupt),s.wallMs),null);
+ const end=t.finishMs;reconcileTraining(s,end);assert.equal(E.vectorKey(w),'000011');assert.equal(classFor(w).alignment,'grey');assert.equal(E.guildAffinity(w),null);assert(!E.guildEligibility(w,'guild-grace').ok);assert(!E.guildEligibility(w,'guild-dread').ok);
+ assert(loadState(JSON.stringify(s),s.wallMs));assert(!trainingOffer(s,w.id,light.id).ok&&!trainingOffer(s,w.id,rogue.id).ok&&!trainingOffer(s,w.id,light.id,'guild-grace').ok);
+ const wrong=structuredClone(s);wrong.workers.find(x=>x.id===w.id).skills.support=2;assert.equal(loadState(JSON.stringify(wrong),s.wallMs),null);
+ const forged=structuredClone(s);forged.workers.find(x=>x.id===w.id).guildSpells=['guild-grace'];assert.equal(loadState(JSON.stringify(forged),s.wallMs),null);
+ // Reverse route: a Scout may take the exact same neutral course at the Light School.
+ const scout=s.workers[0];s.resources={wood:100,food:100,metal:100,ore:20};assert(startTraining(s,scout.id,rogue.id).ok);arrive(s,scout.id,s.wallMs+10000);reconcileTraining(s,scout.training.finishMs);assert.equal(E.vectorKey(scout),'000010');assert(!trainingOffer(s,scout.id,light.id).ok);assert(trainingOffer(s,scout.id,light.id,'herbalism').ok);
+ assert(startTraining(s,scout.id,light.id,'herbalism').ok);arrive(s,scout.id,s.wallMs+10000);reconcileTraining(s,scout.training.finishMs);assert.equal(E.vectorKey(scout),'000011');assert(loadState(JSON.stringify(s),s.wallMs));
+});
