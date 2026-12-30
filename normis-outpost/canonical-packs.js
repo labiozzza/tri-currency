@@ -3,7 +3,7 @@
  * Load only classes encountered in settlement/combat; offline fallback remains.
  */
 import * as E from './tactics-engine.js';
-const CATALOG_SHA='583267aad7a1bc5fafe4565f44b92d1573e80d515dfb59323a666a6b340dabaa';
+const CATALOG_SHA='0e18eeaec07fdbd5b5ba3d56457b15019154e368c6f13ba8f446648f91c14d1b';
 const hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const digest=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),n=>n.toString(16).padStart(2,'0')).join('');
 const scope=new URL('../normis/',location.href).href.replace(/\?.*$/,'');
@@ -70,7 +70,7 @@ export function createCanonicalPacks(){
  }
  function draw(ctx,f,x,y,D,face=1,alpha=1){if(!f)return false;ctx.save();ctx.translate(x,y);ctx.scale(face,1);ctx.globalAlpha=alpha;ctx.drawImage(f.im,f.sx,f.sy,256,256,-D/2,-D*212/256,D,D);ctx.restore();const id=f.key+':'+f.role+':'+face;draws.set(id,(draws.get(id)||0)+1);return true}
  function bufferFor(e,kind,v){const id=e.descriptor.sha256+':'+kind;let b=audioBuffers.get(id);if(b)return Promise.resolve(b);let job=audioJobs.get(id);if(!job){job=bytes(e,v.file).then(x=>audio.decodeAudioData(x)).then(x=>{audioBuffers.set(id,x);while(audioBuffers.size>80)audioBuffers.delete(audioBuffers.keys().next().value);return x}).finally(()=>audioJobs.delete(id));audioJobs.set(id,job)}return job}
- function warmAudio(e){if(!audio||!sound)return;for(const [kind,v] of Object.entries(e.manifest.sounds))if(/(Overhead|Lunge|Shot|Throw|Guard|Step|Effort|MeleeImpact|ArrowImpact|Dodge|Duck|Parry|Hurt|Fall|Heal|Cleanse|Bless|Ward|Focus|Haste)$/.test(kind))bufferFor(e,kind,v).catch(()=>{})}
+ function warmAudio(e){if(!audio||!sound)return;for(const [kind,v] of Object.entries(e.manifest.sounds))if(/(Overhead|Lunge|Shot|Throw|Guard|Step|Effort|MeleeImpact|ArrowImpact|Dodge|Duck|Parry|Hurt|Fall|Heal|Cleanse|Bless|Ward|Focus|Haste|Curse|Frailty)$/.test(kind))bufferFor(e,kind,v).catch(()=>{})}
  function unlock(){if(!sound)return;try{if(!audio){audio=new AudioContext();for(const e of entries.values())warmAudio(e)}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}}
  function setSound(x){sound=!!x;try{localStorage.setItem('normis.outpost.classSound',sound?'on':'off')}catch{}if(sound)unlock();return sound}
  async function cue(u,suffix){const k=unitKey(u);if(!k||!sound||!audio)return false;const e=entries.get(k);if(!e)return false;const pair=Object.entries(e.manifest.sounds).find(([name])=>name.endsWith(suffix))||(suffix==='BoltImpact'?Object.entries(e.manifest.sounds).find(([name])=>name.endsWith('ArrowImpact')):null);if(!pair)return false;const [kind,v]=pair,start=performance.now();
