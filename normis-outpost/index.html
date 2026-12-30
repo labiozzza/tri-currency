@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#211c16"><title>Normis · Аванпост</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"></head>
 <body>
-<header class="top"><div class="brand"><span class="crest">N</span><div><div class="eyebrow">NORMIS • АЛХИМИЯ НАВЫКОВ</div><h1>Лесной аванпост</h1></div></div><div class="status"><span id="connection">Онлайн</span><span id="saveState">Сохранение…</span></div></header>
+<header class="top"><div class="brand"><span class="crest">N</span><div><div class="eyebrow">NORMIS • АЛХИМИЯ НАВЫКОВ</div><h1>Лесной аванпост</h1></div></div><div class="status"><button id="classSound" class="plain" aria-pressed="true">🔊 Звук</button><span id="connection">Онлайн</span><span id="saveState">Сохранение…</span></div></header>
 <div class="resources" aria-label="Ресурсы поселения"><div><img src="assets/logs.webp" alt=""><span>Дерево</span><b id="wood">45</b><small id="woodCap">/ 120</small></div><div><img src="assets/harvest.webp" alt=""><span>Еда</span><b id="food">30</b><small id="foodCap">/ 75</small></div><div><img src="assets/metalnode.webp" alt=""><span>Металл</span><b id="metal">18</b><small id="metalCap">/ 60</small></div><div><img src="assets/orenode.webp" alt=""><span>Магическая руда</span><b id="ore">2</b><small id="oreCap">/ 22</small></div></div>
 <button id="raidShortcut" class="raid-shortcut" aria-label="Открыть рейтинг и журнал набегов">Рейтинг 100 · Честь 0 · Локальные боты</button>
 <main>
@@ -17,7 +17,7 @@
 </main><footer>Локальная сборка · Экономика поселения · Сохранение на устройстве. При закрытии добыча на паузе, обучение идёт по реальному времени.</footer>
 <section id="battleOverlay" hidden><header class="battle-top"><div><span class="eyebrow">НОРМИС · ТАКТИЧЕСКИЙ БОЙ</span><h2 id="battleTitle"></h2></div><div><b id="battleRound"></b><p id="battleTurn"></p></div></header><canvas id="battleMap"></canvas><div class="battle-controls"><button data-battle-act="move">Движение</button><button data-battle-act="melee">Удар</button><button data-battle-act="shot">Выстрел</button><button data-battle-act="throw">Бросок</button><button data-battle-act="heal">Лечение</button><button data-battle-act="cleanse">Очищение</button><button data-battle-act="guard">Защита</button><button data-battle-act="end" class="gold">Конец хода</button><button id="battleReturn" class="gold" hidden>Вернуться в аванпост</button></div><div id="battleSpells" class="battle-controls"></div><div id="battleHint"></div><div id="battleRoster"></div><pre id="battleLog"></pre></section><script type="module">
 // Do not execute an old cached module against a new document during an installed PWA upgrade.
-const release='normis-outpost-m8-v4';
+const release='normis-outpost-classes-release-1';
 const status=document.getElementById('saveState');
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function workerVersion(worker){return new Promise(resolve=>{if(!worker){resolve(null);return}const channel=new MessageChannel();let finished=false;const done=value=>{if(finished)return;finished=true;clearTimeout(timer);channel.port1.close();resolve(value)};const timer=setTimeout(()=>done(null),650);channel.port1.onmessage=e=>done(e.data?.version||null);try{worker.postMessage({type:'normis-outpost-version'},[channel.port2])}catch{done(null)}})}
@@ -32,7 +32,7 @@ async function boot(){
    if(await workerVersion(navigator.serviceWorker.controller)!==release){status.textContent='Обновление не завершено';const retry=document.createElement('button');retry.textContent='Повторить';retry.onclick=()=>location.reload();status.after(retry);return}
   }
  }
- await import('./app.js?release=m8-v4');
+ await import('./app.js?release=classes-release-1');
 }
 boot().catch(()=>{status.textContent='Не удалось открыть игру';const retry=document.createElement('button');retry.textContent='Повторить';retry.onclick=()=>location.reload();status.after(retry)});
 </script></body></html>

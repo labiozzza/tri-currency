@@ -75,7 +75,7 @@ export const JOB_TYPES={wood:'sawmill',food:'farm',metal:'metalmine',ore:'oremin
 export const storageCapacity=(s,k='wood')=>STORAGE[k]+s.buildings.filter(b=>b.type==='depot'&&b.finished).reduce((n,b)=>n+(k==='wood'?45:k==='food'?30:k==='metal'?25:10),0);
 export const capacities=s=>Object.fromEntries(RESOURCE_KEYS.map(k=>[k,storageCapacity(s,k)]));
 export const SKILL_NAMES={melee:'Ближний бой',ranged:'Дальний бой',arcane:'Тёмная магия',defense:'Защита',assassin:'Воровские приёмы',support:'Светлая магия'};
-export const SCHOOL_SKILLS=Object.fromEntries(E.TREES.filter(t=>['melee','ranged','support','assassin','arcane'].includes(t.id)).map(t=>[t.id,t.skills.map(x=>x[0])]));
+export const SCHOOL_SKILLS=Object.fromEntries(E.TREES.filter(t=>['melee','ranged','support','assassin','arcane','defense'].includes(t.id)).map(t=>[t.id,t.skills.map(x=>x[0])]));
 export const LIGHT_SPELLS=Object.fromEntries(Object.entries(E.GUILD_SPELLS).filter(([,v])=>v.affinity==='light'));
 export const DARK_SPELLS=Object.fromEntries(Object.entries(E.GUILD_SPELLS).filter(([,v])=>v.affinity==='dark'));
 export const GUILD_SPELLS={...LIGHT_SPELLS,...DARK_SPELLS};
@@ -86,6 +86,7 @@ export const totalLevel=w=>Object.values(w.skills||{}).reduce((a,b)=>a+b,0);
 export function classFor(w){return {name:E.classTitle(w),family:E.family(w),level:totalLevel(w),alignment:E.alignment(w)}}
 export function trainingCost(school,level){
  if(school==='support'||school==='arcane')return{wood:[0,2,4,6,9,12,16][level],food:[0,4,8,14,20,32,46][level],ore:[0,1,1,2,3,4,6][level]};
+ if(school==='defense')return{wood:[0,3,5,8,12,16,22][level],food:[0,5,9,15,22,35,50][level],metal:[0,2,3,5,8,12,18][level]};
  if(school==='assassin')return{wood:[0,4,6,9,12,16,22][level],food:[0,5,9,15,22,35,50][level],metal:[0,1,2,4,6,10,14][level]};
  return {wood:(school==='melee'?[0,3,5,8,12,16,22]:[0,5,7,10,14,18,24])[level],food:[0,5,9,15,22,35,50][level],metal:(school==='melee'?[0,2,3,5,8,12,18]:[0,1,3,4,6,10,14])[level]};
 }
@@ -143,7 +144,8 @@ export function setAssignment(s,id,a){
  notice(s,'Рабочий #'+id.slice(1)+' — '+({auto:'авто',build:'строительство',idle:'без работы',...RESOURCE_NAMES}[a])+'.');return true;
 }
 export function trainingOffer(s,id,bid,spellId=null){
- const w=s.workers.find(w=>w.id===id),b=s.buildings.find(b=>b.id===bid),school=b&&SCHOOL_BY_TYPE[b.type];
+ const w=s.workers.find(w=>w.id===id),b=s.buildings.find(b=>b.id===bid),defense=spellId==='defense'&&b?.type==='ristalishche',school=defense?'defense':b&&SCHOOL_BY_TYPE[b.type];
+ if(defense)spellId=null;
  if(!w||!b||!school||!b.finished||!schoolUnlocked(s,b.type))return {ok:false,reason:'Школа ещё не построена или закрыта'};
  const level=totalLevel(w)+1,rank=(w.skills[school]||0)+1;
  if(heroDef(w))return {ok:false,reason:'Герой имеет собственный путь и навыки'};if(w.guard)return {ok:false,reason:'Боец назначен в охрану'};if(w.id==='healer'&&school!=='support')return {ok:false,reason:'Целитель — наставник света'};if(w.training)return {ok:false,reason:'Уже учится'};if(w.rest||w.combat.hp<=0||['toExpedition','expeditionWait','deployed','toReturn'].includes(w.phase))return {ok:false,reason:'Сейчас недоступен'};
@@ -295,11 +297,11 @@ function migrateM1(s){
 function migrate(s){s=migrateM1(s);if(s?.version===2)s={...s,version:3,wallMs:0,workers:s.workers.map(w=>({...w,skills:emptySkills(),training:null}))};if(s?.version===3)s={...s,version:4,quest:newQuest(),expedition:null,workers:s.workers.map(w=>ensureCombat({...w,rest:null,combat:null}))};if(s?.version===4)s={...s,version:5,quest:{banditDisclosed:false,banditsDefeated:false,necroDisclosed:false,...s.quest},workers:s.workers.map(w=>({...w,guildSpells:[],training:w.training?{kind:'skill',...w.training}:null}))};if(s?.version===5)s={...s,version:6,undeadReserve:[],undeadSerial:0,quest:{necroDefeated:false,...s.quest}};if(s?.version===6)s={...s,version:7};if(s?.version===7)s={...s,version:8,pvp:newPvp()};return s}
 function validTraining(s,w){
  const def=heroDef(w);if(w.heroId||w.immortal)return !!def&&w.immortal===true&&w.assignment==='idle'&&!w.training&&w.guildSpells?.length===0&&Object.keys(E.emptySkills()).every(k=>w.skills[k]===E.vectorSkills(def.key)[k])&&s.buildings.some(b=>b.finished&&TYPES[b.type]?.hero===def.heroId);
- if(!w.skills||Object.keys(w.skills).length!==Object.keys(SKILL_NAMES).length||Object.keys(SKILL_NAMES).some(k=>!Number.isInteger(w.skills[k])||w.skills[k]<0||w.skills[k]>3)||w.skills.defense||w.skills.support&&(w.skills.assassin||w.skills.arcane)||w.skills.arcane&&!s.quest.necroDefeated||totalLevel(w)>6||w.skills.support&&!s.quest.healerRescued||w.skills.assassin&&!s.quest.banditsDefeated)return false;
+ if(!w.skills||Object.keys(w.skills).length!==Object.keys(SKILL_NAMES).length||Object.keys(SKILL_NAMES).some(k=>!Number.isInteger(w.skills[k])||w.skills[k]<0||w.skills[k]>3)||w.skills.support&&(w.skills.assassin||w.skills.arcane)||w.skills.arcane&&!s.quest.necroDefeated||totalLevel(w)>6||w.skills.support&&!s.quest.healerRescued||w.skills.assassin&&!s.quest.banditsDefeated)return false;
  if(!Array.isArray(w.guildSpells)||new Set(w.guildSpells).size!==w.guildSpells.length||w.guildSpells.some(id=>!GUILD_SPELLS[id]||!E.guildEligibility({...w,training:null},id).ok))return false;
  const t=w.training;if(!t)return !['training','toTraining'].includes(w.phase);
  const b=s.buildings.find(b=>b.id===t.buildingId);
- if(!b?.finished||!schoolUnlocked(s,b.type)||SCHOOL_BY_TYPE[b.type]!==t.school||w.cargo||w.jobId!==b.id||!t.cost)return false;
+ if(!b?.finished||!schoolUnlocked(s,b.type)||(SCHOOL_BY_TYPE[b.type]!==t.school&&!(b.type==='ristalishche'&&t.school==='defense'))||w.cargo||w.jobId!==b.id||!t.cost)return false;
  let expected,duration;
  if(t.kind==='spell'){const spec=GUILD_SPELLS[t.spellId];if(!spec||t.school!==spec.school||E.guildLearned(w,t.spellId)||!E.guildEligibility({...w,training:null},t.spellId).ok||t.circle!==spec.level)return false;expected=spellCost(t.spellId);duration=TRAINING_DURATIONS[spec.level]}
  else if(t.kind==='skill'){if(t.level!==totalLevel(w)+1||t.rank!==w.skills[t.school]+1||t.rank>3||t.level>6||t.school==='support'&&(w.skills.assassin||w.skills.arcane)||['assassin','arcane'].includes(t.school)&&w.skills.support)return false;expected=trainingCost(t.school,t.level);duration=TRAINING_DURATIONS[t.level]}

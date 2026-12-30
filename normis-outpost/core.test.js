@@ -67,3 +67,16 @@ test('actual automatic defense uses assigned guards only, AI controls both sides
 test('undefended attack after warning is bounded honest loss; future timer bounded, no backlog or duplicate on reload',()=>{const s=newState(),now=Date.now();s.wallMs=now;s.pvp=newPvp(now);s.pvp.nextRaidMs=now-RAID_INTERVAL*10;const before={...s.resources};assert(tickRaidClock(s,now));assert(!tickRaidClock(s,now));assert(!incomingDefense(s));s.wallMs+=RAID_WARNING;assert(incomingDefense(s));assert(!s.expedition);const r=s.pvp.reports[0];assert.equal(r.outcome,'defeat');assert.equal(r.actions,0);assert(r.delta<0);assert(!s.pvp.incoming);assert.equal(s.pvp.nextRaidMs,s.wallMs+RAID_INTERVAL);for(const [k,v] of Object.entries(r.transfer))assert.equal(s.resources[k],before[k]+v);assert(!incomingDefense(s));const loaded=loadState(JSON.stringify(s),s.wallMs);assert(loaded);assert(!incomingDefense(loaded));assert.equal(loaded.pvp.reports.length,1);assert.equal(loaded.pvp.rating,s.pvp.rating)});
 
 test('unavailable save pauses raid clock and never changes rating or resources',()=>{const s=newState(),now=Date.now();s.pvp.nextRaidMs=now-1000;s.wallMs=now;const before=JSON.stringify(s.pvp);advance(s,.05,now+100000,false);assert.equal(JSON.stringify(s.pvp),before);assert(!s.expedition)});
+test('defense is an explicit Ristalishche course with unchanged training clock, canonical shield crossbow vector and save validation',()=>{
+ const {s,a,b}=schoolState(),w=s.workers[1];let now=baseTime+50000;
+ for(const [building,choice,rank] of [[b,null,1],[b,null,2],[a,'defense',1]]){
+  s.resources={wood:100,food:100,metal:100,ore:20};const before={...s.resources};
+  const o=trainingOffer(s,w.id,building.id,choice);assert(o.ok);assert.equal(o.rank,rank);assert.equal(o.school,choice==='defense'?'defense':'ranged');
+  assert(startTraining(s,w.id,building.id,choice).ok);assert.equal(w.phase,'toTraining');assert(!trainingOffer(s,s.workers[2].id,building.id,choice).ok);
+  for(const[k,n]of Object.entries(o.cost))assert.equal(s.resources[k],before[k]-n);
+  arrive(s,w.id,now);const t=w.training;assert(loadState(JSON.stringify(s),t.finishMs-1));reconcileTraining(s,t.finishMs);now=t.finishMs+10000;
+ }
+ assert.equal(classFor(w).name,'Щитовой арбалетчик');assert.equal(E.vectorKey(w),'020100');assert.equal(w.skills.defense,1);assert.equal(w.skills.ranged,2);
+ const saved=loadState(JSON.stringify(s),now);assert(saved);assert.equal(E.vectorKey(saved.workers[1]),'020100');assert(!('xp' in w));
+ assert(!trainingOffer(s,w.id,b.id,'defense').ok);
+});
