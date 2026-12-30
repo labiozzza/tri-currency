@@ -1,244 +1,422 @@
 {
-  "milestone": "M6",
-  "parent": "4eaadc699681eae0dd630dff0402a8aac8b3b949",
-  "unitPass": 33,
-  "desktopChrome": {
-    "exactM5Migration": true,
-    "economicRecovery": true,
-    "firstBossVictory": {
-      "kind": "necromancer",
-      "result": "victory",
-      "round": 11,
-      "actions": 96,
-      "manualActions": 44,
-      "firstDamage": [
-        [
-          "w2",
-          58,
-          58
+  "milestone": "M7",
+  "parent": "9b3fbf2cc93db0d20c235d3278e96d480de1ad7c",
+  "unitPass": 35,
+  "browser": {
+    "checks": {
+      "exact_m6_migration": true,
+      "actual_paid_unique_heroes": true,
+      "actual_guard_posts_exclusive": true,
+      "guard_and_heroes_reload": true,
+      "real_unique_hero_expedition": true,
+      "hero_battle_return_and_guards_retained": true,
+      "distinct_return_positions": true,
+      "cold_offline": true
+    },
+    "battles": [
+      {
+        "kind": "patrol",
+        "result": "victory",
+        "round": 3,
+        "actions": 23,
+        "manualActions": 18,
+        "firstDamage": [
+          [
+            "hero-sviat",
+            66,
+            66
+          ],
+          [
+            "hero-kisa",
+            48,
+            48
+          ],
+          [
+            "w3",
+            41,
+            56
+          ]
         ],
-        [
-          "w3",
-          42,
-          56
-        ],
-        [
-          "w4",
-          57,
-          59
+        "units": [
+          {
+            "id": "hero-sviat",
+            "hp": 66,
+            "maxHp": 66,
+            "spellSpent": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "hero-kisa",
+            "hp": 48,
+            "maxHp": 48,
+            "spellSpent": [
+              2,
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "w3",
+            "hp": 25,
+            "maxHp": 56,
+            "spellSpent": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "foe-0",
+            "hp": 0,
+            "maxHp": 36,
+            "spellSpent": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "foe-1",
+            "hp": 0,
+            "maxHp": 38,
+            "spellSpent": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
         ]
-      ],
-      "units": [
-        {
-          "id": "w2",
-          "hp": 46,
-          "maxHp": 58,
-          "spellSpent": [
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "id": "w3",
-          "hp": 0,
-          "maxHp": 56,
-          "spellSpent": [
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "id": "w4",
-          "hp": 48,
-          "maxHp": 59,
-          "spellSpent": [
-            4,
-            1,
-            1,
-            0,
-            0
-          ]
-        },
-        {
-          "id": "foe-necro",
-          "hp": 0,
-          "maxHp": 58,
-          "spellSpent": [
-            4,
-            3,
-            2,
-            2,
-            1
-          ]
-        },
-        {
-          "id": "foe-1",
-          "hp": 0,
-          "maxHp": 28,
-          "spellSpent": [
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "id": "foe-archer",
-          "hp": 0,
-          "maxHp": 24,
-          "spellSpent": [
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "id": "undead-0",
-          "hp": 0,
-          "maxHp": 25,
-          "spellSpent": [
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        }
-      ]
-    },
-    "bossEventCapNote": "Initial runner assertion missed first-round summon after 96 actions; actual start image and replay saved victory verified independently.",
-    "replayVictory": {
-      "kind": "necromancer",
-      "result": "victory",
-      "round": 10,
-      "wounds": [
-        {
-          "id": "w2",
-          "hp": 54,
-          "maxHp": 58,
-          "priorHP": 58,
-          "spellSpent": [
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "id": "w3",
-          "hp": 47,
-          "maxHp": 56,
-          "priorHP": 56,
-          "spellSpent": [
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "id": "w4",
-          "hp": 39,
-          "maxHp": 59,
-          "priorHP": 59,
-          "spellSpent": [
-            3,
-            0,
-            1,
-            0,
-            0
-          ]
-        }
-      ],
-      "healerRescued": false,
-      "banditsDefeated": false,
-      "necromancerDefeated": true,
-      "retained": [],
-      "actions": 88,
-      "healerHP": null,
-      "healerSlots": null
-    },
-    "genuineCheckpointChain": [
-      "exact M5 final",
-      "real trained boss-ready",
-      "real boss-won",
-      "real dark and rogue school buildings",
-      "actual dark training and spell cast"
+      }
     ],
-    "cast": {
-      "actor": "w1",
-      "action": "guild-dread",
-      "from": {
-        "q": 6,
-        "r": 3
-      },
-      "to": {
-        "q": 6,
-        "r": 3
-      },
-      "target": "foe-0",
-      "damage": 0,
-      "heal": 0,
-      "miss": false,
-      "effectTargets": [
-        "foe-0"
-      ],
-      "spellSpentBefore": [
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "spellSpentAfter": [
-        1,
-        0,
-        0,
-        0,
-        0
-      ],
-      "status": {
-        "guild-dread": 2
-      },
-      "seq": 6
-    },
-    "patrol": {
-      "kind": "patrol",
-      "result": "victory",
-      "round": 3,
-      "actions": 24,
-      "manualActions": 14,
-      "firstDamage": [
-        [
-          "w1",
-          41,
-          51
+    "heroActions": [
+      {
+        "actor": "hero-kisa",
+        "action": "bless",
+        "from": {
+          "q": 4,
+          "r": 3
+        },
+        "to": {
+          "q": 4,
+          "r": 3
+        },
+        "target": "hero-kisa",
+        "damage": 0,
+        "heal": 0,
+        "miss": false,
+        "effectTargets": [
+          "hero-kisa"
         ],
-        [
-          "w2",
-          52,
-          58
+        "spellSpentBefore": [
+          0,
+          0,
+          0,
+          0,
+          0
         ],
-        [
-          "w3",
-          56,
-          56
-        ]
-      ],
-      "units": [
-        {
-          "id": "w1",
+        "spellSpentAfter": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "status": {
+          "bless": 4
+        },
+        "seq": 1
+      },
+      {
+        "actor": "hero-kisa",
+        "action": "end",
+        "from": {
+          "q": 4,
+          "r": 3
+        },
+        "to": {
+          "q": 4,
+          "r": 3
+        },
+        "seq": 2
+      },
+      {
+        "actor": "hero-sviat",
+        "action": "move",
+        "from": {
+          "q": 4,
+          "r": 2
+        },
+        "to": {
+          "q": 5,
+          "r": 4
+        },
+        "path": [
+          {
+            "q": 3,
+            "r": 3
+          },
+          {
+            "q": 3,
+            "r": 4
+          },
+          {
+            "q": 4,
+            "r": 4
+          },
+          {
+            "q": 5,
+            "r": 4
+          }
+        ],
+        "seq": 3
+      },
+      {
+        "actor": "hero-sviat",
+        "action": "guard",
+        "from": {
+          "q": 5,
+          "r": 4
+        },
+        "to": {
+          "q": 5,
+          "r": 4
+        },
+        "seq": 4
+      },
+      {
+        "actor": "hero-kisa",
+        "action": "bless",
+        "from": {
+          "q": 4,
+          "r": 3
+        },
+        "to": {
+          "q": 4,
+          "r": 3
+        },
+        "target": "hero-sviat",
+        "damage": 0,
+        "heal": 0,
+        "miss": false,
+        "effectTargets": [
+          "hero-sviat"
+        ],
+        "spellSpentBefore": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "spellSpentAfter": [
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        "status": {
+          "bless": 3
+        },
+        "seq": 11
+      },
+      {
+        "actor": "hero-kisa",
+        "action": "end",
+        "from": {
+          "q": 4,
+          "r": 3
+        },
+        "to": {
+          "q": 4,
+          "r": 3
+        },
+        "seq": 12
+      },
+      {
+        "actor": "hero-sviat",
+        "action": "end",
+        "from": {
+          "q": 5,
+          "r": 4
+        },
+        "to": {
+          "q": 5,
+          "r": 4
+        },
+        "seq": 13
+      },
+      {
+        "actor": "hero-kisa",
+        "action": "bless",
+        "from": {
+          "q": 4,
+          "r": 3
+        },
+        "to": {
+          "q": 4,
+          "r": 3
+        },
+        "target": "hero-kisa",
+        "damage": 0,
+        "heal": 0,
+        "miss": false,
+        "effectTargets": [
+          "hero-kisa"
+        ],
+        "spellSpentBefore": [
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        "spellSpentAfter": [
+          2,
+          1,
+          0,
+          0,
+          0
+        ],
+        "status": {
+          "bless": 4
+        },
+        "seq": 17
+      },
+      {
+        "actor": "hero-kisa",
+        "action": "end",
+        "from": {
+          "q": 4,
+          "r": 3
+        },
+        "to": {
+          "q": 4,
+          "r": 3
+        },
+        "seq": 18
+      },
+      {
+        "actor": "hero-sviat",
+        "action": "move",
+        "from": {
+          "q": 5,
+          "r": 4
+        },
+        "to": {
+          "q": 9,
+          "r": 4
+        },
+        "path": [
+          {
+            "q": 6,
+            "r": 4
+          },
+          {
+            "q": 7,
+            "r": 4
+          },
+          {
+            "q": 8,
+            "r": 4
+          },
+          {
+            "q": 9,
+            "r": 4
+          }
+        ],
+        "seq": 19
+      },
+      {
+        "actor": "hero-sviat",
+        "action": "melee",
+        "from": {
+          "q": 9,
+          "r": 4
+        },
+        "to": {
+          "q": 9,
+          "r": 4
+        },
+        "target": "foe-1",
+        "damage": 25,
+        "heal": 0,
+        "miss": false,
+        "effectTargets": [],
+        "spellSpentBefore": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "spellSpentAfter": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "status": {},
+        "seq": 20
+      },
+      {
+        "actor": "hero-sviat",
+        "action": "end",
+        "from": {
+          "q": 9,
+          "r": 4
+        },
+        "to": {
+          "q": 9,
+          "r": 4
+        },
+        "seq": 21
+      }
+    ],
+    "errors": [],
+    "httpErrors": [],
+    "cache": 139,
+    "guards": [
+      {
+        "skills": {
+          "melee": 0,
+          "ranged": 0,
+          "arcane": 1,
+          "defense": 0,
+          "assassin": 1,
+          "support": 0
+        },
+        "training": null,
+        "id": "w1",
+        "q": -2,
+        "r": 2,
+        "phase": "guarding",
+        "path": [],
+        "step": 0,
+        "elapsed": 0,
+        "jobId": null,
+        "treeKey": null,
+        "nodeKey": null,
+        "cargo": 0,
+        "cargoType": null,
+        "dir": 1,
+        "assignment": "idle",
+        "rest": null,
+        "combat": {
           "hp": 30,
           "maxHp": 51,
           "spellSpent": [
@@ -249,8 +427,41 @@
             0
           ]
         },
-        {
-          "id": "w2",
+        "guildSpells": [
+          "guild-dread"
+        ],
+        "guard": true,
+        "guardAt": [
+          -2,
+          2
+        ]
+      },
+      {
+        "skills": {
+          "melee": 3,
+          "ranged": 0,
+          "arcane": 0,
+          "defense": 0,
+          "assassin": 0,
+          "support": 0
+        },
+        "training": null,
+        "id": "w2",
+        "q": 1,
+        "r": 0,
+        "phase": "guarding",
+        "path": [],
+        "step": 0,
+        "elapsed": 0,
+        "jobId": null,
+        "treeKey": null,
+        "nodeKey": null,
+        "cargo": 0,
+        "cargoType": null,
+        "dir": 1,
+        "assignment": "idle",
+        "rest": null,
+        "combat": {
           "hp": 44,
           "maxHp": 58,
           "spellSpent": [
@@ -261,65 +472,51 @@
             0
           ]
         },
-        {
-          "id": "w3",
-          "hp": 56,
-          "maxHp": 56,
-          "spellSpent": [
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "id": "foe-0",
-          "hp": 0,
-          "maxHp": 36,
-          "spellSpent": [
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "id": "foe-1",
-          "hp": 0,
-          "maxHp": 38,
-          "spellSpent": [
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        }
-      ]
-    },
-    "checks": {
-      "exact_save_migration": true,
-      "dark_school_actual_build": true,
-      "dark_training_and_alignment": true,
-      "dark_actual_cast": true,
-      "cold_offline": true
-    },
-    "errors": [],
-    "httpErrors": [],
-    "cache": 120
+        "guildSpells": [],
+        "guard": true,
+        "guardAt": [
+          1,
+          0
+        ]
+      }
+    ],
+    "returnPositions": [
+      {
+        "id": "w3",
+        "q": 0,
+        "r": -2
+      },
+      {
+        "id": "hero-sviat",
+        "q": 0,
+        "r": -1
+      },
+      {
+        "id": "hero-kisa",
+        "q": -1,
+        "r": -2
+      }
+    ]
   },
-  "mobileChrome": {
-    "checks": {
-      "touch_school": true,
-      "affinity_label": true,
+  "finalSmoke": {
+    "desktop": {
+      "compact_guard": true,
+      "altar_touch_or_click": true,
+      "unique_recruit_disabled": true,
+      "offline_exact_roster": true,
       "no_overflow": true,
-      "cold_offline": true,
-      "exact_wounds": true
+      "errors": [],
+      "cache": 139
     },
-    "errors": [],
-    "cache": 120
+    "mobile": {
+      "compact_guard": true,
+      "altar_touch_or_click": true,
+      "unique_recruit_disabled": true,
+      "offline_exact_roster": true,
+      "no_overflow": true,
+      "errors": [],
+      "cache": 139
+    }
   },
-  "scope": "Original unchanged tactics engine; necromancer rank and corpse resurrection, permanent reserve persisted and redeployed verified via original combat/fixture unit tests. Actual hands-on boss and dark guild spell in Chrome. No real server/PvP or publication; physical iPhone not tested. Training timer accelerated test-only."
+  "scope": "Canonical unique Sviat and Kisa paid through original altar artwork; existing exact original hero-specific motion atlases: Sviat walk/guard/attack/cast/ambient, Kisa attack/cast/ambient. Where a distinct Kisa walk/guard atlas is unavailable use the same hero ambient rather than unrelated sprite. Downed pose uses grounded own-image rotation, not new authored downed animation. Local AI defense formation preparation only; no raids, real multiplayer, publication, or physical iPhone."
 }

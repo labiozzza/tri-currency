@@ -1,0 +1,47 @@
+{
+  "generated": "OpenAI ImageGen original Normis Outpost M7 hero altar sprite atlas 2026-12-30",
+  "originalSha256": "d5b6747040ba33a2f1cfaf36bc1a00f66c4d2aa9f1c1bf787f1c01aa8c1c837c",
+  "sourceSize": [
+    1536,
+    1024
+  ],
+  "cropRule": "Split two 768x1024 cells; crop by alpha > 14, max edge 360, WebP quality 80; alpha preserved",
+  "crops": {
+    "altar-sviat": {
+      "sourceCrop": [
+        25,
+        61,
+        765,
+        926
+      ],
+      "outputSize": [
+        308,
+        360
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    "altar-kisa": {
+      "sourceCrop": [
+        819,
+        94,
+        1485,
+        901
+      ],
+      "outputSize": [
+        297,
+        360
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    }
+  },
+  "outputSha256": {
+    "altar-sviat.webp": "8daa4569643d6ef8bfb6431357b68da7915aaf14fac6d77f9564dc58a9c630f4",
+    "altar-kisa.webp": "3e9c3e118237c94b18b5d6aa09f8b269081a6a9eb419349b32e3c8c8031648f9"
+  }
+}

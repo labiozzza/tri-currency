@@ -68,7 +68,7 @@ def fight(p,label,expose=False,force_cast=False):
   elif act=='guard' and p.locator('[data-battle-act=guard]').is_enabled():p.locator('[data-battle-act=guard]').click()
   else:p.locator('[data-battle-act=end]').click()
   p.wait_for_function("old=>window.__normisOutpostQA.snapshot().expedition.seq>old",arg=e['seq'],timeout=6000);n+=1
-  if act in ['guild-grace','guild-dread','raise']:p.wait_for_timeout(250);shot(p,label+'-actual-'+act)
+  if act in ['guild-grace','guild-dread','raise'] or u['id'].startswith('hero-') and act in ['move','guard','melee','bless','curse','heal','frailty']:p.wait_for_timeout(250);shot(p,label+'-'+u['id']+'-actual-'+act)
  else:raise Exception('fight did not resolve')
  wait_ready(p);e=snap(p)['expedition'];b=e['battle'];assert b['result'] in ['victory','defeat','draw'];shot(p,label+'-result');result['battles'].append({'kind':e['kind'],'result':b['result'],'round':b['round'],'actions':e['seq'],'manualActions':n,'firstDamage':firstDamage,'units':[{'id':u['id'],'hp':u['hp'],'maxHp':u['maxHp'],'spellSpent':u.get('spellSpent')} for u in b['units']]})
  if force_cast=='light':
@@ -101,52 +101,36 @@ def assign(p,id,a):
 def get(p,kind):return next(b for b in snap(p)['buildings'] if b['type']==kind)
 def checkpoint(p,name):
  (Q/(name+'.json')).write_text(json.dumps(snap(p),ensure_ascii=False),encoding='utf8');print('CHECKPOINT',name,flush=True)
+
+def altar(p,b,touch=False):
+ if p.locator('#altarPanel').is_visible():p.locator('#altarClose').click()
+ cell(p,b['q'],b['r'],touch);p.wait_for_function("!document.getElementById('altarPanel').hidden");p.wait_for_timeout(200)
+def recruit(p,b):
+ altar(p,b);o=p.evaluate("bid=>window.__normisOutpostQA.heroOffer(bid)",b['id']);assert o['ok'],o;before=snap(p)['resources'];p.locator('#recruitHero').click();id='hero-'+o['def']['heroId'];w=worker(p,id);assert w['immortal'] and w['assignment']=='idle';assert p.locator('#recruitHero').is_disabled();forbidden_before=snap(p)['resources'];
+ for k,v in o['cost'].items():assert forbidden_before[k]<=before[k]-v,(k,before,forbidden_before)
+ assert p.locator('#worker-'+id+' select').is_disabled();shot(p,'recruited-'+id,True);p.locator('#altarClose').click();return w
+def guard(p,id,on=True):
+ loc=p.locator('[data-guard-person='+id+'] button');assert loc.is_enabled();loc.click();assert bool(worker(p,id).get('guard'))==on
+ if on:p.wait_for_function("id=>window.__normisOutpostQA.snapshot().workers.find(w=>w.id===id).phase==='guarding'",arg=id,timeout=15000)
 def do():
  with sync_playwright() as pw:
-  chrome=r'C:\Program Files\Google\Chrome\Application\chrome.exe';browser=pw.chromium.launch(executable_path=chrome,headless=True,args=['--no-proxy-server','--disable-background-networking']);c=browser.new_context(viewport={'width':1440,'height':900},device_scale_factor=1);p=c.new_page();p.clock.install(time=datetime.datetime.now(datetime.timezone.utc))
-  resume=os.environ.get('NORMIS_QA_RESUME');legacy=json.loads(Path(resume).read_text(encoding='utf8')) if resume else json.loads(Path(r'C:\Users\Sviat\Normis-Outpost-M5-FinalQA\qa-result.json').read_text(encoding='utf8'))['final'];p.add_init_script("if(!localStorage.getItem('normis.outpost.m1.v1'))localStorage.setItem('normis.outpost.m1.v1',"+json.dumps(json.dumps(legacy,ensure_ascii=False))+")");init(p);s=snap(p);assert s['version']==6 and s['quest']['necroDisclosed'];assert s['resources']==legacy['resources'];result['checks']['exact_save_migration']=True
-  if not resume:
-   assert p.locator('[data-build=dark-school]').is_disabled();assert not s['quest']['necroDefeated'];p.locator('#talkPrisoner').click();shot(p,'01-necromancer-dialogue',True);p.locator('#dialogueClose').click();result['checks']['locked_dark_and_dialogue']=True
-   for id,a in [('w1','wood'),('w2','food'),('w3','metal'),('w4','build')]:assign(p,id,a)
-   wait_resources(p,{'wood':16,'food':5});build(p,'metalmine');wait_resources(p,{'wood':20,'metal':6});build(p,'sawmill');wait_resources(p,{'wood':18,'metal':6});build(p,'oremine');assign(p,'w4','ore');assign(p,'w1','auto');shot(p,'02-resource-economy',True);result['checks']['economic_recovery']=True
-   camp=get(p,'camp');
-   for id in ['w2','w3','w4']:
-    assign(p,id,'idle');p.wait_for_function("id=>!window.__normisOutpostQA.snapshot().workers.find(w=>w.id===id).cargo",arg=id,timeout=25000)
-    w=worker(p,id);wait_resources(p,{'food':7});
-    if w['combat']['hp']<w['combat']['maxHp'] or any(w['combat']['spellSpent']):rest(p,camp,id,'long')
-   assign(p,'w1','auto');assign(p,'w3','metal');assign(p,'w4','ore');assign(p,'w2','food');
-   for id,kind,res in [('w2','ristalishche','food'),('w3','archeryrange','metal'),('w4','light-school','ore')]:
-    for rank in [2,3]:
-     b=get(p,kind);assign(p,id,'idle');p.wait_for_function("id=>!window.__normisOutpostQA.snapshot().workers.find(w=>w.id===id).cargo",arg=id,timeout=25000)
-     offer=p.evaluate("([id,bid])=>window.__normisOutpostQA.trainingOffer(id,bid)",[id,b['id']]);wait_resources(p,offer['cost']);o=course(p,b,id);assert o['rank']==rank;assign(p,id,res)
-   for id in ['w2','w3','w4']:
-    assign(p,id,'idle');p.wait_for_function("id=>!window.__normisOutpostQA.snapshot().workers.find(w=>w.id===id).cargo",arg=id,timeout=25000)
-   checkpoint(p,'stage-boss-ready')
-  if not snap(p)['quest']['necroDefeated']:
-   p.locator('#questTarget').select_option('necromancer');select_squad(p,['w2','w3','w4']);b=fight(p,'03-necromancer');assert b['result']=='victory',b['result'];checkpoint(p,'stage-boss-won');assert any(v.get('necroSource')=='raise' and v.get('undead')=='skeleton' for v in b['units']);assert snap(p)['quest']['necroDefeated'];result['checks']['real_boss_victory_and_summon']=True
-  # Reassign economy after the raid; one healthy worker is always available for construction.
-  for id,a in [('w1','auto'),('w2','food'),('w3','metal'),('w4','ore')]:
-   if p.locator('#worker-'+id+' select').is_enabled():assign(p,id,a)
-  if not any(x['type']=='dark-school' for x in snap(p)['buildings']):
-   wait_resources(p,{'wood':14,'metal':4,'ore':2});dark=build(p,'dark-school');shot(p,'04-dark-school',True);checkpoint(p,'stage-dark-school')
-  else:dark=get(p,'dark-school')
-  if not any(x['type']=='rogue-school' for x in snap(p)['buildings']):wait_resources(p,{'wood':12,'metal':3});rogue=build(p,'rogue-school')
-  else:rogue=get(p,'rogue-school')
-  shot(p,'04-dark-and-rogue-school',True);checkpoint(p,'stage-both-schools');result['checks']['dark_school_actual_build']=True;assign(p,'w2','wood')
-  assign(p,'w1','idle');p.wait_for_function("!window.__normisOutpostQA.snapshot().workers.find(w=>w.id==='w1').cargo",timeout=20000)
-  for kind,spell in [('rogue-school',None),('dark-school',None),('dark-school','guild-dread')]:
-   w=worker(p,'w1');
-   if (kind=='rogue-school' and w['skills']['assassin']) or (kind=='dark-school' and spell is None and w['skills']['arcane']) or (spell and spell in w['guildSpells']):continue
-   b=get(p,kind);o=p.evaluate("([id,bid,sp])=>window.__normisOutpostQA.trainingOffer(id,bid,sp)",['w1',b['id'],spell]);wait_resources(p,o['cost']);course(p,b,'w1',spell)
-  assert worker(p,'w1')['guildSpells']==['guild-dread'];assert not p.evaluate("bid=>window.__normisOutpostQA.trainingOffer('w4',bid).ok",dark['id']);assert not p.evaluate("bid=>window.__normisOutpostQA.trainingOffer('w1',bid).ok",get(p,'light-school')['id']);assert not p.evaluate("bid=>window.__normisOutpostQA.trainingOffer('w1',bid,'guild-torment').ok",dark['id']);result['checks']['dark_training_and_alignment']=True;checkpoint(p,'stage-dark-trained')
-  for id in ['w2','w3']:
-   assign(p,id,'idle');p.wait_for_function("id=>!window.__normisOutpostQA.snapshot().workers.find(w=>w.id===id).cargo",arg=id,timeout=25000);w=worker(p,id);wait_resources(p,{'food':7});
-   if w['combat']['hp']<w['combat']['maxHp'] or any(w['combat']['spellSpent']):rest(p,get(p,'camp'),id,'long')
-  p.locator('#questTarget').select_option('patrol');select_squad(p,['w1','w2','w3']);b=fight(p,'05-dark-patrol',force_cast='dark');casts=[v for v in result['actionLogs']['05-dark-patrol'] if v['actor']=='w1' and v['action']=='guild-dread'];assert casts and sum(casts[0]['spellSpentAfter'])==sum(casts[0]['spellSpentBefore'])+1;result['checks']['dark_actual_cast']=True;result['actualCast']=casts[0];
-  p.wait_for_function("navigator.serviceWorker.controller!==null");result['cache']=p.evaluate("async()=>{const k=await caches.keys();return (await (await caches.open(k.find(x=>x.includes('normis-outpost-m6')))).keys()).length}");c.set_offline(True);p.reload(wait_until='domcontentloaded');p.wait_for_function("window.__normisOutpostQA&&window.__normisOutpostQA.assetFail()===0");assert snap(p)['quest']['necroDefeated'] and worker(p,'w1')['guildSpells']==['guild-dread'];result['checks']['cold_offline']=True;result['final']=snap(p);shot(p,'06-offline',True);c.set_offline(False);browser.close()
+  chrome=r'C:\Program Files\Google\Chrome\Application\chrome.exe';browser=pw.chromium.launch(executable_path=chrome,headless=True,args=['--no-proxy-server','--disable-background-networking']);c=browser.new_context(viewport={'width':1440,'height':900},device_scale_factor=1);p=c.new_page();p.clock.install(time=datetime.datetime.now(datetime.timezone.utc));resume=os.environ.get('NORMIS_QA_RESUME');legacy=json.loads(Path(resume).read_text(encoding='utf8')) if resume else json.loads(Path(r'C:\Users\Sviat\Normis-Outpost-M6-CastQA\qa-result.json').read_text(encoding='utf8'))['final'];p.add_init_script("if(!localStorage.getItem('normis.outpost.m1.v1'))localStorage.setItem('normis.outpost.m1.v1',"+json.dumps(json.dumps(legacy,ensure_ascii=False))+")");init(p);s=snap(p);assert s['version']==7;assert s['resources']==legacy['resources'];assert s['quest']==legacy['quest'];assert s['workers']==legacy['workers'];result['checks']['exact_m6_migration']=True
+  for id,a in [('w1','auto'),('w2','wood'),('w3','food'),('w4','ore')]:assign(p,id,a)
+  for kind,cost in [('altar-sviat',{'wood':7,'metal':4,'ore':1}),('altar-kisa',{'wood':7,'metal':2,'ore':2})]:
+   if not any(b['type']==kind for b in snap(p)['buildings']):wait_resources(p,cost);b=build(p,kind);shot(p,'built-'+kind,True);checkpoint(p,'stage-'+kind)
+   else:b=get(p,kind)
+   hero='hero-'+kind.split('-')[1];
+   if not any(w['id']==hero for w in snap(p)['workers']):recruit(p,b);checkpoint(p,'stage-'+hero)
+  assert len([w for w in snap(p)['workers'] if w.get('heroId')])==2;result['checks']['actual_paid_unique_heroes']=True
+  # Actual guard service, mutually exclusive with training, resources and expedition.
+  for id in ['w1','w2']:
+   assign(p,id,'idle');p.wait_for_function("id=>!window.__normisOutpostQA.snapshot().workers.find(w=>w.id===id).cargo",arg=id,timeout=25000)
+  guard(p,'hero-sviat');guard(p,'w1');guard(p,'w2');g=p.evaluate('window.__normisOutpostQA.guardRoster()');assert len(g)==3 and all(x['ready'] for x in g);assert p.locator('[data-squad-person=hero-sviat] input').is_disabled();assert p.locator('[data-squad-person=w1] input').is_disabled();assert p.locator('#worker-w1 select').is_disabled();assert not p.evaluate("bid=>window.__normisOutpostQA.trainingOffer('w1',bid).ok",get(p,'dark-school')['id']);shot(p,'03-guards',True);result['checks']['actual_guard_posts_exclusive']=True;checkpoint(p,'stage-guards')
+  p.reload(wait_until='domcontentloaded');p.wait_for_function('window.__normisOutpostQA&&window.__normisOutpostQA.assetFail()===0');assert p.evaluate('window.__normisOutpostQA.guardRoster().every(x=>x.ready)');assert p.locator('[data-squad-person=hero-sviat] input').is_disabled();result['checks']['guard_and_heroes_reload']=True
+  guard(p,'hero-sviat',False);assert p.locator('[data-squad-person=hero-sviat] input').is_enabled();assign(p,'w3','idle');p.wait_for_function("!window.__normisOutpostQA.snapshot().workers.find(w=>w.id==='w3').cargo",timeout=25000);p.locator('#questTarget').select_option('patrol');select_squad(p,['hero-sviat','hero-kisa','w3']);s=snap(p);b=s['expedition']['battle'];assert b['leaderId']=='hero-sviat';assert all(any(u['id']==id and u['immortal'] for u in b['units']) for id in ['hero-sviat','hero-kisa']);assert not any(u['id'] in ['w1','w2'] for u in b['units']);result['checks']['real_unique_hero_expedition']=True;shot(p,'04-heroes-battle-start');b=fight(p,'04-heroes-battle');assert b['result']=='victory';assert len(p.evaluate('window.__normisOutpostQA.guardRoster()'))==2;assert all(worker(p,id)['combat']['hp']==next(u['hp'] for u in b['units'] if u['id']==id) for id in ['hero-sviat','hero-kisa']);result['checks']['hero_battle_return_and_guards_retained']=True;assert len({(worker(p,id)['q'],worker(p,id)['r']) for id in ['hero-sviat','hero-kisa','w3']})==3;result['checks']['distinct_return_positions']=True
+  p.wait_for_function('navigator.serviceWorker.controller!==null');result['cache']=p.evaluate("async()=>{const k=await caches.keys();return (await (await caches.open(k.find(x=>x.includes('normis-outpost-m7')))).keys()).length}");c.set_offline(True);p.reload(wait_until='domcontentloaded');p.wait_for_function('window.__normisOutpostQA&&window.__normisOutpostQA.assetFail()===0');assert len(p.evaluate('window.__normisOutpostQA.guardRoster()'))==2;assert worker(p,'hero-sviat')['heroId']=='sviat' and worker(p,'hero-kisa')['heroId']=='kisa';result['checks']['cold_offline']=True;result['final']=snap(p);shot(p,'05-offline',True);c.set_offline(False);browser.close()
 try:do()
 except Exception as e:result['failure']=str(e);traceback.print_exc()
 finally:
  (Q/'qa-result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf8');print(json.dumps({k:v for k,v in result.items() if k not in ['final','actionLogs']},ensure_ascii=False),flush=True)
  if 'failure' in result:sys.exit(1)
-

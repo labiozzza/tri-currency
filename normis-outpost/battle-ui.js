@@ -1,3 +1,4 @@
+import {heroFrame,drawHero} from './hero-art.js';
 import {E,battleInfo,performBattle,stepBattleAI,suggestedAction,currentUnit,QUESTS,targetedAction} from './expedition.js';
 export function createBattleUI({getState,art,persist,onReturn,onChange}){
  const $=id=>document.getElementById(id),canvas=$('battleMap'),ctx=canvas.getContext('2d'),overlay=$('battleOverlay');let selectedCorpses=[],mode=null,busyUntil=0,lastSeq=-1,visual=null,active=false,lastActor=null,layout=null;
@@ -13,7 +14,7 @@ export function createBattleUI({getState,art,persist,onReturn,onChange}){
  if(visual.event.target===u.id&&visual.event.damage&&age>.35&&u.hp>0)frame=11}
  if(u.defending&&frame<2)frame=10;
  const buffs=Object.keys(u.status||{}).filter(k=>E.SPELLS[k]?.kind==='buff'&&u.status[k]>0);if(u.hp>0&&buffs.length&&art['fx-blessing-circle']){ctx.save();ctx.globalAlpha=.52;ctx.drawImage(art['fx-blessing-circle'],x-29,y-17,58,28);ctx.restore()}const curses=Object.keys(u.status||{}).filter(k=>E.SPELLS[k]?.kind==='curse'&&u.status[k]>0);if(u.hp>0&&curses.length&&art['fx-curse-circle']){ctx.save();ctx.globalAlpha=.55;ctx.drawImage(art['fx-curse-circle'],x-28,y-17,56,28);ctx.restore()}const face=[0,1,5].includes(u.facing)?1:-1,D=108;ctx.save();ctx.translate(x,y);ctx.scale(face,1);ctx.globalAlpha=u.retreated?.35:1;
- if(im)ctx.drawImage(im,(frame%4)*256,Math.floor(frame/4)*256,256,256,-D/2,-D*212/256,D,D);ctx.restore();
+ if(!u.heroId&&im)ctx.drawImage(im,(frame%4)*256,Math.floor(frame/4)*256,256,256,-D/2,-D*212/256,D,D);ctx.restore();if(u.heroId){let role=u.defending?'guard':'ready',progress=null;if(visual&&age<1&&visual.event.actor===u.id){role=visual.event.action==='move'?'walk':E.needsSpellSlot(u,visual.event.action)?'cast':targetedAction(visual.event.action)?'attackThrust':visual.event.action==='guard'?'guard':'ready';progress=age}const f=heroFrame(art,u,role,t/1000,progress);if(f)drawHero(ctx,f,x,y,D,face,u.hp<=0)}
  if(u.hp>0&&!u.retreated){ctx.fillStyle='#221f18';ctx.fillRect(x-25,y-64,50,6);ctx.fillStyle=u.side===0?'#9cc76d':u.side===3?'#e1bc65':'#d97662';ctx.fillRect(x-25,y-64,50*u.hp/u.maxHp,6);ctx.font='10px Arial';ctx.textAlign='center';ctx.fillStyle='#f1e6ca';ctx.fillText(u.name,x,y-69)}
  }
  function render(t){const s=getState(),b=s.expedition?.battle;if(!b)return;const cw=canvas.clientWidth,ch=canvas.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(canvas.width!==Math.round(cw*dpr)||canvas.height!==Math.round(ch*dpr)){canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr)}
