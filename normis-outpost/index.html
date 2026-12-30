@@ -17,7 +17,7 @@
 </main><footer>Локальная сборка · Экономика поселения · Сохранение на устройстве. При закрытии добыча на паузе, обучение идёт по реальному времени.</footer>
 <section id="battleOverlay" hidden><header class="battle-top"><div><span class="eyebrow">НОРМИС · ТАКТИЧЕСКИЙ БОЙ</span><h2 id="battleTitle"></h2></div><div><b id="battleRound"></b><p id="battleTurn"></p></div></header><canvas id="battleMap"></canvas><div class="battle-controls"><button data-battle-act="move">Движение</button><button data-battle-act="melee">Удар</button><button data-battle-act="shot">Выстрел</button><button data-battle-act="throw">Бросок</button><button data-battle-act="heal">Лечение</button><button data-battle-act="cleanse">Очищение</button><button data-battle-act="guard">Защита</button><button data-battle-act="end" class="gold">Конец хода</button><button id="battleReturn" class="gold" hidden>Вернуться в аванпост</button></div><div id="battleSpells" class="battle-controls"></div><div id="battleHint"></div><div id="battleRoster"></div><pre id="battleLog"></pre></section><script type="module">
 // Do not execute an old cached module against a new document during an installed PWA upgrade.
-const release='normis-outpost-classes-release-7';
+const release='normis-outpost-classes-release-7.1';
 const status=document.getElementById('saveState');
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function workerVersion(worker){return new Promise(resolve=>{if(!worker){resolve(null);return}const channel=new MessageChannel();let finished=false;const done=value=>{if(finished)return;finished=true;clearTimeout(timer);channel.port1.close();resolve(value)};const timer=setTimeout(()=>done(null),650);channel.port1.onmessage=e=>done(e.data?.version||null);try{worker.postMessage({type:'normis-outpost-version'},[channel.port2])}catch{done(null)}})}
@@ -27,12 +27,20 @@ async function boot(){
   if(old&&await workerVersion(old)!==release){
    status.textContent='Обновление игры…';
    let registration=null;try{registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await registration.update()}catch{}
-   const end=performance.now()+90000;let nextRetry=performance.now()+5000;
-   while(performance.now()<end){if(await workerVersion(navigator.serviceWorker.controller)===release)break;if(performance.now()>=nextRetry){nextRetry=performance.now()+5000;try{if(registration&&!registration.installing&&!registration.waiting)await registration.update()}catch{}}await delay(300)}
-   if(await workerVersion(navigator.serviceWorker.controller)!==release){status.textContent='Обновление не завершено';const retry=document.createElement('button');retry.textContent='Повторить';retry.onclick=()=>location.reload();status.after(retry);return}
+   // Never ask the old controller to clean caches during installation.
+   // The new worker's cache namespace cannot be deleted by legacy workers.
+   const end=performance.now()+90000;let nextRetry=performance.now()+5000,seen=old,ready=false;
+   while(performance.now()<end){
+    const candidate=navigator.serviceWorker.controller;
+    if(candidate&&candidate!==seen){seen=candidate;if(await workerVersion(candidate)===release){ready=true;break}}
+    if(registration?.waiting)try{registration.waiting.postMessage({type:'normis-outpost-activate'})}catch{}
+    if(performance.now()>=nextRetry){nextRetry=performance.now()+5000;try{if(registration&&!registration.installing&&!registration.waiting)await registration.update()}catch{}}
+    await delay(300)
+   }
+   if(!ready){status.textContent='Обновление не завершено';const retry=document.createElement('button');retry.textContent='Повторить';retry.onclick=()=>location.reload();status.after(retry);return}
   }
  }
- await import('./app.js?release=classes-release-7');
+ await import('./app.js?release=classes-release-7.1');
 }
 boot().catch(()=>{status.textContent='Не удалось открыть игру';const retry=document.createElement('button');retry.textContent='Повторить';retry.onclick=()=>location.reload();status.after(retry)});
 </script></body></html>
