@@ -1,424 +1,44 @@
 {
-  "milestone": "M7",
-  "parent": "9b3fbf2cc93db0d20c235d3278e96d480de1ad7c",
-  "unitPass": 35,
-  "browser": {
+  "milestone": "M8",
+  "parent": "20e9c8168144ea88a280baa00a3e5a14509d9909",
+  "unitPass": 40,
+  "originalEngineSha256": "aad1cf29e12729683d8064d160eba6753f923492eb5bc4983e8030208c35efc3",
+  "desktopChrome": {
     "checks": {
-      "exact_m6_migration": true,
-      "actual_paid_unique_heroes": true,
-      "actual_guard_posts_exclusive": true,
-      "guard_and_heroes_reload": true,
-      "real_unique_hero_expedition": true,
-      "hero_battle_return_and_guards_retained": true,
-      "distinct_return_positions": true,
-      "cold_offline": true
+      "exact_m7_migration": true,
+      "initial_rating_guard_roster": true,
+      "explicit_rating_matchmaking": true,
+      "real_raid_victory_bounded_loot": true,
+      "honor_choice_once_reload": true,
+      "scheduled_warning": true,
+      "automatic_actual_defense_resume": true,
+      "undefended_loss_no_fake_battle": true,
+      "cold_offline_no_duplicate": true
     },
-    "battles": [
-      {
-        "kind": "patrol",
-        "result": "victory",
-        "round": 3,
-        "actions": 23,
-        "manualActions": 18,
-        "firstDamage": [
-          [
-            "hero-sviat",
-            66,
-            66
-          ],
-          [
-            "hero-kisa",
-            48,
-            48
-          ],
-          [
-            "w3",
-            41,
-            56
+    "playerRaid": {
+      "kind": "raid",
+      "result": "victory",
+      "round": 2,
+      "actions": 14,
+      "manualActions": 12,
+      "firstDamage": null,
+      "units": [
+        {
+          "id": "hero-sviat",
+          "hp": 66,
+          "maxHp": 66,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
           ]
-        ],
-        "units": [
-          {
-            "id": "hero-sviat",
-            "hp": 66,
-            "maxHp": 66,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "hero-kisa",
-            "hp": 48,
-            "maxHp": 48,
-            "spellSpent": [
-              2,
-              1,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "w3",
-            "hp": 25,
-            "maxHp": 56,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "foe-0",
-            "hp": 0,
-            "maxHp": 36,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "id": "foe-1",
-            "hp": 0,
-            "maxHp": 38,
-            "spellSpent": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          }
-        ]
-      }
-    ],
-    "heroActions": [
-      {
-        "actor": "hero-kisa",
-        "action": "bless",
-        "from": {
-          "q": 4,
-          "r": 3
         },
-        "to": {
-          "q": 4,
-          "r": 3
-        },
-        "target": "hero-kisa",
-        "damage": 0,
-        "heal": 0,
-        "miss": false,
-        "effectTargets": [
-          "hero-kisa"
-        ],
-        "spellSpentBefore": [
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "spellSpentAfter": [
-          1,
-          0,
-          0,
-          0,
-          0
-        ],
-        "status": {
-          "bless": 4
-        },
-        "seq": 1
-      },
-      {
-        "actor": "hero-kisa",
-        "action": "end",
-        "from": {
-          "q": 4,
-          "r": 3
-        },
-        "to": {
-          "q": 4,
-          "r": 3
-        },
-        "seq": 2
-      },
-      {
-        "actor": "hero-sviat",
-        "action": "move",
-        "from": {
-          "q": 4,
-          "r": 2
-        },
-        "to": {
-          "q": 5,
-          "r": 4
-        },
-        "path": [
-          {
-            "q": 3,
-            "r": 3
-          },
-          {
-            "q": 3,
-            "r": 4
-          },
-          {
-            "q": 4,
-            "r": 4
-          },
-          {
-            "q": 5,
-            "r": 4
-          }
-        ],
-        "seq": 3
-      },
-      {
-        "actor": "hero-sviat",
-        "action": "guard",
-        "from": {
-          "q": 5,
-          "r": 4
-        },
-        "to": {
-          "q": 5,
-          "r": 4
-        },
-        "seq": 4
-      },
-      {
-        "actor": "hero-kisa",
-        "action": "bless",
-        "from": {
-          "q": 4,
-          "r": 3
-        },
-        "to": {
-          "q": 4,
-          "r": 3
-        },
-        "target": "hero-sviat",
-        "damage": 0,
-        "heal": 0,
-        "miss": false,
-        "effectTargets": [
-          "hero-sviat"
-        ],
-        "spellSpentBefore": [
-          1,
-          0,
-          0,
-          0,
-          0
-        ],
-        "spellSpentAfter": [
-          2,
-          0,
-          0,
-          0,
-          0
-        ],
-        "status": {
-          "bless": 3
-        },
-        "seq": 11
-      },
-      {
-        "actor": "hero-kisa",
-        "action": "end",
-        "from": {
-          "q": 4,
-          "r": 3
-        },
-        "to": {
-          "q": 4,
-          "r": 3
-        },
-        "seq": 12
-      },
-      {
-        "actor": "hero-sviat",
-        "action": "end",
-        "from": {
-          "q": 5,
-          "r": 4
-        },
-        "to": {
-          "q": 5,
-          "r": 4
-        },
-        "seq": 13
-      },
-      {
-        "actor": "hero-kisa",
-        "action": "bless",
-        "from": {
-          "q": 4,
-          "r": 3
-        },
-        "to": {
-          "q": 4,
-          "r": 3
-        },
-        "target": "hero-kisa",
-        "damage": 0,
-        "heal": 0,
-        "miss": false,
-        "effectTargets": [
-          "hero-kisa"
-        ],
-        "spellSpentBefore": [
-          2,
-          0,
-          0,
-          0,
-          0
-        ],
-        "spellSpentAfter": [
-          2,
-          1,
-          0,
-          0,
-          0
-        ],
-        "status": {
-          "bless": 4
-        },
-        "seq": 17
-      },
-      {
-        "actor": "hero-kisa",
-        "action": "end",
-        "from": {
-          "q": 4,
-          "r": 3
-        },
-        "to": {
-          "q": 4,
-          "r": 3
-        },
-        "seq": 18
-      },
-      {
-        "actor": "hero-sviat",
-        "action": "move",
-        "from": {
-          "q": 5,
-          "r": 4
-        },
-        "to": {
-          "q": 9,
-          "r": 4
-        },
-        "path": [
-          {
-            "q": 6,
-            "r": 4
-          },
-          {
-            "q": 7,
-            "r": 4
-          },
-          {
-            "q": 8,
-            "r": 4
-          },
-          {
-            "q": 9,
-            "r": 4
-          }
-        ],
-        "seq": 19
-      },
-      {
-        "actor": "hero-sviat",
-        "action": "melee",
-        "from": {
-          "q": 9,
-          "r": 4
-        },
-        "to": {
-          "q": 9,
-          "r": 4
-        },
-        "target": "foe-1",
-        "damage": 25,
-        "heal": 0,
-        "miss": false,
-        "effectTargets": [],
-        "spellSpentBefore": [
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "spellSpentAfter": [
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "status": {},
-        "seq": 20
-      },
-      {
-        "actor": "hero-sviat",
-        "action": "end",
-        "from": {
-          "q": 9,
-          "r": 4
-        },
-        "to": {
-          "q": 9,
-          "r": 4
-        },
-        "seq": 21
-      }
-    ],
-    "errors": [],
-    "httpErrors": [],
-    "cache": 139,
-    "guards": [
-      {
-        "skills": {
-          "melee": 0,
-          "ranged": 0,
-          "arcane": 1,
-          "defense": 0,
-          "assassin": 1,
-          "support": 0
-        },
-        "training": null,
-        "id": "w1",
-        "q": -2,
-        "r": 2,
-        "phase": "guarding",
-        "path": [],
-        "step": 0,
-        "elapsed": 0,
-        "jobId": null,
-        "treeKey": null,
-        "nodeKey": null,
-        "cargo": 0,
-        "cargoType": null,
-        "dir": 1,
-        "assignment": "idle",
-        "rest": null,
-        "combat": {
-          "hp": 30,
-          "maxHp": 51,
+        {
+          "id": "hero-kisa",
+          "hp": 48,
+          "maxHp": 48,
           "spellSpent": [
             2,
             0,
@@ -427,43 +47,10 @@
             0
           ]
         },
-        "guildSpells": [
-          "guild-dread"
-        ],
-        "guard": true,
-        "guardAt": [
-          -2,
-          2
-        ]
-      },
-      {
-        "skills": {
-          "melee": 3,
-          "ranged": 0,
-          "arcane": 0,
-          "defense": 0,
-          "assassin": 0,
-          "support": 0
-        },
-        "training": null,
-        "id": "w2",
-        "q": 1,
-        "r": 0,
-        "phase": "guarding",
-        "path": [],
-        "step": 0,
-        "elapsed": 0,
-        "jobId": null,
-        "treeKey": null,
-        "nodeKey": null,
-        "cargo": 0,
-        "cargoType": null,
-        "dir": 1,
-        "assignment": "idle",
-        "rest": null,
-        "combat": {
-          "hp": 44,
-          "maxHp": 58,
+        {
+          "id": "w3",
+          "hp": 56,
+          "maxHp": 56,
           "spellSpent": [
             0,
             0,
@@ -472,51 +59,185 @@
             0
           ]
         },
-        "guildSpells": [],
-        "guard": true,
-        "guardAt": [
-          1,
-          0
-        ]
+        {
+          "id": "bot-unit-0",
+          "hp": 0,
+          "maxHp": 33,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "bot-unit-1",
+          "hp": 0,
+          "maxHp": 33,
+          "spellSpent": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "defense": {
+      "id": "raid-2",
+      "kind": "defense",
+      "bot": "Бот: Лагерь у переправы",
+      "botRating": 112,
+      "outcome": "victory",
+      "ratingBefore": 112,
+      "ratingAfter": 124,
+      "delta": 12,
+      "transfer": {
+        "wood": 0,
+        "food": 0,
+        "metal": 0,
+        "ore": 0
+      },
+      "actions": 22,
+      "at": 1798712744205,
+      "honor": 1,
+      "fate": null
+    },
+    "undefended": {
+      "id": "raid-3",
+      "kind": "defense",
+      "bot": "Бот: Северная застава",
+      "botRating": 124,
+      "outcome": "defeat",
+      "ratingBefore": 124,
+      "ratingAfter": 114,
+      "delta": -10,
+      "transfer": {
+        "wood": -8,
+        "food": -8,
+        "metal": -3,
+        "ore": -1
+      },
+      "actions": 0,
+      "at": 1798713496233,
+      "honor": 1,
+      "fate": null
+    },
+    "finalRating": 114,
+    "finalHonor": 1,
+    "reports": [
+      {
+        "id": "raid-3",
+        "kind": "defense",
+        "bot": "Бот: Северная застава",
+        "botRating": 124,
+        "outcome": "defeat",
+        "ratingBefore": 124,
+        "ratingAfter": 114,
+        "delta": -10,
+        "transfer": {
+          "wood": -8,
+          "food": -8,
+          "metal": -3,
+          "ore": -1
+        },
+        "actions": 0,
+        "at": 1798713496233,
+        "honor": 1,
+        "fate": null
+      },
+      {
+        "id": "raid-2",
+        "kind": "defense",
+        "bot": "Бот: Лагерь у переправы",
+        "botRating": 112,
+        "outcome": "victory",
+        "ratingBefore": 112,
+        "ratingAfter": 124,
+        "delta": 12,
+        "transfer": {
+          "wood": 0,
+          "food": 0,
+          "metal": 0,
+          "ore": 0
+        },
+        "actions": 22,
+        "at": 1798712744205,
+        "honor": 1,
+        "fate": null
+      },
+      {
+        "id": "raid-1",
+        "kind": "raid",
+        "bot": "Бот: Лесной стан",
+        "botRating": 100,
+        "outcome": "victory",
+        "ratingBefore": 100,
+        "ratingAfter": 112,
+        "delta": 12,
+        "transfer": {
+          "wood": 10,
+          "food": 8,
+          "metal": 3,
+          "ore": 1
+        },
+        "actions": 14,
+        "at": 1798712011938,
+        "honor": 1,
+        "fate": "spare"
       }
     ],
-    "returnPositions": [
-      {
-        "id": "w3",
-        "q": 0,
-        "r": -2
-      },
-      {
-        "id": "hero-sviat",
-        "q": 0,
-        "r": -1
-      },
-      {
-        "id": "hero-kisa",
-        "q": -1,
-        "r": -2
-      }
-    ]
+    "cache": 140,
+    "errors": [],
+    "httpErrors": []
   },
   "finalSmoke": {
-    "desktop": {
-      "compact_guard": true,
-      "altar_touch_or_click": true,
-      "unique_recruit_disabled": true,
-      "offline_exact_roster": true,
+    "capture": {
+      "visible_rating_honor": true,
+      "choice": "capture",
+      "worker_count": 8,
+      "honor": 0,
+      "rating": 112,
+      "cold_offline": true,
       "no_overflow": true,
-      "errors": [],
-      "cache": 139
+      "cache": 140,
+      "errors": []
+    },
+    "kill": {
+      "visible_rating_honor": true,
+      "choice": "kill",
+      "worker_count": 7,
+      "honor": -1,
+      "rating": 112,
+      "cold_offline": true,
+      "no_overflow": true,
+      "cache": 140,
+      "errors": []
     },
     "mobile": {
-      "compact_guard": true,
-      "altar_touch_or_click": true,
-      "unique_recruit_disabled": true,
-      "offline_exact_roster": true,
+      "visible_rating_honor": true,
+      "choice": null,
+      "worker_count": 7,
+      "honor": 1,
+      "rating": 114,
+      "cold_offline": true,
       "no_overflow": true,
-      "errors": [],
-      "cache": 139
+      "cache": 140,
+      "errors": []
+    },
+    "desktop": {
+      "visible_rating_honor": true,
+      "choice": null,
+      "worker_count": 7,
+      "honor": 1,
+      "rating": 114,
+      "cold_offline": true,
+      "no_overflow": true,
+      "cache": 140,
+      "errors": []
     }
   },
-  "scope": "Canonical unique Sviat and Kisa paid through original altar artwork; existing exact original hero-specific motion atlases: Sviat walk/guard/attack/cast/ambient, Kisa attack/cast/ambient. Where a distinct Kisa walk/guard atlas is unavailable use the same hero ambient rather than unrelated sprite. Downed pose uses grounded own-image rotation, not new authored downed animation. Local AI defense formation preparation only; no raids, real multiplayer, publication, or physical iPhone."
+  "scope": "Local persistent bot-only simulated opponents and defense; real original tactics engine for attacked/defended combats. 100 initial rating, candidate rating offsets ±12, bounded Δ and loot. Test-only wall clock advanced real 12-minute interval and 30-second warning. No backlog, one incoming raid, no raid progression if save unavailable. No real multiplayer/backend/server authority, no publication, no physical iPhone. Fate decisions alternate genuine saved victory checkpoints, not same live account. Original art reused; no newly authored raid assets."
 }
