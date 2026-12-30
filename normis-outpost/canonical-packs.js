@@ -3,7 +3,7 @@
  * Load only classes encountered in settlement/combat; offline fallback remains.
  */
 import * as E from './tactics-engine.js';
-const CATALOG_SHA='f0fc85947354c89591c505bde0ea7dc24f5984ad3aa2e2b3a074bf3f4e3b2dfb';
+const CATALOG_SHA='956c0e2de5d68463d85a19e7fadcafc111c3309b8d2233466d49fe4cbffec9a5';
 const hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const digest=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),n=>n.toString(16).padStart(2,'0')).join('');
 const scope=new URL('../normis/',location.href).href.replace(/\?.*$/,'');
@@ -50,7 +50,7 @@ export function createCanonicalPacks(){
    const entry={...validate(d,JSON.parse(new TextDecoder().decode(b))),cache:c};let done=0;statuses.set(key,{state:'loading',done,total:d.fileCount});
    for(const f of entry.files.values()){const url=packURL(d,f.name,f.sha256);try{await read(await c.match(url),f.sha256,f.bytes)}catch{if(!navigator.onLine)throw Error('offline');let b=await fetchExact(url,f.sha256,f.bytes);await c.put(url,response(b,f.mime))}statuses.set(key,{state:'loading',done:++done,total:d.fileCount})}
    await c.put(packURL(d,'__complete__'),new Response(JSON.stringify({sha256:d.sha256,fileCount:d.fileCount}),{headers:{'Content-Type':'application/json'}}));
-   entries.set(key,entry);statuses.set(key,{state:'ready',done,total:d.fileCount,bytes:d.payloadBytes,hash:d.sha256});return entry;
+   entries.set(key,entry);if(audio&&sound)warmAudio(entry);statuses.set(key,{state:'ready',done,total:d.fileCount,bytes:d.payloadBytes,hash:d.sha256});return entry;
   }catch(e){statuses.set(key,{state:navigator.onLine?'error':'offline',failedAt:Date.now(),message:String(e.message||e)});return null}finally{jobs.delete(key)}})();jobs.set(key,job);return job
  }
  async function bytes(entry,file){const f=entry.files.get(file);if(!f)throw Error('unknown');return read(await entry.cache.match(packURL(entry.descriptor,f.name,f.sha256)),f.sha256,f.bytes)}
@@ -69,15 +69,16 @@ export function createCanonicalPacks(){
   return{im:cached.im,sx:local%4*256,sy:Math.floor(local/4)*256,slot,role,key:k,file:page.file};
  }
  function draw(ctx,f,x,y,D,face=1,alpha=1){if(!f)return false;ctx.save();ctx.translate(x,y);ctx.scale(face,1);ctx.globalAlpha=alpha;ctx.drawImage(f.im,f.sx,f.sy,256,256,-D/2,-D*212/256,D,D);ctx.restore();const id=f.key+':'+f.role+':'+face;draws.set(id,(draws.get(id)||0)+1);return true}
- function unlock(){if(!sound)return;try{if(!audio)audio=new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}}
+ function bufferFor(e,kind,v){const id=e.descriptor.sha256+':'+kind;let b=audioBuffers.get(id);if(b)return Promise.resolve(b);let job=audioJobs.get(id);if(!job){job=bytes(e,v.file).then(x=>audio.decodeAudioData(x)).then(x=>{audioBuffers.set(id,x);while(audioBuffers.size>80)audioBuffers.delete(audioBuffers.keys().next().value);return x}).finally(()=>audioJobs.delete(id));audioJobs.set(id,job)}return job}
+ function warmAudio(e){if(!audio||!sound)return;for(const [kind,v] of Object.entries(e.manifest.sounds))if(/(Overhead|Lunge|Shot|Throw|Guard|Step|Effort|MeleeImpact|Dodge|Duck|Parry|Hurt|Fall)$/.test(kind))bufferFor(e,kind,v).catch(()=>{})}
+ function unlock(){if(!sound)return;try{if(!audio){audio=new AudioContext();for(const e of entries.values())warmAudio(e)}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}}
  function setSound(x){sound=!!x;try{localStorage.setItem('normis.outpost.classSound',sound?'on':'off')}catch{}if(sound)unlock();return sound}
- async function cue(u,suffix){const k=unitKey(u);if(!k||!sound||!audio)return false;const e=entries.get(k);if(!e)return false;const pair=Object.entries(e.manifest.sounds).find(([name])=>name.endsWith(suffix));if(!pair)return false;const [kind,v]=pair,id=e.descriptor.sha256+':'+kind,start=performance.now();
-  try{let b=audioBuffers.get(id);if(!b){let job=audioJobs.get(id);if(!job){job=bytes(e,v.file).then(x=>audio.decodeAudioData(x)).then(x=>{audioBuffers.set(id,x);while(audioBuffers.size>80)audioBuffers.delete(audioBuffers.keys().next().value);return x}).finally(()=>audioJobs.delete(id));audioJobs.set(id,job)}b=await job}
-   if(!sound||audio.state!=='running'||performance.now()-start>250)return false;const src=audio.createBufferSource(),gain=audio.createGain();src.buffer=b;gain.gain.value=v.gain*.72;src.connect(gain);gain.connect(audio.destination);src.start();played.push({key:k,kind,played:true});if(played.length>100)played.shift();return true
+ async function cue(u,suffix){const k=unitKey(u);if(!k||!sound||!audio)return false;const e=entries.get(k);if(!e)return false;const pair=Object.entries(e.manifest.sounds).find(([name])=>name.endsWith(suffix));if(!pair)return false;const [kind,v]=pair,start=performance.now();
+  try{const b=await bufferFor(e,kind,v);if(!sound||audio.state!=='running'||performance.now()-start>450)return false;const src=audio.createBufferSource(),gain=audio.createGain();src.buffer=b;gain.gain.value=v.gain*.72;src.connect(gain);gain.connect(audio.destination);src.start();played.push({key:k,kind,played:true});if(played.length>100)played.shift();return true
   }catch{return false}
  }
  function status(u){const k=typeof u==='string'?u:unitKey(u);if(!k)return'';const d=descriptors.get(k),s=statuses.get(k);if(!d)return'';return s?.state==='ready'?'Авторский облик · офлайн':s?.state==='loading'?'Облик загружается '+s.done+'/'+s.total:'Авторский облик · загрузка при сети'}
  window.addEventListener('online',()=>{lastCatalogTry=0;catalogue()});document.addEventListener('pointerdown',unlock,{passive:true});
  catalogue();
- return{ensure,preload,frame,draw,cue,status,setSound,sound:()=>sound,qa:()=>({catalogState,catalogHash:CATALOG_SHA,descriptors:descriptors.size,statuses:Object.fromEntries(statuses),played:played.slice(),draws:Object.fromEntries(draws),decoded:images.size})}
+ return{ensure,preload,frame,draw,cue,status,setSound,sound:()=>sound,qa:()=>({catalogState,catalogHash:CATALOG_SHA,descriptors:descriptors.size,statuses:Object.fromEntries(statuses),played:played.slice(),draws:Object.fromEntries(draws),decoded:images.size,audioState:audio?.state||'locked',audioBuffers:audioBuffers.size,sound})}
 }
