@@ -3,7 +3,7 @@
  * Load only classes encountered in settlement/combat; offline fallback remains.
  */
 import * as E from './tactics-engine.js';
-const CATALOG_SHA='18bcb6ad279767a4de4165e1d233739e9435810e719e19839f38caf57c93a1de';
+const CATALOG_SHA='66f669b375266bceb0f187c8298dde719064f656866d2d54987659ec2c95637c';
 const hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const digest=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),n=>n.toString(16).padStart(2,'0')).join('');
 const scope=new URL('../normis/',location.href).href.replace(/\?.*$/,'');
