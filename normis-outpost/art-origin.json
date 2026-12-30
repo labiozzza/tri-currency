@@ -1,0 +1,163 @@
+{
+  "generated": "OpenAI ImageGen original for Normis Outpost, 2026-12-30",
+  "originalSha256": "effa48e2139927e12f310c71405989167814318d25b4a00cc119a7cf22bde781",
+  "sourceSize": [
+    1536,
+    1024
+  ],
+  "crops": {
+    "spruce": [
+      43,
+      3,
+      370,
+      502
+    ],
+    "oak": [
+      374,
+      28,
+      792,
+      484
+    ],
+    "stump": [
+      789,
+      175,
+      1130,
+      438
+    ],
+    "logs": [
+      1164,
+      172,
+      1524,
+      445
+    ],
+    "construction": [
+      6,
+      570,
+      388,
+      941
+    ],
+    "tools": [
+      404,
+      643,
+      759,
+      909
+    ],
+    "rocks": [
+      779,
+      630,
+      1146,
+      905
+    ],
+    "grass": [
+      1177,
+      634,
+      1523,
+      916
+    ]
+  },
+  "alpha": "retained, sub-15 fringe clipped; resized max 390px",
+  "reusedNormis": {
+    "hall.webp": {
+      "source": "world/assets/town-hall.webp",
+      "sourceSha256": "2a5b3dfcc859b323808a623f5310d468170ae45b5edc09def46e4643de771506",
+      "box": null
+    },
+    "sawmill.webp": {
+      "source": "world/assets/world-atlas.webp",
+      "sourceSha256": "f10e6d46eec3890e7d637a2e738dec1afaddde2cff35e326198e1e7e22a0e2bb",
+      "box": [
+        256,
+        256,
+        512,
+        512
+      ]
+    },
+    "depot.webp": {
+      "source": "world/assets/city-atlas.webp",
+      "sourceSha256": "074c16988ce27c10bb0298d33a00b906b0bf7cfd7e771e815962146fa242e09c",
+      "box": [
+        0,
+        1024,
+        512,
+        1536
+      ]
+    },
+    "food.webp": {
+      "source": "world/assets/city-atlas.webp",
+      "sourceSha256": "074c16988ce27c10bb0298d33a00b906b0bf7cfd7e771e815962146fa242e09c",
+      "box": [
+        512,
+        0,
+        1024,
+        512
+      ]
+    },
+    "metal.webp": {
+      "source": "world/assets/world-atlas.webp",
+      "sourceSha256": "f10e6d46eec3890e7d637a2e738dec1afaddde2cff35e326198e1e7e22a0e2bb",
+      "box": [
+        768,
+        0,
+        1024,
+        256
+      ]
+    },
+    "ore.webp": {
+      "source": "assets/effects-v3/mana-orb.webp",
+      "sourceSha256": "1480caa6841dbba51348225e9383e29b2462f5758d5311af4e1fac7b3e812411",
+      "box": null
+    },
+    "peasant.webp": {
+      "source": "assets/peasant.webp",
+      "sourceSha256": "b67bda101a42ab1fd164384826c87005f872503c8fe0875f873e41cc406c0a36",
+      "unchanged": true
+    },
+    "peasant-walk.webp": {
+      "source": "assets/vector-000000-walk.webp",
+      "sourceSha256": "ed5ec1a5b00b2696fdd662606d0835781205b576ccd2948a61801b7904a499f5",
+      "unchanged": true
+    },
+    "peasant-work.webp": {
+      "source": "assets/vector-000000-attackOverhead.webp",
+      "sourceSha256": "4384a740e069a374011f3dfa01077c6fd2a2f86a26902a45785230d50f7cf75f",
+      "unchanged": true
+    },
+    "peasant-portrait.webp": {
+      "source": "assets/peasant-portrait.webp",
+      "sourceSha256": "ce05eb6130672ae5ee1d75e0eacdcdf66ce2ccac3073eee1fe7f11b23370cced",
+      "unchanged": true
+    },
+    "icon-192.png": {
+      "source": "assets/icon-192.png",
+      "sourceSha256": "0f7dcc3ad3acaf2d5c6970e21bf86169192e4f38efd49acdb31851635b88bebb",
+      "unchanged": true
+    },
+    "icon-512.png": {
+      "source": "assets/icon-512.png",
+      "sourceSha256": "e3278fe0f4137cb4ed7cc8c4f912e83360b73ae18fb24ba8c6e20ba8246679ab",
+      "unchanged": true
+    }
+  },
+  "outputSha256": {
+    "construction.webp": "dee803a26b5c70d6e97f4e81b292e9344289ae6146f6942ce182cfac3665d741",
+    "depot.webp": "0da23cdb5aa05db5ae2a5083138439d8f37ac342abf2469eceb60fd726459ce4",
+    "food.webp": "6d53747ef6922f0ee4a5253d5d148ad3f0e3de689ce99d669e6732c482ef0a2a",
+    "grass.webp": "adf27c41888ffab7a7e809d7197d64d2383c39442759c4104c500e4aa4f59a97",
+    "hall.webp": "50aad594ee79455cacebd5def25edf7cd2711f1874cab364a85e07ed61822703",
+    "icon-192.png": "0f7dcc3ad3acaf2d5c6970e21bf86169192e4f38efd49acdb31851635b88bebb",
+    "icon-512.png": "e3278fe0f4137cb4ed7cc8c4f912e83360b73ae18fb24ba8c6e20ba8246679ab",
+    "logs.webp": "b8816bb7058c14c08324d379ab208d29413eaa66f975d8ad2a49ce5047000437",
+    "metal.webp": "5ae6df92ffad6506a3d677813145b7596ce3c46742dffaff74ceaaed44a41b39",
+    "oak.webp": "14d64549dad9711cfbc109ff08ce0bdac93c70cedf0aa485b2481d07fd801df4",
+    "ore.webp": "4f48c9f1211893014129e3f7ed37a46d54c5184b5432eec9a1ffa8f5dc8700db",
+    "peasant-portrait.webp": "ce05eb6130672ae5ee1d75e0eacdcdf66ce2ccac3073eee1fe7f11b23370cced",
+    "peasant-walk.webp": "ed5ec1a5b00b2696fdd662606d0835781205b576ccd2948a61801b7904a499f5",
+    "peasant-work.webp": "4384a740e069a374011f3dfa01077c6fd2a2f86a26902a45785230d50f7cf75f",
+    "peasant.webp": "b67bda101a42ab1fd164384826c87005f872503c8fe0875f873e41cc406c0a36",
+    "rocks.webp": "441a53aaae00c04c9499a48f9b667a1db901b390253dafe08dddcba25122b7df",
+    "sawmill.webp": "ab37dbe15c08fbe1973a7a09c6ed16f54b42ba70a780d5379dd13c8c4a1a34d8",
+    "spruce.webp": "6f54fe0c8501d34be6c21c9bba421749036ef5f6016237dbb56092708a688e78",
+    "stump.webp": "ec044b38763de260249c994213607d4f5b6df85dc2d40778ce8f5ec531fdb1fb",
+    "tools.webp": "1904043f3964b498fd2a72d0b20222552a9347d0c07119230923eabeea3cefb9"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "unit": 8,
+  "browser": {
+    "initial_art_20_assets": true,
+    "blocked_occupied": true,
+    "blocked_forest": true,
+    "rotation": true,
+    "reload_mid_build": true,
+    "wood_credited_at_depot": true,
+    "offline_reload_and_during_simulation": true,
+    "mobile_touch_and_no_overflow": true,
+    "no_page_or_http_errors": true
+  },
+  "phases": [
+    "toBuild",
+    "build",
+    "toTree",
+    "chop",
+    "toMill",
+    "saw",
+    "toStock"
+  ],
+  "cachedFiles": 26,
+  "finalResources": {
+    "wood": 30,
+    "food": 30,
+    "metal": 12,
+    "ore": 2
+  },
+  "firstDeliveryCount": 1,
+  "pageErrors": 0,
+  "httpErrors": 0
+}
