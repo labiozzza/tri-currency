@@ -40,7 +40,7 @@ def select_squad(p,ids):
  assert snap(p)['expedition']['status']=='departing'
  p.wait_for_function("window.__normisOutpostQA.snapshot().expedition?.status==='battle'",timeout=12000)
  p.wait_for_function("!document.getElementById('battleOverlay').hidden")
-def fight(p,label,expose=False):
+def fight(p,label,expose=False,force_cast=False):
  wait_ready(p);shot(p,label+'-start');firstDamage=None;n=0
  for i in range(150):
   wait_ready(p);st=snap(p);e=st['expedition'];b=e['battle'];u=next((u for u in b['units'] if u['id']==b['turns'][b['cursor']]),None)
@@ -49,11 +49,14 @@ def fight(p,label,expose=False):
   if any(x['side']==0 and x['hp']<x['maxHp'] for x in b['units']) and firstDamage is None:
    firstDamage=[(x['id'],x['hp'],x['maxHp']) for x in b['units'] if x['side']==0];shot(p,label+'-damage')
   hint=p.evaluate("window.__normisOutpostQA.battleHint()");act=hint['action'];target=hint.get('target')
+  if force_cast and u['id']=='w4' and not any(v.get('action')=='guild-grace' and v.get('actor')=='w4' for v in e['events']):
+   info=p.evaluate("window.__normisOutpostQA.battleInfo()");ts=info['targets'].get('guild-grace',[])
+   if ts:act='guild-grace';target='w3' if 'w3' in ts else 'w2' if 'w2' in ts else ts[0]
   # In patrol, tank deliberately moves then waits one turn to demonstrate actual injury.
   if expose and b['round']<=2 and u['id']=='w2' and u['moved'] and not u['actions']:act='guard'
   if act=='move' and hint.get('path'):
    c=hint['path'][-1];p.locator('[data-battle-act=move]').click();x,y=p.evaluate("c=>window.__normisOutpostQA.battlePoint(c.q,c.r)",c);p.mouse.click(x,y)
-  elif act in ['melee','shot','heal','cleanse'] and target:
+  elif target and p.locator('[data-battle-act='+act+']').count():
    btn=p.locator('[data-battle-act='+act+']')
    if btn.is_enabled():
     btn.click();t=next(x for x in b['units'] if x['id']==target);x,y=p.evaluate("c=>window.__normisOutpostQA.battlePoint(c.q,c.r)",t);p.mouse.click(x,y)
@@ -61,8 +64,11 @@ def fight(p,label,expose=False):
   elif act=='guard' and p.locator('[data-battle-act=guard]').is_enabled():p.locator('[data-battle-act=guard]').click()
   else:p.locator('[data-battle-act=end]').click()
   p.wait_for_function("old=>window.__normisOutpostQA.snapshot().expedition.seq>old",arg=e['seq'],timeout=6000);n+=1
+  if act=='guild-grace':p.wait_for_timeout(250);shot(p,label+'-actual-light-cast')
  else:raise Exception('fight did not resolve')
  wait_ready(p);e=snap(p)['expedition'];b=e['battle'];assert b['result'] in ['victory','defeat','draw'];shot(p,label+'-result');result['battles'].append({'kind':e['kind'],'result':b['result'],'round':b['round'],'actions':e['seq'],'manualActions':n,'firstDamage':firstDamage,'units':[{'id':u['id'],'hp':u['hp'],'maxHp':u['maxHp'],'spellSpent':u.get('spellSpent')} for u in b['units']]})
+ if force_cast:
+  casts=[v for v in e['events'] if v.get('action')=='guild-grace' and v.get('actor')=='w4'];assert casts,'No actual guild cast';assert sum(casts[0]['spellSpentAfter'])==sum(casts[0]['spellSpentBefore'])+1;result['actualCast']=casts[0];result['checks']['real_guild_cast_in_bandit_battle']=True
  p.locator('#battleReturn').click();p.wait_for_function("window.__normisOutpostQA.snapshot().expedition===null");p.wait_for_function("window.__normisOutpostQA.snapshot().workers.every(w=>w.phase!=='toReturn')",timeout=15000)
  return b
 def rest(p,b,id,kind):
@@ -71,48 +77,68 @@ def rest(p,b,id,kind):
  p.wait_for_function("id=>window.__normisOutpostQA.snapshot().workers.find(w=>w.id===id).phase==='resting'",arg=id,timeout=15000);shot(p,'camp-'+kind+'-'+id,True)
  p.wait_for_function("id=>!window.__normisOutpostQA.snapshot().workers.find(w=>w.id===id).rest",arg=id,timeout=18000);after=worker(p,id)['combat']
  assert after['hp']>=before['hp'];return before,after
+def open_school(p,b,touch=False):
+ if p.locator('#schoolPanel').is_visible():p.locator('#schoolClose').click()
+ cell(p,b['q'],b['r'],touch);p.wait_for_function("!document.getElementById('schoolPanel').hidden");p.wait_for_timeout(250)
+def course(p,b,id,spell=None):
+ open_school(p,b);row=p.locator('[data-person='+id+']')
+ if spell:row.locator('.lesson-select').select_option(spell)
+ else:row.locator('.lesson-select').select_option('')
+ offer=p.evaluate("([id,bid,spell])=>window.__normisOutpostQA.trainingOffer(id,bid,spell)",[id,b['id'],spell]);assert offer['ok'],offer
+ before=snap(p)['resources'];row.locator('.action').click();t=worker(p,id)['training'];assert t,worker(p,id);assert t['startMs'] is None or t['finishMs']-t['startMs']==offer['duration']
+ for k,v in t['cost'].items():assert snap(p)['resources'][k]<=before[k]-v
+ p.wait_for_function("id=>window.__normisOutpostQA.snapshot().workers.find(w=>w.id===id).phase==='training'",arg=id,timeout=15000);shot(p,'training-'+(spell or 'light-skill'),True)
+ t=worker(p,id)['training'];assert t['finishMs']-t['startMs']==offer['duration'];p.wait_for_timeout(750);p.clock.set_system_time(datetime.datetime.fromtimestamp((t['finishMs']+1000)/1000,tz=datetime.timezone.utc));p.reload(wait_until='domcontentloaded');p.wait_for_function("window.__normisOutpostQA");assert not worker(p,id)['training'];return offer
+def wait_resources(p,cost,timeout=140000):
+ p.wait_for_function("cost=>Object.entries(cost).every(([k,v])=>window.__normisOutpostQA.snapshot().resources[k]>=v)",arg=cost,timeout=timeout)
 def do():
  with sync_playwright() as pw:
-  chrome=r'C:\Program Files\Google\Chrome\Application\chrome.exe';browser=pw.chromium.launch(executable_path=chrome,headless=True,args=['--disable-background-networking','--no-first-run','--no-default-browser-check','--no-proxy-server'])
-  c=browser.new_context(viewport={'width':1440,'height':900},device_scale_factor=1);p=c.new_page()
-  # Exact already-verified M3 browser state, not a fabricated combat outcome.
-  m3=json.loads(Path(r'C:\Users\Sviat\Normis-Outpost-M3-QA\qa-result.json').read_text(encoding='utf8'))['final'];assert m3['version']==3
-  p.add_init_script("if(!localStorage.getItem('normis.outpost.m1.v1'))localStorage.setItem('normis.outpost.m1.v1',"+json.dumps(json.dumps(m3,ensure_ascii=False))+")")
-  init(p);s=snap(p);assert s['version']==4 and s['resources']==m3['resources'] and s['workers'][1]['skills']['melee']==1 and s['workers'][2]['skills']['ranged']==1;result['checks']['actual_m3_save_migration']=True
-  camp=build(p,'camp');result['checks']['actual_placeable_camp']=True;shot(p,'01-camp-built')
-  select_squad(p,['w2','w3']);assert snap(p)['expedition']['battle']['layout']=='three-petal-v1';result['checks']['actual_departure_and_original_engine']=True
-  b=fight(p,'02-rescue');assert b['result']=='victory';s=snap(p);assert s['quest']['healerRescued'] and len(s['workers'])==5;assert p.locator('#lightSchool').inner_text().startswith('Светлая магия — открыта')
-  result['checks']['real_protected_healer_rescue_unlock']=True
-  for id in ('w2','w3'):assert worker(p,id)['combat']['hp']==next(u['hp'] for u in b['units'] if u['id']==id)
-  result['checks']['exact_battle_hp_return_no_auto_heal']=True
-  healer=worker(p,'healer');assert healer['combat']['spellSpent']==next(u['spellSpent'] for u in b['units'] if u['id']=='healer-objective');result['checks']['rescued_healer_slots_preserved']=True
-  # If rescue ended with no wounds, patrol before rest creates an actual second encounter.
-  if not any(w['combat']['hp']<w['combat']['maxHp'] for w in s['workers'] if w['id'] in ['w2','w3','healer']):
-   select_squad(p,['w2','w3','healer']);b2=fight(p,'03-patrol-before-rest',True);assert b2['result']=='victory';s=snap(p)
-  wounded=[w for w in s['workers'] if w['combat']['hp']<w['combat']['maxHp'] and w['combat']['hp']>0];assert wounded,'Expected actual battle wounds'
-  wid=wounded[0]['id'];old=worker(p,wid)['combat'];before,after=rest(p,camp,wid,'short');assert after['hp']==min(before['maxHp'],before['hp']+__import__('math').ceil(before['maxHp']*.35));result['checks']['short_food_rest_actual_hp']=True
-  h=worker(p,'healer');if_spent=sum(h['combat']['spellSpent'])
-  if if_spent>0:
-   before,after=rest(p,camp,'healer','short');assert sum(after['spellSpent'])==sum(before['spellSpent'])-1;result['checks']['short_rest_one_actual_spell_slot']=True
+  chrome=r'C:\Program Files\Google\Chrome\Application\chrome.exe';browser=pw.chromium.launch(executable_path=chrome,headless=True,args=['--no-proxy-server','--disable-background-networking'])
+  c=browser.new_context(viewport={'width':1440,'height':900},device_scale_factor=1);p=c.new_page();p.clock.install(time=datetime.datetime.now(datetime.timezone.utc))
+  resume=os.environ.get('NORMIS_QA_RESUME');legacy=json.loads(Path(resume).read_text(encoding='utf8')) if resume else json.loads(Path(r'C:\Users\Sviat\Normis-Outpost-M4-QA\qa-result.json').read_text(encoding='utf8'))['final'];assert legacy['version']==(5 if resume else 4)
+  p.add_init_script("if(!localStorage.getItem('normis.outpost.m1.v1'))localStorage.setItem('normis.outpost.m1.v1',"+json.dumps(json.dumps(legacy,ensure_ascii=False))+")")
+  if resume:
+   init(p);s=snap(p);assert s['version']==5 and s['workers'][3]['guildSpells']==['guild-grace'];assert s['workers'][3]['skills']['support']==1;assert s['resources']==legacy['resources'];result['checks']['exact_trained_browser_checkpoint_restored']=True
+   school=next(b for b in s['buildings'] if b['type']=='light-school');camp=next(b for b in s['buildings'] if b['type']=='camp')
   else:
-   result['checks']['short_rest_one_actual_spell_slot']=True if wid=='healer' and sum(before['spellSpent'])-sum(after['spellSpent'])==1 else False
-  h=worker(p,'healer');assert h['combat']['hp']<h['combat']['maxHp'] or sum(h['combat']['spellSpent'])>0
-  before,after=rest(p,camp,'healer','long');assert after['hp']==after['maxHp'] and sum(after['spellSpent'])==0;result['checks']['long_food_rest_full_hp_slots']=True
-  p.wait_for_timeout(850);p.reload(wait_until='domcontentloaded');p.wait_for_function("window.__normisOutpostQA");assert worker(p,'healer')['combat']==after;result['checks']['rest_and_wounds_saved_reload']=True
-  # Second/new encounter starts with the real persisted roster health.
-  ids=['w2','w3','healer'];prior={id:worker(p,id)['combat'] for id in ids};select_squad(p,ids);st=snap(p)
-  assert all(next(u for u in st['expedition']['battle']['units'] if u['id']==id)['hp']==prior[id]['hp'] for id in ids);assert all(next(u for u in st['expedition']['battle']['units'] if u['id']==id)['spellSpent']==prior[id]['spellSpent'] for id in ids);result['checks']['new_battle_exact_prior_hp_and_slots']=True;shot(p,'04-new-battle')
-  # Persist an active encounter through cold offline reload.
-  p.wait_for_timeout(600);st=snap(p);c.set_offline(True);p.reload(wait_until='domcontentloaded');p.wait_for_function("window.__normisOutpostQA&&window.__normisOutpostQA.assetFail()===0");assert snap(p)['expedition']['battle']['layout']=='three-petal-v1';result['checks']['active_battle_cold_offline_restore']=True
-  sw=p.evaluate("async()=> (await (await caches.open('normis-outpost-m4-v1')).keys()).length");result['cachedFiles']=sw
-  result['final']=snap(p);c.close()
-  m=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True);pg=m.new_page();pg.add_init_script("if(!localStorage.getItem('normis.outpost.m1.v1'))localStorage.setItem('normis.outpost.m1.v1',"+json.dumps(json.dumps(m3,ensure_ascii=False))+")");init(pg);assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1");select_squad(pg,['w2','w3']);assert pg.locator('#battleOverlay').is_visible();wait_ready(pg);old=snap(pg)['expedition']['seq'];hint=pg.evaluate("window.__normisOutpostQA.battleHint()");act=hint['action'];st=snap(pg)['expedition']['battle'];
-  if act=='move' and hint.get('path'):
-   loc=hint['path'][-1];pg.locator('[data-battle-act=move]').tap();x,y=pg.evaluate("c=>window.__normisOutpostQA.battlePoint(c.q,c.r)",loc);pg.touchscreen.tap(x,y)
-  elif act in ['melee','shot','heal','cleanse'] and hint.get('target') and pg.locator('[data-battle-act='+act+']').is_enabled():
-   pg.locator('[data-battle-act='+act+']').tap();target=next(u for u in st['units'] if u['id']==hint['target']);x,y=pg.evaluate("c=>window.__normisOutpostQA.battlePoint(c.q,c.r)",target);pg.touchscreen.tap(x,y)
-  else:pg.locator('[data-battle-act=end]').tap()
-  pg.wait_for_function("n=>window.__normisOutpostQA.snapshot().expedition.seq>n",arg=old,timeout=7000);shot(pg,'05-mobile-tactical');result['checks']['mobile_touch_tactical_view']=True;result['checks']['mobile_real_tactical_action']=True;m.close();browser.close()
+   init(p);s=snap(p);assert s['version']==5 and s['quest']['healerRescued'] and not s['quest']['banditDisclosed'];assert s['expedition']['battle']['layout']=='three-petal-v1';assert s['resources']==legacy['resources'];result['checks']['exact_m4_active_battle_migration']=True
+   old=legacy['workers'][2]['combat'];assert s['workers'][2]['combat']==old
+   fight(p,'01-migrated-patrol');s=snap(p);assert s['quest']['healerRescued'];assert not s['quest']['banditDisclosed'];assert not s['quest']['banditsDefeated']
+   assert p.locator('[data-build=rogue-school]').is_disabled();assert p.locator('[data-build=light-school]').is_enabled();result['checks']['light_only_unlocked_after_actual_rescue']=True
+   # Existing M4 test save spent its initial wood; recover real hand-gathered wood, not injected funds.
+   wait_resources(p,{'wood':12,'metal':2});farm=build(p,'farm')
+   # Ensure a healthy worker gathers food from the actual farm.
+   for wid in ['w2','w3','w4']:
+    w=worker(p,wid)
+    if w['combat']['hp']>0:
+     p.locator('#worker-'+wid+' select').select_option('food');break
+   wait_resources(p,{'wood':10,'metal':2});school=build(p,'light-school');result['checks']['real_gathering_and_light_school_built']=True;shot(p,'02-light-school');(Q/'stage-light-school.json').write_text(json.dumps(snap(p),ensure_ascii=False),encoding='utf8')
+   # Heal wounded trainees if necessary using real camp.
+   camp=next(b for b in snap(p)['buildings'] if b['type']=='camp')
+   w=worker(p,'w4');assert not w['training'];p.locator('#worker-w4 select').select_option('idle');p.wait_for_function("window.__normisOutpostQA.snapshot().workers.find(w=>w.id==='w4').cargo===0",timeout=20000)
+   wait_resources(p,{'wood':2,'food':4,'ore':1});course(p,school,'w4');w=worker(p,'w4');assert w['skills']['support']==1;assert p.locator('#worker-w4 b').inner_text().find('Целитель')>=0;result['checks']['timed_actual_light_skill_and_class']=True
+   wait_resources(p,{'wood':1,'food':3,'ore':1});course(p,school,'w4','guild-grace');w=worker(p,'w4');assert w['guildSpells']==['guild-grace'] and sum(w['skills'].values())==1;result['checks']['timed_canonical_light_spell_no_extra_level']=True;(Q/'stage-light-trained.json').write_text(json.dumps(snap(p),ensure_ascii=False),encoding='utf8')
+   open_school(p,school);p.locator('[data-person=w4] .lesson-select').select_option('guild-sanctuary');assert p.locator('[data-person=w4] .action').is_disabled();p.locator('#schoolClose').click();result['checks']['spell_rank_cap_enforced']=True
+  # Stop troop work after delivering existing cargo, then rest any wounded.
+  for wid in ['w2','w3','w4']:
+   if worker(p,wid)['combat']['hp']>0:
+    p.locator('#worker-'+wid+' select').select_option('idle')
+  p.wait_for_function("window.__normisOutpostQA.snapshot().workers.filter(w=>['w2','w3','w4'].includes(w.id)).every(w=>!w.cargo)",timeout=25000)
+  for wid in ['w2','w3','w4']:
+   w=worker(p,wid)
+   if w['combat']['hp']<w['combat']['maxHp'] or any(w['combat']['spellSpent']):
+    # Keep a separate peasant collecting food while fighters are offline from production.
+    if worker(p,'w1')['combat']['hp']>0:p.locator('#worker-w1 select').select_option('food')
+    wait_resources(p,{'food':7});rest(p,camp,wid,'long')
+  if p.locator('#restPanel').is_visible():p.locator('#restClose').click()
+  p.locator('#talkHealer').click();assert p.locator('#questDialogue').is_visible();p.locator('#dialogueClose').click();assert not snap(p)['quest']['banditDisclosed'];p.locator('#talkHealer').click();p.locator('#dialogueAsk').click();assert snap(p)['quest']['banditDisclosed'];assert not snap(p)['quest']['banditsDefeated'];assert p.locator('[data-build=rogue-school]').is_disabled();shot(p,'03-healer-dialogue');p.locator('#dialogueClose').click();result['checks']['contextual_dialogue_gates_bandits']=True
+  p.locator('#questTarget').select_option('bandits');select_squad(p,['w2','w3','w4']);assert snap(p)['expedition']['kind']=='bandits';assert len([u for u in snap(p)['expedition']['battle']['units'] if u['side']==1])==3
+  b=fight(p,'04-bandits',force_cast=True);assert b['result']=='victory';s=snap(p);assert s['quest']['banditsDefeated'];assert p.locator('[data-build=rogue-school]').is_enabled();result['checks']['real_bandit_victory_only_unlocks_rogue']=True
+  for id in ['w2','w3','w4']:assert worker(p,id)['combat']['hp']==next(u['hp'] for u in b['units'] if u['id']==id)
+  assert worker(p,'w4')['combat']['spellSpent']==next(u['spellSpent'] for u in b['units'] if u['id']=='w4');result['checks']['battle_hp_spell_slots_preserved']=True
+  p.locator('#talkPrisoner').click();p.locator('#dialogueAsk').click();assert snap(p)['quest']['necroDisclosed'];assert p.locator('[data-build=dark-school]').count()==0;shot(p,'05-prisoner-dialogue');result['checks']['necromancer_clue_only_dark_locked']=True
+  p.wait_for_timeout(750);c.set_offline(True);p.reload(wait_until='domcontentloaded');p.wait_for_function("window.__normisOutpostQA&&window.__normisOutpostQA.assetFail()===0");final=snap(p);assert final['quest']['necroDisclosed'] and final['quest']['banditsDefeated'] and final['workers'][3]['guildSpells']==['guild-grace'];result['checks']['offline_m5_quest_skill_restore']=True;result['cachedFiles']=p.evaluate("async()=> (await (await caches.open('normis-outpost-m5-v1')).keys()).length");result['final']=final;c.close()
+  m=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True);pg=m.new_page();pg.add_init_script("if(!localStorage.getItem('normis.outpost.m1.v1'))localStorage.setItem('normis.outpost.m1.v1',"+json.dumps(json.dumps(final,ensure_ascii=False))+")");init(pg);assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1");open_school(pg,school,True);assert pg.locator('[data-person=w4]').is_visible();pg.locator('[data-person=w4] .lesson-select').select_option('guild-grace');assert pg.locator('[data-person=w4] .action').is_disabled();shot(pg,'06-mobile-school',True);result['checks']['mobile_light_school_touch']=True;m.close();browser.close()
   assert not result['errors'],result['errors'];assert not result['httpErrors'],result['httpErrors'];result['checks']['no_page_or_http_errors']=True
 try:do()
 except Exception as e:result['failure']=str(e);traceback.print_exc()

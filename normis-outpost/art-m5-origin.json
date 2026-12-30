@@ -1,0 +1,47 @@
+{
+  "generated": "OpenAI ImageGen original Normis Outpost M5 school sprite atlas 2026-12-30",
+  "originalSha256": "fd8100a7c02418c47902f3a36826d7f5670c2bb32e3ab2aa9c912a3fd4393b7b",
+  "sourceSize": [
+    1536,
+    1024
+  ],
+  "cropRule": "Split two 768x1024 cells; crop by alpha > 14, max edge 360, WebP quality 80; alpha preserved",
+  "crops": {
+    "light-school": {
+      "sourceCrop": [
+        21,
+        71,
+        768,
+        928
+      ],
+      "outputSize": [
+        314,
+        360
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    "rogue-school": {
+      "sourceCrop": [
+        768,
+        223,
+        1521,
+        916
+      ],
+      "outputSize": [
+        360,
+        331
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    }
+  },
+  "outputSha256": {
+    "light-school.webp": "a335d1d2de6764adef261050a0bfaf3e2d933fd991cc2e044b29ea968ccc4eac",
+    "rogue-school.webp": "631940ae941703b625d00293e72e420d404e2acafd44fe9f5e15956c4f018a87"
+  }
+}
