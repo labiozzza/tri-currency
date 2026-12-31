@@ -2,8 +2,8 @@ const params=new URLSearchParams(location.search);
 const mode=params.get('mode')==='campaign'||params.get('story')==='1'?'campaign':params.get('mode')==='free'?'free':null;
 const menu=document.getElementById('modeMenu'),text=document.getElementById('menuOfflineText'),dot=document.getElementById('menuOfflineDot');
 const scope=new URL('./',document.baseURI);
-const appURL=new URL('app.js?asset=b32aa83e5609edf62118d4075021bbe686250c7ef2c79562cd2656b905f58890',scope);
-const appHash='b32aa83e5609edf62118d4075021bbe686250c7ef2c79562cd2656b905f58890';
+const appURL=new URL('app.js?asset=8210289309081a733ff5381b569bbc545d37c5b709f5547cdc5c6db512919786',scope);
+const appHash='8210289309081a733ff5381b569bbc545d37c5b709f5547cdc5c6db512919786';
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const hash=async b=>hex(await crypto.subtle.digest('SHA-256',b));
 let statusPromise=null,installError=null,reloading=false;const shellHash=new URL(import.meta.url).searchParams.get("asset");const updater=document.getElementById("menuUpdaterLink");navigator.serviceWorker?.addEventListener("message",e=>{if(e.data?.type==='NORMIS_INSTALL_ERROR')installError=e.data});
@@ -64,3 +64,5 @@ else{
 }
 
 // Outpost third mode menu revision.
+
+// Complete sprite classes 100020 and 100100.
