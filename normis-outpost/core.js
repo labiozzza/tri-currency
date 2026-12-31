@@ -22,7 +22,7 @@ export const TYPES={
 };
 export const HERO_RECRUIT={sviat:{food:8,metal:4,ore:1},kisa:{food:8,metal:2,ore:2}};
 export const heroDef=w=>E.HERO_DEFS.find(d=>d.heroId===w?.heroId&&w?.id==='hero-'+d.heroId);
-export function personName(w){return heroDef(w)?.name||w.capturedName||(w.id==='healer'?'Лад':'#'+w.id.slice(1))}
+export function personName(w){return heroDef(w)?.name||w.capturedName||(w.id==='healer'?'Лад':w.id.startsWith('resident-')?'Житель '+w.id.slice(9):'#'+w.id.slice(1))}
 export const RESOURCE_KEYS=['wood','food','metal','ore'];
 export const key=(q,r)=>q+','+r;
 export const coords=(k)=>k.split(',').map(Number);
@@ -94,6 +94,14 @@ const spellCost=id=>{const l=GUILD_SPELLS[id].level;return {wood:l,food:l+2,ore:
 export function schoolUnlocked(s,type){return type==='light-school'?s.quest.healerRescued:type==='rogue-school'?s.quest.banditsDefeated:type==='dark-school'?s.quest.necroDefeated:true}
 const worker=(id,q,r,assignment='auto')=>ensureCombat({skills:emptySkills(),guildSpells:[],training:null,rest:null,id,q,r,phase:'idle',path:[],step:0,elapsed:0,jobId:null,treeKey:null,nodeKey:null,cargo:0,cargoType:null,dir:1,assignment});
 const newNodes=()=>Object.fromEntries(['metal','ore'].map(k=>[k,Object.fromEntries(RESOURCE_NODES[k].map(c=>[key(...c),k==='metal'?12:8]))]));
+export const RESIDENT_COST={wood:8,food:12};
+export const RESIDENT_LIMIT=12;
+export function residentOffer(s){const hall=s.buildings.find(b=>b.type==='hall'&&b.finished),count=s.workers.filter(w=>!heroDef(w)&&!w.capturedFrom&&w.id!=='healer').length;
+ if(count>=RESIDENT_LIMIT)return{ok:false,reason:'Достигнут предел жителей: '+RESIDENT_LIMIT,count};
+ if(Object.entries(RESIDENT_COST).some(([k,v])=>s.resources[k]<v))return{ok:false,reason:'Не хватает 8 дерева и 12 еды',count};
+ const at=hall&&adjacent(s,cellsOf(hall)).find(p=>!s.workers.some(w=>equal(p,pos(w))||equal(p,w.guardAt)||w.path.some(q=>equal(p,q))));
+ if(!at)return{ok:false,reason:'Освободите место у ратуши',count};return{ok:true,reason:'Пригласить жителя за 8 дерева и 12 еды',at,count};}
+export function recruitResident(s){const o=residentOffer(s);if(!o.ok)return o;let n=1;while(s.workers.some(w=>w.id==='resident-'+n))n++;const w=worker('resident-'+n,...o.at,'idle');for(const [k,v] of Object.entries(RESIDENT_COST))s.resources[k]-=v;s.workers.push(w);notice(s,'В поселение пришёл новый житель.');return{ok:true,id:w.id};}
 export function newState(){
  return{version:8,pvp:newPvp(),quest:newQuest(),undeadReserve:[],undeadSerial:0,expedition:null,wallMs:0,resources:{wood:45,food:30,metal:18,ore:2},trees:Object.fromEntries(FORESTS.map(p=>[key(...p),4])),nodes:newNodes(),
   buildings:[{id:'hall-0',type:'hall',q:-1,r:0,rotation:0,finished:true,progress:1},{id:'depot-0',type:'depot',q:1,r:1,rotation:0,finished:true,progress:1}],
@@ -105,6 +113,11 @@ const pos=w=>[w.q,w.r];
 const isResource=k=>RESOURCE_KEYS.includes(k);
 const amountAt=(s,r,c)=>r==='wood'?s.trees[key(...c)]:s.nodes[r]?.[key(...c)];
 function candidates(s,r){return RESOURCE_NODES[r]?.filter(c=>amountAt(s,r,c)>0)||[];}
+// Shared projected artwork geometry: exact zoom-independent dimensions of each footprint.
+const ART_ASPECT={hall:.83,depot:.91,farm:.84,sawmill:.97,metalmine:.85,oremine:.89,camp:.71,ristalishche:1.06,archeryrange:1.07,'light-school':1.15,'rogue-school':.92,'dark-school':1.03,'altar-sviat':1.17,'altar-kisa':1.22};
+export function buildingProjection(b){const cells=footprint(b.type,b.q,b.r,b.rotation),points=cells.map(([q,r])=>[81*q,54*Math.sqrt(3)*.54*(r+q/2)]),xs=points.map(p=>p[0]),x=xs.reduce((a,b)=>a+b,0)/xs.length,y=points.reduce((a,b)=>a+b[1],0)/points.length,w=Math.min(b.type==='hall'?150:cells.length===1?78:132,(Math.max(...xs)-Math.min(...xs)+54*1.45)*.94);return{x,y,w,h:w*(ART_ASPECT[b.type]||1)};}
+export function visualClearance(a,b){const x=buildingProjection(a),y=buildingProjection(b);if(a===b||a.id&&a.id===b.id)return 1;const hd=Math.abs(x.x-y.x)/((x.w+y.w)/2+4),vd=Math.abs(x.y-y.y)/((x.y>y.y?x.h:y.h)+4);return Math.min(1,Math.max(hd,vd));}
+export function buildingArtScale(b,others){return Math.min(1,...others.filter(o=>o!==b&&o.id!==b.id).map(o=>visualClearance(b,o)));}
 export function validatePlacement(s,type,q,r,rotation){
  if(!['sawmill','depot','farm','metalmine','oremine','ristalishche','archeryrange','camp','light-school','rogue-school','dark-school','altar-sviat','altar-kisa'].includes(type)||!Number.isInteger(rotation)||rotation<0||rotation>5)return {ok:false,reason:'Неизвестная постройка'};
  if(!schoolUnlocked(s,type))return {ok:false,reason:'Сначала пройди нужный квест'};
@@ -112,6 +125,7 @@ export function validatePlacement(s,type,q,r,rotation){
  if(cells.some(c=>!inBounds(...c)))return {ok:false,reason:'Граница поселения'};
  if(cells.some(c=>!clearedTerrain(s,...c)))return {ok:false,reason:'Лес, скалы или вода'};
  if(cells.some(c=>occupied(s,...c)))return {ok:false,reason:'Участок занят зданием'};
+ if(s.buildings.some(b=>visualClearance({type,q,r,rotation},b)<.75))return {ok:false,reason:'Оставьте проход между зданиями'};
  if(cells.some(c=>s.workers.some(w=>equal(c,pos(w))||w.path.some(p=>equal(c,p)))))return {ok:false,reason:'Путь рабочего'};
  if(type!=='depot'&&s.buildings.some(b=>b.type===type))return {ok:false,reason:'Здание уже есть'};
  if(Object.entries(spec.cost).some(([k,v])=>s.resources[k]<v))return {ok:false,reason:'Не хватает ресурсов'};
@@ -138,7 +152,7 @@ const occupiedNode=(s,w,k)=>s.workers.some(o=>o.id!==w.id&&o.nodeKey===k&&['toNo
 export function setAssignment(s,id,a){
  if(!['auto','build','idle',...RESOURCE_KEYS].includes(a))return false;
  const w=s.workers.find(w=>w.id===id);if(!w||heroDef(w)||w.guard||w.id==='healer'||w.training||w.rest||w.combat.hp<=0||['toExpedition','expeditionWait','deployed','toReturn'].includes(w.phase))return false;
- w.assignment=a;
+ w.assignment=a;if(a==='wood')w.tool='axe';else if(a==='metal'||a==='ore')w.tool='pickaxe';else if(a==='food')w.tool='sickle';else if(a==='build')w.tool='hammer';
  // Do not discard cargo; pending assignment takes effect after delivery.
  if(!w.cargo)settle(w);
  notice(s,'Рабочий #'+id.slice(1)+' — '+({auto:'авто',build:'строительство',idle:'без работы',...RESOURCE_NAMES}[a])+'.');return true;
@@ -236,7 +250,7 @@ const room=(s,w,k)=>storageCapacity(s,k)-s.resources[k]-s.workers.filter(o=>o.id
 function production(s,w,k){
  const b=s.buildings.find(b=>b.type===JOB_TYPES[k]&&b.finished);
  const emergency=k==='wood'&&!b&&!s.buildings.some(b=>b.type==='sawmill')&&s.resources.wood<TYPES.sawmill.cost.wood;if((!b&&!emergency)||room(s,w,k)<(emergency?2:AMOUNTS[k]))return false;
- w.jobId=b?.id||null;
+ w.jobId=b?.id||null;w.tool=k==='wood'?'axe':k==='food'?'sickle':'pickaxe';
  if(k==='food'){return go(s,w,'toFarm',b)}
  const n=nearest(s,w,candidates(s,k).filter(c=>!occupiedNode(s,w,key(...c))),c=>adjacent(s,[c]));
  if(!n){w.jobId=null;return false;}
@@ -293,6 +307,19 @@ function tickWorker(s,w,dt,now){
  }
 }
 export function advance(s,dt,now=Date.now(),raidEnabled=true){const wall=effectiveWall(s,now);dt=Math.max(0,Math.min(dt,.1));s.clock+=dt;for(const w of s.workers)tickWorker(s,w,dt,wall);if(s.expedition?.status==='departing'&&s.expedition.selected.every(id=>s.workers.find(w=>w.id===id)?.phase==='expeditionWait'))startActualBattle(s);if(raidEnabled){if(tickRaidClock(s,wall))notice(s,'Локальный бот готовит набег. До атаки 30 секунд.');incomingDefense(s)}}
+export function advanceOffline(s,now=Date.now()){
+ const end=Math.max(s.wallMs||0,Math.floor(now));let wall=s.wallMs||end;
+ if(end-wall<100){reconcileTraining(s,end);return 0}
+ const start=wall;let iterations=0,quiet=0,previous='';
+ while(wall+100<=end&&iterations++<72000){
+  wall+=100;advance(s,.1,wall,false);
+  if(iterations%10===0){const signature=JSON.stringify([s.resources,s.deliveries,s.buildings.map(b=>b.progress),s.workers.map(w=>[w.id,w.phase,w.q,w.r,w.step,w.cargo,w.elapsed,w.training?.finishMs,w.rest?.seconds])]);
+   quiet=signature===previous?quiet+1:0;previous=signature;
+   if(quiet>=2){const next=Math.min(end,...s.workers.filter(w=>w.phase==='training'&&w.training?.finishMs>wall).map(w=>w.training.finishMs));if(next>wall){s.clock+=(next-wall)/1000;wall=next;reconcileTraining(s,wall);quiet=0}}
+  }
+ }
+ reconcileTraining(s,end);return Math.max(0,Math.floor((end-start)/1000));
+}
 export const phaseLabel={idle:'Ожидает',toBuild:'Идёт строить',build:'Строит',toTree:'Идёт к дереву',chop:'Рубит дерево',toNode:'Идёт к жиле',gather:'Добывает руду',toFarm:'Идёт к полю',harvest:'Собирает урожай',toMill:'Несёт брёвна',saw:'Обрабатывает дерево',toMine:'Несёт добычу в шахту',sortOre:'Сортирует руду',toStock:'Несёт на склад',deposit:'Сдаёт груз',toTraining:'Идёт к наставнику',training:'Тренируется',toRest:'Идёт в лагерь',resting:'Отдыхает',toExpedition:'Уходит в лес',expeditionWait:'Ждёт отряд',deployed:'В походе',toReturn:'Возвращается',toGuard:'Идёт на пост',guarding:'На страже',guardBattle:'В бою за поселение'};
 function migrateM1(s){
  if(s.version!==1)return s;
@@ -326,7 +353,7 @@ export function loadState(raw,now=Date.now()){
   for(const c of cellsOf(b)){const k=key(...c);if(!inBounds(...c)||!clearedTerrain(s,...c)||all.has(k))return null;all.add(k)}
  }
  if(s.buildings.filter(b=>b.type==='hall'&&b.finished).length!==1||!s.buildings.some(b=>b.type==='depot'&&b.finished))return null;
- if(!Array.isArray(s.workers)||!s.quest||typeof s.quest.healerRescued!=='boolean'||typeof s.quest.banditDisclosed!=='boolean'||typeof s.quest.banditsDefeated!=='boolean'||typeof s.quest.necroDisclosed!=='boolean'||typeof s.quest.necroDefeated!=='boolean'||s.quest.necroDefeated&&!s.quest.necroDisclosed||s.quest.banditDisclosed&&!s.quest.healerRescued||s.quest.banditsDefeated&&!s.quest.banditDisclosed||s.quest.necroDisclosed&&!s.quest.banditsDefeated||!Number.isInteger(s.quest.attempts)||!Array.isArray(s.quest.history)||s.workers.filter(w=>!heroDef(w)&&!w.capturedFrom).length!==(s.quest.healerRescued?5:4)||s.workers.filter(w=>w.capturedFrom).length>8||s.workers.some(w=>w.capturedFrom&&(!/^raid-\d+$/.test(w.capturedFrom)||w.id!=='captive-'+w.capturedFrom.slice(5)||typeof w.capturedName!=='string'))||s.workers.filter(heroDef).length>2||s.workers.some(w=>heroDef(w)&&!HERO_RECRUIT[w.heroId])||new Set(s.workers.map(w=>w.id)).size!==s.workers.length)return null;
+ if(!Array.isArray(s.workers)||!s.quest||typeof s.quest.healerRescued!=='boolean'||typeof s.quest.banditDisclosed!=='boolean'||typeof s.quest.banditsDefeated!=='boolean'||typeof s.quest.necroDisclosed!=='boolean'||typeof s.quest.necroDefeated!=='boolean'||s.quest.necroDefeated&&!s.quest.necroDisclosed||s.quest.banditDisclosed&&!s.quest.healerRescued||s.quest.banditsDefeated&&!s.quest.banditDisclosed||s.quest.necroDisclosed&&!s.quest.banditsDefeated||!Number.isInteger(s.quest.attempts)||!Array.isArray(s.quest.history)||s.workers.filter(w=>!heroDef(w)&&!w.capturedFrom&&!/^resident-[1-8]$/.test(w.id)).length!==(s.quest.healerRescued?5:4)||s.workers.filter(w=>/^resident-[1-8]$/.test(w.id)).length>8||s.workers.filter(w=>w.capturedFrom).length>8||s.workers.some(w=>w.capturedFrom&&(!/^raid-\d+$/.test(w.capturedFrom)||w.id!=='captive-'+w.capturedFrom.slice(5)||typeof w.capturedName!=='string'))||s.workers.filter(heroDef).length>2||s.workers.some(w=>heroDef(w)&&!HERO_RECRUIT[w.heroId])||new Set(s.workers.map(w=>w.id)).size!==s.workers.length)return null;
  for(const w of s.workers)if(!passable(s,w.q,w.r)||!Object.hasOwn(phaseLabel,w.phase)||!Array.isArray(w.path)||w.path.length>MAP.length||w.path.some(c=>!Array.isArray(c)||c.length!==2||!passable(s,...c))||!Number.isFinite(w.step)||w.step<0||w.step>1||!Number.isFinite(w.elapsed)||!Number.isInteger(w.cargo)||w.cargo<0||w.cargo>5||w.cargo&&!isResource(w.cargoType)||!['auto','build','idle',...RESOURCE_KEYS].includes(w.assignment))return null;
  if(s.workers.filter(w=>w.guard).length>5||s.workers.some(w=>w.guard?(!Array.isArray(w.guardAt)||!passable(s,...w.guardAt)||!['toGuard','guarding','guardBattle'].includes(w.phase)||w.training||w.rest||w.cargo||w.combat.hp<=0||w.phase==='guarding'&&!equal(pos(w),w.guardAt)):['toGuard','guarding','guardBattle'].includes(w.phase))||new Set(s.workers.filter(w=>w.guard).map(w=>key(...w.guardAt))).size!==s.workers.filter(w=>w.guard).length)return null;
  if(!validPvp(s.pvp))return null;

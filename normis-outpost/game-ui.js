@@ -27,7 +27,14 @@ function init(){
  const ii=document.createElement('img');ii.alt='';inspect.append(ii);
  const desc=document.createElement('p');inspect.append(desc);
  const manage=document.createElement('button');manage.textContent='Назначить жителей';manage.onclick=()=>{inspect.hidden=true;open(1)};inspect.append(manage);
- window.addEventListener('normis-map-inspect',e=>{const d=e.detail;if(!d){inspect.hidden=true;return}close();it.textContent=d.title;ii.src='assets/'+d.type+'.webp';desc.textContent=d.finished?'Здание готово. Назначьте жителей для работы.':'Строительство: '+Math.round(d.progress*100)+'%';manage.hidden=!d.finished;inspect.hidden=false});
+ const invite=document.createElement('button');invite.type='button';invite.textContent='Пригласить жителя (8 дерева, 12 еды)';invite.hidden=true;inspect.append(invite);invite.onclick=()=>window.dispatchEvent(new Event('normis-recruit-resident'));
+ const inviteNote=document.createElement('small');inviteNote.hidden=true;inspect.append(inviteNote);
+ window.addEventListener('normis-resident-offer',e=>{const o=e.detail;invite.disabled=!o.ok;inviteNote.textContent=o.reason+' · '+o.count+'/12';});
+ let mapSelectionAt=-Infinity;
+ document.addEventListener('click',e=>{if(e.sourceCapabilities?.firesTouchEvents&&performance.now()-mapSelectionAt<280&&e.target.closest('.game-drawer,.game-inspect')){e.preventDefault();e.stopImmediatePropagation()}},true);
+ window.addEventListener('normis-worker-inspect',e=>{mapSelectionAt=performance.now();inspect.hidden=true;if(opened!==1)open(1);for(const row of document.querySelectorAll('.worker-row'))row.classList.toggle('selected-worker',row.id==='worker-'+e.detail);const row=document.getElementById('worker-'+e.detail);if(row)row.scrollIntoView({block:'nearest'})});
+ document.addEventListener('click',e=>{if(performance.now()-mapSelectionAt<400)return;const row=e.target.closest('.worker-row');if(row){for(const other of document.querySelectorAll('.worker-row'))other.classList.toggle('selected-worker',other===row);window.dispatchEvent(new CustomEvent('normis-select-worker',{detail:row.id.slice(7)}))}});
+ window.addEventListener('normis-map-inspect',e=>{const d=e.detail;if(d)mapSelectionAt=performance.now();if(!d){inspect.hidden=true;return}close();it.textContent=d.title;ii.src='assets/'+d.type+'.webp';desc.textContent=d.finished?'Здание готово. Назначьте жителей для работы.':'Строительство: '+Math.round(d.progress*100)+'%';manage.hidden=!d.finished;invite.hidden=d.type!=='hall';inviteNote.hidden=d.type!=='hall';if(d.type==='hall')window.dispatchEvent(new Event('normis-resident-check'));inspect.hidden=false});
 
  groups.forEach(([title,img],i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');const im=document.createElement('img');im.src='assets/'+img;im.alt='';b.append(im,document.createTextNode(title));b.onclick=()=>open(i);dock.append(b)});
  // Keep all original controls alive; only move their containers into the contextual drawer.

@@ -9,7 +9,7 @@ export const maxHP=w=>E.stats(profile(w)).hp;
 export function ensureCombat(w){const cap=maxHP(w);if(!w.combat)w.combat={hp:cap,maxHp:cap,spellSpent:[0,0,0,0,0]};else if(w.combat.maxHp!==cap){const missing=Math.max(0,w.combat.maxHp-w.combat.hp);w.combat.maxHp=cap;w.combat.hp=w.combat.hp===0?0:Math.max(1,Math.min(cap,cap-missing))}return w}
 export const slotStatus=w=>E.spellSlots(profile(w));
 export const trained=w=>level(w)>0;
-export function canDeploy(w){return !!w&&trained(w)&&w.combat.hp>0&&!w.guard&&!w.training&&!w.rest&&!w.cargo&&!['toExpedition','expeditionWait','deployed','toReturn'].includes(w.phase)}
+export function canDeploy(w){return !!w&&(trained(w)||w.tool==='axe'||w.assignment==='wood')&&w.combat.hp>0&&!w.guard&&!w.training&&!w.rest&&!w.cargo&&!['toExpedition','expeditionWait','deployed','toReturn'].includes(w.phase)}
 const foe=(i,kind)=>({id:'foe-'+i,name:kind==='rescue'?['Наёмник','Сторож наёмников'][i]:['Лесной мародёр','Сторож тропы'][i],stats:{hp:kind==='rescue'?26+i*2:32+i*2,str:7+i,dex:8+i,def:1,int:6},traits:['resolute'],skills:{...E.emptySkills(),melee:1},xp:100,dead:false,training:null});
 const rescued=()=>({id:'healer-objective',name:'Целитель Лад',stats:{hp:36,str:7,dex:9,def:2,int:12},traits:['wise','fast'],skills:{...E.emptySkills(),support:1},xp:100,dead:false,training:null,spellSpent:[0,0,0,0,0]});
 export function newQuest(){return {healerRescued:false,banditDisclosed:false,banditsDefeated:false,necroDisclosed:false,necroDefeated:false,attempts:0,completedPatrols:0,history:[]}}
@@ -24,7 +24,7 @@ export function startActualBattle(s){
  const leader=party.find(u=>E.immortalHero(u))||party[0];const temp={roster:party.filter(u=>!E.immortalHero(u)),heroes:party.filter(u=>E.immortalHero(u)),team:party.map(u=>u.id),leaderId:leader.id,bonds:{}};
  const b=E.beginFactionBattle(temp,Math.random,{layout:E.THREE_PETAL_LAYOUT,factions,deploy:false,objective:e.kind==='rescue'?'protect-villagers':null,protectFaction:e.kind==='rescue'?3:null});
  if(!b)return false;if(e.kind==='defense')b.factions.find(f=>f.side===0).controller='ai';
- for(const w of selected){const u=b.units.find(u=>u.id===w.id);u.hp=Math.min(u.maxHp,w.combat.hp);u.spellSpent=[...w.combat.spellSpent];w.phase=e.kind==='defense'?'guardBattle':'deployed';}
+ for(const w of selected){const u=b.units.find(u=>u.id===w.id);u.hp=Math.min(u.maxHp,w.combat.hp);u.spellSpent=[...w.combat.spellSpent];if(E.family(w)==='peasant'&&(w.tool==='axe'||w.assignment==='wood'))u.jobWeapon='axe';w.phase=e.kind==='defense'?'guardBattle':'deployed';}
  for(const v of reserve){const u=b.units.find(u=>u.id===v.id);if(u){u.hp=Math.min(v.hp,v.maxHp);u.maxHp=v.maxHp;u.ownerId=v.necroOwnerId;}}
  E.orderRound(b);b.arena='arena-forest';b.log=[e.kind==='defense'?'ИИ управляет защитниками поселения. Нападающий — локальный бот.':e.kind==='raid'?'Набег на поселение локального бота. Добыча только после победы.':e.kind==='rescue'?'Спасите целителя: победите наёмников. Лад должен выжить.':e.kind==='necromancer'?'В руинах некромант защищён стражей; прежние ритуалы истощили его, но он ещё способен вызвать скелета.':e.kind==='bandits'?'Шайка защищает лагерь. Победите главаря и его людей.':'Патруль у леса: победите противников.'];
  e.battle=b;e.status='battle';e.events=[];e.seq=0;e.priorHP=Object.fromEntries(selected.map(w=>[w.id,w.combat.hp]));return true;
