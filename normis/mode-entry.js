@@ -62,3 +62,5 @@ else{
  else if(verified){menu.hidden=true;document.body.classList.remove('mode-pending');await import(appURL.href)}
  else{status('Версия игры ещё обновляется. Выберите режим после загрузки кэша.','fail');menu.hidden=false}
 }
+
+// Outpost third mode menu revision.

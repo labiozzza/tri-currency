@@ -4,13 +4,13 @@ import {createBattleUI} from './battle-ui.js';
 import {E,canDeploy,slotStatus,QUESTS} from './expedition.js';
 import {MAP,TYPES,RESOURCE_KEYS,footprint,key,coords,occupied,validatePlacement,place,newState,loadState,advance,storageCapacity,phaseLabel,MOVEMENT_PHASES,RESOURCE_NODES,RESOURCE_NAMES,PHASE_SECONDS,setAssignment,trainingOffer,startTraining,cancelTraining,classFor,totalLevel,SKILL_NAMES,SCHOOL_SKILLS,SCHOOL_BY_TYPE,TRAINING_DURATIONS,launchExpedition,returnFromBattle,restOffer,startRest,REST_RULES,schoolUnlocked,GUILD_SPELLS,LIGHT_SPELLS,DARK_SPELLS,dialogueChoice,heroDef,personName,recruitOffer,recruitHero,guardOffer,guardRoster,setGuard,botCandidates,attackOffer,launchRaid,chooseFate} from './core.js';
 // New module can briefly arrive under a legacy cached HTML shell during a PWA upgrade.
-if(!document.getElementById('raidShortcut')||!document.getElementById('classSound')){const u=new URL(location.href);if(u.searchParams.get('shellUpgrade')!=='classes-release-10'){u.searchParams.set('shellUpgrade','classes-release-10');location.replace(u)}else{const status=document.getElementById('saveState');if(status)status.textContent='Обновите страницу игры';}}else{
+if(!document.getElementById('raidShortcut')||!document.getElementById('classSound')){const u=new URL(location.href);if(u.searchParams.get('shellUpgrade')!=='classes-release-12'){u.searchParams.set('shellUpgrade','classes-release-12');location.replace(u)}else{const status=document.getElementById('saveState');if(status)status.textContent='Обновите страницу игры';}}else{
 const $=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d'),SAVE='normis.outpost.m1.v1';
 let state=newState(),storageOK=true;
 try{const raw=localStorage.getItem(SAVE),saved=loadState(raw);if(saved)state=saved;else if(raw){localStorage.setItem(SAVE+'.corrupt-backup',raw);state.events.unshift('Предыдущее сохранение повреждено; резервная копия оставлена.');}}
 catch{storageOK=false}
-let active=null,rotation=0,selected=null,hover=null,showGrid=true,schoolOpen=null,confirmCancel=null,restOpen=null,altarOpen=null,squad=new Set(),dialogueMode=null,chosenQuest=null,chosenBot=null,lessonChoice=new Map();let mapTransform={scale:1,dx:0,dy:0};const RAD=54,SQUASH=.54,OX=500,OY=371,W=1000,H=680;
-const sorted=MAP.slice().sort((a,b)=>a.r+a.q/2-b.r-b.q/2||a.q-b.q);
+let active=null,rotation=0,selected=null,hover=null,showGrid=false,schoolOpen=null,confirmCancel=null,restOpen=null,altarOpen=null,squad=new Set(),dialogueMode=null,chosenQuest=null,chosenBot=null,lessonChoice=new Map();let mapTransform={scale:1,dx:0,dy:0};const RAD=54,SQUASH=.54,OX=500,OY=371,W=1000,H=680;
+const landscapeKeys=new Set(MAP.map(t=>t.k));const sorted=MAP.slice().sort((a,b)=>a.r+a.q/2-b.r-b.q/2||a.q-b.q);
 const imgNames=[...HERO_ART,'altar-sviat','altar-kisa','hall','depot','sawmill','spruce','oak','stump','logs','construction','tools','rocks','grass','food','metal','ore','peasant','peasant-walk','peasant-work','peasant-portrait','farm','metalmine','oremine','harvest','metalnode','orenode','ristalishche','archeryrange','camp','battle-arena-forest','class-cleric','class-cleric-portrait','class-cleric-combat','dark-school',...['mage','elementalist','summoner','necromancer','death-lord','arch-necromancer','skeleton','spellblade','magic-archer','shadow-caster','temple-shooter'].flatMap(f=>['class-'+f,'class-'+f+'-portrait','class-'+f+'-combat']),'fx-curse-circle','fx-curse-orb','fx-heavy-bolt','fx-enchanted-arrow','fx-armor-sparks','fx-shield-clang','light-school','rogue-school','cast-000001','cast-100001',...['shield','war-priest','paladin','assassin','shadowblade','poison-stalker'].flatMap(f=>['class-'+f,'class-'+f+'-portrait','class-'+f+'-combat']),...['heal-circle','blessing-circle','holy-heal-bolt','ward-bolt','crimson-knife','poison-impact'].map(f=>'fx-'+f),...['sword','duelist','veteran','archer','crossbowman','marksman','battle-ranger'].flatMap(f=>['class-'+f,'class-'+f+'-portrait']),...['sword','duelist','veteran'].map(f=>'class-'+f+'-combat')];
 const art={};let assetFail=0;const canonical=createCanonicalPacks();const soundBtn=$('classSound');const updateSoundButton=()=>{soundBtn.textContent=canonical.sound()?'🔊 Звук':'🔇 Звук';soundBtn.setAttribute('aria-pressed',String(canonical.sound()))};soundBtn.onclick=()=>{canonical.setSound(!canonical.sound());updateSoundButton()};updateSoundButton();
 await Promise.all(imgNames.map(n=>new Promise(resolve=>{const img=new Image();img.onload=()=>{art[n]=img;resolve()};img.onerror=()=>{assetFail++;resolve()};img.src='assets/'+n+'.webp'})));
@@ -28,7 +28,7 @@ function textLabel(x,y,text,color='#ead6a8',size=12){ctx.save();ctx.font='bold '
 const turf=['#6e7e43','#65783f','#708045','#728048','#687b40','#718747','#647941','#6f8148','#74834d','#687d44'];
 function terrain(t){
  const [x,y]=point(t.q,t.r),v=vertices(t.q,t.r);
- fillPoly(vertices(t.q,t.r,9),'#3d492d');fillPoly(v,t.terrain==='water'?'#355c5d':t.terrain==='stone'?'#747367':t.terrain==='forest'?'#4c6437':turf[t.variant]);
+ fillPoly(v,t.terrain==='water'?'#355c5d':t.terrain==='stone'?'#747367':t.terrain==='forest'?'#4c6437':turf[t.variant]);
  // Fine procedural texture is terrain shading only; all objects are raster sprites.
  ctx.save();polygon(v);ctx.clip();let r=(t.q+7)*19123+(t.r+7)*83543;
  function random(){r=(Math.imul(r,1664525)+1013904223)>>>0;return r/4294967296}
@@ -38,7 +38,7 @@ function terrain(t){
   else {ctx.globalAlpha=.42;ctx.fillRect(xx,yy,1+random()*2,1+random()*2)}
  }
  ctx.restore();
- if(showGrid)strokePoly(v,'#2b422d80',1);
+ if(!t.scenery&&(showGrid||active))strokePoly(v,'#2b422d80',1);
 }
 function buildingCenter(b){const cells=footprint(b.type,b.q,b.r,b.rotation),ps=cells.map(c=>point(...c));return[ps.reduce((a,p)=>a+p[0],0)/ps.length,ps.reduce((a,p)=>a+p[1],0)/ps.length]}
 function workerRenderPos(w){const p=point(w.q,w.r);if(w.phase==='resting'&&w.rest){const b=state.buildings.find(b=>b.id===w.rest.buildingId);if(b){const c=buildingCenter(b),i=state.workers.filter(x=>x.phase==='resting'&&x.rest?.buildingId===b.id).indexOf(w);return[c[0]-20+(i%3)*18,c[1]-28+(Math.floor(i/3)*10),1]}}if(w.phase==='training'&&w.training){const b=state.buildings.find(b=>b.id===w.training.buildingId);if(b){const center=buildingCenter(b),t=Math.max(0,Math.min(1,(Math.max(Date.now(),state.wallMs)-w.training.startMs)/350));const target=[center[0]-26,center[1]-30];return[p[0]+(target[0]-p[0])*t,p[1]+(target[1]-p[1])*t,1]}}if(w.path.length&&MOVEMENT_PHASES.has(w.phase)){const n=point(...w.path[0]);return[p[0]+(n[0]-p[0])*w.step,p[1]+(n[1]-p[1])*w.step,w.dir]}let goal=null,remaining=0,reach=.48;if(['chop','gather'].includes(w.phase)&&w.nodeKey){goal=point(...coords(w.nodeKey));remaining=PHASE_SECONDS[w.phase]-w.elapsed;reach=.65}else if(['build','saw','harvest','sortOre','training'].includes(w.phase)){const b=state.buildings.find(b=>b.id===w.jobId);if(b){const pts=footprint(b.type,b.q,b.r,b.rotation).map(c=>point(...c));goal=pts.sort((a,b)=>Math.hypot(a[0]-p[0],a[1]-p[1])-Math.hypot(b[0]-p[0],b[1]-p[1]))[0];remaining=w.phase==='build'?(1-b.progress)*TYPES[b.type].seconds:w.phase==='training'?99:PHASE_SECONDS[w.phase]-w.elapsed;reach=w.phase==='training'?.45:.51}}if(goal){const ease=w.phase==='training'?1:Math.max(0,Math.min(1,w.elapsed/.27,remaining/.27)),shift=reach*ease;return[p[0]+(goal[0]-p[0])*shift,p[1]+(goal[1]-p[1])*shift,Math.abs(goal[0]-p[0])<2?w.dir:goal[0]>p[0]?1:-1]}return[p[0],p[1],w.dir]}
@@ -62,17 +62,35 @@ function drawWorker(w,x,y,face){
 function render(){
  const cw=canvas.clientWidth,ch=canvas.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
  if(canvas.width!==Math.round(cw*dpr)||canvas.height!==Math.round(ch*dpr)){canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr)}
- const scale=Math.min(cw/W,ch/H),dx=(cw-W*scale)/2,dy=(ch-H*scale)/2;mapTransform={scale,dx,dy};
+ const cam=window.normisCamera||{zoom:1,x:0,y:0};const scale=Math.min(cw/W,ch/H)*cam.zoom;cam.x=Math.max(-cw*.65,Math.min(cw*.65,cam.x));cam.y=Math.max(-ch*.65,Math.min(ch*.65,cam.y));const dx=(cw-W*scale)/2+cam.x,dy=(ch-H*scale)/2+cam.y;mapTransform={scale,dx,dy};
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
  const bg=ctx.createRadialGradient(cw/2,ch/2,15,cw/2,ch/2,Math.max(cw,ch)*.6);bg.addColorStop(0,'#465037');bg.addColorStop(1,'#161d12');ctx.fillStyle=bg;ctx.fillRect(0,0,cw,ch);
  ctx.translate(dx,dy);ctx.scale(scale,scale);
- // Base island masks and depth, then projected tile surfaces.
- for(const t of sorted){fillPoly(vertices(t.q,t.r,13),'#202a1e')}
+ // Continuous unbuildable landscape beyond the playable territory. The
+ // simulation still uses MAP, so panning never adds resources or buildable hexes.
+ const mapKeys=landscapeKeys;
+ const qMin=Math.floor(((-dx)/scale-OX)/(RAD*1.5))-3,qMax=Math.ceil(((cw-dx)/scale-OX)/(RAD*1.5))+3;
+ const horizon=RAD*Math.sqrt(3)*SQUASH,exterior=[];
+ for(let q=qMin;q<=qMax;q++){
+  const rMin=Math.floor(((-dy)/scale-OY)/horizon-q/2)-4;
+  const rMax=Math.ceil(((ch-dy)/scale-OY)/horizon-q/2)+3;
+  for(let r=rMin;r<=rMax;r++){
+   const k=key(q,r);if(mapKeys.has(k))continue;
+   const h=Math.abs(Math.imul(q+123,73856093)^Math.imul(r+773,19349663));
+   const water=q<=-3&&r>=Math.max(5,2-q/4)&&q+r>=-5;
+   const kind=water?'water':h%13===0?'stone':h%5<2?'forest':'grass';
+   const t={q,r,k,terrain:kind,variant:h%10,scenery:true};
+   terrain(t);exterior.push(t);
+  }
+ }
  for(const t of sorted)terrain(t);
  for(const b of state.buildings)for(const c of footprint(b.type,b.q,b.r,b.rotation)){fillPoly(vertices(...c),'#4d44243c');strokePoly(vertices(...c),'#a6936070',1.5)}
  // Small decorative raster grass clumps, no visual colliders.
  for(const t of sorted){if(t.terrain==='grass'&&!occupied(state,t.q,t.r)&&t.variant%3===0){const [x,y]=point(t.q,t.r);sprite('grass',x+22,y+8,19,14,.85)}}
  const draw=[];
+ for(const t of exterior){const [x,y]=point(t.q,t.r);if(t.terrain==='forest'){const size=66+(t.variant%3)*7;draw.push({y:y+8,fn:()=>{shadow(x,y+1,27,9,.38);sprite(t.variant%3===0?'oak':'spruce',x,y+6,size,95+(t.variant%3)*8)}})}
+ else if(t.terrain==='stone')draw.push({y:y+4,fn:()=>{shadow(x,y,24,7,.3);sprite('rocks',x,y+4,58,45)}});
+ else if(t.terrain==='grass'&&t.variant%4===0)sprite('grass',x+15,y+5,23,16,.8)}
  for(const t of sorted){const [x,y]=point(t.q,t.r);if(t.terrain==='forest'&&!occupied(state,t.q,t.r)){
   const remaining=state.trees[t.k];const n=remaining>0?(t.variant%3===0?'oak':'spruce'):'stump';
   draw.push({y:y+8,fn:()=>{shadow(x,y+1,28,9,.5);const wobble=state.workers.some(w=>w.phase==='chop'&&w.nodeKey===t.k)?Math.sin(state.clock*18)*2:0;const size=remaining>0?75:55;sprite(n,x+wobble,y+6,size,remaining>0?99:40);if(state.workers.some(w=>w.nodeKey===t.k)&&remaining)textLabel(x,y-89,'Лес · '+remaining,'#d4e7af',10)}});
@@ -169,7 +187,7 @@ function persist(){if(!storageOK)return;try{localStorage.setItem(SAVE,JSON.strin
 for(const btn of document.querySelectorAll('[data-build]'))btn.addEventListener('click',()=>{active=btn.dataset.build;rotation=0;selected=null;hover=null;schoolOpen=null;restOpen=null;altarOpen=null;updateSchool();updateRest();updateAltar();updatePlacement();if(innerWidth<760)canvas.scrollIntoView({block:'nearest',behavior:'smooth'})});
 canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')hover=cellAt(e.clientX,e.clientY)});
 canvas.addEventListener('pointerleave',()=>hover=null);
-canvas.addEventListener('pointerup',e=>{if(e.button!==0)return;selected=cellAt(e.clientX,e.clientY);hover=null;if(!active&&selected){const b=state.buildings.find(b=>(SCHOOL_BY_TYPE[b.type]||b.type==='camp'||TYPES[b.type]?.hero)&&footprint(b.type,b.q,b.r,b.rotation).some(c=>c[0]===selected.q&&c[1]===selected.r));if(b){if(b.type==='camp')openCamp(b);else if(TYPES[b.type]?.hero)openAltar(b);else openSchool(b);updatePlacement();return}}if(!active){schoolOpen=null;restOpen=null;altarOpen=null;updateSchool();updateRest();updateAltar()}updatePlacement()});
+canvas.addEventListener('pointerup',e=>{if(e.button!==0)return;selected=cellAt(e.clientX,e.clientY);hover=null;window.dispatchEvent(new CustomEvent('normis-map-inspect',{detail:!active&&selected?(()=>{const b=state.buildings.find(b=>footprint(b.type,b.q,b.r,b.rotation).some(c=>c[0]===selected.q&&c[1]===selected.r));return b&&!SCHOOL_BY_TYPE[b.type]&&b.type!=='camp'&&!TYPES[b.type]?.hero?{type:b.type,title:TYPES[b.type].title,finished:b.finished,progress:b.progress}:null})():null}));if(!active&&selected){const b=state.buildings.find(b=>(SCHOOL_BY_TYPE[b.type]||b.type==='camp'||TYPES[b.type]?.hero)&&footprint(b.type,b.q,b.r,b.rotation).some(c=>c[0]===selected.q&&c[1]===selected.r));if(b){if(b.type==='camp')openCamp(b);else if(TYPES[b.type]?.hero)openAltar(b);else openSchool(b);updatePlacement();return}}if(!active){schoolOpen=null;restOpen=null;altarOpen=null;updateSchool();updateRest();updateAltar()}updatePlacement()});
 $('rotate').addEventListener('click',()=>{rotation=(rotation+1)%6;updatePlacement()});
 $('cancel').addEventListener('click',()=>{active=null;selected=null;hover=null;updatePlacement()});
 $('confirm').addEventListener('click',()=>{if(!active||!selected)return;const result=place(state,active,selected.q,selected.r,rotation);if(result.ok){active=null;selected=null;hover=null;persist();info()}else updatePlacement()});
