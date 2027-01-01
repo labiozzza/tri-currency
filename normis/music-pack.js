@@ -82,7 +82,7 @@ export function createCampaignPlayer(pack,getSettings){
   gain.gain.value=volume();if(active?.kind===k||pending===k)return;
   stop();const token=serial;pending=k;
   try{let buf=record?.kind===k&&record.buf;
-   if(!buf){const bytes=k==='music'?await(await fetch(new URL('assets/sfx/normis_music_01_medieval_tactics.wav',ROOT))).arrayBuffer():await pack.read(k);buf=await audio.decodeAudioData(bytes)}
+   if(!buf){const bytes=k==='music'?await(await fetch(new URL('assets/sfx/normis_music_01_medieval_tactics.mp3',ROOT))).arrayBuffer():await pack.read(k);buf=await audio.decodeAudioData(bytes)}
    if(serial!==token||document.hidden||getSettings()?.music===false||volume()<=0||track()!==k)return;
    record={kind:k,buf};const src=audio.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=0;src.loopEnd=Math.min(buf.duration,MUSIC_TRACKS[k]?.end??57.25);src.connect(gain);active={kind:k,src};src.onended=()=>{if(active?.src===src)active=null};src.start(0)
   }catch{failed.add(k);if(k!=='music')queueMicrotask(sync)}

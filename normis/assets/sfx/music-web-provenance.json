@@ -1,0 +1,26 @@
+[
+  {
+    "source": "assets/sfx/normis_music_01_medieval_tactics.wav",
+    "sourceSha": "314089bd73c28b391494cc251dad63b92a01b86eb9af85ab0a30206a714f6119",
+    "web": "assets/sfx/normis_music_01_medieval_tactics.mp3",
+    "webSha": "1c25e3ada6ee63ea2fddbf293aa81359af3b2e5450b9db396a8ddc10cb45e038",
+    "bytes": 1188620,
+    "codec": "MP3 VBR q2"
+  },
+  {
+    "source": "assets/sfx/normis_music_02_battle_tactics.wav",
+    "sourceSha": "3835018a4cdeba755f32b093dee5fffa19a70d283891863e9502cdcc1f403a3f",
+    "web": "assets/sfx/normis_music_02_battle_tactics.mp3",
+    "webSha": "b3400bd0791eb5f6ec3688384c7b7d726af6b38f1212cdc3cb5cfd753b4cdc56",
+    "bytes": 1182668,
+    "codec": "MP3 VBR q2"
+  },
+  {
+    "source": "assets/sfx/normis_music_03_battle_advance.wav",
+    "sourceSha": "c6a9fb24c9439053acddf151ab0defe77e5c4b0f339341d48ec2506f8c78f21c",
+    "web": "assets/sfx/normis_music_03_battle_advance.mp3",
+    "webSha": "bd6107ca3ae1052212f2ffddaa78c76d2d436d4e46c6cdd5e1a4060adec2d4b3",
+    "bytes": 1115612,
+    "codec": "MP3 VBR q2"
+  }
+]
