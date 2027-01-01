@@ -431,7 +431,7 @@ const vectorWeight=page=>4*256*page.rows*256*4;
 // OPTIONAL PACKS START
 // Each content hash has its own independent cache. A completion marker is written
 // last; partially received files are verified again on retry but never rendered.
-const OPTIONAL_CATALOG_SHA='8faa3042263d4b893d476088179aaeda263c2b61d05293c4b91b4df64e0bb06a',optionalCatalogue=new Map(),optionalInstalled=new Map(),optionalOnline=new Map(),optionalJobs=new Map(),optionalProgress=new Map(),optionalAuto=new Set(),optionalSound=new Map();
+const OPTIONAL_CATALOG_SHA='d03db98bb289b1ce469ee9efa85238576c143a833a631c8e78269f28cc416994',optionalCatalogue=new Map(),optionalInstalled=new Map(),optionalOnline=new Map(),optionalJobs=new Map(),optionalProgress=new Map(),optionalAuto=new Set(),optionalSound=new Map();
 let optionalInit=null,optionalCatalogueReady=false,optionalPendingRefresh=false;
 const optionalSupported=()=>!!(globalThis.caches&&globalThis.crypto?.subtle&&document.baseURI&&typeof Response!=='undefined');
 const optionalScope=()=>new URL('./',document.baseURI).href;
