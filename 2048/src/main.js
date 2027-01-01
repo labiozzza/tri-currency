@@ -1,7 +1,7 @@
-import { MODES, MODE_KEY, modeKey, restoreGame, newGame, moveGame, canMove, canThaw } from './game.js?v=20261228-merge-wow-2048';
-import { startCat } from './cat.js?v=20261228-merge-wow-2048';
-import { createTileMotion } from './animation.js?v=20261228-merge-wow-2048';
-import { createSounds } from './audio.js?v=20261228-merge-wow-2048';
+import { MODES, MODE_KEY, modeKey, restoreGame, newGame, moveGame, canMove, canThaw } from './game.js?v=20270101-polished-records-2048';
+import { startCat } from './cat.js?v=20270101-polished-records-2048';
+import { createTileMotion } from './animation.js?v=20270101-polished-records-2048';
+import { createSounds } from './audio.js?v=20270101-polished-records-2048';
 
 const THEME_KEY = 'moneyflip-2048-theme-v1';
 const SOUND_KEY = 'moneyflip-2048-sound-v1';
@@ -123,6 +123,10 @@ function render(deferResult = false) {
   write(modeKey(mode), JSON.stringify(game));
   const show = game.over || (game.won && !game.continuing);
   if (show && !deferResult && !resultDialog.open && !rules.open) {
+    $('#result-score').textContent = game.score.toLocaleString('ru-RU');
+    $('#result-best').textContent = game.best.toLocaleString('ru-RU');
+    $('#share-status').textContent = '';
+    $('#follow-card').hidden = !(game.won || (game.score>0 && game.score>=game.best)) || read('2048-follow-dismissed')==='1';
     $('#result-title').textContent = game.over ? 'Игра окончена' : 'Победа!';
     $('#result-copy').textContent = game.over ? 'Ходов больше нет.' : MODES[mode].goal + ' собрана. Можно продолжить.';
     $('#continue').hidden = game.over;
@@ -154,6 +158,52 @@ function restart() {
   clearTimeout(finishTimer); motion.clear(); game = newGame(game.best, Math.random, mode); render();
   $('#announcement').textContent = 'Новая игра';
 }
+// A share image is rendered locally. No score or identity is sent until the
+// player explicitly chooses the system share sheet or saves the image.
+function recordImage(score, best) {
+  const c=document.createElement('canvas'); c.width=1200;c.height=630;
+  const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1200,630);
+  g.addColorStop(0,'#172b50');g.addColorStop(.55,'#334a83');g.addColorStop(1,'#65468e');
+  x.fillStyle=g;x.fillRect(0,0,1200,630);
+  for(let i=0;i<10;i++){x.fillStyle='rgba(255,255,255,'+(.018+i*.004)+')';x.beginPath();x.arc(1090,70,65+i*55,0,Math.PI*2);x.fill();}
+  function box(a,b,w,h,r,fill){x.fillStyle=fill;x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else{x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}x.fill();}
+  box(54,55,1092,520,36,'rgba(14,25,53,.57)');
+  x.fillStyle='#c3d6ff';x.font='700 24px system-ui';x.fillText('ИГРЫ СВЯТА  ·  2048',92,108);
+  x.fillStyle='#fff1ce';x.font='800 34px system-ui';x.fillText('Мой результат',92,177);
+  x.fillStyle='#fff';x.font='800 84px system-ui';x.fillText(score.toLocaleString('ru-RU'),88,280,680);
+  x.fillStyle='#c3d6ff';x.font='600 25px system-ui';x.fillText('Лучший: '+best.toLocaleString('ru-RU'),92,337);
+  x.fillStyle='#f6d795';x.font='600 24px system-ui';x.fillText('Сможешь собрать больше?',92,500);
+  const colors=['#f7c578','#a9c9ff','#9a94ef','#be9cf1'];
+  for(let i=0;i<4;i++){const a=806+(i%2)*126,b=154+Math.floor(i/2)*126;
+    box(a,b+7,108,108,20,'#18234288');box(a,b,108,108,20,colors[i]);
+    x.fillStyle='#172444';x.font='800 35px system-ui';x.textAlign='center';x.fillText(String(128*2**i),a+54,b+66);}
+  return new Promise(resolve=>c.toBlob(resolve,'image/png'));
+}
+$('#share-result').addEventListener('click',async()=>{
+  const status=$('#share-status'),button=$('#share-result');button.disabled=true;
+  try{
+    const blob=await recordImage(game.score,game.best);if(!blob)throw Error('image');
+    const file=new File([blob],'2048-result.png',{type:'image/png'});
+    const url=location.origin+location.pathname;
+    let shared=false;
+    if(navigator.share){
+      try{
+        const payload=navigator.canShare?.({files:[file]})
+          ? {title:'Мой результат в 2048',text:'Мой результат: '+game.score+' очков. Игры Свята',files:[file],url}
+          : {title:'2048 · Игры Свята',text:'Мой результат: '+game.score+' очков. Лучший: '+game.best+'.',url};
+        await navigator.share(payload);shared=true;status.textContent='Результат передан';
+      }catch(e){if(e?.name==='AbortError')return;}
+    }
+    if(!shared){
+      const objectURL=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=objectURL;a.download=file.name;document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(objectURL),30000);
+      status.textContent='Карточка сохранена. Ею можно поделиться.';
+    }
+  }catch(e){if(e?.name!=='AbortError')status.textContent='Не удалось поделиться. Попробуй ещё раз.';}
+  finally{button.disabled=false;}
+});
+$('#dismiss-follow').addEventListener('click',()=>{write('2048-follow-dismissed','1');$('#follow-card').hidden=true;});
 $('#restart').addEventListener('click', restart);
 $('#result-restart').addEventListener('click', restart);
 $('#result-modes').addEventListener('click', () => { resultDialog.close(); syncPause(); $('.mode-picker button[aria-pressed="true"]').focus(); });

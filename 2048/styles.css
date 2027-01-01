@@ -217,3 +217,20 @@ dialog { overflow:auto; touch-action:pan-y; }
 .merge-spark{position:absolute;border-radius:35%;pointer-events:none;z-index:4;box-shadow:0 0 3px #ffffff80}
 .merge-combo{position:fixed;white-space:nowrap;pointer-events:none;z-index:5;padding:6px 12px;border:1px solid #fff3bd;border-radius:999px;background:#614b29;color:#fff4c2;font-size:clamp(.65rem,3.8vw,1.05rem);font-weight:850;box-shadow:0 3px 8px #0003;letter-spacing:.025em}
 @media(prefers-reduced-motion:reduce){.merge-ring,.merge-spark,.merge-combo{display:none!important}}
+
+/* Enamel tiles, warm edge light and a calm, readable result card. */
+.tile:not(.empty),.tile-ghost{background:linear-gradient(150deg,#ffffff42 0%,transparent 42%),var(--tile);box-shadow:inset 0 1px #fff9,inset 0 -3px #00000012,0 2px 5px #1b2b4520}
+.merge-glint{position:absolute;pointer-events:none;z-index:4;border-radius:18%;background:linear-gradient(115deg,transparent 20%,#fff9 47%,#fff2 58%,transparent 77%);mix-blend-mode:screen}
+.result-emblem{display:grid;place-items:center;margin:0 auto 10px;width:48px;height:48px;border-radius:16px;color:#fff2ba;background:linear-gradient(145deg,#b78648,#745089);box-shadow:0 5px 14px #674a7238;font-size:28px}
+.record-card{display:grid;gap:8px;text-align:left;margin:14px 0 18px;padding:14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(140deg,var(--soft),var(--surface));}
+.record-kicker{font-size:10px;letter-spacing:.14em;color:var(--muted);font-weight:800}
+.record-card>div{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:var(--muted);font-size:13px}
+.record-card strong{font-size:1.15rem;color:var(--text);font-variant-numeric:tabular-nums}
+.record-card button{width:100%;margin-top:4px;background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:750}
+.record-card small{color:var(--muted);font-size:11px;text-align:center}
+.record-card small:empty{display:none}
+@media(prefers-reduced-motion:reduce){.merge-glint{display:none!important}}
+
+.follow-card{position:relative;display:flex;align-items:center;gap:8px;text-align:left;margin:0 0 14px;padding:10px 26px 10px 11px;border:1px solid var(--line,#e1c77c);border-radius:13px;background:var(--surface,#fff);color:var(--text,#253a37)}
+.follow-card[hidden]{display:none!important}.follow-card div{flex:1;display:grid;gap:2px}.follow-card strong{font-size:13px}.follow-card small{font-size:10px;color:var(--muted,#526274)}.follow-card a{font-size:12px;color:var(--accent,#2560ba);font-weight:750;white-space:nowrap;text-decoration:underline}.follow-card button{position:absolute;top:2px;right:2px;min-height:22px;min-width:22px;padding:0;border:0;background:none;color:var(--muted,#526274);font-size:18px}
+@media(prefers-reduced-motion:reduce){.follow-card *{transition:none!important;animation:none!important}}

@@ -1,4 +1,4 @@
-import './sfx.js?v=20261228-merge-wow-2048';
+import './sfx.js?v=20270101-polished-records-2048';
 export function createSounds(enabled){
   let muted=!enabled,paused=false;
   const samples=window.GameSFX.create(['move','merge','spawn','win','over','merge_high','merge_combo','merge_milestone'],{enabled:()=>!muted&&!paused&&!document.hidden,volume:.74});

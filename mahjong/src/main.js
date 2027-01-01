@@ -18,7 +18,7 @@ data.ambient=['brook','forest','river','waterfall','rain'].includes(data.ambient
 data.waterVolume=Number.isFinite(data.waterVolume)?Math.max(0,Math.min(100,data.waterVolume)):45;
 data.mode=['classic','campaign','tray'].includes(data.mode)?data.mode:'classic';
 data.chapters=data.chapters||{campaign:1,tray:1};
-data.won=data.won||{campaign:[],tray:[]};data.history=data.history||{};
+data.won=data.won||{campaign:[],tray:[]};data.history=data.history||{};data.records=data.records||{};
 for (const mode of ['campaign','tray']){
  if(!Number.isInteger(data.chapters[mode])||data.chapters[mode]<1||data.chapters[mode]>CAMPAIGN_COUNT)data.chapters[mode]=1;
  if(!Array.isArray(data.won[mode]))data.won[mode]=[];
@@ -34,7 +34,7 @@ function tileIcon(face){
  return '<span class="symbol" style="--symbol-color:'+color+'"><b>'+num+'</b><i>'+marks[suit]+'</i></span>';
 }
 const seed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));}catch {}};
+const save=()=>{accrue();try{localStorage.setItem(KEY,JSON.stringify(data));}catch {}};
 function getGame() {
  if(data.mode!=='classic')data.level=campaignLevel(currentChapter());
  const k=slotKey(),g=data.games[k],tray=g?.tray||[];
@@ -47,7 +47,17 @@ const COMBO_MS=4000;
 let streak=0,lastMatch=0,comboTimer=0;
 function resetCombo(){clearTimeout(comboTimer);streak=0;lastMatch=0;renderCombo();}
 function renderCombo(){const el=$('#combo');if(!el)return;el.hidden=streak<2;el.textContent=streak>=2?'КОМБО ×'+Math.min(streak,5)+' · '+streak+' подряд':'';el.dataset.tier=String(Math.min(streak,5));}
-function rewardPair(g){const now=performance.now();streak=now-lastMatch<=COMBO_MS&&streak?streak+1:1;lastMatch=now;clearTimeout(comboTimer);comboTimer=setTimeout(resetCombo,COMBO_MS);g.comboBonus=(Number.isSafeInteger(g.comboBonus)&&g.comboBonus>=0?g.comboBonus:0)+100*(Math.min(streak,5)-1);return g;}
+function rewardPair(g){const now=performance.now();streak=now-lastMatch<=COMBO_MS&&streak?streak+1:1;lastMatch=now;clearTimeout(comboTimer);comboTimer=setTimeout(resetCombo,COMBO_MS);g.peakCombo=Math.max(Number(g.peakCombo)||0,streak);g.comboBonus=(Number.isSafeInteger(g.comboBonus)&&g.comboBonus>=0?g.comboBonus:0)+100*(Math.min(streak,5)-1);return g;}
+// Only foreground play counts. Old saves start their clock at zero.
+let clockGame=game,clockAnchor=performance.now(),clockRunning=true;
+const duration=ms=>{const s=Math.floor(Math.max(0,Number(ms)||0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function accrue(){
+ const now=performance.now();
+ if(clockGame===game&&clockRunning)game.elapsedMs=Math.min(86400000,(Number.isFinite(game.elapsedMs)?game.elapsedMs:0)+Math.max(0,now-clockAnchor));
+ clockGame=game;clockAnchor=now;clockRunning=!paused&&!complete();
+ if($('#elapsed'))$('#elapsed').textContent=duration(game.elapsedMs);
+}
+setInterval(accrue,1000);
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const audio=createAudio(data);
 app.insertAdjacentHTML('afterbegin',animalSprite());
@@ -79,8 +89,9 @@ function syncPause() {
   app.dataset.away=String(away);
   if(away)clearGhosts();
   if(next===paused)return;
+  accrue();
   if(next)resetCombo();
-  paused=next;cat.pause(paused);
+  paused=next;clockRunning=!paused&&!complete();clockAnchor=performance.now();cat.pause(paused);
   if(!paused){fit();cat.measure();}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)blurred=false;syncPause();});
@@ -132,7 +143,9 @@ function render() {
     el.dataset.id=t.id;el.dataset.face=t.face;el.dataset.layer=String(slots[t.id].z);el.innerHTML=tileIcon(t.face);
     el.classList.toggle('free',free.has(t.id));el.classList.toggle('selected',selected===t.id);
     el.classList.toggle('hint',hints.has(t.id));
-    el.classList.toggle('available',data.level==='easy'&&available.has(t.id));
+    el.classList.toggle('available',available.has(t.id));
+    const picked=game.tiles.find(q=>q.id===selected);
+    el.classList.toggle('match-ready',!!picked&&picked.face===t.face&&t.id!==selected&&available.has(t.id));
     el.setAttribute('aria-disabled',String(!free.has(t.id)));
     el.setAttribute('aria-pressed',String(selected===t.id));
     el.setAttribute('aria-label',NAMES[t.face]+', слой '+(slots[t.id].z+1)+', '+(free.has(t.id)?'свободна':'заблокирована'));
@@ -230,13 +243,29 @@ function choose(id,el) {
 board.addEventListener('click',e=>{
   const el=e.target.closest('.tile');if(el)choose(Number(el.dataset.id),el);
 });
+function winStats(){
+ accrue();const key=slotKey(),old=data.records[key]||{},ms=Math.max(0,Math.round(game.elapsedMs||0)),peak=Math.max(1,Number(game.peakCombo)||1);
+ const bestMs=old.bestMs>0?Math.min(old.bestMs,Math.max(1000,ms)):Math.max(1000,ms);
+ const bestCombo=Math.max(Number(old.bestCombo)||0,peak);
+ data.records[key]={bestMs,bestCombo};save();
+ return 'Время: '+duration(ms)+' · Лучшее: '+duration(bestMs)+'\nМакс. комбо: ×'+peak+' · Лучшее: ×'+bestCombo;
+}
 function showWin(ceremony=false){
-  if(currentChapter()){const list=data.won[data.mode];if(!list.includes(currentChapter()))list.push(currentChapter());save();const n=currentChapter()+1;message('Уровень пройден!','Все пары собраны!',n<=CAMPAIGN_COUNT?[['Следующий уровень →',()=>openMode(data.mode,n)],['Ещё раз',fresh]]:[['Ещё раз',fresh]],'★','win',ceremony);return;}
+ const stats=winStats();
+  if(currentChapter()){const list=data.won[data.mode];if(!list.includes(currentChapter()))list.push(currentChapter());save();const n=currentChapter()+1;message('Уровень пройден!','Все пары собраны!\n'+stats,n<=CAMPAIGN_COUNT?[['Следующий уровень →',()=>openMode(data.mode,n)],['Ещё раз',fresh]]:[['Ещё раз',fresh]],'★','win',ceremony);return;}
   const all=Object.keys(LEVELS),next=all[all.indexOf(data.level)+1];
   const actions=next?[[LEVELS[next].name+' уровень →',()=>switchLevel(next)],['Сыграть ещё',fresh]]:[['Сыграть ещё',fresh]];
-  message('Уровень пройден!','Все '+(layoutFor(game).slots.length/2)+' пар нашли друг друга.',actions,'★','win',ceremony);
+  message('Уровень пройден!','Все '+(layoutFor(game).slots.length/2)+' пар нашли друг друга.\n'+stats,actions,'★','win',ceremony);
+}
+function addFollow(){
+ const key='mahjong-follow-dismissed';try{if(localStorage.getItem(key)==='1')return}catch{}
+ const card=document.createElement('aside');card.className='follow-card';
+ card.innerHTML='<div><strong>Игры Свята</strong><small>Ещё разработки и разборы</small></div><a href="https://www.instagram.com/bysviat/" target="_blank" rel="noopener noreferrer">@bysviat ↗</a>';
+ const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Скрыть предложение');close.onclick=()=>{try{localStorage.setItem(key,'1')}catch{}card.remove()};card.append(close);
+ $('#dialog-buttons').before(card);
 }
 function message(title,copy,buttons,art='🐾',kind='',ceremony=false) {
+  dialog.querySelector('.follow-card')?.remove();
   dialog.classList.toggle('win',kind==='win');dialog.querySelector('.volume-control')?.remove();
   const celebrate=dialog.querySelector('.celebration');celebrate.replaceChildren();
   if(ceremony&&!motion.matches){
@@ -255,6 +284,7 @@ function message(title,copy,buttons,art='🐾',kind='',ceremony=false) {
     const b=document.createElement('button');b.textContent=label;
     b.addEventListener('click',()=>{dialog.close();syncPause();action();});box.append(b);
   }
+  if(kind==='win')addFollow();
   if(!dialog.open)dialog.showModal();syncPause();
 }
 function fresh(){

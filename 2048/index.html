@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=20261228-merge-wow-2048">
+  <link rel="stylesheet" href="./styles.css?v=20270101-polished-records-2048">
   <title>2048</title>
 </head>
 <body>
@@ -45,7 +45,20 @@
     </nav>
     </div>
     <dialog id="result" aria-labelledby="result-title">
+      <div class="result-emblem" aria-hidden="true">✦</div>
       <h2 id="result-title"></h2><p id="result-copy"></p>
+      <section class="record-card" aria-label="Результат партии">
+        <span class="record-kicker">РЕЗУЛЬТАТ ПАРТИИ</span>
+        <div><span>Очки</span><strong id="result-score">0</strong></div>
+        <div><span>Лучший результат</span><strong id="result-best">0</strong></div>
+        <button id="share-result" type="button">↗ Поделиться рекордом</button>
+        <small id="share-status" role="status"></small>
+      </section>
+      <aside id="follow-card" class="follow-card" hidden>
+        <div><strong>Игры Свята</strong><small>Ещё разработки и разборы</small></div>
+        <a href="https://www.instagram.com/bysviat/" target="_blank" rel="noopener noreferrer"> @bysviat ↗</a>
+        <button type="button" id="dismiss-follow" aria-label="Скрыть предложение">×</button>
+      </aside>
       <div class="dialog-actions">
         <button id="continue" class="primary" type="button">Продолжить</button>
         <button id="result-restart" type="button">Новая игра</button>
@@ -61,6 +74,6 @@
     <p id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
     <div id="cat" class="cat" aria-hidden="true" hidden><img alt="" draggable="false"></div>
   </main>
-  <script type="module" src="./src/main.js?v=20261228-merge-wow-2048"></script>
+  <script type="module" src="./src/main.js?v=20270101-polished-records-2048"></script>
 </body>
 </html>

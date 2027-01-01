@@ -59,6 +59,12 @@ export function createTileMotion(board, tiles) {
       if(merging){
         const value=Number(tiles[i].dataset.value),strong=value>=1024?2:value>=128?1:0;
         burst(i,value);
+        // A soft sweep makes the tile feel glazed, without changing layout.
+        const r=rects[i],glint=document.createElement('span');
+        glint.className='merge-glint';
+        Object.assign(glint.style,{left:(r.left-origin.left)+'px',top:(r.top-origin.top)+'px',width:r.width+'px',height:r.height+'px'});
+        layer.append(glint);
+        anim(glint,[{opacity:0,transform:'translateX(-22%) scale(.9)'},{opacity:.85,transform:'translateX(0) scale(1)',offset:.32},{opacity:0,transform:'translateX(20%) scale(1.07)'}],{duration:330+strong*35,easing:'cubic-bezier(.16,.8,.3,1)',fill:'forwards'}).then(()=>glint.remove());
         await anim(tiles[i],[{transform:'scale(.86,.95)'},{transform:'scale('+(1.10+strong*.025)+','+(1.09+strong*.02)+')',offset:.42},
           {transform:'scale(.98)',offset:.76},{transform:'scale(1)'}],{duration:220+strong*30,easing:'cubic-bezier(.18,.8,.25,1)'});
       }

@@ -229,3 +229,18 @@ h1{font-family:inherit;font-size:clamp(34px,10vw,48px);font-weight:950;letter-sp
 .combo-ring{position:absolute;width:60px;height:60px;border:3px solid #fff4ad;border-radius:50%;box-shadow:0 0 15px #e8cb63,inset 0 0 13px #fff3a7;z-index:1102;pointer-events:none}
 .combo-burst{position:absolute;z-index:1103;pointer-events:none;white-space:nowrap;color:#fff3af;font-size:20px;text-shadow:0 2px #64460a,0 0 7px #122e17}
 .volume-control{flex-wrap:wrap}.ambient-choices{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;width:100%}.ambient-choices button{padding:7px 10px;border:1px solid #c9ab66;border-radius:9px;background:#ffedc7;color:#235e43;font-weight:800;min-height:36px}.ambient-choices button[aria-pressed=true]{background:#267f50;color:#fff4bf;border-color:#e4b93b}
+
+/* Quiet availability, a brighter partner after selection, no flashing. */
+.tile.free.available{border-color:#dbad4b;box-shadow:0 2px 0 #f6d94d,1px 4px 0 #d9a926,2px 6px 5px #003a2a99,0 0 9px #f4d46d55}
+.tile.match-ready{outline:2px solid #a7ffbd;outline-offset:1px;box-shadow:0 2px 0 #f6d94d,1px 4px 0 #d9a926,0 0 15px #8dffabbb}
+.tile.free{transition:filter .18s ease,box-shadow .18s ease,border-color .18s ease}
+.round-clock{font-size:11px;color:#e7f5d1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#dialog-copy{white-space:pre-line}
+@media(prefers-reduced-motion:reduce){.tile.free,.progress-line span{transition:none!important}}
+
+.follow-card{position:relative;display:flex;align-items:center;gap:8px;text-align:left;margin:0 0 14px;padding:10px 26px 10px 11px;border:1px solid var(--line,#e1c77c);border-radius:13px;background:var(--surface,#fff);color:var(--text,#253a37)}
+.follow-card[hidden]{display:none!important}.follow-card div{flex:1;display:grid;gap:2px}.follow-card strong{font-size:13px}.follow-card small{font-size:10px;color:var(--muted,#526274)}.follow-card a{font-size:12px;color:var(--accent,#2560ba);font-weight:750;white-space:nowrap;text-decoration:underline}.follow-card button{position:absolute;top:2px;right:2px;min-height:22px;min-width:22px;padding:0;border:0;background:none;color:var(--muted,#526274);font-size:18px}
+@media(prefers-reduced-motion:reduce){.follow-card *{transition:none!important;animation:none!important}}
+
+.dialog-content .follow-card{margin:12px 0;background:#fff8d8;color:#214d3b;border-color:#d9b95e}
+.dialog-content .follow-card a{color:#207348}
