@@ -13,8 +13,8 @@ function levelGrid(){G("levels-grid").replaceChildren(...LEVELS.map((cfg,i)=>{co
 function showLevels(){E=!0;U=0;we.clear();Ve(!1);Me();ce.open&&ce.close();levelGrid();lm.open||lm.showModal()}
 function closeLevels(){lm.close();if(m.won)Oe("won");else if(m.lost)Oe("lost");else{E=!1;ue=0}}
 G("level-select").onclick=showLevels;G("level-close").onclick=closeLevels;lm.addEventListener("cancel",e=>{e.preventDefault();closeLevels()});
-function Oe(mode){ve=mode;E=!0;U=0;we.clear();Ve(!1);if(mode==="won")markWin();Me();ct();const final=m.level===100;const titles={lost:"Парковка встала",pause:"Пауза",reset:"Начать уровень заново?",intro:"100 уровней Bus Loop",won:final?"Кампания пройдена!":"Уровень "+m.level+" пройден!"};
- const messages={lost:"Все места заняты, а нужных пассажиров нет на круге или в доступной очереди. Повтори уровень и выбирай транспорт по цветам.",pause:"Игра остановлена. Прогресс уровня сохранён.",reset:"Этот уровень начнётся сначала. Открытые уровни и другие сохранения останутся.",intro:"На каждом из 100 уровней конечная очередь пассажиров и машин. Открой дорогу по стрелке, подбирай транспорт нужного цвета и отправь всех пассажиров домой. Заблокированная машина пробует проехать и возвращается. Следующий уровень открывается после победы.",won:m.score+" пассажиров и "+m.departed+" машин уехали. "+(final?"Все сто уровней завершены!":"Открыт уровень "+(m.level+1)+".")};
+function Oe(mode){ve=mode;E=!0;U=0;we.clear();Ve(!1);if(mode==="won")markWin();Me();ct();const final=m.level===100;const titles={lost:"Парковка встала",pause:"Пауза",reset:"Начать уровень заново?",intro:"Первый выезд",won:final?"Кампания пройдена!":"Уровень "+m.level+" пройден!"};
+ const messages={lost:"Все места заняты, а нужных пассажиров нет на круге или в доступной очереди. Повтори уровень и выбирай транспорт по цветам.",pause:"Игра остановлена. Прогресс уровня сохранён.",reset:"Этот уровень начнётся сначала. Открытые уровни и другие сохранения останутся.",intro:"Нажми на подсвеченную машину: её путь свободен.",won:m.score+" пассажиров и "+m.departed+" машин уехали. "+(final?"Все сто уровней завершены!":"Открыт уровень "+(m.level+1)+".")};
  G("title").textContent=titles[mode];G("message").textContent=messages[mode];G("continue").textContent=mode==="won"?(final?"К уровням":"Следующий уровень"):mode==="pause"?"Продолжить":mode==="intro"?"Начать":"Повторить";G("modal-levels").hidden=mode==="intro";ce.open||ce.showModal()}
 G("continue").onclick=()=>{nt();if(ve==="won"){ce.close();if(m.level===100){showLevels();return}nextLevel(m.level+1,campaign.completed.includes(m.level+1))}else if(ve==="lost"||ve==="reset"){nextLevel(m.level,!0);ce.close()}else{if(ve==="intro")je("seen-campaign","yes");ce.close()}E=!1;ue=0;ct()};
 G("modal-levels").onclick=()=>{ce.close();showLevels()};ce.addEventListener("cancel",e=>{e.preventDefault();if(ve==="pause"||ve==="reset"){ce.close();E=!1;ue=0}});G("pause").onclick=()=>Oe("pause");G("reset").onclick=()=>Oe("reset");
@@ -31,7 +31,7 @@ function mountCoach(){
  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
  svg.setAttribute("viewBox","0 0 432 690");svg.setAttribute("preserveAspectRatio","none");svg.classList.add("bus-coach-map");svg.setAttribute("aria-hidden","true");board.append(svg);
  const btn=document.createElement("button"),copy=document.createElement("div");btn.type="button";btn.className="bus-coach-toggle";btn.textContent="Маршрут";copy.className="bus-coach-copy";copy.setAttribute("aria-live","polite");foot.append(btn,copy);
- let enabled=true,focus=null,seen=false;try{seen=localStorage.getItem("bus-coach-seen")==="1"}catch{}enabled=!seen;
+ let enabled=true,focus=null,seen=false,firstMove=true;try{seen=localStorage.getItem("bus-coach-seen")==="1"}catch{}firstMove=!seen;enabled=firstMove;
  const esc=s=>String(s).replace(/[&<>"']/g,"");
  function first(){for(let r=4;r>=0;r--)for(let l=0;l<6;l++)if(m.q[l][r]&&N(m.q,l,r))return [l,r];return null}
  function paint(){
@@ -40,14 +40,15 @@ function mountCoach(){
   const at=focus&&m.q[focus[0]]?.[focus[1]]?focus:first();if(!at){svg.replaceChildren();copy.textContent="Нет свободного выезда. Дождись освобождения парковки.";return}
   const [l,r]=at,v=m.q[l][r],x=A(l),y=k(r),[dx,dy]=oe[v.dir],free=N(m.q,l,r);let bx=x,by=y;
   if(!free){for(let a=l+dx,b=r+dy;a>=0&&a<6&&b>=0&&b<5;a+=dx,b+=dy)if(m.q[a][b]){bx=A(a);by=k(b);break}}
-  const ex=dx<0?12:dx>0?420:x,ey=dy<0?39:y;
-  const path=free?"M "+x+" "+y+" L "+ex+" "+ey:"M "+x+" "+y+" L "+bx+" "+by;
+  const bays=Mt(m).sort((a,b)=>_e(l,r,v.dir,a).ticks-_e(l,r,v.dir,b).ticks||a-b);
+  const route=free&&bays.length?_e(l,r,v.dir,bays[0]):null;
+  const path=route?route.points.map((p,i)=>(i?"L ":"M ")+p[0]+" "+p[1]).join(" "):free?"M "+x+" "+y:"M "+x+" "+y+" L "+bx+" "+by;
   svg.innerHTML='<defs><filter id="coachGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter></defs><path class="coach-halo" d="'+path+'"/><path class="coach-route '+(free?'free':'blocked')+'" d="'+path+'"/><ellipse class="coach-ring" cx="'+x+'" cy="'+y+'" rx="25" ry="20"/>'+(free?'':'<ellipse class="coach-stop" cx="'+bx+'" cy="'+by+'" rx="24" ry="19"/>');
-  copy.textContent=free?"Свободный выезд · нажми на транспорт, чтобы отправить его на посадку.":"Путь перекрыт · сначала освободи транспорт на подсвеченном маршруте.";
+  copy.textContent=free&&!bays.length?"Все места посадки заняты. Дождись выезда машины.":free?(firstMove?"Нажми на подсвеченную машину — путь свободен.":"Свободный выезд · нажми на транспорт, чтобы отправить его на посадку."):"Путь перекрыт · сначала освободи транспорт на подсвеченном маршруте.";
  }
  btn.onclick=()=>{enabled=!enabled;focus=null;paint()};
  board.addEventListener("pointerdown",e=>{if(!enabled)return;const b=board.getBoundingClientRect(),x=(e.clientX-b.left)*432/b.width,y=(e.clientY-b.top)*690/b.height,l=Math.round((x-A(0))/67),r=Math.round((y-k(0))/47);if(l>=0&&l<6&&r>=0&&r<5&&m.q[l][r]){focus=[l,r];paint()}},true);
- board.addEventListener("pointerup",()=>{if(!enabled)return;setTimeout(()=>{if(focus&&!m.q[focus[0]]?.[focus[1]]){seen=true;try{localStorage.setItem("bus-coach-seen","1")}catch{}enabled=false;focus=null}paint()},0)});
+ board.addEventListener("pointerup",()=>{if(!enabled)return;setTimeout(()=>{if(focus&&!m.q[focus[0]]?.[focus[1]]){seen=true;firstMove=false;try{localStorage.setItem("bus-coach-seen","1")}catch{}enabled=false;focus=null}paint()},0)});
  const modal=G("modal"),actions=modal.querySelector(".modal-actions"),card=document.createElement("section"),share=document.createElement("button");card.className="bus-result-extra";share.type="button";share.textContent="Поделиться результатом";card.hidden=true;card.append(share);actions.before(card);
  let message="";
  async function shareResult(){try{if(navigator.share){await navigator.share({title:"Bus Loop",text:message,url:location.href});return}}catch(e){if(e?.name==="AbortError")return}try{await navigator.clipboard.writeText(message+" "+location.href);share.textContent="Скопировано";setTimeout(()=>share.textContent="Поделиться результатом",1600)}catch{share.textContent="Не удалось скопировать"}}
@@ -60,4 +61,4 @@ function mountCoach(){
  paint();
 }
 
-mountCoach();Gt(X);mn();ct();m.won?Oe("won"):m.lost?Oe("lost"):it("seen-campaign")||Oe("intro");st();"serviceWorker"in navigator&&navigator.serviceWorker.register("./sw.js").catch(()=>{});})();
+mountCoach();Gt(X);mn();ct();m.won?Oe("won"):m.lost?Oe("lost"):je("seen-campaign","yes");st();"serviceWorker"in navigator&&navigator.serviceWorker.register("./sw.js").catch(()=>{});})();

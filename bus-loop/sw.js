@@ -1,6 +1,6 @@
-const prefix='bus-loop-pwa-',name=prefix+'v19-coach',base=new URL('./',self.location.href);
+const prefix='bus-loop-pwa-',name=prefix+'v20-first-move',base=new URL('./',self.location.href);
 const files=['./','./index.html','./style.css','./app.js?v=100','./levels.js?v=100','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png',"./cat/idle-0.png","./cat/idle-1.png","./cat/idle-2.png","./cat/jump-0.png","./cat/jump-1.png","./cat/jump-2.png","./cat/jump-3.png","./cat/play-0.png","./cat/play-1.png","./cat/play-2.png","./cat/play-3.png","./cat/run-0.png","./cat/run-1.png","./cat/run-2.png","./cat/run-3.png","./cat/run-4.png","./sfx.js?v=17-sfx","./assets/audio/start.wav","./assets/audio/steps.wav","./assets/audio/door.wav","./assets/audio/brake.wav","./assets/audio/impact.wav","./assets/audio/blocked.wav","./assets/audio/engine.wav","./assets/audio/departed.wav"];
-const indexHash='084fda56ec98f5f642bb506c4515ee8e58363ad3d20d9c5fa27781cddbe50b98',appHash='43f7a1b1b797746975085ae99c38954917001fe7aaf1c6c346d72be075f9e3a1';
+const indexHash='084fda56ec98f5f642bb506c4515ee8e58363ad3d20d9c5fa27781cddbe50b98',appHash='9efb4dd9716363b40ad8129505026086a2568ed747a7436d435905a53cef0f8b';
 const styleHash='f605a51edd91f660a313c1b2ddc39be1a3011888a0f2a31fe9ed88de42cb38fe',levelsHash='dbe31ae0f16b664e5a119f813ac28a77400cc81f8ee38872657576676ca53c11';
 async function matches(response,expected){
  if(!response?.ok)return false;

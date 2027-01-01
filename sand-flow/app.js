@@ -1,7 +1,7 @@
 import './sfx.js';
 import {start,launch,step,hint,pos,COLUMNS,TRACK,plan} from './engine.js';
-import {mix,clamp,ease,belt,entering,exitDuration,exiting,queueAdvance,queuePose,settle} from './motion.js?v=sand-detail-10';
-import {samplePhoto,makePhoto,photoPreview,safeTexture,decodedPhoto,forgetPhoto} from './photo.js?v=sand-detail-10';
+import {mix,clamp,ease,belt,entering,exitDuration,exiting,queueAdvance,queuePose,settle} from './motion.js?v=sand-detail-12';
+import {samplePhoto,makePhoto,photoPreview,safeTexture,decodedPhoto,forgetPhoto} from './photo.js?v=sand-detail-12';
 const $=id=>document.getElementById(id), stage=$('stage'),d=document.querySelector('dialog'), canvas=document.querySelector('canvas');let c=canvas.getContext('2d');
 const W=440,H=650, size=7.5, X=70,Y=41, baseY=Y+COLUMNS*size, r=window.devicePixelRatio||1;canvas.width=W*Math.min(r,3);canvas.height=H*Math.min(r,3);c.scale(Math.min(r,3),Math.min(r,3));
 
@@ -14,7 +14,7 @@ if(!window.CSS||!CSS.supports('width','1cqw')){
  window.visualViewport?.addEventListener('resize',fitLegacy);fitLegacy();
 }
 
-const BUILD='9 · HD';
+const BUILD='12 · HD';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const key='sand-flow-v1', timedKey='sand-flow-timed-v1', modeKey='sand-flow-game-mode-v1';
 const read=(k=key)=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}};
@@ -142,10 +142,11 @@ function picture(f){
   boardLevel=level;boardRaster=raster;boardGuide=guide;boardSig='';
   canvas.dataset.appearance=guide?'colors':raster?appearance:'mosaic';
   canvas.dataset.photoResolution=raster?String(raster.width):guide||texture?'40':'';
-  $('colors').title=raster?'Показать сетку цветов вёдер (40 × 40)':'Вернуть обработанное фото';
+  $('colors').title=raster?'Показать сетку цветов вёдер (40 × 40)':'Переключить иллюстрацию и точные цвета песка';
   if(!exact){
   if(raster){gc.imageSmoothingEnabled=true;gc.imageSmoothingQuality='high';gc.drawImage(raster,0,0,600,600)}
   const px=raster?gc.getImageData(0,0,600,600):gc.createImageData(600,600),d=px.data,rgb=pal.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+  const weights=new Float32Array(rgb.length);
   const sample=(x,y)=>art[Math.max(0,Math.min(39,x|0))][Math.max(0,Math.min(39,y|0))];
   for(let y=0;y<600;y++)for(let x=0;x<600;x++){
    let n=(Math.imul(x+1,1597334677)^Math.imul(y+1,229028971));n=Math.imul(n^(n>>>15),0x2c1b3c6d);n=(n^(n>>>12))>>>0;const u=(n%128)/128;
@@ -157,14 +158,58 @@ function picture(f){
    }else{
     if(guide){const v=rgb[art[x/15|0][y/15|0]],j=(u-.5)*10;d[i]=v[0]+j;d[i+1]=v[1]+j;d[i+2]=v[2]+j;d[i+3]=255;continue}
     const fx=clamp((x+.5)/15-.5,0,39),fy=clamp((y+.5)/15-.5,0,39),xx=fx|0,yy=fy|0;
-    const tx=fx-xx,ty=fy-yy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
-    const a=rgb[art[xx][yy]],b=rgb[art[Math.min(39,xx+1)][yy]],cc=rgb[art[xx][Math.min(39,yy+1)]],dd=rgb[art[Math.min(39,xx+1)][Math.min(39,yy+1)]];
-    const j=(u-.5)*17+(u>.975?8:0)+Math.sin(x*.052+y*.026)*1.4;
-    for(let z=0;z<3;z++)d[i+z]=(a[z]*(1-sx)+b[z]*sx)*(1-sy)+(cc[z]*(1-sx)+dd[z]*sx)*sy+j;
+    const tx=fx-xx,ty=fy-yy;
+    weights.fill(0);
+    // Smooth a narrow neighborhood around the original cell boundaries, then
+    // sharpen the color masks so the artwork stays crisp, not pixel-blocky.
+    for(let oy=-1;oy<=2;oy++)for(let ox=-1;ox<=2;ox++){
+     const dist=(ox-tx)**2+(oy-ty)**2,w=Math.exp(-dist/0.57);
+     weights[sample(xx+ox,yy+oy)]+=w;
+    }
+    let total=0;
+    for(let z=0;z<weights.length;z++){weights[z]**=4.2;total+=weights[z]}
+    const glow=1-Math.min(1,Math.hypot((x-245)/430,(y-205)/470));
+    const grain=(u-.5)*10+(u>.985?5:0),ambient=8*glow-5;
+    for(let z=0;z<3;z++){
+     let value=0;
+     for(let k=0;k<rgb.length;k++){
+      let v=rgb[k][z],w=weights[k]/total;
+      // First sun: warm light and deep blue sky; no gameplay colors/plan change.
+      if(level===0){
+       const shine=k===1?0.19*glow:k===0?0.09*glow:0.08*glow;
+       v=v+(255-v)*shine-(1-glow)*(k===0?10:6);
+      }
+      value+=v*w;
+     }
+     d[i+z]=value+grain+ambient;
+    }
     d[i+3]=255;
    }
   }
   gc.putImageData(px,0,0);
+  if(level===0&&!raster&&!guide){
+   // Illustrated sun over the original puzzle grid. The exact cell mask is
+   // still available from the color guide, and the solver uses only art/cups.
+   gc.save();gc.clearRect(0,0,600,600);
+   const sky=gc.createLinearGradient(0,0,600,600);sky.addColorStop(0,'#51b8ff');sky.addColorStop(.55,'#0089ff');sky.addColorStop(1,'#0066c8');
+   gc.fillStyle=sky;gc.fillRect(0,0,600,600);
+   const warm=gc.createLinearGradient(150,70,480,550);warm.addColorStop(0,'#ffc57a');warm.addColorStop(.38,'#ff8b2a');warm.addColorStop(1,'#e95100');
+   const moss=gc.createLinearGradient(0,30,600,580);moss.addColorStop(0,'#c9df9d');moss.addColorStop(1,'#80a65c');
+   function sunShape(){gc.fillStyle=warm;gc.strokeStyle=moss;gc.lineWidth=10;gc.lineJoin='round';gc.stroke();gc.fill()}
+   for(let k=0;k<8;k++){
+    const a=k*Math.PI/4-Math.PI/2,ux=Math.cos(a),uy=Math.sin(a),vx=-uy,vy=ux;
+    gc.beginPath();gc.moveTo(300+ux*288,300+uy*288);
+    gc.quadraticCurveTo(300+ux*262+vx*23,300+uy*262+vy*23,300+ux*194+vx*43,300+uy*194+vy*43);
+    gc.quadraticCurveTo(300+ux*187,300+uy*187,300+ux*194-vx*43,300+uy*194-vy*43);
+    gc.quadraticCurveTo(300+ux*262-vx*23,300+uy*262-vy*23,300+ux*288,300+uy*288);gc.closePath();sunShape();
+   }
+   gc.beginPath();gc.arc(300,300,151,0,Math.PI*2);sunShape();
+   const light=gc.createRadialGradient(245,243,0,300,300,151);light.addColorStop(0,'#ffe0aa78');light.addColorStop(.8,'#ff900000');light.addColorStop(1,'#d44c0015');
+   gc.fillStyle=light;gc.fill();
+   // Fine sand grain, not square pixels or heavy poster noise.
+   const grain=gc.getImageData(0,0,600,600);for(let i=0;i<grain.data.length;i+=4){const hash=Math.imul(i+11,0x45d9f3b)>>>0,j=(hash%13-6)*0.54;for(let z=0;z<3;z++)grain.data[i+z]+=j}
+   gc.putImageData(grain,0,0);gc.restore();
+  }
   }
  }
  const moving=boardMoving&&!reduced.matches,sig=level+':'+g.left+':'+moving;
@@ -259,7 +304,7 @@ function advanceTimer(elapsed){
  if(g.timer.remaining<=0){g.status='timeout';result()}
 }
 function update(){
- updateTimer();$('colors').hidden=!texture;
+ updateTimer();$('colors').hidden=false;
  $('colors').setAttribute('aria-pressed',String(guide));
  $('level').textContent=level>=10?'◈':String(level+1).padStart(2,'0');const all=art.reduce((n,v)=>n+v.length,0);
  $('stats').textContent=`Песок ${Math.round(100*(all-g.left)/all)}% · Лента ${g.track.length}/${g.max}`;
@@ -433,7 +478,7 @@ function resume(){if(document.hidden)return;visible=true;last=acc=0;arm()}
 function audio(){sandSfx.unlock()}
 for(let i=0;i<4;i++){const b=document.createElement('button');b.style.left=(i*25.22+1.8)+'%';b.onclick=()=>{if(vol)audio();add(i)};$('buttons').append(b)}
 $('untimed-mode').onclick=()=>changeDifficulty(false);$('timed-mode').onclick=()=>changeDifficulty(true);$('level').onclick=()=>modal('choose');$('pause').onclick=()=>modal('pause');$('reset').onclick=()=>modal('reset');$('back').onclick=()=>{if(mode==='upload'){clearDraft();modal('choose')}else if(mode==='delete'){deleting=-1;modal('choose')}else play()};$('sound').onclick=()=>{vol=!vol;if(vol)sandSfx.unmute();else sandSfx.mute();update();save()};
-$('colors').onclick=()=>{if(mode!=='play'||!texture)return;guide=!guide;update()};
+$('colors').onclick=()=>{if(mode!=='play')return;guide=!guide;update()};
 $('hint').onclick=()=>{if(mode!=='play')return;blink=hint(g,art);update();if(blink<0){ttl=100;$('stats').textContent='Дождись, пока открывается новый цвет.'}};
 $('photo-file').onchange=e=>{pending=e.target.files?.[0]||null;samples.clear();importPreview()};$('photo-colors').oninput=importPreview;$('photo-fit').onchange=importPreview;$('photo-look').onchange=importPreview;
 $('go').onclick=()=>{if(vol)audio();if(mode==='upload')createPhoto();else if(mode==='delete')removePhoto();else if(mode==='win'){if(level<9){load(level+1,timed);g.status==='play'?play():result()}else modal('choose')}else if(mode==='blocked'||mode==='timeout'||mode==='reset')reset();else if(g.status!=='play')result();else play()};
