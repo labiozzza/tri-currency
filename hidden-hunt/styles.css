@@ -35,3 +35,22 @@ header #offline-ready{flex:0 0 auto;min-width:44px;max-width:76px;padding:0 5px}
 .image-retry{position:absolute;inset:auto 10% 12%;z-index:9;white-space:normal;padding:10px;font-size:13px}
 .image-retry[hidden]{display:none}
 .image-failed #objects{pointer-events:none}
+
+.scene.is-loading{background:linear-gradient(110deg,#d9b99b 20%,#f2dcc1 45%,#d9b99b 70%);background-size:220% 100%;animation:scene-shimmer 1.5s linear infinite}
+.scene.is-loading .art{opacity:0}.scene.scene-ready .art{animation:scene-reveal .42s ease-out both}
+.image-retry:disabled{opacity:1;color:#593f2c;background:#fff5e1;border:1px solid #a9815c;box-shadow:0 3px 12px #69472f33}
+.target.found{display:none}.target.found.just-found{display:grid;animation:thumb-found .4s ease-in both}
+.object.found{outline:none;box-shadow:none;opacity:1}.object.found::after{display:none}
+.find-spark{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:6;border:2px solid #f5ffc2;border-radius:48%;box-shadow:0 0 8px 3px #fff3a3aa,inset 0 0 7px #fff3a3aa;animation:find-ring .7s ease-out both}
+.find-spark::before,.find-spark::after{content:"✦";position:absolute;color:#fff7bc;text-shadow:0 0 5px #e1a94e;font-size:clamp(10px,3vw,24px)}
+.find-spark::before{left:-10%;top:-30%}.find-spark::after{right:-9%;bottom:-25%}
+@keyframes scene-shimmer{to{background-position:-220% 0}}
+@keyframes scene-reveal{from{opacity:0;filter:brightness(1.18)}to{opacity:1;filter:none}}
+@keyframes thumb-found{to{opacity:0;transform:scale(.6) translateY(-5px)}}
+@keyframes find-ring{0%{opacity:0;transform:translate(-50%,-50%) scale(.65)}28%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.38)}}
+@media(prefers-reduced-motion:reduce){.scene.is-loading,.scene.scene-ready .art,.target.found.just-found,.find-spark{animation:none!important}.target.found,.target.found.just-found{display:none}}
+
+.follow-offer{display:flex;align-items:center;justify-content:center;gap:5px;margin:8px auto 0;font:600 11px/1.25 system-ui;max-width:100%;opacity:.9}
+.follow-offer[hidden]{display:none}.follow-offer a{color:inherit;text-decoration:underline;text-underline-offset:3px;padding:5px 2px}
+.follow-offer button{min-width:28px;min-height:28px;padding:0;border:0;background:transparent;color:inherit;font-size:17px;box-shadow:none}
+.follow-offer a:focus-visible,.follow-offer button:focus-visible{outline:2px solid currentColor;outline-offset:2px}

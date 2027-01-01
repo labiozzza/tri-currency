@@ -88,7 +88,7 @@ function bucket(k,x,y,scale=1,fill=0,met=''){
   for(let i=0;i<27;i++){const xx=((i*17)%41-20)*hw/20, yy=(((i*11)%21)-10)/4.2;
    if((xx/hw)**2+(yy/2.69)**2<.85)oval(xx,surfaceY-.1+yy,.6,.4,color(k,i%2?.45:-.37));}
  }
- word(marks[k],0,8,10.5,color(k,-.73));if(met)word(met,0,27,10);
+ word(marks[k],0,8,11,color(k,-.73));if(met){box(-19,16.5,38,14,6,'#21172f');word(met,0,27,11,'#fff4dc');}
  c.restore();
 }
 const sandSfx=window.GameSFX.create(['launch','sand','blocked','win','timeout'],{enabled:()=>vol&&!document.hidden,volume:.60});
@@ -155,8 +155,13 @@ function picture(f){
     const amount=appearance==='sand'?15:6.5,j=(u-.48)*amount+(u>.97?amount*.25:0);
     d[i]+=j;d[i+1]+=j;d[i+2]+=j;
    }else{
-    const k=guide?art[x/15|0][y/15|0]:sample(x/15+da,y/15+db),v=rgb[k],j=guide?(u-.5)*10:(u-.48)*54+(u>.96?21:0);
-    d[i]=v[0]+j;d[i+1]=v[1]+j*.95;d[i+2]=v[2]+j*.83;d[i+3]=255;
+    if(guide){const v=rgb[art[x/15|0][y/15|0]],j=(u-.5)*10;d[i]=v[0]+j;d[i+1]=v[1]+j;d[i+2]=v[2]+j;d[i+3]=255;continue}
+    const fx=clamp((x+.5)/15-.5,0,39),fy=clamp((y+.5)/15-.5,0,39),xx=fx|0,yy=fy|0;
+    const tx=fx-xx,ty=fy-yy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
+    const a=rgb[art[xx][yy]],b=rgb[art[Math.min(39,xx+1)][yy]],cc=rgb[art[xx][Math.min(39,yy+1)]],dd=rgb[art[Math.min(39,xx+1)][Math.min(39,yy+1)]];
+    const j=(u-.5)*17+(u>.975?8:0)+Math.sin(x*.052+y*.026)*1.4;
+    for(let z=0;z<3;z++)d[i+z]=(a[z]*(1-sx)+b[z]*sx)*(1-sy)+(cc[z]*(1-sx)+dd[z]*sx)*sy+j;
+    d[i+3]=255;
    }
   }
   gc.putImageData(px,0,0);
@@ -226,7 +231,7 @@ function render(f=0){
   const y=mix(p.y,lip.y,.15*t+.85*t*t);
   c.globalAlpha=mix(.78,1,ease(t/.2));
   oval(x,y,p.sz,p.sz*(1+t*.52),p.fill);
-  if(p.trail&&t>.3){c.globalAlpha=.43;oval(x-p.dx*.06,y-2.2,p.sz*.63,p.sz*.61,p.fill)}
+  if(p.trail&&t>.3){c.globalAlpha=.40;oval(x-p.dx*.06,y-2.2,p.sz*.63,p.sz*.61,p.fill);c.globalAlpha=.22;c.strokeStyle=p.fill;c.lineWidth=.65;c.beginPath();c.moveTo(x-p.dx*.16,y-5*(1-t));c.quadraticCurveTo(x-p.dx*.08,y-2,x,y);c.stroke()}
  }
  for(const p of dust){
   const age=p.age+f,fade=1-clamp(age/p.span);c.globalAlpha=fade*fade;oval(p.x+p.dx*age,p.y-p.lift*age+.12*age**2,p.sz,p.sz*.85,p.fill);
@@ -327,7 +332,25 @@ function modeControls(reason){
  normal.setAttribute('aria-pressed',String(!timed));rush.setAttribute('aria-pressed',String(timed));
  $('mode-info').textContent=timed?'Время идёт только в игре. Максимум для этой картины: '+labelTime(g.timer.limit)+(Number.isFinite(records[level])?' · Рекорд: '+labelTime(records[level]):'')+'.':'Без ограничения времени. Прогресс режима сохраняется отдельно.';
 }
+async function sharePlay(button,message){
+ try{if(navigator.share){await navigator.share({title:'Игры Свята',text:message,url:location.href});return}}catch(e){if(e?.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(message+' '+location.href);button.textContent='Скопировано';setTimeout(()=>button.textContent='Поделиться результатом',1800)}catch{button.textContent='Не удалось скопировать'}
+}
+function followOffer(game){
+ const box=document.createElement('aside');box.className='follow-offer';
+ const key='follow-dismissed-'+game;try{box.hidden=localStorage.getItem(key)==='1';if(box.hidden)box.dataset.dismissed='1'}catch{}
+ const a=document.createElement('a');a.href='https://www.instagram.com/bysviat/';a.target='_blank';a.rel='noopener noreferrer';a.textContent='Ещё разработки и разборы · @bysviat';
+ const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Скрыть предложение');x.onclick=()=>{box.hidden=true;box.dataset.dismissed='1';try{localStorage.setItem(key,'1')}catch{}};
+ box.append(a,x);return box;
+}
 function modal(reason){
+ if(!d.querySelector('.follow-offer'))d.append(followOffer('sand-flow'));
+ const follow=d.querySelector('.follow-offer');follow.hidden=reason!=='win'||follow.dataset.dismissed==='1';
+ 
+ let share=$('share-result');if(!share){share=document.createElement('button');share.id='share-result';share.type='button';share.textContent='Поделиться результатом';d.append(share)}
+ share.hidden=reason!=='win';share.onclick=()=>sharePlay(share,'Песочный поток · '+name+'. Игры Свята.');
+ 
+ d.dataset.kind=reason;
  sandSfx.loop('sand',false);if(!['win','blocked','timeout'].includes(reason))sandSfx.stopAll();mode=reason;last=acc=0;
  const prompts={intro:['Песочный поток','Нажимай верхние вёдра. На ленте мало мест: ведро забирает только свой цвет и уходит, когда наполнится. Очисти картину целиком.','Играть'],pause:['Пауза','Партия сохранена на этом устройстве.','Продолжить'],reset:['Начать заново?','Сбросится только текущая картина.','Заново'],blocked:['Лента перегружена','Ни одно ведро не подходит к песку на нижнем крае. При новом запуске начни с открытого цвета.','Заново'],timeout:['Время вышло!','Не удалось очистить картину вовремя. Попробуй снова или выбери спокойный режим в меню уровней.','Заново'],win:[level===9?'Все картины очищены!':'Картина очищена!',name+(timed&&g.timer?' · Время '+labelTime(g.timer.limit-g.timer.remaining):''),level>=9?'К уровням':'Дальше'],choose:['Галерея','Выбери готовую или создай свою.','Закрыть'],upload:['Своя картина','Сделай головоломку из фото.','Создать и играть'],delete:['Удалить картину?','Мозаика и её партия будут удалены с устройства.','Удалить']};
  modeControls(reason);const build=$('build-info');build.hidden=!['intro','pause'].includes(reason);$('version').textContent='Версия '+BUILD;

@@ -37,3 +37,16 @@ dialog { touch-action:pan-y; overscroll-behavior:contain; }
  #stage{width:100%;height:auto;max-height:100%;aspect-ratio:440/650}
  #cat{top:62.72%}
 }
+
+dialog[data-kind="win"]{border-color:#c69562;background:radial-gradient(ellipse at 50% 0%,#695078,#302740 70%);box-shadow:0 16px 70px #100b22aa,0 0 34px #eeb86c35;animation:sand-win .42s cubic-bezier(.2,.8,.2,1)}
+dialog[data-kind="win"] h1{color:#ffe2a0;text-shadow:0 2px 12px #ffb85055}
+@keyframes sand-win{from{opacity:0;transform:translateY(13px) scale(.94)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){dialog[data-kind="win"]{animation:none}}
+
+#share-result{display:block;margin:8px auto 0;padding:7px 12px;color:#ffe3ac;background:#47365c;border-color:#967899;font-size:13px}
+#share-result[hidden]{display:none}
+
+.follow-offer{display:flex;align-items:center;justify-content:center;gap:5px;margin:8px auto 0;font:600 11px/1.25 system-ui;max-width:100%;opacity:.9}
+.follow-offer[hidden]{display:none}.follow-offer a{color:inherit;text-decoration:underline;text-underline-offset:3px;padding:5px 2px}
+.follow-offer button{min-width:28px;min-height:28px;padding:0;border:0;background:transparent;color:inherit;font-size:17px;box-shadow:none}
+.follow-offer a:focus-visible,.follow-offer button:focus-visible{outline:2px solid currentColor;outline-offset:2px}

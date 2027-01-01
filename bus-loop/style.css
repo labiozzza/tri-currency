@@ -19,3 +19,24 @@ header{gap:4px;padding:4px 5px}
 .modal-actions{display:flex;flex-direction:column;gap:8px}.modal-actions button{width:100%}.modal-actions button[hidden]{display:none}
 @media(max-width:375px) and (orientation:portrait){header{gap:3px}.id b{font-size:17px}.id small{font-size:6px}#level-select{font-size:9px;padding:3px}.meter span{font-size:6px}.meter strong{font-size:14px}#sound,#pause{min-width:27px}}
 @media(orientation:landscape) and (max-height:590px){header{gap:5px;padding:6px 4px}#level-select{width:100%;font-size:11px}#levels-grid{grid-template-columns:repeat(10,minmax(0,1fr));max-height:64dvh}#levels-modal{width:min(92vw,650px)}#levels-grid .level-tile{min-height:34px;font-size:11px}}
+
+.bus-coach-map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+.bus-coach-map path,.bus-coach-map ellipse{fill:none;vector-effect:non-scaling-stroke}
+.coach-halo{stroke:#71efbd;stroke-width:7;opacity:.44;filter:url(#coachGlow)}
+.coach-route{stroke:#a4f6d0;stroke-width:2.5;stroke-dasharray:7 6;animation:coach-dash 1.4s linear infinite}
+.coach-route.blocked,.coach-stop{stroke:#ff8c83;stroke-width:2.5}
+.coach-ring{stroke:#e5ffe9;stroke-width:2;animation:coach-pulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.bus-coach-toggle{font-size:11px;padding:4px 7px;min-height:30px;color:#c6f4e2;border-color:#5a9c89}
+.bus-coach-toggle[aria-pressed=true]{background:#27594e}
+.bus-coach-copy{flex:1 0 100%;font-size:11px;line-height:1.3;color:#c6f4e2;padding:1px 2px 3px}
+.bus-coach-copy[hidden],.bus-result-extra[hidden]{display:none}
+.coach-open #app footer{flex-wrap:wrap}.coach-open #board{width:min(100vw - 12px,(100dvh - 150px)*.626)}
+.bus-result-extra{margin:12px 0;padding:10px;border-radius:12px;background:linear-gradient(130deg,#355e59,#253b52);border:1px solid #70b89c}
+.bus-result-extra p{margin:0 0 8px;font-size:13px;color:#d6ffe9}.bus-result-extra button{width:100%;font-size:13px}
+@keyframes coach-dash{to{stroke-dashoffset:-26}}@keyframes coach-pulse{50%{opacity:.55;transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.coach-route,.coach-ring{animation:none}}
+
+.follow-offer{display:flex;align-items:center;justify-content:center;gap:5px;margin:8px auto 0;font:600 11px/1.25 system-ui;max-width:100%;opacity:.9}
+.follow-offer[hidden]{display:none}.follow-offer a{color:inherit;text-decoration:underline;text-underline-offset:3px;padding:5px 2px}
+.follow-offer button{min-width:28px;min-height:28px;padding:0;border:0;background:transparent;color:inherit;font-size:17px;box-shadow:none}
+.follow-offer a:focus-visible,.follow-offer button:focus-visible{outline:2px solid currentColor;outline-offset:2px}

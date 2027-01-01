@@ -17,8 +17,8 @@ if(!window.CSS||!CSS.supports('width','1cqw')){
 // A missing/evicted image must not leave the player tapping invisible targets.
 const bg=el('background'),imageNotice=document.createElement('button');
 imageNotice.type='button';imageNotice.setAttribute('aria-live','polite');imageNotice.className='image-retry';imageNotice.hidden=true;imageNotice.textContent='Картинка не загрузилась · повторить';scene.append(imageNotice);
-function setImageFailed(value){imageNotice.hidden=!value;imageNotice.disabled=false;imageNotice.textContent='Картинка не загрузилась · повторить';scene.classList.toggle('image-failed',value);}
-function startImage(){imageNotice.hidden=false;imageNotice.disabled=true;imageNotice.textContent='Загружается картинка…';scene.classList.add('image-failed');bg.src=levels[state.level].art;if(bg.complete&&bg.naturalWidth)setImageFailed(false);}
+function setImageFailed(value){scene.classList.remove('is-loading');if(!value){scene.classList.remove('scene-ready');requestAnimationFrame(()=>scene.classList.add('scene-ready'))}imageNotice.hidden=!value;imageNotice.disabled=false;imageNotice.textContent='Картинка не загрузилась · повторить';scene.classList.toggle('image-failed',value);}
+function startImage(){scene.classList.remove('scene-ready');scene.classList.add('is-loading');imageNotice.hidden=false;imageNotice.disabled=true;imageNotice.textContent='Загружается картинка…';scene.classList.add('image-failed');bg.src=levels[state.level].art;if(bg.complete&&bg.naturalWidth)setImageFailed(false);}
 bg.addEventListener('load',()=>setImageFailed(false));
 bg.addEventListener('error',()=>setImageFailed(true));
 imageNotice.onclick=()=>{if(navigator.onLine){try{navigator.serviceWorker?.controller?.postMessage({type:'OFFLINE_REPAIR'})}catch{};setTimeout(()=>{if(!imageNotice.hidden){bg.removeAttribute('src');startImage()}},1100)}else{imageNotice.textContent='Нет картинки в кэше. Подключись к интернету и повтори.'}};
@@ -30,9 +30,32 @@ function clearHint(){clearTimeout(hintTimer);if(hinted!==null)objects.querySelec
 function clamp(){const max=scene.clientWidth*(scale-1)/2;x=Math.max(-max,Math.min(max,x));y=Math.max(-max,Math.min(max,y));art.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';el('reset-view').textContent=Number(scale.toFixed(1))+'×';el('zoom-out').disabled=scale<=1;el('zoom-in').disabled=scale>=3}
 function zoom(k){scale=Math.max(1,Math.min(3,k));clamp()}
 function resetView(){scale=1;x=0;y=0;clamp()}
-function update(){const current=levels[state.level],found=state.found[state.level];el('progress').textContent=found.length+' / '+current.targets.length;for(const n of objects.children)n.classList.toggle('found',found.includes(+n.dataset.id));for(const n of targetList.children)n.classList.toggle('found',found.includes(+n.dataset.id));el('hint').disabled=complete(state);el('mute').textContent=state.muted?'♪̸':'♪';el('mute').setAttribute('aria-pressed',String(state.muted));el('mute').setAttribute('aria-label',state.muted?'Включить звук':'Выключить звук')}
-function showComplete(){el('summary').textContent=state.level===levels.length-1?'Все предметы в чайном саду найдены!':levels[state.level].title+' · все предметы найдены';el('next').textContent=state.level===levels.length-1?'Все уровни':'Следующий уровень →';el('complete').hidden=false}
-function choose(id){if(scene.classList.contains('image-failed')||!bg.complete||!bg.naturalWidth||!find(state,id))return;save();if(hinted===id)clearHint();const done=complete(state);update();ping(done);catCelebrate();if(done)setTimeout(()=>{if(complete(state))showComplete()},320)}
+function update(){const current=levels[state.level],found=state.found[state.level];el('progress').textContent=found.length+' / '+current.targets.length;for(const n of objects.children)n.classList.toggle('found',found.includes(+n.dataset.id));for(const n of targetList.children)n.classList.toggle('found',found.includes(+n.dataset.id));
+ const left=current.targets.length-found.length;targetList.style.setProperty('--cols',Math.max(1,Math.min(9,Math.ceil(left/2))));el('hint').disabled=complete(state);el('mute').textContent=state.muted?'♪̸':'♪';el('mute').setAttribute('aria-pressed',String(state.muted));el('mute').setAttribute('aria-label',state.muted?'Включить звук':'Выключить звук')}
+async function sharePlay(button,message){
+ try{if(navigator.share){await navigator.share({title:'Игры Свята',text:message,url:location.href});return}}catch(e){if(e?.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(message+' '+location.href);button.textContent='Скопировано';setTimeout(()=>button.textContent='Поделиться результатом',1800)}catch{button.textContent='Не удалось скопировать'}
+}
+function followOffer(game){
+ const box=document.createElement('aside');box.className='follow-offer';
+ const key='follow-dismissed-'+game;try{box.hidden=localStorage.getItem(key)==='1'}catch{}
+ const a=document.createElement('a');a.href='https://www.instagram.com/bysviat/';a.target='_blank';a.rel='noopener noreferrer';a.textContent='Ещё разработки и разборы · @bysviat';
+ const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Скрыть предложение');x.onclick=()=>{box.hidden=true;try{localStorage.setItem(key,'1')}catch{}};
+ box.append(a,x);return box;
+}
+function showComplete(){
+ if(!el('complete').querySelector('.follow-offer'))el('complete').firstElementChild.append(followOffer('hidden-hunt'));
+ 
+ const button=el('share-result')||document.createElement('button');button.id='share-result';button.type='button';button.className='quiet';button.textContent='Поделиться результатом';
+ if(!button.parentNode)el('complete').firstElementChild.append(button);
+ button.onclick=()=>sharePlay(button,'Ищи и найди · '+levels[state.level].title+' · '+state.found[state.level].length+' находок. Игры Свята.');
+ el('summary').textContent=state.level===levels.length-1?'Все предметы в чайном саду найдены!':levels[state.level].title+' · все предметы найдены';el('next').textContent=state.level===levels.length-1?'Все уровни':'Следующий уровень →';el('complete').hidden=false}
+function choose(id){if(scene.classList.contains('image-failed')||!bg.complete||!bg.naturalWidth||!find(state,id))return;
+ const t=levels[state.level].targets.find(x=>x.id===id),thumb=targetList.querySelector('[data-id="'+id+'"]');
+ thumb?.classList.add('just-found');
+ if(t&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const fx=document.createElement('span');fx.className='find-spark';fx.setAttribute('aria-hidden','true');fx.style.left=t.x+'%';fx.style.top=t.y+'%';fx.style.width=(t.w||t.size)*1.25+'%';fx.style.height=(t.h||t.size)*1.25+'%';art.append(fx);setTimeout(()=>fx.remove(),750)}
+ setTimeout(()=>thumb?.classList.remove('just-found'),440);
+ save();if(hinted===id)clearHint();const done=complete(state);update();ping(done);catCelebrate();if(done)setTimeout(()=>{if(complete(state))showComplete()},320)}
 function catCelebrate(){clearInterval(catTimer);const img=el('cat').querySelector('img');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let frame=0;catTimer=setInterval(()=>{img.src='./assets/jump-'+frame+'.png';if(++frame===4){clearInterval(catTimer);img.src='./assets/idle-0.png'}},105)}
 // Render a cropped preview of the actual artwork, never a separate icon.
 // SVG viewBox coordinates are the same percentages as the invisible hit area.
@@ -43,7 +66,7 @@ function previewFor(art,t,label){
  image.setAttribute('href',art);image.setAttribute('width','100');image.setAttribute('height','100');
  svg.append(image);return svg;
 }
-function render(){clearGesture();clearHint();el('complete').hidden=true;const current=levels[state.level];el('number').textContent=state.level+1;el('title').textContent=current.title;startImage();el('background').alt=current.title;targetList.replaceChildren();objects.replaceChildren();targetList.style.setProperty('--cols',current.targets.length>9?Math.ceil(current.targets.length/2):current.targets.length);
+function render(){clearGesture();clearHint();art.querySelectorAll('.find-spark').forEach(n=>n.remove());el('complete').hidden=true;const current=levels[state.level];el('number').textContent=state.level+1;el('title').textContent=current.title;startImage();el('background').alt=current.title;targetList.replaceChildren();objects.replaceChildren();targetList.style.setProperty('--cols',current.targets.length>9?Math.ceil(current.targets.length/2):current.targets.length);
  for(const t of current.targets){const label=t.label||items[t.id];const thumb=document.createElement('div');thumb.className='target';thumb.dataset.id=t.id;thumb.title=label;thumb.setAttribute('aria-label',label);thumb.append(previewFor(current.art,t,label));targetList.append(thumb);
  const button=document.createElement('button');button.className='object';button.dataset.id=t.id;button.style.left=t.x+'%';button.style.top=t.y+'%';button.style.width=(t.w||t.size)+'%';button.style.height=(t.h||t.size)+'%';button.setAttribute('aria-label','Предмет: '+label);button.addEventListener('click',e=>{if(!e.detail)choose(t.id)});objects.append(button)}
  resetView();update();el('prev').disabled=state.level===0;el('forward').disabled=state.level===levels.length-1;save();}
