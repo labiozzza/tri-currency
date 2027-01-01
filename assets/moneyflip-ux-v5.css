@@ -1,0 +1,35 @@
+.swap-tools{display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center;margin:.7rem 0 1rem}
+.swap-button{border:1px solid #6b83b4;border-radius:999px;background:color-mix(in srgb,#547fd8 13%,transparent);color:inherit;min-height:44px;padding:.55rem 1rem;font:inherit;font-weight:700;cursor:pointer}
+.swap-button:hover{background:color-mix(in srgb,#547fd8 25%,transparent)}
+.swap-button:focus-visible{outline:3px solid #668ceb;outline-offset:3px}
+@media(max-width:420px){.swap-tools{gap:.35rem}.swap-button{padding:.45rem .65rem;font-size:.88rem}}
+
+
+/* Animate feedback, never the active text field or its cursor. */
+.currency-card{
+  transition:border-color .22s ease,box-shadow .24s ease,background-color .24s ease;
+}
+.currency-card:focus-within{
+  border-color:#7596e8;
+  box-shadow:0 0 0 2px #557cd522,0 6px 20px #2d49751a;
+}
+.currency-card.is-changing{animation:none}
+.currency-card.is-changing:not(:focus-within) .amount-input{
+  animation:mf-result .4s cubic-bezier(.16,.84,.24,1) both;
+}
+@keyframes mf-result{
+  0%{opacity:.62;transform:translateY(3px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+.swap-button{
+  transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .15s ease;
+  box-shadow:0 2px 5px #10204013;touch-action:manipulation;
+}
+.swap-button:active,.currency-card button:active,.top-controls button:active{transform:scale(.96)}
+.currency-card button,.top-controls button{transition:transform .12s ease,opacity .18s ease}
+.rate-dot{transition:background-color .25s ease,box-shadow .25s ease}
+@media(prefers-reduced-motion:reduce){
+  .currency-card,.currency-card button,.top-controls button,.swap-button,.rate-dot{transition:none!important}
+  .currency-card.is-changing,.currency-card.is-changing .amount-input{animation:none!important;transform:none!important}
+  .swap-button:active,.currency-card button:active,.top-controls button:active{transform:none!important}
+}
