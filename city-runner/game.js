@@ -16,8 +16,8 @@ const atlas=new Image();atlas.src='assets/runner-atlas.webp';
 const runAtlas=new Image();runAtlas.src='assets/runner-symmetric-run.webp';
 const REAR_RUN_CYCLE=[0,1,2,3,4,5,6,7];
 const music=new Audio('assets/audio/rush_chase.mp3');music.loop=true;music.preload='auto';music.volume=.78;storage.music=storage.music!==false;const playMusic=()=>{if(storage.music&&mode==='playing')music.play().catch(()=>{});};
-let s={},particles=[],mode='menu',last=0,clock=0,toastTime=0;
-function reset(){s={lane:1,x:1,jump:0,slide:0,score:0,coins:0,speed:485,spawn:420,height:0,support:0,vy:0,grounded:true,rows:[],distance:0,magnet:0,seq:0,open:1,frame:0,pursuit:0,stagger:0,grace:0,droneX:280};particles=[]}
+let s={},particles=[],mode='menu',last=0,clock=0,toastTime=0,guide=null;
+function reset(){guide={clean:0,elapsed:0,escaped:0,pursuit:false,done:new Set(),startBest:storage.best};s={lane:1,x:1,jump:0,slide:0,score:0,coins:0,speed:485,spawn:420,height:0,support:0,vy:0,grounded:true,rows:[],distance:0,magnet:0,seq:0,open:1,frame:0,pursuit:0,stagger:0,grace:0,droneX:280};particles=[]}
 reset();
 // Update individual HUD fields only when their visible value changes.
 const hudCache=Object.create(null),hudElements=Object.create(null);
@@ -31,9 +31,34 @@ function display(){
  hudHidden('pursuit',mode!=='playing'||s.pursuit<=0);
  if(s.pursuit>0){hudText('pursuitTime',Math.ceil(s.pursuit)+' с');const v=Math.max(0,Math.min(1,s.pursuit/CHASE_WINDOW)),key='pursuit:scale';if(hudCache[key]!==v){hudCache[key]=v;hudNode('pursuitBar').style.transform='scaleX('+v+')';}}
 }
+function updateGuide(dt){
+ if(!guide||mode!=='playing')return;
+ guide.elapsed+=dt;guide.clean+=dt;if(s.stagger>0)guide.clean=0;
+ if(guide.pursuit&&s.pursuit<=0){guide.escaped++;notify('✓ Ушёл от дрона!');}
+ guide.pursuit=s.pursuit>0;
+ for(const [id,ok,label] of [['coins',s.coins>=12,'✓ 12 жетонов!'],['clean',guide.clean>=15,'✓ 15 секунд без удара!']]){
+  if(ok&&!guide.done.has(id)){guide.done.add(id);notify(label);}
+ }
+ const box=$('run-goals');if(!box)return;
+ const str='Жетоны '+Math.min(s.coins,12)+'/12 · Чисто '+Math.min(15,Math.floor(guide.clean))+'/15 с · Уход '+Math.min(guide.escaped,1)+'/1';
+ if(box.textContent!==str)box.textContent=str;
+ box.classList.toggle('complete',guide.done.size===2&&guide.escaped>0);
+}
+function shareResult(score,coins){
+ const data={title:'Городской рывок',text:'Мой результат: '+score+' м и '+coins+' жетонов!',url:location.href.split(/[?#]/)[0]};
+ if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(data.text+' '+data.url).then(()=>notify('Результат скопирован')).catch(()=>{});else notify(data.text);
+}
+function runnerResult(){
+ const card=$('run-result');if(!card||!guide)return;
+ const score=Math.floor(s.score),record=score>guide.startBest;
+ card.hidden=false;card.classList.remove('reveal');void card.offsetWidth;card.classList.add('reveal');
+ card.querySelector('strong').textContent=record?'✦ Новый рекорд':'Итог забега';
+ card.querySelector('small').textContent=score+' м · '+s.coins+' жетонов · '+guide.escaped+' уходов';
+ const b=card.querySelector('button');b.hidden=!record;b.onclick=()=>shareResult(score,s.coins);
+}
 function notify(t){$('toast').textContent=t;toastTime=1.35}
-function start(){sfx.unlock();if(mode!=='paused')reset();mode='playing';playMusic();document.body.classList.add('playing');last=performance.now();sfx.play('step');display()}
-function stop(type){mode=type;music.pause();if(type==='end')music.currentTime=0;document.body.classList.remove('playing');if(type==='end'){storage.best=Math.max(storage.best,Math.floor(s.score));storage.total+=s.coins;save();$('desc').textContent='ДРОН ПОЙМАЛ! '+Math.floor(s.score)+' м · '+s.coins+' жетонов';$('play').innerHTML='ЕЩЁ РАЗ <span>→</span>';sfx.stopAll();sfx.play('fail')}else{sfx.stopAll();$('desc').textContent='Забег на паузе.';$('play').innerHTML='ПРОДОЛЖИТЬ <span>→</span>'}display()}
+function start(){sfx.unlock();if(mode!=='paused')reset();mode='playing';$('run-result').hidden=true;playMusic();document.body.classList.add('playing');last=performance.now();sfx.play('step');display()}
+function stop(type){mode=type;music.pause();if(type==='end')music.currentTime=0;document.body.classList.remove('playing');if(type==='end'){runnerResult();storage.best=Math.max(storage.best,Math.floor(s.score));storage.total+=s.coins;save();$('desc').textContent='ДРОН ПОЙМАЛ! '+Math.floor(s.score)+' м · '+s.coins+' жетонов';$('play').innerHTML='ЕЩЁ РАЗ <span>→</span>';sfx.stopAll();sfx.play('fail')}else{sfx.stopAll();$('desc').textContent='Забег на паузе.';$('play').innerHTML='ПРОДОЛЖИТЬ <span>→</span>'}display()}
 $('play').onclick=start;$('pause').onclick=()=>{if(mode==='playing')stop('paused')};$('sound').onclick=()=>{storage.sound=!storage.sound;save();display();if(storage.sound)sfx.unmute();else sfx.mute()};
 $('music').onclick=()=>{storage.music=!storage.music;save();display();if(!storage.music)music.pause();else playMusic();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='playing')stop('paused')});
@@ -107,7 +132,9 @@ const activeAtlas=kind==='run'?runAtlas:atlas;if(activeAtlas.complete&&activeAtl
 for(let r of s.rows)if(r.flight&&!r.hit){const t=r.flight,q=t*t*(3-2*t),x=r.flightX+(foot.x-r.flightX)*q,y=r.flightY+(foot.y-63-r.flightY)*q-41*Math.sin(Math.PI*t);drawCoin(x,y,(r.flightScale+(1-r.flightScale)*q)*(.9+.15*Math.sin(Math.PI*t)),r.z);}
 if(s.pursuit>0){
  let intensity=Math.max(0,Math.min(1,s.pursuit/CHASE_WINDOW));
- RunnerArt.drone(ctx,s.droneX,char.y+13+36*(1-intensity),clock,intensity);
+ ctx.save();ctx.globalAlpha=matchMedia('(prefers-reduced-motion: reduce)').matches?0:.13+.10*intensity;
+ for(let k=0;k<9;k++){const y=char.y-155+((clock*210+k*73)%185),x=28+((k*83)%360);ctx.strokeStyle=k%2?'#ffd694':'#ff7868';ctx.lineWidth=1.5+intensity;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+15+intensity*12);ctx.stroke();}
+ ctx.restore();RunnerArt.drone(ctx,s.droneX,char.y+13+36*(1-intensity),clock,intensity);
 }
 }
 function drawCoin(x,y,p,z){let t=clock*5+z*.012;ctx.fillStyle='#cd8a30';ctx.beginPath();ctx.ellipse(x,y,Math.max(2,18*p*Math.abs(Math.cos(t))),22*p,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffdc82';ctx.beginPath();ctx.ellipse(x,y,Math.max(1,12*p*Math.abs(Math.cos(t))),17*p,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff1a4';ctx.lineWidth=2*p;ctx.stroke();}
@@ -115,7 +142,9 @@ function drawProp(r){let a=project(r.z,r.lane,r.height||0),p=a.p;if(p<.002)retur
  if(r.type==='magnet'){let size=98*p;if(props.complete&&props.naturalWidth)ctx.drawImage(props,3*256,0,256,256,a.x-size/2,a.y-size,size,size);return;}
  RunnerObstacles.draw(ctx,r,project);
 }
-function loop(t){let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;update(dt);scene();requestAnimationFrame(loop)}
+function loop(t){let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;update(dt);updateGuide(dt);scene();requestAnimationFrame(loop)}
 display();requestAnimationFrame(loop);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
+
+document.querySelector('#run-result .follow-dismiss').onclick=e=>e.currentTarget.parentElement.remove();

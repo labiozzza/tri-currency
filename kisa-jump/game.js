@@ -21,7 +21,7 @@ var bossDefs=[
  {id:'owl',name:'Лунный филин',y:2000,hp:3,rad:39,amp:15,reward:10,period:2.55},
  {id:'golem',name:'Звёздный голем',y:2850,hp:4,rad:42,amp:17,reward:14,period:2.4}
 ];
-var bosses=[],bossesWon=0;
+var bosses=[],bossesWon=0,guideBest=best,guideFx=null;
 function bossPlan(row,previousX){
  // Choose an optional flank before the encounter, leaving 210+ px for the safe path.
  bossDefs.forEach(function(d,i){
@@ -73,7 +73,7 @@ function recalcOrientation(){if(controlMode==='tilt'){tiltNeutral=null;tiltTarge
 window.addEventListener('orientationchange',recalcOrientation);if(window.screen&&window.screen.orientation&&window.screen.orientation.addEventListener)window.screen.orientation.addEventListener('change',recalcOrientation);
 function openSettings(){if(status==='play')pauseGame();settings.hidden=false;controlsUI()};settingsOpen.onclick=openSettings;controlLabel.onclick=openSettings;settingsClose.onclick=function(){settings.hidden=true};controlsUI();
 function makePlatform(x,y,w,type){return {x:x,y:y,w:w,type:type,born:elapsed,phase:rng()*6.28,base:x,used:false,star:rng()<.39&&y>90}}
-function reset(){sfx.unlock();seed=(Date.now()>>>0)||1;p={x:200,y:40,vx:0,vy:0,squash:0,stun:0,immune:0,flight:'',flightTime:0,flightCooldown:0,shield:false,magnet:0};platforms=[makePlatform(200,0,112,'normal')];platforms[0].star=false;topY=0;topX=200;topAmp=0;topSources=[{x:200,y:0,w:112,amp:0}];particles=[];monsters=[];pickups=[];bosses=[];bossesWon=0;lastZone=0;rowCount=0;lastBoostHUD='';document.getElementById('boostHud').hidden=true;cam=0;peak=0;coins=0;elapsed=0;boostFx=0;clearControl();accumulator=0;status='play';p.vy=BOUNCE;panel.classList.add('hidden');pause.textContent='Ⅱ';scoreEl.textContent=0;starsEl.textContent='✦ 0';coach.style.opacity='0.8';zoneEl.textContent=zones[0].name;controlsUI();generate();sound('jump')}
+function reset(){guideBest=best;guideFx=null;const card=document.getElementById("height-result");if(card)card.hidden=true;sfx.unlock();seed=(Date.now()>>>0)||1;p={x:200,y:40,vx:0,vy:0,squash:0,stun:0,immune:0,flight:'',flightTime:0,flightCooldown:0,shield:false,magnet:0};platforms=[makePlatform(200,0,112,'normal')];platforms[0].star=false;topY=0;topX=200;topAmp=0;topSources=[{x:200,y:0,w:112,amp:0}];particles=[];monsters=[];pickups=[];bosses=[];bossesWon=0;lastZone=0;rowCount=0;lastBoostHUD='';document.getElementById('boostHud').hidden=true;cam=0;peak=0;coins=0;elapsed=0;boostFx=0;clearControl();accumulator=0;status='play';p.vy=BOUNCE;panel.classList.add('hidden');pause.textContent='Ⅱ';scoreEl.textContent=0;starsEl.textContent='✦ 0';coach.style.opacity='0.8';zoneEl.textContent=zones[0].name;controlsUI();generate();sound('jump')}
 // The real generator consumes this bounded spine plan. A descending normal jump always reaches
 // the next row, including worst-case motion at both platforms and acceleration margin.
 function difficulty(y){return 1-Math.exp(-Math.max(0,y)/720)}
@@ -168,7 +168,18 @@ function save(){var s=Math.floor(peak/10);if(s>best){best=s;try{localStorage.set
 function toast(t){notice.textContent=t;notice.classList.add('show');lastNotice=elapsed}
 function pauseGame(){if(status!=='play')return;sfx.stopAll();status='paused';panel.classList.remove('hidden');msg.innerHTML='Киса отдыхает.<br>Продолжим полёт?';btn.innerHTML='ПРОДОЛЖИТЬ <span>↟</span>';pause.textContent='▶';clearControl();accumulator=0}
 function resume(){sfx.unlock();status='play';panel.classList.add('hidden');pause.textContent='Ⅱ';prev=performance.now();accumulator=0}
-function fail(){status='over';document.getElementById('boostHud').hidden=true;save();sound('fail');panel.classList.remove('hidden');msg.innerHTML='Высота <b>'+Math.floor(peak/10)+' м</b> · Звёзд <b>'+coins+'</b><br>Рекорд '+best+' м. Попробуем выше!';btn.innerHTML='ЕЩЁ РАЗ <span>↟</span>';pause.textContent='Ⅱ';clearControl()}
+function shareHeight(){
+ const data={title:'Киса: выше звёзд',text:'Моя высота: '+Math.floor(peak/10)+' м. Сможешь выше?',url:location.href.split(/[?#]/)[0]};
+ if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(data.text+' '+data.url).then(()=>toast('Результат скопирован')).catch(()=>{});else toast(data.text);
+}
+function heightResult(){
+ const card=document.getElementById('height-result'),n=Math.floor(peak/10);card.hidden=false;
+ card.querySelector('strong').textContent=n>guideBest?'✦ Новый рекорд высоты':'Высота полёта';
+ card.querySelector('small').textContent=n+' м · '+coins+' звёзд · '+bossesWon+' боссов';
+ const b=card.querySelector('button');b.hidden=n<=guideBest;b.onclick=shareHeight;
+ card.classList.remove('reveal');void card.offsetWidth;card.classList.add('reveal');
+}
+function fail(){document.getElementById('boost-guide').classList.remove('pulse');heightResult();status='over';document.getElementById('boostHud').hidden=true;save();sound('fail');panel.classList.remove('hidden');msg.innerHTML='Высота <b>'+Math.floor(peak/10)+' м</b> · Звёзд <b>'+coins+'</b><br>Рекорд '+best+' м. Попробуем выше!';btn.innerHTML='ЕЩЁ РАЗ <span>↟</span>';pause.textContent='Ⅱ';clearControl()}
 btn.onclick=function(){if(!settings.hidden)return;if(status==='paused')resume();else reset()};pause.onclick=function(){if(status==='play')pauseGame();else if(status==='paused')resume()};
 window.addEventListener('keydown',function(e){if(!settings.hidden){if(e.key==='Escape'){settings.hidden=true;e.preventDefault()}return}if(['ArrowLeft','ArrowRight','ArrowUp','Space',' ','Escape','a','d','A','D'].indexOf(e.key)>=0){e.preventDefault();if(e.repeat&&(e.key==='Escape'||e.key===' '))return;keys[e.key]=true;if(e.key==='Escape'||e.key===' '){if(status==='play')pauseGame();else if(status==='paused')resume();else reset()}}});window.addEventListener('keyup',function(e){keys[e.key]=false});
 function pointer(ev){var rect=canvas.getBoundingClientRect();touchDir=(ev.clientX-rect.left)/Math.max(1,rect.width)<.5?-1:1}
@@ -199,9 +210,14 @@ function boosterAllowed(state,kind){
  return false;
 }
 function magnetInRange(state,q){return state.magnet>0&&Math.hypot(state.x-q.x,state.y+30-(q.y+42))<boosterRules.magnet.radius}
+function boostGuide(kind,label){
+ guideFx={kind,at:elapsed};const card=document.getElementById('boost-guide');card.textContent=label;card.dataset.kind=kind;card.classList.remove('pulse');void card.offsetWidth;card.classList.add('pulse');
+}
 function activatePickup(q){
  if(q.used||!boosterAllowed(p,q.kind))return false;
  q.used=true;
+ const labels={shield:'Щит поглощает один удар',magnet:'Магнит притягивает звёзды 8 секунд',rocket:'Ракета несёт вверх',propeller:'Пропеллер удерживает в воздухе'};
+ boostGuide(q.kind,labels[q.kind]||q.kind);
  if(q.kind==='shield'){p.shield=true;sound('shield');toast('ЩИТ: ОДИН УДАР')}
  else if(q.kind==='magnet'){p.magnet=boosterRules.magnet.duration;sound('magnet');toast('МАГНИТ: 8 С')}
  else {var r=boosterRules[q.kind];p.flight=q.kind;p.flightTime=r.duration;p.flightCooldown=0;p.vy=r.speed;boostFx=.75;sound(q.kind);toast(q.kind==='rocket'?'РАКЕТА!':'ПРОПЕЛЛЕР!')}
@@ -229,7 +245,7 @@ monsters.forEach(function(m){m.x=m.base+m.amp*Math.sin(elapsed*(m.type==='comet'
  else if(p.immune<=0){monsters.some(function(m){if(!m.used&&Math.abs(p.x-m.x)<PW*.63+m.rad&&p.y+64>m.y-m.rad&&p.y+4<m.y+m.rad){m.used=true;
  if(p.shield){p.shield=false;p.immune=.55;burst(m.x,m.y,'#8de5f3',12);sound('shield');toast('ЩИТ СПАС!');return true}
  p.immune=1.05;p.stun=.35;p.flight='';p.flightTime=0;p.flightCooldown=.70;p.vy=Math.min(p.vy,115);p.vx=(p.x<m.x?-1:1)*MAX*.7;burst(m.x,m.y,'#f5ad90',10);sound('monster-hit');toast('ОЙ! МОНСТРИК!');return true}return false})}
- if(p.vy<0){var hit=null;platforms.forEach(function(q){if(q.used||q.expired||old<q.y||p.y>q.y)return;var a=clamp((old-q.y)/Math.max(1e-9,old-p.y),0,1),dx=p.x-oldX,span=W+2*PW;if(dx>span/2)dx-=span;if(dx<-span/2)dx+=span;var atX=oldX+dx*a;if(atX<-PW)atX+=span;if(atX>W+PW)atX-=span;var qx=(q.prevX===undefined?q.x:q.prevX)+(q.x-(q.prevX===undefined?q.x:q.prevX))*a;if(Math.abs(atX-qx)<q.w/2+PW*.70&&(!hit||q.y>hit.y))hit=q});if(hit){p.y=hit.y;p.vy=hit.type==='trampoline'?TRAMPOLINE:hit.type==='spring'?BOOST:BOUNCE;p.squash=1;if(hit.type==='fragile'){hit.used=true;hit.crackedAt=elapsed}if(hit.type==='trampoline'){boostFx=.95;toast('БАТУТ!');sound('trampoline')}else if(hit.type==='spring'){boostFx=.75;toast('✦ ПРУЖИНА ×1.4');sound('boost')}else sound(hit.type==='fragile'?'fragile':'land');burst(p.x,p.y+3,hit.type==='spring'?'#ffd77b':'#93f5dc',7)}}
+ if(p.vy<0){var hit=null;platforms.forEach(function(q){if(q.used||q.expired||old<q.y||p.y>q.y)return;var a=clamp((old-q.y)/Math.max(1e-9,old-p.y),0,1),dx=p.x-oldX,span=W+2*PW;if(dx>span/2)dx-=span;if(dx<-span/2)dx+=span;var atX=oldX+dx*a;if(atX<-PW)atX+=span;if(atX>W+PW)atX-=span;var qx=(q.prevX===undefined?q.x:q.prevX)+(q.x-(q.prevX===undefined?q.x:q.prevX))*a;if(Math.abs(atX-qx)<q.w/2+PW*.70&&(!hit||q.y>hit.y))hit=q});if(hit){p.y=hit.y;p.vy=hit.type==='trampoline'?TRAMPOLINE:hit.type==='spring'?BOOST:BOUNCE;p.squash=1;if(hit.type==='fragile'){hit.used=true;hit.crackedAt=elapsed}if(hit.type==='trampoline'){boostGuide('trampoline','Трамплин подбрасывает выше');boostFx=.95;toast('БАТУТ!');sound('trampoline')}else if(hit.type==='spring'){boostGuide('spring','Пружина усиливает прыжок');boostFx=.75;toast('✦ ПРУЖИНА ×1.4');sound('boost')}else sound(hit.type==='fragile'?'fragile':'land');burst(p.x,p.y+3,hit.type==='spring'?'#ffd77b':'#93f5dc',7)}}
 platforms.forEach(function(q){if(q.star&&!q.used&&((Math.abs(p.x-q.x)<34&&Math.abs(p.y+30-(q.y+42))<31)||magnetInRange(p,q))){q.star=false;coins++;starsEl.textContent='✦ '+coins;burst(q.x,q.y+42,'#ffe291',12);sound('star')}if(q.used&&elapsed-q.crackedAt>.45)q.expired=true});
 peak=Math.max(peak,p.y);cam=Math.max(cam,peak-290);scoreEl.textContent=Math.floor(peak/10);if(Math.floor(peak/10)>best){bestEl.textContent=Math.floor(peak/10);if(frames%100===0)save()}var zi=zoneAt(cam);zoneEl.textContent=zones[zi].name;if(zi!==lastZone){lastZone=zi;sound('zone');toast(zones[zi].name+'!')}if(elapsed>6)coach.style.opacity='.28';if(elapsed-lastNotice>1.5)notice.classList.remove('show');p.squash=Math.max(0,p.squash-dt*5);boostFx=Math.max(0,boostFx-dt);particles.forEach(function(v){v.age+=dt;v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy-=110*dt});particles=particles.filter(function(v){return v.age<v.life});generate();boostHUD();if(p.y<cam-110)fail()}
 function yy(y){return 601+cam-y}
@@ -241,10 +257,20 @@ function fallbackZone(key){
  for(var j=0;j<4;j++){var y=535+j*37+Math.sin(cam*.001+j)*18;ctx.fillStyle=key==='garden'?'#457b71'+(j%2?'55':'88'):'#233e66'+(j%2?'33':'55');ctx.beginPath();ctx.moveTo(-10,H);ctx.lineTo(-10,y);for(var k=0;k<8;k++)ctx.quadraticCurveTo(k*65,y-26-((k+j)%3)*15,k*65+45,y-14);ctx.lineTo(W+40,H);ctx.closePath();ctx.fill()}
 }
 function zoneImage(key,alpha){if(alpha<=0)return;ctx.save();ctx.globalAlpha=alpha;var bg=backgroundArt[key];if(bg&&bg.complete&&bg.naturalWidth){var drift=Math.sin(cam*.00072)*5,vert=Math.sin(cam*.00043)*11;ctx.imageSmoothingEnabled=true;ctx.drawImage(bg,-8-drift,-14+vert,W+16,H+28)}else fallbackZone(key);ctx.restore()}
+function altitudeDetail(){
+ // Separate atmospheric motifs at each height; no camera scaling or collision changes.
+ const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const z=zoneAt(cam),phase=reduced?0:cam*.001,colors=['#d6f4aa','#d2f2ff','#b8a4ff','#f6d5ff'];
+ ctx.save();ctx.globalAlpha=.23;ctx.fillStyle=colors[z];
+ for(let i=0;i<30;i++){const x=(i*97.3+Math.sin(phase+i)*9+400)%400,y=((i*83+(reduced?0:cam)*(.10+z*.018))%820)-50;ctx.beginPath();ctx.ellipse(x,y,1+(i%3)*.45,1+(i%3)*.45,0,0,Math.PI*2);ctx.fill();}
+ if(z>=2){ctx.globalAlpha=.12;ctx.strokeStyle=colors[z];ctx.lineWidth=1;for(let j=0;j<3;j++){const y=((j*267+(reduced?0:cam)*.06)%820)-50;ctx.beginPath();ctx.moveTo(-20,y);ctx.bezierCurveTo(95,y-28,240,y+35,420,y-16);ctx.stroke();}}
+ if(z===3){ctx.globalAlpha=.11;ctx.strokeStyle='#fce4b8';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(360,125,57,14,-.28,0,Math.PI*2);ctx.stroke();}
+ ctx.restore();
+}
 function backdrop(){
  var i=0;for(var j=1;j<zones.length;j++)if(cam>=zones[j].at-120)i=j;
  if(i===0)zoneImage(zones[0].key,1);else{var blend=smooth((cam-zones[i].at+120)/240);zoneImage(zones[i-1].key,1);zoneImage(zones[i].key,blend)}
- var night=cam>920;drawStars.forEach(function(s){var y=(s.y+cam*.075)%860-70;ctx.globalAlpha=s.a*(night?.76:.20);if(night)star(s.x,y,s.s*.8,'#f4f7df');else{ctx.fillStyle='#f5fbe2';ctx.fillRect(s.x,y,2,2)}});ctx.globalAlpha=1;
+ var night=cam>920;drawStars.forEach(function(s){var y=(s.y+cam*.075)%860-70;ctx.globalAlpha=s.a*(night?.76:.20);if(night)star(s.x,y,s.s*.8,'#f4f7df');else{ctx.fillStyle='#f5fbe2';ctx.fillRect(s.x,y,2,2)}});ctx.globalAlpha=1;altitudeDetail();
 }
 function drawBoss(b){
  if(!b||b.done||b.escaped||!b.active)return;
@@ -296,7 +322,8 @@ ctx.imageSmoothingEnabled=false;if(cat.complete&&cat.naturalWidth){ctx.save();if
 rr(-29,-46,58,37,11,'#285d90','#112448');rr(-26,-45,52,19,8,'#78e7dc','#162f52');rr(-23,-20,46,8,3,'#226b95');rr(-15,-39,30,9,4,'#ffe18d','#573e54');ctx.fillStyle='#b1fff7';ctx.fillRect(-21,-24,7,4);ctx.fillStyle='#132d53';ctx.fillRect(14,-24,7,4);ctx.restore()}
 function draw(){ctx.setTransform(1,0,0,1,0,0);backdrop();platforms.forEach(platform);monsters.forEach(drawMonster);bosses.forEach(drawBoss);pickups.forEach(drawPickup);particles.forEach(function(v){ctx.globalAlpha=1-v.age/v.life;ctx.fillStyle=v.c;ctx.fillRect(v.x,yy(v.y),3,3)});ctx.globalAlpha=1;if(p&&status!=='ready'){activeBoost(p.x,yy(p.y));capsule(p.x,yy(p.y))}if(status==='ready'){for(var i=0;i<6;i++)platform(makeStatic(40+i*63,50+i*86,i))}}
 function makeStatic(x,y,i){return{x:x,y:y,w:67,type:i===3?'spring':'normal',star:i%3===0,phase:i}}
-function tick(t){var dt=prev?Math.min(.12,Math.max(0,(t-prev)/1000)):0;prev=t;if(status==='play'){accumulator=Math.min(.12,accumulator+dt);while(accumulator+1e-9>=STEP&&status==='play'){step(STEP);accumulator-=STEP}}else accumulator=0;draw();requestAnimationFrame(tick)}
+function guideTick(){const c=document.getElementById('boost-guide');if(c.classList.contains('pulse')&&(!guideFx||elapsed-guideFx.at>2.7))c.classList.remove('pulse');}
+function tick(t){var dt=prev?Math.min(.12,Math.max(0,(t-prev)/1000)):0;prev=t;if(status==='play'){accumulator=Math.min(.12,accumulator+dt);while(accumulator+1e-9>=STEP&&status==='play'){step(STEP);accumulator-=STEP}}else accumulator=0;guideTick();draw();requestAnimationFrame(tick)}
 p={x:200,y:70,vx:0,vy:0,squash:0};elapsed=0;requestAnimationFrame(tick);
 if('serviceWorker'in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})});
 // Minimal debug telemetry used only by local QA, cannot mutate gameplay.
@@ -304,3 +331,5 @@ window.KisaJumpRules={planRow:planRow,difficulty:difficulty,zoneAt:zoneAt,booste
 window.kisaJumpDebug=function(){return {status:status,x:p.x,y:p.y,vx:p.vx,vy:p.vy,cam:cam,peak:peak,coins:coins,controlMode:controlMode,tiltNeutral:tiltNeutral,tiltDir:tiltSmoothed,touchDir:touchDir,pointerActive:pointerId!==null||activeTouchId!==null,zone:lastZone,stun:p.stun||0,immune:p.immune||0,flight:p.flight,flightTime:p.flightTime||0,flightCooldown:p.flightCooldown||0,shield:!!p.shield,magnet:p.magnet||0,pickups:pickups.map(function(q){return{x:q.x,y:q.y,kind:q.kind,used:q.used}}),platforms:platforms.map(function(q){return{x:q.x,y:q.y,w:q.w,type:q.type,used:q.used,spine:q.spine,backup:!!q.backup,base:q.base,phase:q.phase,amp:q.amp||0,star:q.star}}),bossesWon:bossesWon,bosses:bosses.map(function(b){return {id:b.id,x:b.x,y:b.y,base:b.base,side:b.side,hp:b.hp,maxHP:b.maxHP,rad:b.rad,amp:b.amp,active:b.active,done:b.done,escaped:b.escaped,phase:b.phase,stompUntil:b.stompUntil,reward:b.reward}}),monsters:monsters.map(function(m){return{x:m.x,y:m.y,type:m.type,rad:m.rad,used:m.used}}),frames:frames}}
 })();
 
+
+document.querySelector('#height-result .follow-dismiss').onclick=e=>e.currentTarget.parentElement.remove();

@@ -9,3 +9,14 @@
 
 /* Game controls must never select text or trigger iOS long-press callouts. */
 #game,#game *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}#world{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#game button{-webkit-touch-callout:none}
+
+#boost-guide{position:absolute;z-index:4;top:19%;left:50%;transform:translateX(-50%);pointer-events:none;opacity:0;white-space:nowrap;background:#172443e8;color:#fff0b9;border:1px solid #ffe08b88;border-radius:20px;padding:.45rem .8rem;font:600 clamp(11px,3vw,15px)/1.2 system-ui;box-shadow:0 3px 18px #1d204c55}
+#boost-guide.pulse{animation:boost-ribbon 2.7s ease both}#boost-guide[data-kind="shield"]{border-color:#9cf0ff;color:#b9f4ff}#boost-guide[data-kind="magnet"]{border-color:#ffd779}#boost-guide[data-kind="propeller"]{border-color:#9af8ce;color:#b6ffde}
+#height-result{display:grid;gap:5px;margin:.5rem auto;padding:.65rem;border:1px solid #a6e7f377;border-radius:16px;background:linear-gradient(120deg,#263b62,#382b62);color:#fff3ca;text-align:center}#height-result[hidden],#height-result button[hidden]{display:none}#height-result small{color:#d8ebf4}#height-result button{margin:.3rem auto 0}
+#height-result.reveal{animation:height-reveal .5s cubic-bezier(.16,1,.3,1) both}
+@keyframes boost-ribbon{0%{opacity:0;transform:translate(-50%,8px) scale(.94)}12%,80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-5px)}}
+@keyframes height-reveal{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#height-result.reveal{animation:none}#boost-guide.pulse{animation:none;opacity:1;transform:translateX(-50%)}}
+
+.follow-invite{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.45rem;padding:.25rem .45rem;border:1px solid #e5c98c55;border-radius:10px}
+.follow-invite a{color:#ffe3a2;font:600 12px/1.4 system-ui;text-decoration:none}.follow-invite .follow-dismiss{margin:0!important;padding:.2rem .5rem;min-height:26px;font-size:15px}
