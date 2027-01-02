@@ -2,7 +2,11 @@ import {newPvp,botCandidates,raidMatch,attackOffer,allocateRaid,tickRaidClock,ap
 export {botCandidates,attackOffer};
 import {E,profile,ensureCombat,validCombat,slotStatus,canDeploy,newQuest,startActualBattle,commitBattle,validExpedition} from './expedition.js';
 /* Normis Outpost M1: data-only simulation, independent of the campaign. */
-export const RADIUS=5;
+export const RADIUS=7;
+export const BASE_RADIUS=5,MAX_RADIUS=7,TRAINING_LIMIT=3;
+export const hexDistance=(q,r)=>Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r));
+export const territoryRadius=s=>s.radius??BASE_RADIUS;
+export const inTerritory=(s,q,r)=>inBounds(q,r)&&hexDistance(q,r)<=territoryRadius(s);
 export const DIRECTIONS=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
 export const TYPES={
   hall:{title:'Ратуша',cells:[[0,0],[1,0],[0,1]],cost:{},seconds:0,cap:0},
@@ -45,7 +49,7 @@ function rotate([q,r],n){for(let i=0;i<n;i++) [q,r]=[-r,q+r];return[q,r]}
 export const footprint=(type,q,r,rotation=0)=>TYPES[type].cells.map(c=>rotate(c,rotation)).map(([a,b])=>[q+a,r+b]);
 const cellsOf=b=>footprint(b.type,b.q,b.r,b.rotation);
 export function occupied(s,q,r,extra=[]){return s.buildings.some(b=>cellsOf(b).some(c=>c[0]===q&&c[1]===r))||extra.some(c=>c[0]===q&&c[1]===r)}
-export function clearedTerrain(s,q,r){const t=tile(q,r);return !!t&&(t.terrain==='grass'||t.terrain==='forest'&&s.trees?.[t.k]===0)}
+export function clearedTerrain(s,q,r){const t=tile(q,r);return inTerritory(s,q,r)&&!!t&&(t.terrain==='grass'||t.terrain==='forest'&&s.trees?.[t.k]===0)}
 export function passable(s,q,r,extra=[]){const t=tile(q,r);return clearedTerrain(s,q,r)&&!occupied(s,q,r,extra)}
 function neighbors(q,r){return DIRECTIONS.map(([a,b])=>[q+a,r+b])}
 function equal(a,b){return a&&b&&a[0]===b[0]&&a[1]===b[1]}
@@ -103,7 +107,7 @@ export function residentOffer(s){const hall=s.buildings.find(b=>b.type==='hall'&
  if(!at)return{ok:false,reason:'Освободите место у ратуши',count};return{ok:true,reason:'Пригласить жителя за 8 дерева и 12 еды',at,count};}
 export function recruitResident(s){const o=residentOffer(s);if(!o.ok)return o;let n=1;while(s.workers.some(w=>w.id==='resident-'+n))n++;const w=worker('resident-'+n,...o.at,'idle');for(const [k,v] of Object.entries(RESIDENT_COST))s.resources[k]-=v;s.workers.push(w);notice(s,'В поселение пришёл новый житель.');return{ok:true,id:w.id};}
 export function newState(){
- return{version:8,pvp:newPvp(),quest:newQuest(),undeadReserve:[],undeadSerial:0,expedition:null,wallMs:0,resources:{wood:45,food:30,metal:18,ore:2},trees:Object.fromEntries(FORESTS.map(p=>[key(...p),4])),nodes:newNodes(),
+ return{version:8,radius:BASE_RADIUS,clearedStumps:[],pvp:newPvp(),quest:newQuest(),undeadReserve:[],undeadSerial:0,expedition:null,wallMs:0,resources:{wood:45,food:30,metal:18,ore:2},trees:Object.fromEntries(FORESTS.map(p=>[key(...p),4])),nodes:newNodes(),
   buildings:[{id:'hall-0',type:'hall',q:-1,r:0,rotation:0,finished:true,progress:1},{id:'depot-0',type:'depot',q:1,r:1,rotation:0,finished:true,progress:1}],
   workers:[worker('w1',-2,1),worker('w2',0,-1,'food'),worker('w3',2,0,'metal'),worker('w4',1,-1,'ore')],
   serial:1,deliveries:0,delivered:{wood:0,food:0,metal:0,ore:0},clock:0,events:['Поселение основано. Постройте лесопилку и назначьте работников.']};
@@ -118,12 +122,16 @@ const ART_ASPECT={hall:.83,depot:.91,farm:.84,sawmill:.97,metalmine:.85,oremine:
 export function buildingProjection(b){const cells=footprint(b.type,b.q,b.r,b.rotation),points=cells.map(([q,r])=>[81*q,54*Math.sqrt(3)*.54*(r+q/2)]),xs=points.map(p=>p[0]),x=xs.reduce((a,b)=>a+b,0)/xs.length,y=points.reduce((a,b)=>a+b[1],0)/points.length,w=Math.min(b.type==='hall'?150:cells.length===1?78:132,(Math.max(...xs)-Math.min(...xs)+54*1.45)*.94);return{x,y,w,h:w*(ART_ASPECT[b.type]||1)};}
 export function visualClearance(a,b){const x=buildingProjection(a),y=buildingProjection(b);if(a===b||a.id&&a.id===b.id)return 1;const hd=Math.abs(x.x-y.x)/((x.w+y.w)/2+4),vd=Math.abs(x.y-y.y)/((x.y>y.y?x.h:y.h)+4);return Math.min(1,Math.max(hd,vd));}
 export function buildingArtScale(b,others){return Math.min(1,...others.filter(o=>o!==b&&o.id!==b.id).map(o=>visualClearance(b,o)));}
+export function isStump(s,q,r){const k=key(q,r);return inTerritory(s,q,r)&&forestKeys.has(k)&&s.trees[k]===0&&!(s.clearedStumps||[]).includes(k)}
+export function clearStump(s,q,r){if(!isStump(s,q,r))return false;(s.clearedStumps??=[]).push(key(q,r));notice(s,'Пень убран. Участок свободен.');return true}
+export function expandOffer(s){const radius=territoryRadius(s);if(radius>=MAX_RADIUS)return{ok:false,reason:'Лагерь полностью расширен'};const cost=radius===5?{wood:20,food:12,metal:5}:{wood:35,food:20,metal:10,ore:2};if(Object.entries(cost).some(([k,v])=>s.resources[k]<v))return{ok:false,cost,reason:'Не хватает ресурсов'};return{ok:true,cost,reason:'Расширить лагерь на один пояс'}}
+export function expandTerritory(s){const o=expandOffer(s);if(!o.ok)return false;for(const [k,v] of Object.entries(o.cost))s.resources[k]-=v;s.radius=territoryRadius(s)+1;notice(s,'Граница лагеря расширена до пояса '+s.radius+'.');return true}
 export function validatePlacement(s,type,q,r,rotation){
  if(!['sawmill','depot','farm','metalmine','oremine','ristalishche','archeryrange','camp','light-school','rogue-school','dark-school','altar-sviat','altar-kisa'].includes(type)||!Number.isInteger(rotation)||rotation<0||rotation>5)return {ok:false,reason:'Неизвестная постройка'};
  if(!schoolUnlocked(s,type))return {ok:false,reason:'Сначала пройди нужный квест'};
  const spec=TYPES[type],cells=footprint(type,q,r,rotation);
- if(cells.some(c=>!inBounds(...c)))return {ok:false,reason:'Граница поселения'};
- if(cells.some(c=>!clearedTerrain(s,...c)))return {ok:false,reason:'Лес, скалы или вода'};
+ if(cells.some(c=>!inTerritory(s,...c)))return {ok:false,reason:'За границей лагеря. Расширьте территорию через ратушу.'};
+ if(cells.some(c=>!clearedTerrain(s,...c))){const t=cells.map(c=>tile(...c)).find(t=>!clearedTerrain(s,t.q,t.r));return {ok:false,reason:t.terrain==='forest'?'Сначала вырубите дерево':'Нельзя строить: '+(t.terrain==='water'?'вода':'скалы')};}
  if(cells.some(c=>occupied(s,...c)))return {ok:false,reason:'Участок занят зданием'};
  if(s.buildings.some(b=>visualClearance({type,q,r,rotation},b)<.75))return {ok:false,reason:'Оставьте проход между зданиями'};
  if(cells.some(c=>s.workers.some(w=>equal(c,pos(w))||w.path.some(p=>equal(c,p)))))return {ok:false,reason:'Путь рабочего'};
@@ -139,6 +147,7 @@ export function validatePlacement(s,type,q,r,rotation){
 export function place(s,type,q,r,rotation){
  const v=validatePlacement(s,type,q,r,rotation);if(!v.ok)return v;
  const spec=TYPES[type];for(const [k,v] of Object.entries(spec.cost))s.resources[k]-=v;
+ for(const c of v.cells)if(tile(...c)?.terrain==='forest'&&s.trees[key(...c)]===0)clearStump(s,...c);
  const b={id:'b'+s.serial++,type,q,r,rotation,finished:false,progress:0};s.buildings.push(b);
  notice(s,spec.title+' заложена. Рабочий отправится на стройку.');return {ok:true,id:b.id};
 }
@@ -182,7 +191,7 @@ export function trainingOffer(s,id,bid,spellId=null){
   const cost=trainingCost(school,level),duration=TRAINING_DURATIONS[level],skill=SCHOOL_SKILLS[school][rank-1],next=classFor({...w,skills:{...w.skills,[school]:rank}});
   offer={kind:'skill',school,rank,level,cost,duration,skill,nextClass:next.name};
  }
- if(s.workers.some(o=>o.training?.buildingId===bid))return {...offer,ok:false,reason:'Место у наставника занято'};
+ if(s.workers.filter(o=>o.training).length>=TRAINING_LIMIT)return {...offer,ok:false,reason:'Все 3 места обучения заняты'};
  if(w.cargo)return {...offer,ok:false,reason:'Сначала доставит груз'};
  if(Object.entries(offer.cost).some(([k,v])=>s.resources[k]<v))return {...offer,ok:false,reason:'Не хватает ресурсов'};
  if(pathTo(s,pos(w),adjacent(s,cellsOf(b)))===null)return {...offer,ok:false,reason:'Нет пути до школы'};
@@ -228,12 +237,12 @@ export function guardOffer(s,id){const w=s.workers.find(w=>w.id===id);if(!w)retu
 export function setGuard(s,id,on){const w=s.workers.find(w=>w.id===id);if(!w)return false;if(!on){if(!w.guard||w.phase==='guardBattle')return false;w.guard=false;delete w.guardAt;settle(w);notice(s,personName(w)+' снят с охраны.');return true}if(w.guard)return false;const o=guardOffer(s,id);if(!o.ok||!move(s,w,'toGuard',[o.goal]))return false;w.guard=true;w.guardAt=o.goal;w.jobId=null;w.nodeKey=null;w.treeKey=null;notice(s,personName(w)+' идёт на пост.');return true}
 export function launchRaid(s,ids,botId){const o=attackOffer(s,botId);if(!o.ok)return o;const res=launchExpedition(s,ids,'raid',o.bot);return res}
 export function chooseFate(s,choice){return commitFate(s,choice,f=>{if(s.workers.filter(w=>w.capturedFrom).length>=8)return false;const hall=s.buildings.find(b=>b.type==='hall'),at=MAP.filter(t=>passable(s,t.q,t.r)).sort((a,b)=>Math.hypot(a.q-hall.q,a.r-hall.r)-Math.hypot(b.q-hall.q,b.r-hall.r)).map(t=>[t.q,t.r]).find(p=>!s.workers.some(w=>equal(p,pos(w))||equal(p,w.guardAt)||w.path.some(q=>equal(p,q))));if(!at)return false;const w=worker('captive-'+f.eventId.slice(5),...at,'idle');w.capturedFrom=f.eventId;w.capturedName='Пленный '+f.worker;s.workers.push(w);notice(s,w.capturedName+' прибыл в поселение.');return true})}
-export function incomingDefense(s){const p=s.pvp,raid=p?.incoming;if(!raid||s.expedition||s.wallMs<raid.dueMs)return false;const prepared=defensePreparation(s);const ready=prepared.units.map(u=>s.workers.find(w=>w.id===u.id));if(!ready.length){applyRaidResult(s,raid,'defeat',storageCapacity,0);notice(s,'Набег бота: защитников на постах нет. Потеряны ресурсы и рейтинг.');return true;}s.expedition={kind:'defense',status:'departing',selected:ready.map(w=>w.id),raid:structuredClone(raid),battle:null,events:[],seq:0};if(!startActualBattle(s)){s.expedition=null;raid.dueMs=s.wallMs+30000;notice(s,'Ошибка запуска обороны. Ресурсы и рейтинг не изменены.');return false}notice(s,'Бот атаковал поселение. ИИ управляет защитниками.');return true}
-const exitCells=s=>MAP.filter(t=>t.terrain==='grass'&&Math.max(Math.abs(t.q),Math.abs(t.r),Math.abs(t.q+t.r))===RADIUS&&passable(s,t.q,t.r)).map(t=>[t.q,t.r]);
+export function incomingDefense(s){const p=s.pvp,raid=p?.incoming;if(!raid||s.expedition||s.wallMs<raid.dueMs)return false;const prepared=defensePreparation(s);const ready=prepared.units.map(u=>s.workers.find(w=>w.id===u.id));if(!ready.length){applyRaidResult(s,raid,'defeat',storageCapacity,0);notice(s,'Набег бота: защитников на постах нет. Потеряны ресурсы и рейтинг.');return true;}s.expedition={kind:'defense',control:'player',status:'departing',selected:ready.map(w=>w.id),raid:structuredClone(raid),battle:null,events:[],seq:0};if(!startActualBattle(s)){s.expedition=null;raid.dueMs=s.wallMs+30000;notice(s,'Ошибка запуска обороны. Ресурсы и рейтинг не изменены.');return false}notice(s,'Бот атаковал поселение. Можно вести оборону самому или передать ИИ.');return true}
+const exitCells=s=>MAP.filter(t=>t.terrain==='grass'&&hexDistance(t.q,t.r)===territoryRadius(s)&&passable(s,t.q,t.r)).map(t=>[t.q,t.r]);
 export function dialogueChoice(s,choice){if(choice==='ask-bandits'&&s.quest.healerRescued){s.quest.banditDisclosed=true;notice(s,'Лад указал путь к лагерю разбойников.');return true}if(choice==='ask-necromancer'&&s.quest.banditsDefeated){s.quest.necroDisclosed=true;notice(s,'Пленник рассказал о некроманте. Тёмная школа пока закрыта.');return true}return false}
 export function launchExpedition(s,ids,kind=null,bot=null){
  kind=kind||(s.quest.healerRescued?'patrol':'rescue');if(kind==='raid'&&(!bot||!attackOffer(s,bot.id).ok))return{ok:false,reason:'Недоступный соперник'};if(!['rescue','patrol','bandits','necromancer','raid'].includes(kind)||(kind==='rescue'&&s.quest.healerRescued)||(kind==='patrol'&&!s.quest.healerRescued)||(kind==='bandits'&&(!s.quest.banditDisclosed||s.quest.banditsDefeated))||(kind==='necromancer'&&(!s.quest.necroDisclosed||s.quest.necroDefeated)))return{ok:false,reason:'Поход пока закрыт'};
- if(s.expedition||!Array.isArray(ids)||ids.length<2||ids.length>3||new Set(ids).size!==ids.length)return {ok:false,reason:'Выбери 2–3 свободных обученных бойцов'};
+ if(s.expedition||!Array.isArray(ids)||ids.length<1||ids.length>3||new Set(ids).size!==ids.length)return {ok:false,reason:'Выбери 1–3 свободных жителей'};
  const selected=ids.map(id=>s.workers.find(w=>w.id===id));if(selected.some(w=>!canDeploy(w)))return {ok:false,reason:'Все бойцы должны быть обучены, свободны и иметь HP'};
  const goals=exitCells(s),paths=selected.map(w=>pathTo(s,pos(w),goals));if(paths.some(p=>p===null))return {ok:false,reason:'Нет выхода из поселения'};
  s.expedition={kind,status:'departing',selected:[...ids],...(kind==='raid'?{raid:allocateRaid(s,raidMatch(s,bot.id),'raid')}:{ }),battle:null,events:[],seq:0};s.quest.attempts++;
@@ -327,7 +336,7 @@ function migrateM1(s){
  for(const [id,a,preferred] of [['w2','food',[0,-1]],['w3','metal',[2,0]],['w4','ore',[1,-1]]]){const positions=[preferred,...MAP.map(t=>[t.q,t.r])];const p=positions.find(c=>passable(result,...c)&&pathTo(result,[w.q,w.r],[c])!==null&&!result.workers.some(w=>equal(c,pos(w))||w.path.some(p=>equal(c,p))));if(!p)return null;result.workers.push(worker(id,...p,a))}
  return result;
 }
-function migrate(s){s=migrateM1(s);if(s?.version===2)s={...s,version:3,wallMs:0,workers:s.workers.map(w=>({...w,skills:emptySkills(),training:null}))};if(s?.version===3)s={...s,version:4,quest:newQuest(),expedition:null,workers:s.workers.map(w=>ensureCombat({...w,rest:null,combat:null}))};if(s?.version===4)s={...s,version:5,quest:{banditDisclosed:false,banditsDefeated:false,necroDisclosed:false,...s.quest},workers:s.workers.map(w=>({...w,guildSpells:[],training:w.training?{kind:'skill',...w.training}:null}))};if(s?.version===5)s={...s,version:6,undeadReserve:[],undeadSerial:0,quest:{necroDefeated:false,...s.quest}};if(s?.version===6)s={...s,version:7};if(s?.version===7)s={...s,version:8,pvp:newPvp()};return s}
+function migrate(s){s=migrateM1(s);if(s?.version===2)s={...s,version:3,wallMs:0,workers:s.workers.map(w=>({...w,skills:emptySkills(),training:null}))};if(s?.version===3)s={...s,version:4,quest:newQuest(),expedition:null,workers:s.workers.map(w=>ensureCombat({...w,rest:null,combat:null}))};if(s?.version===4)s={...s,version:5,quest:{banditDisclosed:false,banditsDefeated:false,necroDisclosed:false,...s.quest},workers:s.workers.map(w=>({...w,guildSpells:[],training:w.training?{kind:'skill',...w.training}:null}))};if(s?.version===5)s={...s,version:6,undeadReserve:[],undeadSerial:0,quest:{necroDefeated:false,...s.quest}};if(s?.version===6)s={...s,version:7};if(s?.version===7)s={...s,version:8,pvp:newPvp()};if(s){s.radius??=BASE_RADIUS;s.clearedStumps??=[];}return s}
 function validTraining(s,w){
  const def=heroDef(w);if(w.heroId||w.immortal)return !!def&&w.immortal===true&&w.assignment==='idle'&&!w.training&&w.guildSpells?.length===0&&Object.keys(E.emptySkills()).every(k=>w.skills[k]===E.vectorSkills(def.key)[k])&&s.buildings.some(b=>b.finished&&TYPES[b.type]?.hero===def.heroId);
  if(!w.skills||Object.keys(w.skills).length!==Object.keys(SKILL_NAMES).length||Object.keys(SKILL_NAMES).some(k=>!Number.isInteger(w.skills[k])||w.skills[k]<0||w.skills[k]>3)||w.skills.support&&(w.skills.assassin||w.skills.arcane)&&!isHerbalist(w)||w.skills.arcane&&!s.quest.necroDefeated||totalLevel(w)>6||w.skills.support&&!s.quest.healerRescued||w.skills.assassin&&!s.quest.banditsDefeated)return false;
@@ -348,7 +357,8 @@ export function loadState(raw,now=Date.now()){
  if(!raw)return null;
  try{
  const s=migrate(JSON.parse(raw));if(!s||s.version!==8||!Number.isFinite(s.wallMs)||s.wallMs<0||!s.resources||!RESOURCE_KEYS.every(k=>Number.isInteger(s.resources[k])&&s.resources[k]>=0&&s.resources[k]<1000000)||!Array.isArray(s.buildings)||s.buildings.length>60)return null;
- const all=new Set(),ids=new Set();
+ if(![5,6,7].includes(s.radius)||!Array.isArray(s.clearedStumps)||new Set(s.clearedStumps).size!==s.clearedStumps.length||s.clearedStumps.some(k=>!forestKeys.has(k)||s.trees?.[k]!==0))return null;
+  const all=new Set(),ids=new Set();
  for(const b of s.buildings){if(!TYPES[b.type]||!Number.isInteger(b.rotation)||b.rotation<0||b.rotation>5||typeof b.id!=='string'||ids.has(b.id)||typeof b.finished!=='boolean'||!Number.isFinite(b.progress)||b.progress<0||b.progress>1)return null;ids.add(b.id);
   for(const c of cellsOf(b)){const k=key(...c);if(!inBounds(...c)||!clearedTerrain(s,...c)||all.has(k))return null;all.add(k)}
  }
@@ -357,7 +367,7 @@ export function loadState(raw,now=Date.now()){
  for(const w of s.workers)if(!passable(s,w.q,w.r)||!Object.hasOwn(phaseLabel,w.phase)||!Array.isArray(w.path)||w.path.length>MAP.length||w.path.some(c=>!Array.isArray(c)||c.length!==2||!passable(s,...c))||!Number.isFinite(w.step)||w.step<0||w.step>1||!Number.isFinite(w.elapsed)||!Number.isInteger(w.cargo)||w.cargo<0||w.cargo>5||w.cargo&&!isResource(w.cargoType)||!['auto','build','idle',...RESOURCE_KEYS].includes(w.assignment))return null;
  if(s.workers.filter(w=>w.guard).length>5||s.workers.some(w=>w.guard?(!Array.isArray(w.guardAt)||!passable(s,...w.guardAt)||!['toGuard','guarding','guardBattle'].includes(w.phase)||w.training||w.rest||w.cargo||w.combat.hp<=0||w.phase==='guarding'&&!equal(pos(w),w.guardAt)):['toGuard','guarding','guardBattle'].includes(w.phase))||new Set(s.workers.filter(w=>w.guard).map(w=>key(...w.guardAt))).size!==s.workers.filter(w=>w.guard).length)return null;
  if(!validPvp(s.pvp))return null;
- if(!Array.isArray(s.undeadReserve)||!Number.isInteger(s.undeadSerial)||s.undeadSerial<0||new Set(s.undeadReserve.map(u=>u.id)).size!==s.undeadReserve.length||s.undeadReserve.some(u=>!u.permanentUndead||!['skeleton','warrior'].includes(u.undead)||!s.workers.some(w=>w.id===u.necroOwnerId&&E.necroRank(w)===3)||!Number.isFinite(u.hp)||u.hp<=0||u.hp>u.maxHp||!u.stats||!u.skills)||!validExpedition(s)||s.workers.some(w=>!validCombat(w)||!validRest(s,w)||!validTraining(s,w))||new Set(s.workers.filter(w=>w.training).map(w=>w.training.buildingId)).size!==s.workers.filter(w=>w.training).length)return null;
+ if(!Array.isArray(s.undeadReserve)||!Number.isInteger(s.undeadSerial)||s.undeadSerial<0||new Set(s.undeadReserve.map(u=>u.id)).size!==s.undeadReserve.length||s.undeadReserve.some(u=>!u.permanentUndead||!['skeleton','warrior'].includes(u.undead)||!s.workers.some(w=>w.id===u.necroOwnerId&&E.necroRank(w)===3)||!Number.isFinite(u.hp)||u.hp<=0||u.hp>u.maxHp||!u.stats||!u.skills)||!validExpedition(s)||s.workers.some(w=>!validCombat(w)||!validRest(s,w)||!validTraining(s,w))||s.workers.filter(w=>w.training).length>TRAINING_LIMIT)return null;
  if(!s.trees||!FORESTS.every(c=>Number.isInteger(s.trees[key(...c)])&&s.trees[key(...c)]>=0&&s.trees[key(...c)]<=4))return null;
  for(const r of ['metal','ore'])if(!s.nodes?.[r]||!RESOURCE_NODES[r].every(c=>Number.isInteger(s.nodes[r][key(...c)])&&s.nodes[r][key(...c)]>=0&&s.nodes[r][key(...c)]<=(r==='metal'?12:8)))return null;
  if(!s.delivered||!RESOURCE_KEYS.every(k=>Number.isInteger(s.delivered[k])&&s.delivered[k]>=0)||!Number.isInteger(s.serial)||s.serial<1||!Number.isInteger(s.deliveries)||s.deliveries<0||!Number.isFinite(s.clock)||!Array.isArray(s.events))return null;

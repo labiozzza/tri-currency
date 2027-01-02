@@ -12,20 +12,22 @@ function init(){
  const find=s=>document.querySelector(s);
  const groups=[
   ['Стройка','sawmill.webp',[find('.construction-panel')]],
-  ['Жители','peasant-portrait.webp',[...document.querySelectorAll('.panel.workers')]],
+  ['Жители','peasant-portrait.webp',[...document.querySelectorAll('.panel.workers')].filter(e=>!e.querySelector('#guardList'))],
   ['Поход','camp.webp',[find('.expedition'),find('.task'),find('.future-schools')]],
-  ['Оборона','altar-sviat.webp',[find('.raid-panel')]],
+  ['Оборона','altar-sviat.webp',[find('.raid-panel'),$('guardList').closest('.panel')]],
   ['Журнал','logs.webp',[find('.journal')]]
  ];
  let opened=null;
- function close(){opened=null;drawer.hidden=true;for(const b of dock.children)b.setAttribute('aria-pressed','false')}
- function open(i){inspect.hidden=true;if(opened===i){close();return}close();opened=i;head.querySelector('strong').textContent=groups[i][0];for(const panel of groups[i][2])if(panel)drawer.append(panel);drawer.hidden=false;drawer.scrollTop=0;dock.children[i].setAttribute('aria-pressed','true')}
+ function close(){opened=null;drawer.hidden=true;for(const b of tabs)b.setAttribute('aria-pressed','false');menu.setAttribute('aria-expanded','false');for(const group of groups)for(const panel of group[2])if(panel&&!aside.contains(panel))aside.append(panel)}
+ function open(i){inspect.hidden=true;if(opened===i&&!drawer.hidden)return;close();opened=i;head.querySelector('strong').textContent='Меню поселения';for(const panel of groups[i][2])if(panel)drawer.append(panel);drawer.hidden=false;drawer.scrollTop=0;tabs[i].setAttribute('aria-pressed','true');menu.setAttribute('aria-expanded','true')}
  head.querySelector('button').onclick=close;
  const back=document.createElement('a');back.className='game-back';back.href=location.hostname==='127.0.0.1'||location.hostname==='localhost'?'../index.html':'../normis/';back.textContent='‹ Меню';document.querySelector('.top .status').prepend(back);
  const inspect=document.createElement('section');inspect.className='game-inspect';inspect.hidden=true;inspect.setAttribute('aria-label','Здание');document.body.append(inspect);
  const ih=document.createElement('div');ih.className='drawer-head';const it=document.createElement('strong'),ix=document.createElement('button');ix.textContent='×';ix.setAttribute('aria-label','Закрыть');ix.onclick=()=>inspect.hidden=true;ih.append(it,ix);inspect.append(ih);
  const ii=document.createElement('img');ii.alt='';inspect.append(ii);
  const desc=document.createElement('p');inspect.append(desc);
+ let inspected=null;const clear=document.createElement('button');clear.textContent='Убрать пень';clear.hidden=true;clear.onclick=()=>{if(inspected)window.dispatchEvent(new CustomEvent('normis-clear-stump',{detail:inspected}));inspect.hidden=true};inspect.append(clear);
+ const expand=document.createElement('button');expand.hidden=true;expand.textContent='Расширить лагерь';inspect.append(expand);const expandNote=document.createElement('small');expandNote.hidden=true;inspect.append(expandNote);window.addEventListener('normis-expand-status',e=>{const o=e.detail;expand.disabled=!o.ok;expandNote.textContent='Пояс '+o.radius+'/7 · '+o.reason+(o.cost?' · '+Object.entries(o.cost).map(([k,v])=>v+' '+({wood:'дерева',food:'еды',metal:'металла',ore:'руды'}[k])).join(', '):'')});expand.onclick=()=>{window.dispatchEvent(new Event('normis-expand'));window.dispatchEvent(new Event('normis-expand-offer'))};
  const manage=document.createElement('button');manage.textContent='Назначить жителей';manage.onclick=()=>{inspect.hidden=true;open(1)};inspect.append(manage);
  const invite=document.createElement('button');invite.type='button';invite.textContent='Пригласить жителя (8 дерева, 12 еды)';invite.hidden=true;inspect.append(invite);invite.onclick=()=>window.dispatchEvent(new Event('normis-recruit-resident'));
  const inviteNote=document.createElement('small');inviteNote.hidden=true;inspect.append(inviteNote);
@@ -34,9 +36,9 @@ function init(){
  document.addEventListener('click',e=>{if(e.sourceCapabilities?.firesTouchEvents&&performance.now()-mapSelectionAt<280&&e.target.closest('.game-drawer,.game-inspect')){e.preventDefault();e.stopImmediatePropagation()}},true);
  window.addEventListener('normis-worker-inspect',e=>{mapSelectionAt=performance.now();inspect.hidden=true;if(opened!==1)open(1);for(const row of document.querySelectorAll('.worker-row'))row.classList.toggle('selected-worker',row.id==='worker-'+e.detail);const row=document.getElementById('worker-'+e.detail);if(row)row.scrollIntoView({block:'nearest'})});
  document.addEventListener('click',e=>{if(performance.now()-mapSelectionAt<400)return;const row=e.target.closest('.worker-row');if(row){for(const other of document.querySelectorAll('.worker-row'))other.classList.toggle('selected-worker',other===row);window.dispatchEvent(new CustomEvent('normis-select-worker',{detail:row.id.slice(7)}))}});
- window.addEventListener('normis-map-inspect',e=>{const d=e.detail;if(d)mapSelectionAt=performance.now();if(!d){inspect.hidden=true;return}close();it.textContent=d.title;ii.src='assets/'+d.type+'.webp';desc.textContent=d.finished?'Здание готово. Назначьте жителей для работы.':'Строительство: '+Math.round(d.progress*100)+'%';manage.hidden=!d.finished;invite.hidden=d.type!=='hall';inviteNote.hidden=d.type!=='hall';if(d.type==='hall')window.dispatchEvent(new Event('normis-resident-check'));inspect.hidden=false});
+ window.addEventListener('normis-map-inspect',e=>{const d=e.detail;if(d)mapSelectionAt=performance.now();if(!d){inspect.hidden=true;return}close();inspected=d;clear.hidden=d.type!=='stump';expand.hidden=expandNote.hidden=d.type!=='hall';if(d.type==='hall')window.dispatchEvent(new Event('normis-expand-offer'));it.textContent=d.title;ii.src='assets/'+d.type+'.webp';desc.textContent=d.type==='stump'?'Уберите пень, чтобы освободить участок.':d.type==='hall'?'Ратуша · здесь расширяют территорию и приглашают жителей.':d.finished?'Здание готово. Назначьте жителей для работы.':'Строительство: '+Math.round(d.progress*100)+'%';manage.hidden=!d.finished||d.type==='stump';invite.hidden=d.type!=='hall';inviteNote.hidden=d.type!=='hall';if(d.type==='hall')window.dispatchEvent(new Event('normis-resident-check'));inspect.hidden=false});
 
- groups.forEach(([title,img],i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');const im=document.createElement('img');im.src='assets/'+img;im.alt='';b.append(im,document.createTextNode(title));b.onclick=()=>open(i);dock.append(b)});
+ const menu=document.createElement('button');menu.type='button';menu.className='unified-menu';menu.setAttribute('aria-expanded','false');menu.textContent='☰ Меню';menu.onclick=()=>drawer.hidden?open(0):close();dock.append(menu);const tabbar=document.createElement('nav');tabbar.className='menu-tabs';drawer.append(tabbar);const tabs=[];const expandShortcut=document.createElement('button');expandShortcut.textContent='Расширение лагеря · ратуша';expandShortcut.onclick=()=>window.dispatchEvent(new CustomEvent('normis-map-inspect',{detail:{type:'hall',title:'Ратуша',finished:true,progress:1}}));find('.construction-panel').prepend(expandShortcut);groups.forEach(([title,img],i)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.setAttribute('aria-pressed','false');b.onclick=()=>open(i);tabbar.append(b);tabs.push(b)});
  // Keep all original controls alive; only move their containers into the contextual drawer.
  for(const b of document.querySelectorAll('[data-build]'))b.addEventListener('click',()=>close());
  $('raidShortcut').addEventListener('click',()=>open(3));

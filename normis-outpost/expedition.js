@@ -9,7 +9,7 @@ export const maxHP=w=>E.stats(profile(w)).hp;
 export function ensureCombat(w){const cap=maxHP(w);if(!w.combat)w.combat={hp:cap,maxHp:cap,spellSpent:[0,0,0,0,0]};else if(w.combat.maxHp!==cap){const missing=Math.max(0,w.combat.maxHp-w.combat.hp);w.combat.maxHp=cap;w.combat.hp=w.combat.hp===0?0:Math.max(1,Math.min(cap,cap-missing))}return w}
 export const slotStatus=w=>E.spellSlots(profile(w));
 export const trained=w=>level(w)>0;
-export function canDeploy(w){return !!w&&(trained(w)||w.tool==='axe'||w.assignment==='wood')&&w.combat.hp>0&&!w.guard&&!w.training&&!w.rest&&!w.cargo&&!['toExpedition','expeditionWait','deployed','toReturn'].includes(w.phase)}
+export function canDeploy(w){return !!w&&w.combat.hp>0&&!w.guard&&!w.training&&!w.rest&&!w.cargo&&!['toExpedition','expeditionWait','deployed','toReturn'].includes(w.phase)}
 const foe=(i,kind)=>({id:'foe-'+i,name:kind==='rescue'?['Наёмник','Сторож наёмников'][i]:['Лесной мародёр','Сторож тропы'][i],stats:{hp:kind==='rescue'?26+i*2:32+i*2,str:7+i,dex:8+i,def:1,int:6},traits:['resolute'],skills:{...E.emptySkills(),melee:1},xp:100,dead:false,training:null});
 const rescued=()=>({id:'healer-objective',name:'Целитель Лад',stats:{hp:36,str:7,dex:9,def:2,int:12},traits:['wise','fast'],skills:{...E.emptySkills(),support:1},xp:100,dead:false,training:null,spellSpent:[0,0,0,0,0]});
 export function newQuest(){return {healerRescued:false,banditDisclosed:false,banditsDefeated:false,necroDisclosed:false,necroDefeated:false,attempts:0,completedPatrols:0,history:[]}}
@@ -23,7 +23,7 @@ export function startActualBattle(s){
  if(e.kind==='rescue')factions.push({side:3,alliance:0,controller:'ai',role:'healer',units:[rescued()],positions:[{q:2,r:8}]});
  const leader=party.find(u=>E.immortalHero(u))||party[0];const temp={roster:party.filter(u=>!E.immortalHero(u)),heroes:party.filter(u=>E.immortalHero(u)),team:party.map(u=>u.id),leaderId:leader.id,bonds:{}};
  const b=E.beginFactionBattle(temp,Math.random,{layout:E.THREE_PETAL_LAYOUT,factions,deploy:false,objective:e.kind==='rescue'?'protect-villagers':null,protectFaction:e.kind==='rescue'?3:null});
- if(!b)return false;if(e.kind==='defense')b.factions.find(f=>f.side===0).controller='ai';
+ if(!b)return false;if(e.kind==='defense')b.factions.find(f=>f.side===0).controller=e.control==='player'?'player':'ai';
  for(const w of selected){const u=b.units.find(u=>u.id===w.id);u.hp=Math.min(u.maxHp,w.combat.hp);u.spellSpent=[...w.combat.spellSpent];if(E.family(w)==='peasant'&&(w.tool==='axe'||w.assignment==='wood'))u.jobWeapon='axe';w.phase=e.kind==='defense'?'guardBattle':'deployed';}
  for(const v of reserve){const u=b.units.find(u=>u.id===v.id);if(u){u.hp=Math.min(v.hp,v.maxHp);u.maxHp=v.maxHp;u.ownerId=v.necroOwnerId;}}
  E.orderRound(b);b.arena='arena-forest';b.log=[e.kind==='defense'?'ИИ управляет защитниками поселения. Нападающий — локальный бот.':e.kind==='raid'?'Набег на поселение локального бота. Добыча только после победы.':e.kind==='rescue'?'Спасите целителя: победите наёмников. Лад должен выжить.':e.kind==='necromancer'?'В руинах некромант защищён стражей; прежние ритуалы истощили его, но он ещё способен вызвать скелета.':e.kind==='bandits'?'Шайка защищает лагерь. Победите главаря и его людей.':'Патруль у леса: победите противников.'];
@@ -33,7 +33,7 @@ export const currentUnit=s=>s.expedition?.battle?E.current(s.expedition.battle):
 export const targetedAction=a=>['melee','shot','throw','heal','cleanse','reanimate','summon'].includes(a)||E.isSpell(a);
 export function battleInfo(s){const b=s.expedition?.battle,u=b&&E.current(b);if(!u||b.phase!=='playing')return {actor:u?.id||null,paths:[],actions:[],targets:{}};const actions=E.available(u).filter(a=>targetedAction(a)||['guard','end','raise'].includes(a));return {actor:u.id,side:u.side,paths:!u.moved?[...E.paths(b,u)].filter(([,p])=>p.length).map(([k])=>k):[],actions,raise:E.canNecroSummon(b,u),targets:Object.fromEntries(actions.filter(targetedAction).map(a=>[a,a==='reanimate'?E.necroRevivalTargets(b,u).map(t=>t.id):E.living(b).filter(t=>E.canTarget(b,u,a,t)).map(t=>t.id)]))}}
 export function performBattle(s,action,target=null,controller='player'){
- const e=s.expedition,b=e?.battle,u=b&&E.current(b);if(!u||b.phase!=='playing'||(controller==='player'?(u.side!==0||e.kind==='defense'):(u.side===0&&e.kind!=='defense')))return false;
+ const e=s.expedition,b=e?.battle,u=b&&E.current(b);if(!u||b.phase!=='playing'||(controller==='player'?(u.side!==0||(e.kind==='defense'&&e.control!=='player')):(u.side===0&&(e.kind!=='defense'||e.control==='player'))))return false;
  const rng=E.battleRandom(b),from={q:u.q,r:u.r};let ev={actor:u.id,action,from,to:from},ok=false;
  if(action==='move'){const p=Array.isArray(target)?target:E.paths(b,u).get(String(target));if(p?.length&&E.moveUnit(b,u,p,rng.next)){ok=true;ev.path=p;ev.to={q:u.q,r:u.r}}}
  else if(action==='guard'&&!u.actions){u.actions++;u.defending=true;u.quickGuard=false;E.addLog(b,u.name+' принимает защитную стойку.');E.turnEnd(b);ok=true}
@@ -47,7 +47,7 @@ export function performBattle(s,action,target=null,controller='player'){
 }
 export function suggestedAction(s){const b=s.expedition?.battle,u=b&&E.current(b);if(!u||b.phase!=='playing')return null;const rng=E.battleRandom(b);if(u.id==='healer-objective'){const injured=E.living(b).filter(t=>!E.hostile(u,t)&&t.hp<t.maxHp&&E.canTarget(b,u,'heal',t)).sort((a,z)=>a.hp/a.maxHp-z.hp/z.maxHp)[0];if(injured)return{action:'heal',target:injured.id}}
  if(u.id==='foe-necro'&&E.canNecroSummon(b,u))return {action:'raise',target:null,path:null};const c=E.aiAction(b,u,rng.next);return {action:c.action,target:Array.isArray(c.target)?c.target.map(x=>x.id):c.target?.id??null,path:c.path||null};}
-export function stepBattleAI(s){const b=s.expedition?.battle,u=b&&E.current(b);if(!u||(u.side===0&&s.expedition.kind!=='defense')||b.phase!=='playing')return false;const c=suggestedAction(s);if(c&&performBattle(s,c.action,c.path||c.target,'ai'))return true;return performBattle(s,'end',null,'ai')}
+export function stepBattleAI(s){const b=s.expedition?.battle,u=b&&E.current(b);if(!u||(u.side===0&&(s.expedition.kind!=='defense'||s.expedition.control==='player'))||b.phase!=='playing')return false;const c=suggestedAction(s);if(c&&performBattle(s,c.action,c.path||c.target,'ai'))return true;return performBattle(s,'end',null,'ai')}
 export function commitBattle(s){
  const e=s.expedition,b=e?.battle;if(e?.status!=='battle'||b?.phase!=='done')return null;
  const wounds=[];
@@ -62,7 +62,7 @@ export function commitBattle(s){
 export function validCombat(w){const c=w.combat;return !!c&&Number.isFinite(c.hp)&&c.hp>=0&&c.hp<=c.maxHp&&c.maxHp===maxHP(w)&&Array.isArray(c.spellSpent)&&c.spellSpent.length===5&&c.spellSpent.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=E.spellSlotCap(profile(w))[i])}
 export function validExpedition(s){
  const e=s.expedition;if(!e)return !s.workers.some(w=>['toExpedition','expeditionWait','deployed','guardBattle'].includes(w.phase));
- if(!['rescue','patrol','bandits','necromancer','raid','defense'].includes(e.kind)||!['departing','battle'].includes(e.status)||!Array.isArray(e.selected)||e.selected.length<(e.kind==='defense'?1:2)||e.selected.length>(e.kind==='defense'?5:3)||new Set(e.selected).size!==e.selected.length||!e.selected.every(id=>s.workers.some(w=>w.id===id)))return false;
+ if(!['rescue','patrol','bandits','necromancer','raid','defense'].includes(e.kind)||!['departing','battle'].includes(e.status)||!Array.isArray(e.selected)||e.selected.length<1||e.selected.length>(e.kind==='defense'?5:3)||new Set(e.selected).size!==e.selected.length||!e.selected.every(id=>s.workers.some(w=>w.id===id)))return false;
  if(['raid','defense'].includes(e.kind)&&(!validRaid(e.raid,e.kind)||s.pvp?.resolved.includes(e.raid.eventId)))return false;const selected=s.workers.filter(w=>e.selected.includes(w.id));if(e.status==='departing')return !e.battle&&selected.every(w=>['toExpedition','expeditionWait'].includes(w.phase));
  const b=e.battle;if(!b||!['playing','done'].includes(b.phase)||b.layout!==E.THREE_PETAL_LAYOUT||!Array.isArray(b.units)||b.units.length>80||!Array.isArray(b.turns)||!Array.isArray(e.events)||!Number.isInteger(e.seq)||!Number.isInteger(b.round)||b.round<1||b.round>61)return false;
  return selected.every(w=>w.phase===(e.kind==='defense'?'guardBattle':'deployed')&&b.units.some(u=>u.id===w.id&&u.side===0))&&b.units.every(u=>E.valid(u,b)&&Number.isFinite(u.hp)&&u.hp>=0&&u.hp<=u.maxHp&&Number.isFinite(u.maxHp));
