@@ -1,0 +1,50 @@
+[
+  {
+    "kind": "musicClassOak",
+    "file": "normis_theme_oak.wav",
+    "bytes": 576044,
+    "sha": "a1eb6a19d9229b2338628227244b0be4153a96810d1e6c76d1c4e96a8f00ae90",
+    "end": 12.0,
+    "gain": 0.8
+  },
+  {
+    "kind": "musicClassIron",
+    "file": "normis_theme_iron.wav",
+    "bytes": 576044,
+    "sha": "d2af7d18a714e3766d844ae3aca09dcb4d0c031f34cb86279e189dbafc74c413",
+    "end": 12.0,
+    "gain": 0.8
+  },
+  {
+    "kind": "musicClassDusk",
+    "file": "normis_theme_dusk.wav",
+    "bytes": 576044,
+    "sha": "93d04b8a3adf6609f456dde957afd4df32f90e14b9069956a333aca619262367",
+    "end": 12.0,
+    "gain": 0.8
+  },
+  {
+    "kind": "musicClassIvory",
+    "file": "normis_theme_ivory.wav",
+    "bytes": 576044,
+    "sha": "a3a0997b554fecca60fa15676d4ce9b838464235d31b4eea4cdc4efc98a4a7db",
+    "end": 12.0,
+    "gain": 0.8
+  },
+  {
+    "kind": "musicClassMoon",
+    "file": "normis_theme_moon.wav",
+    "bytes": 576044,
+    "sha": "e875ec3a2de341255af1460695c3a900ea0df1e502bc17d4ce65b6cf9f1e1990",
+    "end": 12.0,
+    "gain": 0.8
+  },
+  {
+    "kind": "musicClassStorm",
+    "file": "normis_theme_storm.wav",
+    "bytes": 576044,
+    "sha": "676da01d8108023819d766c7fecc895610705a2d59790ae92e44c6b6e7491a63",
+    "end": 12.0,
+    "gain": 0.8
+  }
+]
